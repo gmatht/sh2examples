@@ -1,0 +1,312 @@
+diff --git a/src/bin/rust_fuzz.rs b/src/bin/rust_fuzz.rs
+index c5a78db24..f1037ef06 100644
+--- a/src/bin/rust_fuzz.rs
++++ b/src/bin/rust_fuzz.rs
+@@ -75,18 +75,16 @@
+ //! function calls (positional parameters, nested refusal) and dynamic-scope
+ //! constructs (a name written in a body and read across the call boundary).
+ //!
+-//! Shapes this net already proved DIVERGENT are deliberately NOT generated
+-//! (a gate must be green on the unbroken tree); each one is a known defect,
+-//! not a licence: `local v=…` is not restored on function return (`f() {
+-//! local v=inner; g; }` leaves `v=inner` after the call); `echo x >&2` writes
+-//! to stdout; a glob in a `for` list reaches the loop as the raw
+-//! `\u{1}SH2GLOB\u{1}` sentinel; `${unset:+alt}` yields `alt` instead of the
+-//! empty string; `exec 3>f`, `while read -r l < f` and `(exit 3); echo $?`
+-//! fail to compile; a `$?` read after a single-use `format!` local makes the
+-//! renderer splice `formatformat!(…)__SH_RC.store(…)` (a missing statement
+-//! terminator — found at seed 6 while widening this net); and several
+-//! expansions trip `clippy::pedantic` in generated code. Fixing any of them
+-//! should let its arm move back in here.
++//! NO SHAPE IS QUARANTINED. Every shape this net once proved divergent is
++//! generated again and compared against bash: `local v=…` restores the outer
++//! value on return (Rust scope for a promoted name, the `__ShLocalGuard`
++//! strip for a store-backed one); `echo x >&2` reaches stderr; a glob in a
++//! `for` list or as a builtin argument expands to real words, never to the
++//! `\u{1}SH2GLOB\u{1}` sentinel; `${unset:+alt}` and `${empty:+alt}` are the
++//! empty string while `${set:+alt}` is the alternate; `exec 3>f` followed by
++//! `>&3` writes the file; `while read -r l < f` and `(exit 3); echo $?`
++//! compile and match bash. [`SHAPES`] names the six, and a DEFAULT run FAILS
++//! loudly when any of them was never generated — silence is not success.
+ //!
+ //! ## Summary line
+ //!
+@@ -168,7 +166,24 @@ fn generate(rng: &mut Rng) -> String {
+     let mut s = String::from(PRELUDE);
+     let n = 3 + rng.below(6);
+     for _ in 0..n {
+-        match rng.below(45) {
++        match rng.below(50) {
++            // `local` shadow + restore: the caller's value must survive the call
++            45 => {
++                if !s.contains("lf() {") {
++                    s.push_str("lv=orig\nlf() { local lv=inner; echo \"lf:$lv\"; }\n");
++                }
++                s.push_str("lf\necho \"lv=$lv\"\n");
++            }
++            // a numbered fd bound to a FILE: `>&3` must reach it
++            46 => s.push_str("exec 3>ef.txt\necho fi >&3\nexec 3>&-\ncat ef.txt\n"),
++            // a subshell exit is the SUBSHELL's status, not the program's
++            47 => s.push_str(&format!("(exit {})\necho \"x=$?\"\n", rng.below(4))),
++            // `${v:+alt}` — the alternate only when set AND non-empty
++            48 => s.push_str(
++                "echo \"a[${nn:+alt}]\"\nnn=\necho \"b[${nn:+alt}]\"\nnn=v\necho \"c[${nn:+alt}]\"\n",
++            ),
++            // a glob as a BUILTIN argument: the matching words, no sentinel
++            49 => s.push_str("printf '%s\\n' g1 > y1.txt\nprintf '<%s>\\n' *y*\n"),
+             0 => s.push_str(&format!("a=$((a + {}))\n", 1 + rng.below(5))),
+             1 => s.push_str("c=$((c - 1))\n"),
+             2 => s.push_str("echo \"b=$b\"\n"),
+@@ -732,9 +747,11 @@ fn show(case: &str, src: &str, outcome: &Outcome) {
+     }
+ }
+ 
+-/// The default gate: four seeded program sets. `--seed` runs one seed alone,
+-/// `--cases` widens it, and neither changes what a failure means.
+-const DEFAULT_SEEDS: [u64; 4] = [1, 2, 3, 4];
++/// The default gate: seeds 1–4 plus 6–9. Seed 6 stays in because it is the one
++/// that first exposed the `formatformat!` splice while this net was widened.
++/// `--seed` runs one seed alone, `--cases` widens it, and neither changes what
++/// a failure means.
++const DEFAULT_SEEDS: [u64; 8] = [1, 2, 3, 4, 6, 7, 8, 9];
+ 
+ /// How many statements the minimiser may try to delete before it stops.
+ const MINIMISE_ATTEMPTS: usize = 16;
+@@ -774,11 +791,24 @@ impl Tally {
+ /// How many generated programs carried a surface whose silent disappearance
+ /// would otherwise be invisible (a generator change that stops covering the
+ /// overflow or dead-store class shows up here).
++/// The six shapes this net exists to prove. Every one must be GENERATED in a
++/// default run — a quiet generator is a failed gate, not a green one.
++const SHAPES: [(&str, &str); 6] = [
++    ("local restore", "local "),
++    ("exec N>f + >&N", "exec 3>"),
++    ("(exit N); echo $?", "(exit "),
++    ("${x:+alt}", ":+alt"),
++    ("while read -r pipe", "| while read -r"),
++    ("printf glob arg", "*y*"),
++];
++
+ #[derive(Default)]
+ struct Coverage {
+     readonly_case: u64,
+     overflow_case: u64,
+     dead_case: u64,
++    /// Per-shape generation counts, index-aligned with [`SHAPES`].
++    shapes: [u64; 6],
+ }
+ 
+ impl Coverage {
+@@ -792,11 +822,19 @@ impl Coverage {
+         if src.contains("dd=1\n") {
+             self.dead_case += 1;
+         }
++        for (i, (_, marker)) in SHAPES.iter().enumerate() {
++            if src.contains(marker) {
++                self.shapes[i] += 1;
++            }
++        }
+     }
+     fn merge(&mut self, o: &Coverage) {
+         self.readonly_case += o.readonly_case;
+         self.overflow_case += o.overflow_case;
+         self.dead_case += o.dead_case;
++        for i in 0..SHAPES.len() {
++            self.shapes[i] += o.shapes[i];
++        }
+     }
+ }
+ 
+@@ -957,6 +995,26 @@ fn main() {
+             cov.dead_case
+         );
+     }
++    // The gate must not be quiet because the generator is quiet: a DEFAULT run
++    // has to generate every shape in [`SHAPES`], or this net proves nothing
++    // about them.
++    if seed.is_none() {
++        let mut missing = Vec::new();
++        println!("rust_fuzz: coverage (default run)");
++        for (i, (name, _)) in SHAPES.iter().enumerate() {
++            println!("  {name:<22} {:>7}", cov.shapes[i]);
++            if cov.shapes[i] == 0 {
++                missing.push(*name);
++            }
++        }
++        if !missing.is_empty() {
++            eprintln!(
++                "rust_fuzz: COVERAGE FAILURE — never generated in a default run: {}",
++                missing.join(", ")
++            );
++            std::process::exit(1);
++        }
++    }
+     if total.failed() > 0 {
+         std::process::exit(1);
+     }
+diff --git a/src/render_ext_estree/handlers/mod.rs b/src/render_ext_estree/handlers/mod.rs
+index 032d7cd4e..8f75eb219 100644
+--- a/src/render_ext_estree/handlers/mod.rs
++++ b/src/render_ext_estree/handlers/mod.rs
+@@ -1,14 +1,14 @@
+ // @generated by build.rs — do not edit.
+-    pub(crate) mod deref;
+-    pub(crate) mod regexp_find;
+     pub(crate) mod address_of;
+-    pub(crate) mod affix_strip;
+-    pub(crate) mod spread;
+-    pub(crate) mod type_assert;
+-    pub(crate) mod map_literal;
+-    pub(crate) mod cutset_trim;
++    pub(crate) mod cgo_call;
+     pub(crate) mod clone_deep;
++    pub(crate) mod deref;
+     pub(crate) mod element_read;
+-    pub(crate) mod cgo_call;
+     pub(crate) mod field_read;
++    pub(crate) mod map_literal;
++    pub(crate) mod spread;
++    pub(crate) mod type_assert;
++    pub(crate) mod affix_strip;
++    pub(crate) mod cutset_trim;
++    pub(crate) mod regexp_find;
+ 
+diff --git a/src/render_ext_expr/handlers/mod.rs b/src/render_ext_expr/handlers/mod.rs
+index f654abf17..8267a52ba 100644
+--- a/src/render_ext_expr/handlers/mod.rs
++++ b/src/render_ext_expr/handlers/mod.rs
+@@ -1,26 +1,26 @@
+ // @generated by build.rs — do not edit.
+     pub(crate) mod all_nodes;
+-    pub(crate) mod array_len;
+-    pub(crate) mod string_trim;
+-    pub(crate) mod path_name;
+-    pub(crate) mod regexp_find;
+-    pub(crate) mod str_len;
+     pub(crate) mod affix_strip;
++    pub(crate) mod array_len;
+     pub(crate) mod case_transform;
+-    pub(crate) mod repeat_str;
+-    pub(crate) mod field_extract;
++    pub(crate) mod cgo_call;
++    pub(crate) mod char_extract;
+     pub(crate) mod char_translate;
+-    pub(crate) mod word_count;
+-    pub(crate) mod reg_count;
+-    pub(crate) mod string_contains;
+-    pub(crate) mod cutset_trim;
+     pub(crate) mod clone_deep;
+-    pub(crate) mod take_lines;
+-    pub(crate) mod reg_sub;
+-    pub(crate) mod sub_str_extract;
+-    pub(crate) mod string_affix;
+-    pub(crate) mod char_extract;
+-    pub(crate) mod cgo_call;
++    pub(crate) mod cutset_trim;
++    pub(crate) mod field_extract;
+     pub(crate) mod field_read;
++    pub(crate) mod path_name;
++    pub(crate) mod reg_count;
++    pub(crate) mod reg_sub;
++    pub(crate) mod regexp_find;
++    pub(crate) mod repeat_str;
+     pub(crate) mod split;
++    pub(crate) mod str_len;
++    pub(crate) mod string_affix;
++    pub(crate) mod string_contains;
++    pub(crate) mod string_trim;
++    pub(crate) mod sub_str_extract;
++    pub(crate) mod take_lines;
++    pub(crate) mod word_count;
+ 
+diff --git a/src/rust_backend.rs b/src/rust_backend.rs
+index e0bcc8baa..a578f064b 100644
+--- a/src/rust_backend.rs
++++ b/src/rust_backend.rs
+@@ -14658,7 +14658,30 @@ impl Render {
+                     self.emit("__SH_RC.store(0, Ordering::SeqCst);");
+                 }
+             }
+-            IrStmt::Declare { vars, init, .. } => {
++            IrStmt::Declare { vars, init, local } => {
++                // `local NAME…` in a function restores the outer value on
++                // return. A Drop guard over the STORE does that (fall-through,
++                // early `return`, unwind — `Drop` runs on all three). A name
++                // already promoted to a real Rust `let` needs no guard at all:
++                // its own binding is function-scoped, so shadowing is the whole
++                // job and the store is never touched (no dead fields either).
++                let store_names: Vec<String> = if *local && self.in_function {
++                    vars.iter()
++                        .filter(|d| !self.is_local(&d.name))
++                        .map(|d| format!("{:?}", d.name))
++                        .collect()
++                } else {
++                    Vec::new()
++                };
++                if !store_names.is_empty() {
++                    self.add_helper("local_guard");
++                    self.add_helper("vars");
++                    let g = self.gensym("__sh_local");
++                    self.emit(&format!(
++                        "let {g} = __sh_local_guard(&[{}]);",
++                        store_names.join(", ")
++                    ));
++                }
+                 for d in vars {
+                     self.mark_written(&d.name);
+                     if let Some(e) = init {
+@@ -16648,7 +16671,7 @@ const HELPER_ORDER: &[&str] = &[
+     // the wrapping arithmetic helpers `Render::num_binop` emits (bash's
+     // 64-bit wrap; a plain operator panics in a debug build)
+     "add", "sub", "mul", "neg", "shl", "shr",
+-    "q", "q_printf", "wq", "cat", "pow", "echo_esc", "printf_b", "atoi", "atou", "atof", "print_words", "print_words_noesc", "puts", "nonempty", "printf",
++    "q", "q_printf", "wq", "cat", "pow", "echo_esc", "printf_b", "atoi", "atou", "atof", "print_words", "print_words_noesc", "puts", "nonempty", "local_guard", "printf",
+     "cap_bytes", "capture_rc", "spawn", "pipe", "run", "readline", "read_fields", "split_ifs",
+     "fnmatch", "globlike", "strippre", "stripsuf", "replace", "substr", "case", "len", "basename",
+     "dirname", "env", "arg", "glob", "brace", "sleep", "rand", "grepmatches", "regex", "re_ere",
+@@ -16996,6 +17019,45 @@ fn helper_source(h: &str) -> &'static str {
+ /// `!word.is_empty()` inline it makes every `if`/`else` over it a
+ /// `clippy::if_not_else` finding, and the negation is the test, not a typo.
+ fn __sh_nonempty(s: &str) -> bool { !s.is_empty() }
++"#,
++        // `local NAME…` in a function: the outer values come back when the
++        // function returns — on fall-through, on an early `return` and on the
++        // unwind path — because `Drop` runs on every one of them. The save
++        // MOVES the entry out of the store, so no owned String is created and
++        // no `__sh_v_s` round-trip happens; the names are `&'static str`
++        // resolved at render time. Two `local`s of one name nest: the second
++        // guard saves what the first left and puts it back first.
++        "local_guard" => r#"fn __sh_local_guard(names: &'static [&'static str]) -> __ShLocalGuard {
++    __ShLocalGuard::new(names)
++}
++struct __ShLocalGuard { saved: Vec<(&'static str, Option<__ShVar>)> }
++impl __ShLocalGuard {
++    fn new(names: &'static [&'static str]) -> Self {
++        let got: Vec<Option<__ShVar>> = __SH_VARS.with(|s| {
++            let mut st = s.borrow_mut();
++            names.iter().map(|n| st.vars.remove(*n)).collect()
++        });
++        Self { saved: names.iter().copied().zip(got).collect() }
++    }
++}
++impl Drop for __ShLocalGuard {
++    fn drop(&mut self) {
++        let mut gone = Vec::new();
++        let mut back = Vec::new();
++        for (n, v) in self.saved.drain(..) {
++            match v {
++                Some(v) => back.push((n, v)),
++                None => gone.push(n),
++            }
++        }
++        for (n, v) in back {
++            __sh_v_restore_one(n, Some(v));
++        }
++        for n in gone {
++            __sh_v_restore_one(n, None);
++        }
++    }
++}
+ "#,
+         "puts" => r#"fn __sh_puts(s: &str) {
+     // constant-echo path for a program that DOES use a redirect/capture
