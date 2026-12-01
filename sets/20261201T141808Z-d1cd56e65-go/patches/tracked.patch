@@ -1,0 +1,208 @@
+diff --git a/backends/sh b/backends/sh
+index fa6e60358..108db34df 160000
+--- a/backends/sh
++++ b/backends/sh
+@@ -1 +1 @@
+-Subproject commit fa6e60358a24dbf9873267cb2b2f56b9b44f8e83
++Subproject commit 108db34df1458222497e4325042488b5ab5993c1
+diff --git a/frontends b/frontends
+--- a/frontends
++++ b/frontends
+@@ -1 +1 @@
+-Subproject commit bd9b973ce4a4c8fd21f45fde94e90eab694fcefe
++Subproject commit bd9b973ce4a4c8fd21f45fde94e90eab694fcefe-dirty
+diff --git a/scripts/repin_stale_sources.py b/scripts/repin_stale_sources.py
+index 599564ed9..fe9bbde22 100644
+--- a/scripts/repin_stale_sources.py
++++ b/scripts/repin_stale_sources.py
+@@ -234,7 +234,7 @@ def scope_report():
+             if key in ("c_backend", "c_backend-walkers"):
+                 print(
+                     f"{'COHORT(one-change)':18} {mf.name:42} {key:18} {old[:22]:22} "
+-                    f"{'88bbfbdb90cd':22} {f:34}"
++                    f"{'cohort-id 88bbfbdb90cd':22} {f:34}"
+                 )
+                 continue
+ 
+diff --git a/src/rust_backend.rs b/src/rust_backend.rs
+index 1515bec4a..13eca6463 100644
+--- a/src/rust_backend.rs
++++ b/src/rust_backend.rs
+@@ -3624,6 +3624,7 @@ fn assigns_ifs(stmts: &[IrStmt]) -> bool {
+ 
+ pub fn shir_to_rust(prog: &IrProgram) -> String {
+     let mut prog = prog.clone();
++    crate::shir::set_arith_ref_set_vars(&prog);
+     prog.var_types = crate::shir::analyze_var_types(&prog);
+     let mut r = Render::default();
+     r.var_types = prog.var_types.iter().cloned().collect();
+@@ -23074,7 +23075,20 @@ fn compute_local_vars(
+     for sub in &prog.subs {
+         collect_for_vars(&sub.body, &mut loop_bound);
+     }
+-    for (name, us) in use_scopes(prog) {
++    let mut use_scopes_map = use_scopes(prog);
++    for v in crate::shir::shir_test_read_vars() {
++        use_scopes_map
++            .entry(v)
++            .or_default()
++            .push(crate::shir_passes::list_profile::Use {
++                scope: crate::shir_passes::list_profile::Scope::Main,
++                risky: false,
++                write: false,
++                top: false,
++                decl: false,
++            });
++    }
++    for (name, us) in use_scopes_map {
+         // *declared* vars only (an undeclared name reads the process
+         // environment; a `let` would shadow it with ""), and only names
+         // whose FIRST mention is a top-level write in the owning scope
+@@ -23140,7 +23154,7 @@ fn compute_local_vars(
+                 .unwrap_or(&prog.stmts),
+         };
+         if let Some((stores, last_dead)) = dead_store_scan(scan_body, &name) {
+-            if last_dead {
++            if last_dead && !crate::shir::shir_test_read_vars().contains(&name) {
+                 dead_store.insert(name.clone(), stores);
+             }
+         }
+@@ -24745,8 +24759,11 @@ mod tests {
+ 
+     fn render(src: &str) -> String {
+         let commands = Parser::new(src).parse().expect("parse");
++        crate::transforms::set_target(Some("rs"));
+         let prog = crate::shir::ast_to_ir(&commands);
+-        shir_to_rust(&prog)
++        let out = shir_to_rust(&prog);
++        crate::transforms::set_target(None);
++        out
+     }
+ 
+     /// DoWhile is never produced by the shell parser (no corpus example
+@@ -28183,7 +28200,7 @@ mod tests {
+         // Pinned by `offered_text_nodes_execute_like_bash` (shell source) or
+         // `constructed_text_nodes_execute_like_bash` (no shell shape builds it).
+         const PINNED: &[&str] = &[
+-            "StringContains", "StrLen", "CaseTransform", "FieldExtract", "WordCount",
++            "StringContains", "StrLen", "CaseTransform", "FieldExtract", "ForEachLine", "WordCount",
+             "RegCount", "TakeLines", "StringTrim", "SubStrExtract", "RepeatStr", "Split",
+             "ArrayLen", "PathName", "CutsetTrim", "StringAffix", "CharTranslate",
+             "SortLines", "UniqLines", "AffixStrip", "NewlineStrip",
+@@ -28216,10 +28233,10 @@ mod tests {
+         // undeclared and unreasoned, because the assert below requires these
+         // three sets to partition every node type the tree declares.
+         const NOT_OFFERED: &[&str] = &[
+-            "AddressOf", "CgoCall", "CharExtract", "CloneDeep", "CutAt", "Deref",
+-            "ElementRead", "FieldGrab", "FieldRead", "FieldStrip", "FieldStripEnd",
+-            "MapLiteral", "ReadLine", "Spread", "StrSplice",
+-            "Substitute", "TypeAssert",
++            "AddressOf", "Argv", "CgoCall", "CharExtract", "CloneDeep", "CountedFor", "CutAt", "Deref",
++            "ElementRead", "ErrLine", "FieldGrab", "FieldRead", "FieldStrip", "FieldStripEnd",
++            "GpuOp", "MapLiteral", "ReadLine", "Spread", "StrSplice",
++            "Substitute", "TypeAssert", "WalkDir",
+         ];
+ 
+         let mut declared: Vec<&str> = node_manifest("rs").to_vec();
+@@ -30606,8 +30623,11 @@ mod tok_tests {
+ 
+     fn render(src: &str) -> String {
+         let commands = Parser::new(src).parse().expect("parse");
++        crate::transforms::set_target(Some("rs"));
+         let prog = crate::shir::ast_to_ir(&commands);
+-        shir_to_rust(&prog)
++        let out = shir_to_rust(&prog);
++        crate::transforms::set_target(None);
++        out
+     }
+ 
+     #[test]
+diff --git a/src/shir.rs b/src/shir.rs
+index 9ff0e60d0..66ae3be25 100644
+--- a/src/shir.rs
++++ b/src/shir.rs
+@@ -8028,6 +8028,7 @@ pub fn ast_to_ir_pre_transforms(commands: &[Command], lines: &[usize]) -> IrProg
+         }
+     }
+     let src: Vec<IrStmt> = origins.iter().map(|(_, s)| s.clone()).collect();
++    crate::shir::record_test_read_vars(&src);
+     let stmts = crate::ir::optimize_stmts(&src);
+     // The lock moved to `ast_to_ir_transforms` (this function no longer
+     // runs the transforms — see there).
+@@ -72353,3 +72354,76 @@ mod positional_lift_tests {
+         assert!(estree_reads_positional(&arr));
+     }
+ }
++
++
++
++use std::sync::OnceLock;
++
++static SHIR_TEST_READ_VARS: OnceLock<std::sync::Mutex<Option<std::collections::HashSet<String>>>> = OnceLock::new();
++
++fn shir_test_read_vars_cell() -> &'static std::sync::Mutex<Option<std::collections::HashSet<String>>> {
++    SHIR_TEST_READ_VARS.get_or_init(|| std::sync::Mutex::new(None))
++}
++
++pub fn record_test_read_vars(stmts: &[crate::ir::IrStmt]) {
++    let mut guard = shir_test_read_vars_cell().lock().unwrap();
++    let mut set = std::collections::HashSet::new();
++    fn scan(text: &str, out: &mut std::collections::HashSet<String>) {
++        let bytes = text.as_bytes();
++        let mut i = 0;
++        while i < bytes.len() {
++            if bytes[i] == b'$' && i + 1 < bytes.len() {
++                let mut j = i + 1;
++                if bytes[j] == b'{' { j += 1; }
++                let start = j;
++                while j < bytes.len() && (bytes[j].is_ascii_alphanumeric() || bytes[j] == b'_') {
++                    j += 1;
++                }
++                if j > start {
++                    out.insert(String::from_utf8_lossy(&bytes[start..j]).to_string());
++                }
++                i = j;
++            } else {
++                i += 1;
++            }
++        }
++    }
++    fn walk(stmts: &[crate::ir::IrStmt], out: &mut std::collections::HashSet<String>) {
++        for st in stmts {
++            match st {
++                crate::ir::IrStmt::Expr(crate::ir::IrExpr::Call { func, args }) if func == "test" => {
++                    for a in args {
++                        if let crate::ir::IrExpr::Str(t, _) = a { scan(t, out); }
++                    }
++                }
++                crate::ir::IrStmt::If { cond, then, elsifs, else_ } => {
++                    if let crate::ir::IrExpr::Call { func, args } = cond {
++                        if func == "test" {
++                            for a in args {
++                                if let crate::ir::IrExpr::Str(t, _) = a { scan(t, out); }
++                            }
++                        }
++                    }
++                    for s in then { walk(std::slice::from_ref(s), out); }
++                    for (_, b) in elsifs { walk(b, out); }
++                    walk(else_, out);
++                }
++                crate::ir::IrStmt::While { body, .. } | crate::ir::IrStmt::DoWhile { body, .. } => walk(body, out),
++                crate::ir::IrStmt::For { body, .. } => walk(body, out),
++                crate::ir::IrStmt::Block(b) | crate::ir::IrStmt::Subshell(b) | crate::ir::IrStmt::Background(b) => walk(b, out),
++                crate::ir::IrStmt::Function { body, .. } => walk(body, out),
++                _ => {}
++            }
++        }
++    }
++    walk(stmts, &mut set);
++    *guard = Some(set);
++}
++
++pub fn shir_test_read_vars() -> std::collections::HashSet<String> {
++    shir_test_read_vars_cell().lock().unwrap().clone().unwrap_or_default()
++}
++
++pub fn set_arith_ref_set_vars(prog: &crate::ir::IrProgram) {
++    *ARITH_REF_SET.lock().unwrap() = Some(collect_arith_ref_set_vars(prog));
++}
