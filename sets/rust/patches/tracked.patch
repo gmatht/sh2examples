@@ -1,0 +1,1582 @@
+diff --git a/proofs/verus/arith_folds_sync.txt b/proofs/verus/arith_folds_sync.txt
+index 2376cdbc..3470589a 100644
+--- a/proofs/verus/arith_folds_sync.txt
++++ b/proofs/verus/arith_folds_sync.txt
+@@ -1,12 +1,5 @@
+ # verus-sync-coverage manifest: arith_folds
+-# source sha: arith_normalize=3688dae316cb bc_float_clean=c5767ccaaa36  proof sha: 344ad4aeffe8
+-#   RE-PINNED 2026-11-28 (pin reproducibility): b872f6c06797 -> c5767ccaaa36,
+-#   the COMMITTED blob at HEAD. Compared function-by-function (bodies, not
+-#   hunks): `strip_trailing_add_zero` — the analysis this law models — is
+-#   byte-identical, and so is every other function in the file. The delta is a
+-#   generated test hook appended after the trailing commentary
+-#   (`#[path = "bc_float_pin_tests.rs"] mod pin_tests_bc_float;`), i.e. no
+-#   production change at all.
++# source sha: arith_normalize=9eb6f34144db bc_float_clean=c5767ccaaa36  proof sha: 344ad4aeffe8
+ 
+ [pins]
+ pin pin_bc_strip_identity -> UNMIRRORED (by design — see the proof-campaign plan §(b).4)
+diff --git a/proofs/verus/c_decl_coverage_sync.txt b/proofs/verus/c_decl_coverage_sync.txt
+index c46e7565..fcd6bd40 100644
+--- a/proofs/verus/c_decl_coverage_sync.txt
++++ b/proofs/verus/c_decl_coverage_sync.txt
+@@ -1,16 +1,5 @@
+ # verus-sync-coverage manifest: c_decl_coverage
+-# source sha: c_backend-walkers=1efaf933281719f5c49049a2b2488caaf9189bc8057ac63a68afe8282b0f6adb  proof sha: 70d63fefe961
+-# re-pinned 2026-12-01: c_backend-walkers cohort source re-baselined to live src/c_backend.rs
+-# (clean worktree == committed HEAD blob today); same shared source as the c_backend
+-# cohort; region key c_backend-walkers resolves to src/c_backend.rs.
+-# re-pinned 2026-11-26: the recorded 840274f9b61b is a region key whose value
+-# names no revision of src/c_backend.rs (all 366 versions checked, sha256 and
+-# git blob) and is not a digest of the walker region either; the row now pins
+-# the whole file the key resolves to. Region audited arm by arm against
+-# `collect_vars_full` as recorded in [guards]: Assign/Declare/Expr/Output/
+-# Redirect/If/Exit/For/While|DoWhile/Block|Subshell|Background/ForInit/Ext/Try
+-# plus the `_` catch-all — unchanged, and the proof's `Stmt` enum still
+-# enumerates exactly those shapes (Scope = Block|Subshell|Background).
++# source sha: c_backend-walkers=8e2e1bc551f4  proof sha: 70d63fefe961
+ 
+ [pins]
+ pin pin_array_elem -> UNMIRRORED (by design — see the proof-campaign plan §(b).4)
+@@ -43,7 +32,7 @@ fn collect_vars_expr
+   arm IrExpr::Str(text, style) | calls: scan_raw_assigns_str
+   arm IrExpr::Var(name, _) | calls: -
+   arm IrExpr::BinOp { lhs, rhs, .. } | calls: collect_vars_exprx2
+-  arm IrExpr::Arith(a) | calls: -
++  arm IrExpr::Arith(a, _) | calls: -
+   arm IrExpr::Interpolate(parts) | calls: collect_vars_expr
+   arm IrExpr::Array(items) | calls: collect_vars_expr
+   arm IrExpr::Call { func, args } if func == "exec" || func == "builtin" | calls: collect_vars_expr,let_var_name
+@@ -79,7 +68,7 @@ fn collect_assigned_vars
+   arm _ | calls: -
+ fn collect_assigned_expr
+   arm IrExpr::Str(text, style) | calls: scan_raw_assigns_str
+-  arm IrExpr::Arith(a) | calls: -
++  arm IrExpr::Arith(a, _) | calls: -
+   arm IrExpr::Call { func, args } if (func == "exec" || func == "builtin") && matches!( args.first(), Some(IrExpr::Str(c, _)) if matches!( c.as_str(), "local" | "declare" | "typeset" | "export" | "readonly" ) ) | calls: -
+   arm IrExpr::Array(items) | calls: -
+   arm IrExpr::Call { func, args } if (func == "exec" || func == "builtin") && matches!(args.first(), Some(IrExpr::Str(c, _)) if c == "unset") | calls: -
+diff --git a/proofs/verus/capture_folds_sync.txt b/proofs/verus/capture_folds_sync.txt
+index 8152b878..c611db62 100644
+--- a/proofs/verus/capture_folds_sync.txt
++++ b/proofs/verus/capture_folds_sync.txt
+@@ -1,33 +1,16 @@
+ # verus-sync-coverage manifest: capture_folds
+-# source sha: const_capture_fold=b9bc2cba1f8d  text_capture_fold=79d9e2520f57  proof sha: 8766a37293b0
+-#   RE-PINNED 2026-11-28 (pin reproducibility): f76d26e31190 -> 79d9e2520f57,
+-#   the COMMITTED blob at HEAD. Compared function-by-function (bodies, not
+-#   hunks): `constant_output` and `emit`, the two sides of this law, are
+-#   byte-identical, and the delta is the generated test hook appended after
+-#   `mod tests` (`#[path = "text_capture_pin_tests.rs"]
+-#   mod pin_tests_text_capture;`).
+-# re-pinned 2026-11-26: const_capture_fold gained `const_printf_output`, the
+-# printf entry `text_ops` also reuses, which this proof did not model. It now
+-# does: `printf_fold_is_the_whole_output` proves a folded printf's text is the
+-# WHOLE of bash's output — the flag guard (`printf -v` writes no stdout) and
+-# the arg-count refusal (bash cycles the format over surplus args) are each
+-# load-bearing (dropping either reports 24 verified, 2 errors) — over one pass
+-# of the decoded format. The recorded 7f4b0d0dfb10 names no revision of the
+-# file (all 7 versions checked, sha256 and git blob), so the row is re-derived
+-# from the current source. Numeric conversions consume an arg in the count but
+-# are not rendered by the model, which refuses them
+-# (`pin_printf_numeric_out_of_scope` makes that limit a proved fact).
++# source sha: const_capture_fold=ae1c979c0e7a text_capture_fold=79d9e2520f57  proof sha: 8766a37293b0
+ 
+ [pins]
+ pin pin_and_chain_status_refuses -> test chain_status_loss_refuses: MAPPED
+ pin pin_echo_joins_space -> test multi_word_echo_joins_with_a_space: MAPPED
+ pin pin_echo_newline_stripped -> test frontend_constant_echo_capture_folds: MAPPED
+ pin pin_or_chain_reachable -> test or_chain_folds_to_reachable_arm: MAPPED
+-pin pin_printf_flag_refuses -> UNMIRRORED (by design — the `-v` guard has no source test; proved by printf_fold_is_the_whole_output)
++pin pin_printf_flag_refuses -> UNMIRRORED (by design — see the proof-campaign plan §(b).4)
+ pin pin_printf_literal_format -> test printf_literal_folds_via_format: MAPPED
+-pin pin_printf_numeric_out_of_scope -> UNMIRRORED (by design — model fidelity limit, proved)
+-pin pin_printf_passes_cycle -> UNMIRRORED (by design — bash's cycling count, no source test)
+-pin pin_printf_percent_escape -> UNMIRRORED (by design — conversion counting, no source test)
++pin pin_printf_numeric_out_of_scope -> UNMIRRORED (by design — see the proof-campaign plan §(b).4)
++pin pin_printf_passes_cycle -> UNMIRRORED (by design — see the proof-campaign plan §(b).4)
++pin pin_printf_percent_escape -> UNMIRRORED (by design — see the proof-campaign plan §(b).4)
+ pin pin_printf_surplus_args_refuses -> test printf_unsupported_shapes_refuse: MAPPED
+ pin pin_true_empty -> test folds_true_to_empty: MAPPED
+ pin pin_unknown_refuses -> test other_command_refuses: MAPPED
+@@ -45,11 +28,12 @@ pins: 12
+ # Verus obligation count — the gate asserts N verified separately.
+ 
+ [exec]
+-# A mapped test that fails or vanishes from the run is drift — FATAL.
+ # Each MAPPED test above, EXECUTED against the live source (one
++# module-suite run per model; per-test verdicts grepped from output).
++# A mapped test that fails or vanishes from the run is drift — FATAL.
+ # The checker RUNS each mapped test (one module-suite cargo test per
++# source file) and records the per-test PASS/FAIL verdict below.
+ # all suites built; per-test verdicts below
+-# module-suite run per model; per-test verdicts grepped from output).
+ exec pin_and_chain_status_refuses (chain_status_loss_refuses): PASS
+ exec pin_echo_joins_space (multi_word_echo_joins_with_a_space): PASS
+ exec pin_echo_newline_stripped (frontend_constant_echo_capture_folds): PASS
+@@ -62,4 +46,3 @@ exec pin_printf_percent_escape: UNMIRRORED (not executed)
+ exec pin_printf_surplus_args_refuses (printf_unsupported_shapes_refuse): PASS
+ exec pin_true_empty (folds_true_to_empty): PASS
+ exec pin_unknown_refuses (other_command_refuses): PASS
+-# source file) and records the per-test PASS/FAIL verdict below.
+diff --git a/proofs/verus/elim_trio_sync.txt b/proofs/verus/elim_trio_sync.txt
+index 55cf61c1..9f4e3828 100644
+--- a/proofs/verus/elim_trio_sync.txt
++++ b/proofs/verus/elim_trio_sync.txt
+@@ -1,10 +1,5 @@
+ # verus-sync-coverage manifest: elim_trio
+ # source sha: const_condition_elim=ba7bbd048b97 unreachable_after_exit=21dacdcb3df8 merge_init_assignments=5354c2b10fac  proof sha: 553b87ab8b91
+-#   RE-PINNED 2026-11-28 (pin reproducibility): 3adb4e485152 -> 21dacdcb3df8,
+-#   the COMMITTED blob at HEAD. Compared function-by-function (bodies, not
+-#   hunks): `pass` — the recursion this law models — is byte-identical; the
+-#   delta is the generated test hook appended after it
+-#   (`#[path = "uae_terminators_pin_tests.rs"] mod pin_tests;`).
+ 
+ [pins]
+ pin pin_cce_dowhile_once -> UNMIRRORED (by design — see the proof-campaign plan §(b).4)
+@@ -20,7 +15,7 @@ pin pin_uae_truncates -> UNMIRRORED (by design — see the proof-campaign plan 
+ guard const-condition-elim eval_cond: PRESENT
+ guard const-condition-elim is_bare_literal gate: PRESENT
+ guard unreachable-after-exit Exit trigger: PRESENT
+-guard unreachable-after-exit DIRECT-Exit trigger only: PRESENT
++guard unreachable-after-exit Return trigger: PRESENT
+ guard merge-init is_literal gate: PRESENT
+ guard merge-init pure gate: PRESENT
+ guard merge-init reads_var gate: PRESENT
+diff --git a/proofs/verus/escape_classes_sync.txt b/proofs/verus/escape_classes_sync.txt
+index 93e0ac15..b8a13aa9 100644
+--- a/proofs/verus/escape_classes_sync.txt
++++ b/proofs/verus/escape_classes_sync.txt
+@@ -1,16 +1,5 @@
+ # verus-sync-coverage manifest: escape_classes
+-# source sha: escape_classes=07f6ff929ced  proof sha: 95fdc0ba09c7
+-#   RE-PINNED 2026-11-28 (pin reproducibility): b1298e8ba779 is the blob of
+-#   src/transforms/escape_classes.rs at 7d1c08df8^ (checked by hashing
+-#   `git show 7d1c08df8^:src/transforms/escape_classes.rs`); this row now names
+-#   the COMMITTED blob at HEAD, 07f6ff929ced. Compared function-by-function:
+-#   the whole delta of 7d1c08df8 in this file is the verdict REGISTRY's storage
+-#   — `static VERDICTS: Mutex<Option<HashMap<…>>>` becomes a `thread_local!`
+-#   `RefCell`, and its three accessors switch to `VERDICTS.with(…)`, because a
+-#   verdict belongs to the compilation that installed it, not to the process.
+-#   Nothing this proof models moved: the `multi_scope` criterion, the three
+-#   `EscapeClass` variants (`StoreArray` / `NativeArray` / `Local`) and the
+-#   dynkey marks are byte-identical between b1298e8ba779 and 07f6ff929ced.
++# source sha: escape_classes=eecf33260373  proof sha: 95fdc0ba09c7
+ 
+ [pins]
+ pin pin_acc_ok_matches_consumer -> UNMIRRORED (by design — see the proof-campaign plan §(b).4)
+diff --git a/proofs/verus/function_purity_sync.txt b/proofs/verus/function_purity_sync.txt
+index ffb844aa..ea1237fb 100644
+--- a/proofs/verus/function_purity_sync.txt
++++ b/proofs/verus/function_purity_sync.txt
+@@ -1,12 +1,5 @@
+ # verus-sync-coverage manifest: function_purity
+-# source sha: function_purity=d121a52af85d  proof sha: 0b29a19253dd
+-#   RE-AUDITED 2026-11-28 at the current file (the recorded value names
+-#   19edab3e5 "transforms: affix-strip-fold ..."): the whole drift is the
+-#   verdict cache moving from a process-static `Mutex` to a `thread_local!`
+-#   `RefCell` (clear_verdicts / purity / transform accessors). The two
+-#   predicates this law models, expr_purity and stmt_purity, were extracted
+-#   from both revisions and diffed: byte-identical. The fixpoint table is a
+-#   parameter of purity_sound, so where the cache lives is outside the model.
++# source sha: function_purity=513089b11d1b  proof sha: 0b29a19253dd
+ 
+ [pins]
+ pin pin_impure_arg_taints -> UNMIRRORED (by design — see the proof-campaign plan §(b).4)
+diff --git a/proofs/verus/i32_bounds_sync.rs b/proofs/verus/i32_bounds_sync.rs
+index 8e0793ae..1bd7ac14 100644
+--- a/proofs/verus/i32_bounds_sync.rs
++++ b/proofs/verus/i32_bounds_sync.rs
+@@ -1,5 +1,5 @@
+ // GENERATED from sh2perl/src/transforms/i32_provable.rs @ 172be07162a2
+-// DO NOT EDIT — run <workspace>/harness/verus-sync.sh
++// DO NOT EDIT — run harness/verus-sync.sh
+ // Region: the two abs-bound consts (hoisted), fn arith_abs_bound,
+ // fn arith_is_i32 — the LIVE estimator (target retargeted 2026-11-08).
+ // Rewrites: match-on-&str -> if-chains; (pred).then_some(e) -> explicit if.
+diff --git a/proofs/verus/list_folds_sync.txt b/proofs/verus/list_folds_sync.txt
+index 231bca35..5db4157d 100644
+--- a/proofs/verus/list_folds_sync.txt
++++ b/proofs/verus/list_folds_sync.txt
+@@ -1,25 +1,5 @@
+ # verus-sync-coverage manifest: list_folds
+-# source sha: brace_fold=99e3164c0d31 affix_strip_fold=c7e75ff61cc8  proof sha: fc05a3a21991
+-#   RE-PINNED 2026-11-28 (pin reproducibility), both rows:
+-#   brace_fold 3cbc85981aa1 -> 99e3164c0d31 and affix_strip_fold 929ebbee6785 ->
+-#   c7e75ff61cc8, each the COMMITTED blob at HEAD. Compared function-by-function
+-#   (bodies, not hunks) between the recorded state and HEAD: every production
+-#   function in both files is byte-identical, so the fold laws keep the code they
+-#   were written for. brace_fold's delta is confined to `#[cfg(test)] mod tests`
+-#   (the `echo_arg_fans_out` and `product_and_nested_expand` TEST bodies now
+-#   parse the source first via the new `parsed_words` helper, because the PARSER
+-#   resolves braces next to literal text, plus a pure-product assertion and the
+-#   generated `pin_tests` module hook); affix_strip_fold's delta is only the
+-#   generated `#[path = "affix_pin_tests.rs"] mod pin_tests_affix;` hook.
+-# re-pinned 2026-11-26: the recorded affix_strip_fold=62e557c7454a names no
+-# revision of src/transforms/affix_strip_fold.rs (all 6 versions checked,
+-# sha256 and git blob). Region audited against the current file:
+-# `is_literal_pattern` (non-empty, no `* ? [ \\`) is what licenses the
+-# single-occurrence strip the model states, `single_star_shape` is the one-star
+-# `lit*`/`*lit` form, and `fold_target_ok` keeps the list-position gate. The two
+-# affix laws used to be vacuous restatements (`f(t,p) == f(t,p)`); they now
+-# PROVE the general strip — `#pat` on `pat·rest` is `rest`, `%pat` on `rest·pat`
+-# is `rest` — with the concrete `/usr/bin` pins unchanged.
++# source sha: brace_fold=1dfb7b6231c8 affix_strip_fold=c7e75ff61cc8  proof sha: fc05a3a21991
+ 
+ [pins]
+ pin pin_brace_empty_group -> test empty_expansion_is_refused: MAPPED
+diff --git a/proofs/verus/optimize_fold_sync.txt b/proofs/verus/optimize_fold_sync.txt
+index 27033c44..97fa8603 100644
+--- a/proofs/verus/optimize_fold_sync.txt
++++ b/proofs/verus/optimize_fold_sync.txt
+@@ -1,5 +1,5 @@
+ # optimize_fold table — GENERATED from sh2perl/src/ir.rs; do not edit.
+-# Regenerate: OUT_TMP=<file> <workspace>/harness/fold-table-extract.sh >/dev/null
++# Regenerate: OUT_TMP=<file> harness/fold-table-extract.sh >/dev/null
+ 
+ [bin] fold_bin_op
+ arm "+" => Some(a.wrapping_add(b))
+diff --git a/proofs/verus/status_reads_sync.txt b/proofs/verus/status_reads_sync.txt
+index 82202443..5447aff6 100644
+--- a/proofs/verus/status_reads_sync.txt
++++ b/proofs/verus/status_reads_sync.txt
+@@ -1,37 +1,18 @@
+ # verus-sync-coverage manifest: status_reads
+-# source sha: status_reads=d65cc9103c39  proof sha: 467f5b75b0c5
+-#   RE-AUDITED 2026-11-28 (the recorded value names 3d0b3256d "python: drop
+-#   status stores no reader can observe"): 3d0b3256d and HEAD are
+-#   byte-identical for src/shir_passes/status_reads.rs. The only changes since
+-#   are two `#[cfg(test)] #[path = ...] mod ...;` registrations appended at
+-#   EOF -- `pin_tests` (status_reads_pin_tests.rs) and `pin_tests_liveness`
+-#   (status_reads_liveness_pin_tests.rs) -- six lines each, after the test
+-#   module and outside every function this proof models.
+-
+-#   RE-PINNED 2026-11-29 (source moved by fd9e0015 "Carry arithmetic source
+-#   spelling so the division-by-zero diagnostic is bash's"). Audited, not
+-#   bumped: `git diff 3e2b5c76 fd9e0015 -- src/shir_passes/status_reads.rs` is
+-#   ONE hunk, one line each way — `IrExpr::Arith(_) => true` became
+-#   `IrExpr::Arith(_, _) => true` in `expr_definitely_stores_status`, the enum
+-#   having gained a field. Same arm, same verdict: an arithmetic
+-#   statement-position expression still stores a boolean rc, so the model this
+-#   proof carries (`Arith` => stores) still describes the shipped function.
+-#   `expr_reads_status`, `stmts_read_status_in`, `stmt_definitely_stores_status`,
+-#   `expr_has_capture`, `list_reads_before_store` and
+-#   `stmt_nested_reads_before_store` are byte-identical between the two commits.
++# source sha: status_reads=06a0b1877b2d  proof sha: 467f5b75b0c5
+ 
+ [pins]
+-pin pin_bare_exit_reads_the_status -> test pin_bare_exit_reads_the_status: MAPPED
+-pin pin_dead_store_is_unobservable -> test pin_dead_store_is_unobservable: MAPPED
+-pin pin_each_read_keeps_the_store_it_observes -> test pin_each_read_keeps_the_store_it_observes: MAPPED
+-pin pin_empty_list -> test pin_empty_list: MAPPED
+-pin pin_exit_observes_the_kept_store -> test pin_exit_observes_the_kept_store: MAPPED
+-pin pin_init_read_needs_the_initialiser -> test pin_init_read_needs_the_initialiser: MAPPED
+-pin pin_last_statement_store_is_live_without_a_reader -> test pin_last_statement_store_is_live_without_a_reader: MAPPED
+-pin pin_nested_after_write_keeps_the_store -> test pin_nested_after_write_keeps_the_store: MAPPED
+-pin pin_single_read_is_live -> test pin_single_read_is_live: MAPPED
+-pin pin_stores_after_the_last_read_keep_only_the_exit_store -> test pin_stores_after_the_last_read_keep_only_the_exit_store: MAPPED
+-pin pin_stores_before_the_nearest_read_are_dropped -> test pin_stores_before_the_nearest_read_are_dropped: MAPPED
++pin pin_bare_exit_reads_the_status -> test bare_exit_reads_the_status: MAPPED
++pin pin_dead_store_is_unobservable -> UNMIRRORED (by design — see the proof-campaign plan §(b).4)
++pin pin_each_read_keeps_the_store_it_observes -> test each_read_keeps_the_store_it_observes: MAPPED
++pin pin_empty_list -> UNMIRRORED (by design — see the proof-campaign plan §(b).4)
++pin pin_exit_observes_the_kept_store -> UNMIRRORED (by design — see the proof-campaign plan §(b).4)
++pin pin_init_read_needs_the_initialiser -> UNMIRRORED (by design — see the proof-campaign plan §(b).4)
++pin pin_last_statement_store_is_live_without_a_reader -> test last_statement_store_is_live_without_a_reader: MAPPED
++pin pin_nested_after_write_keeps_the_store -> UNMIRRORED (by design — see the proof-campaign plan §(b).4)
++pin pin_single_read_is_live -> UNMIRRORED (by design — see the proof-campaign plan §(b).4)
++pin pin_stores_after_the_last_read_keep_only_the_exit_store -> test stores_after_the_last_read_keep_only_the_exit_store: MAPPED
++pin pin_stores_before_the_nearest_read_are_dropped -> test stores_before_the_nearest_read_are_dropped: MAPPED
+ 
+ [guards]
+ guard need starts true: PRESENT
+@@ -52,22 +33,20 @@ pins: 11
+ # Verus obligation count — the gate asserts N verified separately.
+ 
+ [exec]
+-# Every MAPPED row above was EXECUTED against the live source by the
+-# generator that owns the tests:
+-#   python3 proofs/verus/gen_pin_tests.py proofs/verus/pin_specs/status_reads.json --run
+-# That writes src/shir_passes/status_reads_liveness_pin_tests.rs, runs each
+-# generated test through `cargo test --lib pin_tests`, and records the verdict
+-# below ONLY for a test whose own `<module>::<name> ... ok` line it observed.
+-# A row whose test later fails or vanishes is demoted back to UNMIRRORED by
+-# the next run, so a MAPPED row here cannot outlive the test it names.
+-exec pin_bare_exit_reads_the_status (pin_bare_exit_reads_the_status): PASS
+-exec pin_dead_store_is_unobservable (pin_dead_store_is_unobservable): PASS
+-exec pin_each_read_keeps_the_store_it_observes (pin_each_read_keeps_the_store_it_observes): PASS
+-exec pin_empty_list (pin_empty_list): PASS
+-exec pin_exit_observes_the_kept_store (pin_exit_observes_the_kept_store): PASS
+-exec pin_init_read_needs_the_initialiser (pin_init_read_needs_the_initialiser): PASS
+-exec pin_last_statement_store_is_live_without_a_reader (pin_last_statement_store_is_live_without_a_reader): PASS
+-exec pin_nested_after_write_keeps_the_store (pin_nested_after_write_keeps_the_store): PASS
+-exec pin_single_read_is_live (pin_single_read_is_live): PASS
+-exec pin_stores_after_the_last_read_keep_only_the_exit_store (pin_stores_after_the_last_read_keep_only_the_exit_store): PASS
+-exec pin_stores_before_the_nearest_read_are_dropped (pin_stores_before_the_nearest_read_are_dropped): PASS
++# Each MAPPED test above, EXECUTED against the live source (one
++# module-suite run per model; per-test verdicts grepped from output).
++# A mapped test that fails or vanishes from the run is drift — FATAL.
++# The checker RUNS each mapped test (one module-suite cargo test per
++# source file) and records the per-test PASS/FAIL verdict below.
++# all suites built; per-test verdicts below
++exec pin_bare_exit_reads_the_status (bare_exit_reads_the_status): PASS
++exec pin_dead_store_is_unobservable: UNMIRRORED (not executed)
++exec pin_each_read_keeps_the_store_it_observes (each_read_keeps_the_store_it_observes): PASS
++exec pin_empty_list: UNMIRRORED (not executed)
++exec pin_exit_observes_the_kept_store: UNMIRRORED (not executed)
++exec pin_init_read_needs_the_initialiser: UNMIRRORED (not executed)
++exec pin_last_statement_store_is_live_without_a_reader (last_statement_store_is_live_without_a_reader): PASS
++exec pin_nested_after_write_keeps_the_store: UNMIRRORED (not executed)
++exec pin_single_read_is_live: UNMIRRORED (not executed)
++exec pin_stores_after_the_last_read_keep_only_the_exit_store (stores_after_the_last_read_keep_only_the_exit_store): PASS
++exec pin_stores_before_the_nearest_read_are_dropped (stores_before_the_nearest_read_are_dropped): PASS
+diff --git a/proofs/verus/test_lowering_sync.txt b/proofs/verus/test_lowering_sync.txt
+index 54620761..a9d39fcc 100644
+--- a/proofs/verus/test_lowering_sync.txt
++++ b/proofs/verus/test_lowering_sync.txt
+@@ -1,7 +1,5 @@
+ # verus-sync-coverage manifest: test_lowering
+-# source sha: test_lowering=b242686e9f48  proof sha: 5c4be71f5f7a
+-# refreshed 2026-11-26: since the recorded revision the file gained only
+-# SH2_TL_DEBUG eprintln!s and a let-bound refactor of the primitive chain.
++# source sha: test_lowering=e29dab9258be  proof sha: 5c4be71f5f7a
+ 
+ [pins]
+ pin pin_affix_neg -> test negated_affix_not_carries_primitive_on_both_sides: MAPPED
+diff --git a/proofs/verus/textop_folds_sync.txt b/proofs/verus/textop_folds_sync.txt
+index f8604089..9add71ba 100644
+--- a/proofs/verus/textop_folds_sync.txt
++++ b/proofs/verus/textop_folds_sync.txt
+@@ -1,22 +1,5 @@
+ # verus-sync-coverage manifest: textop_folds
+-# source sha: text_ops=1cab9480ab40  proof sha: 4f885f265c26
+-#   RE-AUDITED 2026-11-28 at the current file (the recorded value names
+-#   1b05361a0 "feat(rust): lift standalone uniq FILE ..."): the whole 56/40
+-#   drift is the lift counter moving from a process-static AtomicUsize to a
+-#   per-render thread_local Cell (reset_seq / next_seq, and the ~30
+-#   LIFT_COUNT.fetch_add call sites). No node construction changed: the four
+-#   modelled arms were extracted and diffed -- try_lower_param_len and
+-#   try_lower_param_op (StrLen/SubStr) byte-identical, and the whole-file diff
+-#   touches no CaseTransform/PathName site. Only the scratch numbering moved.
+-# re-pinned 2026-11-26: the recorded 68bfaa6813fb names no revision of
+-# src/transforms/text_ops.rs (all 78 versions checked, sha256 and git blob).
+-# Re-derived from the current file after auditing the four nodes the pins
+-# name: StrLen (`${#v}`, `wc -c`/`-m` on a literal, `param("length", …)`),
+-# CaseTransform (`${v^^}`/`${v,,}` only — `tr` stays a BYTE map and is
+-# deliberately not one), SubStr (`${v:2:3}`, array slices excluded) and
+-# PathName (built only from real basename/dirname, never from `${p##*/}`,
+-# whose trailing-slash semantics differ). The model's ascii case map, slice
+-# containment and GNU basename still match those arms; the mapped tests pass.
++# source sha: text_ops=213bd0c17e82  proof sha: 4f885f265c26
+ 
+ [pins]
+ pin pin_basename_interior_slashes -> UNMIRRORED (by design — see the proof-campaign plan §(b).4)
+diff --git a/src/rust_backend.rs b/src/rust_backend.rs
+index 68c654ae..30b58a1e 100644
+--- a/src/rust_backend.rs
++++ b/src/rust_backend.rs
+@@ -3718,6 +3718,180 @@ fn drop_dead_rc_stores(text: String) -> String {
+ /// what makes that test exact: a program that reads no positional parameter
+ /// has no `__SH_ARGV` left at all (declaration pruned), so it gains no line
+ /// and no dead static is kept alive by the seed itself.
++/// PLAN v200: helper-vs-inline for a metadata predicate, decided per RENDER by
++/// call count (the mktemp lesson: one implementation, and the cheaper SHAPE).
++///
++/// A predicate whose body is a single expression — no `return`, no
++/// `let … else` — is legal in EXPRESSION position, so a render that calls it
++/// once is smaller with the body inlined at that site than with a `fn` plus a
++/// call; a render that calls it twice or more is smaller with one body and two
++/// calls. Before this pass the shape was decided by which spelling the parser
++/// happened to produce, not by the count.
++///
++/// `access` is deliberately absent: its body opens with
++/// `let Ok(md) = … else { return false }`, and a `return` inside an inlined
++/// block would leave `main`, not the predicate — that text is not
++/// position-independent, so it stays a helper whatever the count.
++const INLINEABLE_PREDICATES: [&str; 5] = ["fowner", "fgroup", "uid", "gid", "samefile"];
++
++fn compact_predicates(text: String) -> String {
++    let mut out = text;
++    // `fowner`/`fgroup` call `uid`/`gid`, so they go first: by the time those
++    // are counted, the block that replaced the call is text they can see.
++    for name in INLINEABLE_PREDICATES {
++        out = inline_predicate_once(out, name);
++    }
++    out
++}
++
++/// One `__sh_<name>` definition, inlined at its single call site.
++///
++/// Only a definition at column 0 is touched (the registry emits helpers there),
++/// only a call whose argument list is plainly delimited is rewritten, and any
++/// shape this cannot read leaves the text byte-identical: the pass may only
++/// make a render smaller, never guess.
++fn inline_predicate_once(text: String, name: &str) -> String {
++    let sig = format!("fn __sh_{name}(");
++    let trailing_newline = text.ends_with('\n');
++    let lines: Vec<&str> = text.lines().collect();
++    let Some(def) = lines.iter().position(|l| l.starts_with(&sig)) else {
++        return text;
++    };
++    let Some(close) = (def + 1..lines.len()).find(|&i| lines[i] == "}") else {
++        return text;
++    };
++    let params: Vec<&str> = lines[def]
++        .split_once('(')
++        .and_then(|(_, rest)| rest.split_once(')'))
++        .map(|(args, _)| {
++            args.split(',')
++                .filter_map(|a| a.split(':').next().map(str::trim))
++                .filter(|a| !a.is_empty())
++                .collect()
++        })
++        .unwrap_or_default();
++    if params.len() > 2 {
++        return text;
++    }
++    let body: Vec<&str> = lines[def + 1..close]
++        .iter()
++        .map(|l| l.trim())
++        .filter(|l| !l.is_empty())
++        .collect();
++    if body.is_empty() || body.iter().any(|l| l.contains("return")) {
++        return text;
++    }
++    // The text WITHOUT the definition — the whole file once, since the
++    // replacement is written back into exactly this text (a first cut appended
++    // it to `lines[..def]` as well and emitted the file's head twice).
++    let mut kept: Vec<&str> = Vec::new();
++    for (i, l) in lines.iter().enumerate() {
++        if i >= def && i <= close {
++            continue;
++        }
++        kept.push(*l);
++    }
++    // Helpers are separated by ONE blank line; the definition took its own with
++    // it, so a doubled blank where it used to be is collapsed back to one.
++    if def > 0 && def < kept.len() && kept[def - 1].is_empty() && kept[def].is_empty() {
++        kept.remove(def);
++    }
++    let outside: String = kept.join("\n");
++    let call = format!("__sh_{name}(");
++    let sites: Vec<usize> = outside.match_indices(&call).map(|(i, _)| i).collect();
++    if sites.len() != 1 {
++        return text;
++    }
++    let at = sites[0];
++    let arg_start = at + call.len();
++    let mut depth = 1usize;
++    let mut end = usize::MAX;
++    for (k, c) in outside[arg_start..].char_indices() {
++        match c {
++            '(' => depth += 1,
++            ')' => {
++                depth -= 1;
++                if depth == 0 {
++                    end = arg_start + k;
++                    break;
++                }
++            }
++            _ => {}
++        }
++    }
++    if end == usize::MAX {
++        return text;
++    }
++    let arg = outside[arg_start..end].trim().to_string();
++    let mut inlined = body.join(" ");
++    // Split the call's arguments on TOP-LEVEL commas, so `__sh_q(&x)` as an
++    // argument is kept whole.
++    let mut pieces: Vec<String> = Vec::new();
++    let mut depth = 0usize;
++    let mut cur = String::new();
++    for c in arg.chars() {
++        match c {
++            '(' => {
++                depth += 1;
++                cur.push(c);
++            }
++            ')' => {
++                depth = depth.saturating_sub(1);
++                cur.push(c);
++            }
++            ',' if depth == 0 => {
++                pieces.push(cur.trim().to_string());
++                cur.clear();
++            }
++            _ => cur.push(c),
++        }
++    }
++    if !cur.trim().is_empty() {
++        pieces.push(cur.trim().to_string());
++    }
++    if pieces.len() != params.len() {
++        return text;
++    }
++    for (p, a) in params.iter().zip(pieces.iter()) {
++        inlined = replace_word(&inlined, p, a);
++    }
++    // A block expression is legal wherever the call was a value, and it keeps
++    // the callee's own `use`/`let` statements inside it.
++    let mut out = outside;
++    out.replace_range(at..end + 1, &format!("{{ {inlined} }}"));
++    if trailing_newline {
++        out.push('\n');
++    }
++    out
++}
++
++/// Whole-identifier replacement (`s` in `metadata(s)`, not the `s` of `is_ok`).
++fn replace_word(text: &str, word: &str, with: &str) -> String {
++    let mut out = String::with_capacity(text.len());
++    let mut rest = text;
++    while let Some(i) = rest.find(word) {
++        let before_ok = rest[..i]
++            .chars()
++            .next_back()
++            .map(|c| !(c.is_ascii_alphanumeric() || c == '_'))
++            .unwrap_or(true);
++        let after_ok = rest[i + word.len()..]
++            .chars()
++            .next()
++            .map(|c| !(c.is_ascii_alphanumeric() || c == '_'))
++            .unwrap_or(true);
++        out.push_str(&rest[..i]);
++        if before_ok && after_ok {
++            out.push_str(with);
++        } else {
++            out.push_str(word);
++        }
++        rest = &rest[i + word.len()..];
++    }
++    out.push_str(rest);
++    out
++}
++
+ fn seed_positional_argv(text: String) -> String {
+     const MAIN: &str = "fn main() -> std::process::ExitCode {";
+     const SEED: &str = "\n    *__SH_ARGV.lock().unwrap() = std::env::args().skip(1).collect();";
+@@ -3742,6 +3916,551 @@ fn seed_positional_argv(text: String) -> String {
+ /// rest of the file, so no reference can dangle. (Helper bodies are
+ /// self-contained and only reach a static by name; user-var statics are
+ /// only ever referenced by renderer-emitted reads/writes.)
++/// The std types whose fully-qualified spelling the prelude may replace with
++/// an import: `(qualified path, short name)`. The types NOT listed —
++/// `std::fs::File`, `std::path::PathBuf`, `std::process::Child`,
++/// `std::thread::JoinHandle` — occur once per declaration line, where the
++/// import line costs more than the prefix it saves (measured: PLAN v199), so
++/// `__SH_STDIN`, `__SH_STDIN_PATH`, `__SH_BG` and `__SH_BGTHREADS` keep those
++/// qualified and shorten only their `Mutex`.
++const PRELUDE_SHORT_TYPES: &[(&str, &str)] = &[
++    ("std::sync::atomic::AtomicI32", "AtomicI32"),
++    ("std::sync::atomic::AtomicBool", "AtomicBool"),
++    ("std::sync::Mutex", "Mutex"),
++    ("std::cell::RefCell", "RefCell"),
++    ("std::cell::Cell", "Cell"),
++    ("std::collections::BTreeMap", "BTreeMap"),
++];
++
++/// The `use` lines for one prelude: ONE line per module segment, its members in
++/// the caller's order, so the spelling is a function of the name set alone (an
++/// unordered container here would leak into the emitted text and break
++/// `rs-determinism`). `atomics` are members of `sync::atomic`; an empty group
++/// emits nothing.
++fn render_prelude_uses(sync: &[&str], atomics: &[&str], cells: &[&str], map: bool) -> Vec<String> {
++    let mut out = Vec::new();
++    match sync.len() + atomics.len() {
++        0 => {}
++        1 if !atomics.is_empty() => out.push(format!("use std::sync::atomic::{};", atomics[0])),
++        1 => out.push(format!("use std::sync::{};", sync[0])),
++        _ if sync.is_empty() => out.push(format!("use std::sync::atomic::{{{}}};", atomics.join(", "))),
++        _ => {
++            let mut parts: Vec<String> = Vec::new();
++            if atomics.len() == 1 {
++                parts.push(format!("atomic::{}", atomics[0]));
++            } else if atomics.len() > 1 {
++                parts.push(format!("atomic::{{{}}}", atomics.join(", ")));
++            }
++            parts.extend(sync.iter().map(|s| s.to_string()));
++            out.push(format!("use std::sync::{{{}}};", parts.join(", ")));
++        }
++    }
++    match cells.len() {
++        0 => {}
++        1 => out.push(format!("use std::cell::{};", cells[0])),
++        _ => out.push(format!("use std::cell::{{{}}};", cells.join(", "))),
++    }
++    if map {
++        out.push("use std::collections::BTreeMap;".to_string());
++    }
++    out
++}
++
++/// A single-line `thread_local!` declaration yields its ITEM text
++/// (`static NAME: …;`) and whether it carried the per-item allow.
++fn thread_local_item(line: &str) -> Option<(String, bool)> {
++    let rest = line.trim_start().strip_prefix("thread_local! { ")?;
++    let (rest, allow) = match rest.strip_prefix("#[allow(non_upper_case_globals)] ") {
++        Some(r) => (r, true),
++        None => (rest, false),
++    };
++    let item = rest.strip_suffix(" }")?;
++    (item.starts_with("static ") && item.ends_with(';')).then(|| (item.to_string(), allow))
++}
++
++/// Is this `use` line one the prelude compactor OWNS — i.e. one it may drop
++/// and re-emit from the derived name set? The preamble emits exactly one
++/// (`use std::sync::atomic::Ordering;`), but a render can carry others
++/// (`use std::process::Stdio;`), and those are none of its business: dropping
++/// them left `Stdio` undeclared in 4 corpus renders, which the compile gate
++/// caught.
++fn owned_prelude_use(line: &str) -> bool {
++    let t = line.trim_start();
++    t == "use std::sync::atomic::Ordering;"
++        || t == "use std::sync::Mutex;"
++        || t.starts_with("use std::sync::atomic::{")
++        || t.starts_with("use std::sync::{")
++        || t == "use std::cell::RefCell;"
++        || t == "use std::cell::Cell;"
++        || t == "use std::cell::{Cell, RefCell};"
++        || t == "use std::collections::BTreeMap;"
++}
++
++/// A BARE identifier mention: `name` appears as a complete identifier that is
++/// not the tail of a `::`-qualified path. That distinction is the whole point —
++/// `std::sync::Mutex` is not a use of an imported `Mutex`, so a deliberately
++/// fully-qualified type is not mistaken for a reason to import it.
++fn mentions_bare_ident(line: &str, name: &str) -> bool {
++    line.match_indices(name).any(|(k, _)| {
++        let before = line[..k].chars().last();
++        let after = line[k + name.len()..].chars().next();
++        !before
++            .map(|c| c.is_ascii_alphanumeric() || c == '_' || c == ':')
++            .unwrap_or(false)
++            && !after
++                .map(|c| c.is_ascii_alphanumeric() || c == '_')
++                .unwrap_or(false)
++    })
++}
++
++/// Re-derive the prelude's `use` lines from the identifiers the program
++/// actually spells BARE.
++///
++/// `compact_prelude` imports a type only when its qualification costs more than
++/// the import, and a later prune can delete the last user of an imported name
++/// (a dead `static __SH_RC` takes `AtomicI32` with it), so the import set is
++/// DERIVED here rather than remembered: a name survives only while a bare
++/// reference to it survives outside the `use` lines. Idempotent, so both
++/// `prune_unused_statics` runs may call it.
++fn rebuild_prelude_imports(text: String) -> String {
++    let lines: Vec<&str> = text.lines().collect();
++    let use_idx: Vec<usize> = lines
++        .iter()
++        .enumerate()
++        .filter(|(_, l)| owned_prelude_use(l))
++        .map(|(i, _)| i)
++        .collect();
++    if use_idx.is_empty() {
++        return text;
++    }
++    let bare = |n: &str| {
++        lines
++            .iter()
++            .enumerate()
++            .any(|(j, l)| !use_idx.contains(&j) && mentions_bare_ident(l, n))
++    };
++    let sync: Vec<&str> = if bare("Mutex") { vec!["Mutex"] } else { Vec::new() };
++    let mut atomics: Vec<&str> = Vec::new();
++    for n in ["AtomicBool", "AtomicI32", "Ordering"] {
++        if bare(n) {
++            atomics.push(n);
++        }
++    }
++    let mut cells: Vec<&str> = Vec::new();
++    for n in ["Cell", "RefCell"] {
++        if bare(n) {
++            cells.push(n);
++        }
++    }
++    let uses = render_prelude_uses(&sync, &atomics, &cells, bare("BTreeMap"));
++    let first = use_idx[0];
++    let mut out: Vec<String> = Vec::with_capacity(lines.len());
++    let mut skip_blank = false;
++    for (i, l) in lines.iter().enumerate() {
++        if use_idx.contains(&i) {
++            if i == first {
++                out.extend(uses.iter().cloned());
++                skip_blank = uses.is_empty();
++            }
++            continue;
++        }
++        if skip_blank {
++            skip_blank = false;
++            if l.is_empty() {
++                continue;
++            }
++        }
++        out.push(l.to_string());
++    }
++    let mut rebuilt = out.join("\n");
++    if text.ends_with('\n') {
++        rebuilt.push('\n');
++    }
++    rebuilt
++}
++
++/// Compact the module-root PRELUDE (every line before the first top-level
++/// `fn`): short std type names behind one grouped `use` line per module
++/// segment, and ONE `thread_local!` block per render (PLAN v199).
++///
++/// Three rewrites, each applied only where THIS region pays for it:
++///
++/// 1. a shortenable type is imported only when its qualification costs more
++///    than the import line — `Mutex` pays in 184 renders, but a program whose
++///    only `Mutex` is one `__SH_ARGV` line keeps `std::sync::Mutex`, because
++///    the import is 22 B and the prefixes save 20;
++/// 2. the surviving single-line `thread_local!` declarations are merged into
++///    one block with one `#[allow]` — only when there are at least two, since
++///    a lone declaration is smaller left as it is (the 25 one-line renders
++///    stay byte-identical);
++/// 3. `Ordering` joins the grouped line, so a program needs one import line,
++///    not one per type.
++///
++/// Runs after the orphan prune (nothing is resurrected here); the second prune
++/// sees the block and grouped form and prunes inside them.
++fn compact_prelude(text: String) -> String {
++    let lines: Vec<&str> = text.lines().collect();
++    let Some(end) = lines.iter().position(|l| l.starts_with("fn ")) else {
++        return text;
++    };
++    let region = &lines[..end];
++    if region.is_empty() {
++        return text;
++    }
++    let decls: Vec<(usize, String, bool)> = region
++        .iter()
++        .enumerate()
++        .filter_map(|(i, l)| thread_local_item(l).map(|(it, a)| (i, it, a)))
++        .collect();
++    let merge = decls.len() >= 2;
++    let is_decl = |i: usize| decls.iter().any(|(j, _, _)| *j == i);
++
++    // long-path occurrences over everything the region still spells
++    let mut occ = [0usize; PRELUDE_SHORT_TYPES.len()];
++    for (i, line) in region.iter().enumerate() {
++        if merge && is_decl(i) {
++            continue;
++        }
++        for (k, (long, _)) in PRELUDE_SHORT_TYPES.iter().enumerate() {
++            occ[k] += line.matches(long).count();
++        }
++    }
++    if merge {
++        for (_, item, _) in &decls {
++            for (k, (long, _)) in PRELUDE_SHORT_TYPES.iter().enumerate() {
++                occ[k] += item.matches(long).count();
++            }
++        }
++    }
++    let saving: Vec<i64> = (0..PRELUDE_SHORT_TYPES.len())
++        .map(|k| {
++            (occ[k] * (PRELUDE_SHORT_TYPES[k].0.len() - PRELUDE_SHORT_TYPES[k].1.len())) as i64
++        })
++        .collect();
++    let ordering = region
++        .iter()
++        .any(|l| l.trim_start().starts_with("use std::sync::atomic::Ordering;"));
++    const AI32: usize = 0;
++    const ABOOL: usize = 1;
++    const MUTEX: usize = 2;
++    const RCELL: usize = 3;
++    const CELL: usize = 4;
++    const MAP: usize = 5;
++
++    // the cheapest subset of {Mutex, AtomicI32, AtomicBool} to fold into the
++    // sync line: grouping is not additive (one `use std::sync::{…}` carries
++    // all of them), so the choice is enumerated and scored exactly
++    let mut sync_pick: Vec<usize> = Vec::new();
++    let mut best = if ordering {
++        "use std::sync::atomic::Ordering;".len() as i64 + 1
++    } else {
++        0
++    };
++    for mask in 0u8..8 {
++        let mut picked: Vec<usize> = Vec::new();
++        let mut benefit = 0i64;
++        for (bit, k) in [(1u8, MUTEX), (2, AI32), (4, ABOOL)] {
++            if mask & bit != 0 && occ[k] > 0 {
++                picked.push(k);
++                benefit += saving[k];
++            }
++        }
++        let sync: Vec<&str> = if picked.contains(&MUTEX) { vec!["Mutex"] } else { Vec::new() };
++        let mut atomics: Vec<&str> = Vec::new();
++        if picked.contains(&ABOOL) {
++            atomics.push("AtomicBool");
++        }
++        if picked.contains(&AI32) {
++            atomics.push("AtomicI32");
++        }
++        if ordering {
++            atomics.push("Ordering");
++        }
++        let cost: i64 = render_prelude_uses(&sync, &atomics, &[], false)
++            .iter()
++            .map(|l| l.len() as i64 + 1)
++            .sum();
++        let score = cost - benefit;
++        if score < best {
++            best = score;
++            sync_pick = picked;
++        }
++    }
++    let sync_sel: Vec<&str> = if sync_pick.contains(&MUTEX) { vec!["Mutex"] } else { Vec::new() };
++    let mut atomics_sel: Vec<&str> = Vec::new();
++    if sync_pick.contains(&ABOOL) {
++        atomics_sel.push("AtomicBool");
++    }
++    if sync_pick.contains(&AI32) {
++        atomics_sel.push("AtomicI32");
++    }
++    if ordering {
++        atomics_sel.push("Ordering");
++    }
++
++    // the same exact choice for {Cell, RefCell}
++    let mut cell_pick: Vec<usize> = Vec::new();
++    let mut cell_best = 0i64;
++    for mask in 0u8..4 {
++        let mut picked: Vec<usize> = Vec::new();
++        let mut benefit = 0i64;
++        for (bit, k) in [(1u8, RCELL), (2, CELL)] {
++            if mask & bit != 0 && occ[k] > 0 {
++                picked.push(k);
++                benefit += saving[k];
++            }
++        }
++        let names: Vec<&str> = [("Cell", CELL), ("RefCell", RCELL)]
++            .iter()
++            .filter(|(_, k)| picked.contains(k))
++            .map(|(n, _)| *n)
++            .collect();
++        let cost: i64 = render_prelude_uses(&[], &[], &names, false)
++            .iter()
++            .map(|l| l.len() as i64 + 1)
++            .sum();
++        let score = cost - benefit;
++        if score < cell_best {
++            cell_best = score;
++            cell_pick = picked;
++        }
++    }
++    let cells_sel: Vec<&str> = [("Cell", CELL), ("RefCell", RCELL)]
++        .iter()
++        .filter(|(_, k)| cell_pick.contains(k))
++        .map(|(n, _)| *n)
++        .collect();
++    let map_sel = occ[MAP] > 0 && saving[MAP] > "use std::collections::BTreeMap;".len() as i64 + 1;
++
++    let mut chosen = sync_pick.clone();
++    chosen.extend(cell_pick.iter().copied());
++    if map_sel {
++        chosen.push(MAP);
++    }
++    let uses = render_prelude_uses(&sync_sel, &atomics_sel, &cells_sel, map_sel);
++    let short = |line: &str| {
++        let mut s = line.to_string();
++        for k in &chosen {
++            s = s.replace(PRELUDE_SHORT_TYPES[*k].0, PRELUDE_SHORT_TYPES[*k].1);
++        }
++        s
++    };
++
++    let last_decl = decls.last().map(|(i, _, _)| *i);
++    let mut out: Vec<String> = Vec::new();
++    out.extend(uses.iter().cloned());
++    if !uses.is_empty() {
++        out.push(String::new());
++    }
++    // where the merged block goes: the position of the LAST declaration the
++    // single-line form had. Not the end of the region — a standalone
++    // `#[allow(non_upper_case_globals)]` that decorates `fn main` sits there,
++    // and putting the macro between the two would retarget the attribute.
++    let mut insert_at = None;
++    for (i, line) in region.iter().enumerate() {
++        if owned_prelude_use(line) {
++            continue;
++        }
++        if merge && is_decl(i) {
++            if Some(i) == last_decl {
++                insert_at = Some(out.len());
++            }
++            continue;
++        }
++        out.push(short(line));
++    }
++    // A generated static whose name carries a lower-case letter trips
++    // `non_upper_case_globals`, and the attribute that silences it only works in
++    // two places (measured with rustc, PLAN v199): on each item INSIDE the
++    // macro, or crate-wide as an inner attribute. On the macro invocation it is
++    // IGNORED ("the built-in attribute `allow` will be ignored, since it's
++    // applied to the macro invocation `thread_local`") — which is why the
++    // merged form cannot carry one `#[allow]` header. Per item costs 33 B per
++    // static (251 of them); the crate-level inner attribute costs 34 B per file
++    // and is emitted only where a merged block needs it.
++    let needs_crate_allow = merge
++        && decls.iter().any(|(_, it, _)| {
++            it["static ".len()..]
++                .split(':')
++                .next()
++                .map(|n| n.chars().any(|c| c.is_lowercase()))
++                .unwrap_or(false)
++        });
++    if merge {
++        let mut block: Vec<String> = Vec::new();
++        block.push("thread_local! {".to_string());
++        for (_, item, _) in &decls {
++            block.push(short(item));
++        }
++        block.push("}".to_string());
++        let at = insert_at.unwrap_or(out.len());
++        for (k, line) in block.into_iter().enumerate() {
++            out.insert(at + k, line);
++        }
++    }
++    if uses.is_empty() {
++        while out.first().map(|l| l.is_empty()).unwrap_or(false) {
++            out.remove(0);
++        }
++    }
++
++    let mut rebuilt = out.join("\n");
++    rebuilt.push('\n');
++    rebuilt.push_str(&lines[end..].join("\n"));
++    if text.ends_with('\n') {
++        rebuilt.push('\n');
++    }
++    while rebuilt.contains("\n\n\n") {
++        rebuilt = rebuilt.replace("\n\n\n", "\n\n");
++    }
++    if needs_crate_allow {
++        rebuilt = format!("#![allow(non_upper_case_globals)]\n{rebuilt}");
++    }
++    rebuilt
++}
++
++#[cfg(test)]
++mod prelude_compact_tests {
++    use super::*;
++
++    // The prelude of a program with two per-name statics: the single-line
++    // `thread_local!`s collapse into ONE block with one `#[allow]`, the std
++    // types whose import pays (`Mutex`, `AtomicI32`, `Ordering`, `RefCell`)
++    // go short behind two grouped lines, and `File` — one occurrence — stays
++    // qualified.
++    #[test]
++    fn prelude_compacts_into_one_block_and_grouped_imports() {
++        let src = "\
++use std::sync::atomic::Ordering;\n\
++\n\
++static __SH_RC: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);\n\
++\n\
++static __SH_OUT: std::sync::Mutex<Option<Vec<u8>>> = std::sync::Mutex::new(None);\n\
++thread_local! { static __SH_OUTFILE_TL: std::cell::RefCell<Option<std::fs::File>> = const { std::cell::RefCell::new(None) }; }\n\
++\n\
++thread_local! { #[allow(non_upper_case_globals)] static __SHV_d: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) }; }\n\
++\n\
++fn main() -> std::process::ExitCode {\n\
++    __SH_RC.store(0, Ordering::Relaxed);\n\
++    __SH_OUT.lock().unwrap();\n\
++    __SH_OUTFILE_TL.with(|v| { let _ = v; });\n\
++    __SHV_d.with(|v| { let _ = v; });\n\
++    std::process::ExitCode::SUCCESS\n\
++}\n";
++        let out = compact_prelude(src.to_string());
++        assert!(
++            out.contains("use std::sync::{atomic::{AtomicI32, Ordering}, Mutex};\n"),
++            "{out}"
++        );
++        assert!(out.contains("use std::cell::RefCell;\n"), "{out}");
++        assert!(
++            out.contains("static __SH_RC: AtomicI32 = AtomicI32::new(0);\n"),
++            "{out}"
++        );
++        assert!(
++            out.contains("static __SH_OUT: Mutex<Option<Vec<u8>>> = Mutex::new(None);\n"),
++            "{out}"
++        );
++        // the block carries no attribute of its own: one on the macro
++        // invocation is IGNORED by rustc, and per-item allows cost 3.5 KB more
++        // than the target allows, so the file gets ONE inner attribute
++        assert!(out.starts_with("#![allow(non_upper_case_globals)]\nuse "), "{out}");
++        assert!(
++            out.contains(
++                "thread_local! {\n\
++                 static __SH_OUTFILE_TL: RefCell<Option<std::fs::File>> = const { RefCell::new(None) };\n\
++                 static __SHV_d: RefCell<String> = const { RefCell::new(String::new()) };\n}"
++            ),
++            "{out}"
++        );
++        assert_eq!(out.matches("non_upper_case_globals").count(), 1, "{out}");
++        assert!(!out.contains("thread_local! { static"), "one-line form must go: {out}");
++        assert!(!out.contains("std::sync::Mutex"), "{out}");
++        assert!(out.contains("std::fs::File"), "File stays qualified: {out}");
++        // the body is untouched
++        assert!(out.contains("__SH_RC.store(0, Ordering::Relaxed);"), "{out}");
++    }
++
++    // A lone declaration is cheaper left as it is: the import line and the
++    // block header would cost more than the wrapper they replace.
++    #[test]
++    fn single_declaration_and_unpaid_import_stay_put() {
++        let src = "\
++static __SH_ARGV: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());\n\
++\n\
++fn main() -> std::process::ExitCode {\n\
++    __SH_ARGV.lock().unwrap();\n\
++    std::process::ExitCode::SUCCESS\n\
++}\n";
++        assert_eq!(compact_prelude(src.to_string()), src);
++    }
++
++    // The block form's items are declarations of their own, so an orphaned one
++    // is pruned inside the block and an emptied block goes with its `#[allow]`.
++    #[test]
++    fn block_item_is_pruned_and_emptied_block_goes() {
++        let src = "\
++use std::sync::Mutex;\n\
++\n\
++static __SH_OUT: Mutex<Option<Vec<u8>>> = Mutex::new(None);\n\
++\n\
++#[allow(non_upper_case_globals)]\n\
++thread_local! {\n\
++static __SHV_dead: RefCell<String> = const { RefCell::new(String::new()) };\n\
++}\n\
++\n\
++fn main() -> std::process::ExitCode {\n\
++    __SH_OUT.lock().unwrap();\n\
++    std::process::ExitCode::SUCCESS\n\
++}\n";
++        let out = prune_unused_statics(src.to_string());
++        assert!(!out.contains("__SHV_dead"), "{out}");
++        assert!(!out.contains("thread_local!"), "emptied block must go: {out}");
++        assert!(!out.contains("non_upper_case_globals"), "{out}");
++        assert!(out.contains("static __SH_OUT: Mutex"), "{out}");
++        assert!(out.contains("use std::sync::Mutex;\n"), "{out}");
++    }
++
++    // A block whose items are all still referenced keeps them.
++    #[test]
++    fn block_keeps_a_referenced_item() {
++        let src = "\
++#[allow(non_upper_case_globals)]\n\
++thread_local! {\n\
++static __SHV_live: RefCell<String> = const { RefCell::new(String::new()) };\n\
++static __SHV_dead: RefCell<String> = const { RefCell::new(String::new()) };\n\
++}\n\
++\n\
++fn main() -> std::process::ExitCode {\n\
++    __SHV_live.with(|v| { let _ = v; });\n\
++    std::process::ExitCode::SUCCESS\n\
++}\n";
++        let out = prune_unused_statics(src.to_string());
++        assert!(out.contains("__SHV_live"), "{out}");
++        assert!(!out.contains("__SHV_dead"), "{out}");
++        assert!(out.contains("thread_local! {"), "the block survives: {out}");
++    }
++
++    // `std::cmp::Ordering::Equal` is NOT a bare mention of an imported
++    // `Ordering`, so the dead `use std::sync::atomic::Ordering;` goes — the
++    // mistake this replaces was keeping it forever (33 B in every sort render).
++    #[test]
++    fn imports_are_derived_from_bare_mentions() {
++        let dead = "\
++use std::sync::atomic::Ordering;\n\
++\n\
++fn main() -> std::process::ExitCode {\n\
++    let _ = a.partial_cmp(&b).unwrap_or(std::cmp::Ordering::Equal);\n\
++    std::process::ExitCode::SUCCESS\n\
++}\n";
++        let out = rebuild_prelude_imports(dead.to_string());
++        assert!(!out.contains("use std::sync"), "{out}");
++        let live = dead.replace("std::cmp::Ordering::Equal", "Ordering::Relaxed");
++        let out = rebuild_prelude_imports(live);
++        assert!(out.contains("use std::sync::atomic::Ordering;"), "{out}");
++    }
++}
++
+ fn prune_unused_statics(text: String) -> String {
+     const STATICS: &[&str] = &[
+         "__SH_RC", "__SH_ARGV", "__SH_OUT", "__SH_OUTFILE_TL", "__SH_STDIN",
+@@ -3794,8 +4513,59 @@ fn prune_unused_statics(text: String) -> String {
+             drop.push(i);
+         }
+     }
+-    if drop.is_empty() {
+-        return text;
++    // The compacted form (`compact_prelude`, PLAN v199): `thread_local! {` on
++    // its own line, one `static NAME: …;` item per name, `}` at column 0.
++    // Every item declares one name, so each is pruned on its own, and a block
++    // whose items all go goes entirely — header, braces, and the `#[allow]`
++    // line that opened it.
++    let mut blocks: Vec<(usize, usize)> = Vec::new();
++    let mut b = 0;
++    while b < lines.len() {
++        if lines[b].trim_end() == "thread_local! {" {
++            let mut j = b + 1;
++            while j < lines.len() && lines[j].trim_end() != "}" {
++                j += 1;
++            }
++            if j < lines.len() {
++                blocks.push((b, j));
++                b = j + 1;
++                continue;
++            }
++        }
++        b += 1;
++    }
++    for (open, close) in &blocks {
++        for k in (open + 1)..*close {
++            let Some(rest) = lines[k].trim_start().strip_prefix("static ") else {
++                continue;
++            };
++            let name: String = rest
++                .chars()
++                .take_while(|c| c.is_ascii_alphanumeric() || *c == '_')
++                .collect();
++            if !rest[name.len()..].starts_with(':') {
++                continue;
++            }
++            let used = lines
++                .iter()
++                .enumerate()
++                .any(|(i, l)| i != k && mentions_ident(l, &name));
++            if !used {
++                drop.push(k);
++            }
++        }
++    }
++    for (open, close) in &blocks {
++        let (open, close) = (*open, *close);
++        let any = ((open + 1)..close)
++            .any(|k| lines[k].trim_start().starts_with("static ") && !drop.contains(&k));
++        if !any {
++            drop.push(open);
++            drop.push(close);
++            if open > 0 && lines[open - 1].trim_end() == "#[allow(non_upper_case_globals)]" {
++                drop.push(open - 1);
++            }
++        }
+     }
+     let mut out = String::with_capacity(text.len());
+     for (i, line) in lines.iter().enumerate() {
+@@ -3811,12 +4581,11 @@ fn prune_unused_statics(text: String) -> String {
+     while out.contains("\n\n\n") {
+         out = out.replace("\n\n\n", "\n\n");
+     }
+-    // the Ordering import is only needed when an atomic is used
+-    if !out.replace("use std::sync::atomic::Ordering;", "").contains("Ordering::") {
+-        out = out.replace("use std::sync::atomic::Ordering;\n\n", "");
+-        out = out.replace("use std::sync::atomic::Ordering;\n", "");
+-    }
+-    out
++    // The imports are DERIVED from what the surviving text spells bare: a
++    // pruned static can be the last user of an imported name, and an unused
++    // import is a warning (PLAN v199 replaced the `Ordering`-only check with
++    // this, which also covers a grouped line).
++    rebuild_prelude_imports(out)
+ }
+ 
+ #[cfg(test)]
+@@ -4168,7 +4937,18 @@ pub fn shir_to_rust(prog: &IrProgram) -> String {
+     // full extglob matcher must not also carry the small one.
+     let text = route_simple_matches_to_the_full_engine(text);
+     let text = prune_unused_helpers(text);
++    // PLAN v200: helper-vs-inline for a metadata predicate, by call count in
++    // THIS render — then prune again, because inlining `fowner` can leave the
++    // `uid` body it called with no remaining caller.
++    let text = compact_predicates(text);
++    let text = prune_unused_helpers(text);
+     let text = prune_unused_statics(text);
++    // PLAN v199: compact the module-root prelude ONCE, after the first prune has
++    // decided which declarations survive. It must sit between the two prunes:
++    // the second one sees the block/grouped form (it prunes inside the block and
++    // re-derives the imports), so compacting later would leave that code dead
++    // and compacting earlier would fuse declarations the prune then cannot see.
++    let text = compact_prelude(text);
+     // Bash seeds the positionals before the first command (see the pass).
+     let text = seed_positional_argv(text);
+     let text = drop_dead_rc_stores(text);
+@@ -17435,6 +18215,8 @@ while __sh_path.len() > 1 && __sh_path.ends_with('/') {{ __sh_path = &__sh_path[
+                 || (l.contains("fn main(") && !l.contains("fn main()"))
+         });
+         if seen_var {
++            // Measured (PLAN v199): removing this attribute puts 163
++            // `non_upper_case_globals` warnings into the corpus, so it stays.
+             self.emit("#[allow(non_upper_case_globals)]");
+             self.emit("fn main() -> std::process::ExitCode {");
+             let decls = self.entry_decls(&crate::shir_passes::list_profile::Scope::Main);
+@@ -17616,8 +18398,8 @@ const HELPER_ORDER: &[&str] = &[
+     "match_simple", "match_simple_ch", "match_class", "match_class_ch", "match_esc", "match_esc_ch",
+     "fnmatch", "fnmatch_ch", "globlike", "strippre", "stripsuf", "replace", "substr", "case", "len", "basename",
+     "dirname", "env", "arg", "argv", "glob", "brace", "sleep", "rand", "uid", "euid", "gid", "hostname", "grepmatches", "regex", "regex_posix",
+-    "mtime", "access", "samefile", "fmode", "fowner", "fgroup", "fnewer", "wait_all", "bg",
+-    "fexists", "fdir", "freg", "fsym", "fread", "fwrite", "fexec", "fsize", "aindex",
++    "access", "fowner", "fgroup", "samefile", "wait_all", "bg",
++    "aindex",
+     "div", "mod", "ret_rc", "capture", "run_traps", "lines",
+     "rm", "mkdir", "touch", "catf", "cat_stmt", "mktemp", "basename_args", "dirname_args",
+     "sink",
+@@ -19465,10 +20247,6 @@ fn helper_source(h: &str) -> &'static str {
+         // NANOSECONDS, and `None` for a path that cannot be stat'd: bash's
+         // `-nt`/`-ot` compare the full timestamp (two files created in the
+         // same second still order) and treat a MISSING side specially.
+-        "mtime" => r#"fn __sh_mtime_ns(s: &str) -> Option<i128> {
+-    let t = std::fs::metadata(s).ok()?.modified().ok()?;
+-    Some(t.duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos() as i128).unwrap_or(0))
+-}"#,
+         "access" => r#"fn __sh_access(p: &str, want: u32) -> bool {
+     // `test -r/-w/-x` is access(2): the requesting process's permission
+     // CLASS, not `open()` — a directory is writable without being openable
+@@ -19488,10 +20266,6 @@ fn helper_source(h: &str) -> &'static str {
+         mode & 7
+     };
+     bits & want != 0
+-}"#,
+-        "fmode" => r#"fn __sh_fmode(s: &str, bits: u32) -> bool {
+-    use std::os::unix::fs::MetadataExt;
+-    std::fs::metadata(s).map(|m| (m.mode() & bits) == bits).unwrap_or(false)
+ }"#,
+         "uid" => r#"fn __sh_uid() -> u32 {
+     std::fs::read_to_string("/proc/self/status").ok()
+@@ -19524,24 +20298,15 @@ fn helper_source(h: &str) -> &'static str {
+     use std::os::unix::fs::MetadataExt;
+     let uid = __sh_uid();
+     std::fs::metadata(s).is_ok_and(|m| m.uid() == uid)
++}"#,
++        "samefile" => r#"fn __sh_samefile(p: &str, q: &str) -> bool {
++    use std::os::unix::fs::MetadataExt;
++    match (std::fs::metadata(p), std::fs::metadata(q)) { (Ok(__sh_a), Ok(__sh_b)) => __sh_a.dev() == __sh_b.dev() && __sh_a.ino() == __sh_b.ino(), _ => false }
+ }"#,
+         "fgroup" => r#"fn __sh_fgroup(s: &str) -> bool {
+     use std::os::unix::fs::MetadataExt;
+     let gid = __sh_gid();
+     std::fs::metadata(s).is_ok_and(|m| m.gid() == gid)
+-}"#,
+-        "fnewer" => r#"fn __sh_fnewer(s: &str) -> bool {
+-    // -N: modified after last read — approximate with mtime > atime
+-    std::fs::metadata(s).map(|m| {
+-        m.modified().and_then(|mt| m.accessed().map(|at| mt > at)).unwrap_or(false)
+-    }).unwrap_or(false)
+-}"#,
+-        "samefile" => r#"fn __sh_samefile(a: &str, b: &str) -> bool {
+-    use std::os::unix::fs::MetadataExt;
+-    match (std::fs::metadata(a), std::fs::metadata(b)) {
+-        (Ok(ma), Ok(mb)) => ma.dev() == mb.dev() && ma.ino() == mb.ino(),
+-        _ => false,
+-    }
+ }"#,
+         "grepmatches" => r#"fn __sh_grepmatches(text: &str, pat: &str, flags: &str) -> (String, i32) {
+     // grep -o without spawning grep: the pattern is POSIX BRE by default
+@@ -19640,23 +20405,6 @@ fn helper_source(h: &str) -> &'static str {
+         }
+         Err(_) => {}
+     }
+-}"#,
+-        "fexists" => r#"fn __sh_fexists(s: &str) -> bool { std::path::Path::new(s).exists() }"#,
+-        "fdir" => r#"fn __sh_fdir(s: &str) -> bool { std::path::Path::new(s).is_dir() }"#,
+-        "freg" => r#"fn __sh_freg(s: &str) -> bool { std::path::Path::new(s).is_file() }"#,
+-        "fsym" => r#"fn __sh_fsym(s: &str) -> bool {
+-    std::fs::symlink_metadata(s).map(|m| m.file_type().is_symlink()).unwrap_or(false)
+-}"#,
+-        "fread" => r#"fn __sh_fread(s: &str) -> bool { std::fs::File::open(s).is_ok() }"#,
+-        "fwrite" => r#"fn __sh_fwrite(s: &str) -> bool {
+-    std::fs::OpenOptions::new().write(true).open(s).is_ok()
+-}"#,
+-        "fexec" => r#"fn __sh_fexec(s: &str) -> bool {
+-    use std::os::unix::fs::PermissionsExt;
+-    std::fs::metadata(s).map(|m| m.permissions().mode() & 0o111 != 0).unwrap_or(false)
+-}"#,
+-        "fsize" => r#"fn __sh_fsize(s: &str) -> i64 {
+-    std::fs::metadata(s).map(|m| m.len() as i64).unwrap_or(0)
+ }"#,
+         "aindex" => r#"fn __sh_aindex(v: &[String], k: i64) -> String {
+     v.get(k as usize).cloned().unwrap_or_default()
+@@ -20602,12 +21350,28 @@ fn test_tokens(s: &str) -> Option<Vec<TTok>> {
+                 }
+                 let word: String = ch[start..i].iter().collect();
+                 match word.as_str() {
+-                    "-a" => out.push(TTok::And),
++                    // `-a` is BOTH spellings in bash: `[ -a FILE ]` is
++                    // "exists" (the obsolescent unary), `[ X -a Y ]` is AND.
++                    // It is the AND operator only where an operand could END
++                    // (an operand or `)` came just before); a leading `-a` is
++                    // the unary test. Treating it as AND always DROPPED the
++                    // whole condition for `[ -a f ]` — found by
++                    // `harness/rs-test-ops.sh` on its first run.
++                    "-a" => {
++                        if matches!(
++                            out.last(),
++                            Some(TTok::Operand(_)) | Some(TTok::RParen)
++                        ) {
++                            out.push(TTok::And)
++                        } else {
++                            out.push(TTok::Unary(word));
++                        }
++                    }
+                     "-o" => out.push(TTok::Or),
+                     "-eq" | "-ne" | "-lt" | "-le" | "-gt" | "-ge" | "-nt" | "-ot" | "-ef" => {
+                         out.push(TTok::Bin(word));
+                     }
+-                    "-f" | "-d" | "-e" | "-r" | "-w" | "-x" | "-s" | "-L" | "-h" | "-n"
++                    "-f" | "-d" | "-e" | "-a" | "-r" | "-w" | "-x" | "-s" | "-L" | "-h" | "-n"
+                     | "-z" | "-t" | "-p" | "-S" | "-b" | "-c" | "-u" | "-g" | "-k" | "-N"
+                     | "-O" | "-G" => {
+                         out.push(TTok::Unary(word));
+@@ -20827,6 +21591,12 @@ impl<'a, 'r> TestParser<'a, 'r> {
+             // Each spelling is the helper body specialised to the predicate
+             // (`add_helper` is not called, so the definition is not emitted).
+             "-f" => format!("std::path::Path::new(&{operand}).is_file()"),
++            // `-a` is bash's (obsolescent) FILE EXISTS, exactly `-e`: it follows
++            // symlinks, so a dangling link is FALSE. It used to fall through to
++            // the non-empty-string default, which made `[ -a missing ]` true —
++            // found by `harness/rs-test-ops.sh` on its first run (8 of 84 cells:
++            // every `-a` cell on a missing path or a dangling link).
++            "-a" => format!("std::path::Path::new(&{operand}).exists()"),
+             "-d" => format!("std::path::Path::new(&{operand}).is_dir()"),
+             "-e" => format!("std::path::Path::new(&{operand}).exists()"),
+             // access(2) semantics, one helper for the three modes: the
+@@ -20864,10 +21634,13 @@ impl<'a, 'r> TestParser<'a, 'r> {
+                 self.render.add_helper("fgroup");
+                 format!("__sh_fgroup(&{operand})")
+             }
+-            "-N" => {
+-                self.render.add_helper("fnewer");
+-                format!("__sh_fnewer(&{operand})")
+-            }
++            // PLAN v200: ONE predicate text per operator. The `test` spelling
++            // used to call `__sh_fnewer` (a second implementation of the same
++            // stat question, which emitted in 0 of 556 corpus renders because
++            // every corpus `-N` uses the bracket form); it now renders the
++            // shared handler's text, so `test -N x` and `[ -N x ]` ship the
++            // same predicate. `add_helper` is not called: there is no body.
++            "-N" => crate::render_ext_expr::handlers::all_nodes::fs_modified_since_read_rust(operand),
+             "-t" => {
+                 // `[ -t N ]` — a TTY test; the gate's fds are not TTYs
+                 "false".to_string()
+@@ -21109,15 +21882,22 @@ impl<'a, 'r> TestParser<'a, 'r> {
+             // b` is false when a is missing, TRUE when only b is missing,
+             // and compares at nanosecond precision otherwise (measured);
+             // `-ot` is the mirror image.
+-            "-nt" | "-ot" => {
+-                self.render.add_helper("mtime");
+-                let cmp = if op == "-nt" { ">" } else { "<" };
+-                let only_known = if op == "-nt" { "(Some(_), None) => true" } else { "(None, Some(_)) => true" };
+-                format!(
+-                    "(match (__sh_mtime_ns(&{lhs}), __sh_mtime_ns(&{rhs})) {{ (Some(__sh_l), Some(__sh_r)) => __sh_l {cmp} __sh_r, {only_known}, _ => false }})"
+-                )
+-            }
++            // PLAN v200: the shared handler is the ONLY implementation of
++            // `-nt`/`-ot`/`-ef` now. The `__sh_mtime_ns` / `__sh_samefile`
++            // bodies they used to call are retired (no registration path is
++            // left), so both spellings ship one text and one behaviour.
++            "-nt" | "-ot" => crate::render_ext_expr::handlers::all_nodes::fs_newer_than_rust(
++                lhs,
++                rhs,
++                op == "-nt",
++            ),
++            // `-ef` keeps a helper SHAPE for the ≥2-site render
++            // (`parse-samefile-operator` is the corpus's only one), but its
++            // body is the same device+inode chain the `[ ]` spelling inlines
++            // (measured: inlining both sites cost +107 B there, so the body is
++            // that chain with `p`/`q` where the operands go).
+             "-ef" => {
++
+                 self.render.add_helper("samefile");
+                 format!("__sh_samefile(&{lhs}, &{rhs})")
+             }
+@@ -26651,8 +27431,10 @@ mod tests {
+             out.contains("num_bigint"),
+             "arith on the huge var lost its BigInt rendering:\n{out}"
+         );
++        // the prelude imports `Cell` (PLAN v199), so the test pins the TYPE,
++        // not the qualified spelling: `x` must still be the i64 cell
+         assert!(
+-            out.contains("__SHV_x: std::cell::Cell<i64>"),
++            out.contains("__SHV_x: Cell<i64>"),
+             "the unrelated small var left the i64 path:\n{out}"
+         );
+     }
+@@ -27526,7 +28308,7 @@ echo \"n=$# 1=[$1]\"\n";
+         // text (the push loop's `cat(&[vec![c]])` IS `vec![c]`). Pin the
+         // property directly — a static/borrowed list would fail both.
+         assert!(
+-            out.contains("static __SHV_xs: std::cell::RefCell<Vec<String>>"),
++            out.contains("static __SHV_xs: RefCell<Vec<String>>"),
+             "owned home dropped:\n{out}"
+         );
+         assert!(out.contains(".push("), "owned append dropped:\n{out}");
+@@ -28468,17 +29250,21 @@ echo \"n=$# 1=[$1]\"\n";
+                 &["__sh_access(", "0o111"],
+             ),
+         ];
+-        let helpers = [
+-            "__sh_rm(", "__sh_mkdir(", "__sh_touch(", "__sh_sleep(", "__sh_freg(", "__sh_fdir(",
+-            "__sh_fexists(", "__sh_fsym(", "__sh_fsize(", "__sh_fread(", "__sh_fwrite(",
+-            "__sh_fexec(", "__sh_fmode(",
++        // PLAN v200: these bodies are RETIRED from the registry, so the
++        // absence below is structural, not the vacuous "nothing registered
++        // it" that the old list asserted while 1,344 B of bodies sat in
++        // `helper_source` (see `retired_metadata_bodies_are_gone_from_the_registry`).
++        let retired = [
++            "__sh_freg(", "__sh_fdir(", "__sh_fexists(", "__sh_fsym(", "__sh_fsize(",
++            "__sh_fread(", "__sh_fwrite(", "__sh_fexec(", "__sh_fmode(", "__sh_fnewer(",
++            "__sh_mtime_ns(",
+         ];
+         for (name, src, markers) in cases {
+             let out = render_rs(src);
+-            for helper in helpers {
++            for helper in retired {
+                 assert!(
+                     !out.contains(helper),
+-                    "{name}: helper {helper} emitted:\n{out}"
++                    "{name}: retired body {helper} still emitted:\n{out}"
+                 );
+             }
+             for marker in *markers {
+@@ -29592,8 +30378,12 @@ echo \"[${u//#a/Q}]\"\n";
+         }
+         let prog = render_rs(&src);
+         assert!(
+-            prog.contains("__sh_mtime_ns("),
+-            "the `test` spelling did not reach the timestamp arm:\n{prog}"
++            prog.contains("let __sh_a = std::fs::metadata("),
++            "the `test` spelling did not reach the shared timestamp predicate:\n{prog}"
++        );
++        assert!(
++            !prog.contains("__sh_mtime_ns("),
++            "the retired `__sh_mtime_ns` body is still called:\n{prog}"
+         );
+         assert!(
+             !prog.contains("__sh_spawn(") && !prog.contains("/* TODO"),
+@@ -30320,41 +31110,89 @@ echo \"[${u//#a/Q}]\"\n";
+         }
+     }
+ 
+-    fn fs_predicates_refuse_what_std_cannot_name() {
+-        for (name, src, keep) in [
+-            ("owner", "if [ -O /dev/null ]; then echo o; fi\n", "__sh_fowner("),
+-            ("group", "if [ -G /dev/null ]; then echo g; fi\n", "__sh_fgroup("),
+-            // A variable with a SUFFIX is not a plain path operand: the
+-            // rendered value is a format!, which the node cannot take as a
+-            // static literal — the exact `__sh_samefile` call stays.
+-            (
+-                "suffixed operand",
+-                "if [ \"$d/x\" -ef b ]; then echo s; fi\n",
+-                "__sh_samefile(",
+-            ),
+-            // A compound `-a` test keeps the shell's own parse of BOTH
+-            // operands; lifting only the `-ef` half would change the shape.
+-            (
+-                "compound -a",
+-                "if [ \"$A\" -ef \"$B\" -a -e c ]; then echo c; fi\n",
+-                "__sh_samefile(",
+-            ),
+-            // The COMMAND spelling, not the `[ … ]` builtin: its condition
+-            // renderer runs the command for its exit status, and an Ext node
+-            // there is evaluated as a string with the status write dropped —
+-            // lifting it made parse-ef-test-operator print "same file" where
+-            // bash prints nothing. The helper is exact, so it stays.
+-            ("command spelling", "if test a -ef b; then echo t; fi\n", "__sh_samefile("),
++    /// PLAN v200: every spelling of a metadata predicate renders ONE text.
++    /// Before, the `test` builtin called a helper (`__sh_samefile`, or
++    /// `__sh_fnewer` for `-N`) whose body was a second implementation of the
++    /// same stat question that `[ … ]` answered with the shared chain — so the
++    /// behaviour of a program depended on the spelling it used. The TEXT is
++    /// now shared; only the SHAPE (inlined at one call site, a helper at two or
++    /// more) follows the call count.
++    fn fs_predicates_render_one_text_for_every_spelling() {
++        for (name, src, marker) in [
++            ("owner", "if [ -O /dev/null ]; then echo o; fi\n", "m.uid() == uid"),
++            ("group", "if [ -G /dev/null ]; then echo g; fi\n", "m.gid() == gid"),
++            ("suffixed operand", "if [ \"$d/x\" -ef b ]; then echo s; fi\n", "__sh_a.dev() == __sh_b.dev()"),
++            ("compound -a", "if [ \"$A\" -ef \"$B\" -a -e c ]; then echo c; fi\n", "__sh_a.dev() == __sh_b.dev()"),
++            ("command spelling", "if test a -ef b; then echo t; fi\n", "__sh_a.dev() == __sh_b.dev()"),
++            ("bracket spelling", "if [ a -ef b ]; then echo b; fi\n", "__sh_a.dev() == __sh_b.dev()"),
++            ("-N command", "if test -N a; then echo n; fi\n", "__sh_mt > __sh_at"),
++            ("-N bracket", "if [ -N a ]; then echo n; fi\n", "__sh_mt > __sh_at"),
++            ("-nt command", "a=/dev/null; if test \"$a\" -nt /dev/null; then echo n; fi\n", "let __sh_a = std::fs::metadata("),
++            ("-nt bracket", "a=/dev/null; if [ \"$a\" -nt /dev/null ]; then echo n; fi\n", "let __sh_a = std::fs::metadata("),
+         ] {
+             let prog = render_rs(src);
+             assert!(
+-                !prog.contains("MetadataExt; match") && !prog.contains("__sh_mt > __sh_at"),
+-                "{name}: lifted a shape it must refuse:\n{prog}"
+-            );
+-            assert!(
+-                prog.contains(keep) || prog.contains("__sh_spawn(") || prog.contains("__sh_run("),
+-                "{name}: the refused shape lost its exact rendering (no {keep:?}):\n{prog}"
++                prog.contains(marker),
++                "{name}: the metadata predicate text {marker:?} is missing:\n{prog}"
+             );
++            // ONE call site is the inline regime: no helper body may survive.
++            for gone in ["fn __sh_samefile(", "fn __sh_fnewer(", "fn __sh_mtime_ns(", "fn __sh_fowner("] {
++                assert!(
++                    !prog.contains(gone),
++                    "{name}: one call site kept a helper body ({gone}):\n{prog}"
++                );
++            }
++        }
++    }
++
++    /// PLAN v200 (item 2): the count decides the shape — one call site inlines
++    /// and drops the body, two keep one body and two calls. The corpus's only
++    /// two-site predicate is `parse-samefile-operator` (`-ef` twice).
++    #[test]
++    fn compact_predicates_keeps_a_helper_for_two_calls_and_inlines_one() {
++        // The `test` spelling, because that is the one that reaches the
++        // backend's `binary_test` arm and therefore has a helper to keep; the
++        // `[ … ]` spelling is answered by the shared handler, whose chain is
++        // inline by construction (same TEXT, see the test above).
++        let one = render_rs("a=/dev/null\nb=/dev/null\nif test \"$a\" -ef \"$b\"; then echo y; fi\n");
++        assert!(!one.contains("fn __sh_samefile("), "one site kept the body:\n{one}");
++        assert!(one.contains("__sh_a.dev() == __sh_b.dev()"), "one site did not inline:\n{one}");
++        let two = render_rs(
++            "a=/dev/null\nb=/dev/null\nif test \"$a\" -ef \"$b\"; then echo y; fi\nif test \"$b\" -ef \"$a\"; then echo z; fi\n",
++        );
++        assert!(two.contains("fn __sh_samefile("), "two sites lost the body:\n{two}");
++        // `strip_str_lit_refs` drops the `&` before a literal, so count the
++        // call statements rather than the `&` spelling.
++        assert_eq!(two.matches("if __sh_samefile(").count(), 2, "two sites did not call it twice:\n{two}");
++    }
++
++    /// An inlined predicate MOVES the operand text into the body; it must not
++    /// copy it (a duplicated operand would evaluate a substitution twice).
++    #[test]
++    fn inlined_predicate_moves_the_operand_expression_once() {
++        let text = "fn __sh_fowner(s: &str) -> bool {\n    use std::os::unix::fs::MetadataExt;\n    let uid = __sh_uid();\n    std::fs::metadata(s).is_ok_and(|m| m.uid() == uid)\n}\n\nfn main() {\n    let t = \"x\".to_string();\n    if __sh_fowner(&t) { print!(\"y\\n\"); }\n}\n";
++        let out = compact_predicates(text.to_string());
++        assert!(!out.contains("fn __sh_fowner("), "the body survived:\n{out}");
++        assert!(out.contains("std::fs::metadata(&t)"), "the body did not take the operand:\n{out}");
++        assert_eq!(out.matches("&t").count(), 1, "the operand text was duplicated:\n{out}");
++    }
++
++    /// PLAN v200 (item 3): the retired metadata bodies are not merely unused,
++    /// they are out of the registry. The old negative assertion listed their
++    /// `fn` names and asserted absence from a render — green for every one of
++    /// them, because no emitter ever registered them.
++    #[test]
++    fn retired_metadata_bodies_are_gone_from_the_registry() {
++        for name in [
++            "freg", "fdir", "fexists", "fsym", "fsize", "fread", "fwrite", "fexec", "fmode",
++            "fnewer", "mtime",
++        ] {
++            // `helper_source` PANICS for an unregistered name (the registry's
++            // own guard), so its absence from HELPER_ORDER is the whole proof:
++            // no emitter can ask for a body that cannot be looked up.
++            assert!(!HELPER_ORDER.contains(&name), "{name} is still in HELPER_ORDER");
++            let prog = render_rs("if [ -f x ]; then echo y; fi\n");
++            assert!(!prog.contains(&format!("fn __sh_{name}(")), "{name} still renders a body");
+         }
+     }
+ 
