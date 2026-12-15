@@ -1,8 +1,8 @@
 diff --git a/proofs/verus/README.md b/proofs/verus/README.md
-index fdcd401d..bda7a647 100644
+index fdcd401d..2f9edc08 100644
 --- a/proofs/verus/README.md
 +++ b/proofs/verus/README.md
-@@ -10556,20 +10556,31 @@ guarantee is weakened, and what the model does NOT cover.
+@@ -10556,20 +10556,39 @@ guarantee is weakened, and what the model does NOT cover.
  - **Scope.** Only the `+1` spelling; a two-step or dynamic delta refuses and
    is left to the while model's refusal side.
  
@@ -17,36 +17,100 @@ index fdcd401d..bda7a647 100644
 -  body, a `return $?`, or a partial return (one arm returns, another does not)
 -  refuses, and `refused_body_is_unchanged` shows the refusal really leaves the
 -  program alone.
-+### `echo_return.rs` (65 verified, gate `echo_return.rs:65:40`)
-+
-+- **Theorem.** Whole-pass echo-return soundness (`echo_return_sound`, with
-+  `outcome_sound`, `walk_out_sound`, `arms_outcomes_sound`): for every
-+  accepted statement sequence and every outcome the source produces, the
-+  rewritten sequence produces the same outcome (bytes and status), including
-+  nested if-arms and loops. The classifier accepts a body only when every
-+  path emits exactly one single-arg echo and no path writes or reads `$?`;
-+  the rewrite maps that echo to `Return(v)` and wraps each call site in
-+  `echo(fnValue)` at statement position, keeping the pipeline-last-stage
-+  echo. Both refinements (`echo_image` Need→Done, `val_image` Need→Dead) are
-+  proved over outcome lists (`phi_pairs` image lemmas), with termination by
-+  explicit structural size measures (`size_seq`, `size_arms`, `size`).
-+- **Negative control.** `pin_whole_pass_statement_position` and
-+  `pin_nested_if_whole_pass` are the whole-pass pins (mapped to the source
-+  tests `simple_value_function_lifts` and `if_arms_lift`);
-+  `pin_walk_reaches_nested_chain` covers nested chains. The refusal pins
-+  (`walk_status_ret_refused`, `arm_with_status_refused`,
-+  `refused_body_is_unchanged`) show a status write anywhere, a `return $?`,
-+  or a partial return refuses and leaves the program unchanged.
- - **Scope.** Bare `return` and status-carrying returns are excluded by design
+-- **Scope.** Bare `return` and status-carrying returns are excluded by design
 -  (pins `pin_bare_*`, `pin_status_*`); the multi-echo and impure-body refusals
 -  are pinned with their own source tests.
-+  (pins `pin_bare_*`, `pin_status_*`, UNMIRRORED); loops are modelled silent
-+  (the classifier's loop rule), pass 1 (SCC fixpoint) and pass 4 (case-pattern
-+  capture hoisting) remain parameters. 14 pins total: 8 mapped, 6 UNMIRRORED
-+  with recorded reasons.
++### `echo_return.rs` (63 verified, gate `echo_return.rs:63:40`)
++
++- **Theorem.** Whole-pass echo-return soundness (`echo_return_sound`): for
++  every accepted statement list and every source path from `Need`, the path
++  emits one value `t[0]` (`t.len() == 1`), the rewritten list (`rw_seq`: each
++  echo becomes `Val(v)`, bare `return` dropped) has the same path ending
++  `Dead`, and the statement-position wrapper prints `t[0]` plus newline with
++  status 0 (`stmt_bytes`, `stmt_status`). The chain is `outcome_sound` ->
++  `walk_out_sound` -> `arms_outcomes_sound`, refined by `outcome_phi` and
++  `rw_outcome`. Nested if-arms are handled by `ok_arms` / `arms_out`; loops
++  are silent no-ops matching the classifier's loop rule; termination follows
++  explicit structural size measures (`size_seq`, `size_arms`, `size`). Both
++  refinement images (`echo_image` Need→Done, `val_image` Need→Dead) are
++  proved over outcome lists (`phi_pairs` lemmas).
++- **Whole-pass pins.** `pin_whole_pass_statement_position` (one echo at
++  statement position: rewritten path ends `Dead`, wrapper bytes differ from
++  bare bytes) and `pin_nested_if_whole_pass` (both arms' 49/48 outcomes
++  survive the rewrite), mapped to the source tests
++  `simple_value_function_lifts` and `if_arms_lift`.
++- **Refusal pins.** `pin_status_return_refused`,
++  `pin_bare_return_before_echo_refuses` and
++  `pin_status_return_in_an_arm_refused` prove refusal;
++  `pin_bare_return_after_echo_ok` proves the accepted bare-return case. The
++  other old pins cover both-arms, impure, no-echo, multi-echo, last-stage,
++  wrap and bare shapes. 14 pins total: 9 mapped, 5 UNMIRRORED by design
++  (`pin_bare_is_not_echo`, `pin_bare_return_after_echo_ok`,
++  `pin_bare_return_before_echo_refuses`, `pin_status_return_in_an_arm_refused`,
++  `pin_status_return_refused`).
++- **Scope.** Statement-list model only. Status threading, `$?` reads, pass 1
++  (SCC fixpoint), pass 4 (case-pattern capture hoisting), purity/callee lookup
++  and capture/pipeline call-site forms are out of scope or stay at the
++  path-level model; loops are silent no-ops. Mutant row: `drop_negation`
++  (57v/6e, failing law `pin_single_echo_lifts`).
  
  ### `ternary_desugar.rs` (9 verified, gate `ternary_desugar.rs:9:40`)
  
+@@ -10689,3 +10708,54 @@ guarantee is weakened, and what the model does NOT cover.
+   `python_backend.rs:5677` is modelled as the `subs` list, not as text. Pins:
+   all nine are the pass's own unit tests, each executed by
+   `verus-sync-coverage.sh`.
++
++
++### `isolate_accumulate.rs` (29 verified, gate `isolate_accumulate.rs:29:40`)
++
++- **Theorem.** `isolate_sound`: for every prefix, single-use temp `n` with
++  pure RHS `rhs`, suffix and store, if `rhs` does not read `n`, the suffix
++  does not write `n`, and the suffix does not write any free variable of
++  `rhs`, then `run_body(prefix ++ subst_body(suffix, n, rhs), s)` and
++  `run_body(prefix ++ [n = rhs] ++ suffix, s)` agree on every name except
++  `n`. Auxiliary laws: `subst_body_run_agrees` (the suffix step preserves the
++  store except on `n`), `eval_subst_insert` (substitution equals evaluating in
++  the store where `n` holds `rhs`'s value), `eval_agrees_on_free_vars`,
++  `eval_insert_unrelated` and `run_body_cat` (concatenation composes runs).
++- **Negative control.** `unstable_rhs_breaks_the_law` instantiates a suffix
++  that races the RHS's free variable: original `t = x; x = 1; y = t` gives
++  `y = 5`, while inlined `x = 1; y = x` gives `y = 1`. The no-race premise
++  is therefore load-bearing. The file's existing mutant (dropping the
++  single-use gate) is recorded red in `harness/model-mutants.tsv`.
++- **Scope.** Straight-line scalar `Assign` bodies with pure `Lit`/`Var`/
++  arithmetic expressions; loop headers, the worklist traversal and the
++  single-tail commit rule are represented by the gate conjunction and its
++  eight source-test pins. The nine pins are the pass's own unit tests (eight
++  mapped and executed by `verus-sync-coverage.sh`; `pin_subst_agrees` is
++  UNMIRRORED by design).
++
++
++### `method_lowerings.rs` (29 verified, gate `method_lowerings.rs:29:40`)
++
++- **Theorems.** `rewrite_expr_sound`: rewriting `getVar(N).abs()` to
++  `ternary(test("${N} -lt 0"), 0 - N, N)` preserves the expression's value in
++  every store. `reverse_rewrite_sound` / `stmt_sound` / `stmts_sound`:
++  statement-position `getVar(N).reverse()` / `arrayItems(N).reverse()` becomes
++  `setVar(N, arrayItems(N).reverse())`, whose store effect (array N reversed,
++  other names kept) and output values equal the original; straight-line
++  sequences keep their final store. The model encodes the real source's
++  receiver/arity gates (`get_var_name`, `array_items_name`, zero-arg `abs` and
++  `reverse`) and the exact generated IR shapes.
++- **Negative control.** `negative_control_identity_abs_is_wrong` evaluates
++  `x = -5; x.abs()` to 5 and a broken identity lowering to -5; dropping the
++  negation genuinely breaks the law. The mutant row changes the non-negative
++  absolute-value pin expectation (`pin_nonnegative_wrong`) and is recorded
++  red (28 verified, 1 error) in `harness/model-mutants.tsv`.
++- **Scope.** Expression shapes `Int`, `StrName`, `TestLtZero`, `Arith`,
++  `Call0/1/2/3`, zero/one-arg `MethodCall`, `BinOp`, `Other`; statement shapes
++  `ExprStmt`, `Assign`, `Output`, `Other`. Recursive traversal into
++  `If`/`For`/`ForInit`/`While`/`DoWhile`/`Function`/`Subshell`/`Background` is
++  structural recursion over the same local law at each nested site (out of
++  the semantic model, documented as scope). The source has no unit suite, so
++  all 12 pins are UNMIRRORED in the sync manifest; the living tie is the guard
++  block (receiver, zero-arg and replacement shapes) plus the source/test
++  hashes.
 diff --git a/proofs/verus/analysis.rs b/proofs/verus/analysis.rs
 index d44a46ca..5aa7e31b 100644
 --- a/proofs/verus/analysis.rs
@@ -1941,7 +2005,7 @@ index eff34573..eb6a9665 100644
  // Reads of one statement.
  pub open spec fn stmt_reads(st: Stmt, n: Name) -> bool {
 diff --git a/proofs/verus/echo_return.rs b/proofs/verus/echo_return.rs
-index 3e9ac3e1..cfb6c8fd 100644
+index 3e9ac3e1..1c54badc 100644
 --- a/proofs/verus/echo_return.rs
 +++ b/proofs/verus/echo_return.rs
 @@ -1,87 +1,61 @@
@@ -2089,7 +2153,7 @@ index 3e9ac3e1..cfb6c8fd 100644
  pub open spec fn eligible(paths: Seq<Seq<int>>) -> bool {
      forall|i: int| 0 <= i < paths.len() ==> single_echo(paths[i])
  }
-@@ -115,69 +87,126 @@ pub open spec fn capture_value(v: int) -> int {
+@@ -115,69 +87,120 @@ pub open spec fn capture_value(v: int) -> int {
      v
  }
  
@@ -2124,12 +2188,12 @@ index 3e9ac3e1..cfb6c8fd 100644
  
 -// Body paths agree: any two eligible paths' returns are both single
 -// values (the rewrite is total on eligible bodies).
- proof fn body_total(paths: Seq<Seq<int>>, i: int, j: int)
-     requires eligible(paths), 0 <= i < paths.len(), 0 <= j < paths.len(),
-     ensures single_echo(paths[i]) && single_echo(paths[j]),
- {
- }
- 
+-proof fn body_total(paths: Seq<Seq<int>>, i: int, j: int)
+-    requires eligible(paths), 0 <= i < paths.len(), 0 <= j < paths.len(),
+-    ensures single_echo(paths[i]) && single_echo(paths[j]),
+-{
+-}
+-
 -// ---- Fidelity pins (mirror echo_return.rs's 6 unit tests) ----
 -
  // simple_value_function_lifts: one echo -> one Return, call wrapped.
@@ -2238,7 +2302,7 @@ index 3e9ac3e1..cfb6c8fd 100644
  proof fn pin_no_echo_refuses()
      ensures !eligible(seq![seq![49int], Seq::<int>::empty()]),
  {
-@@ -191,8 +220,7 @@ proof fn pin_multi_echo_refuses()
+@@ -191,8 +214,7 @@ proof fn pin_multi_echo_refuses()
      assert(seq![49int, 50int].len() == 2);
  }
  
@@ -2248,7 +2312,7 @@ index 3e9ac3e1..cfb6c8fd 100644
  proof fn pin_last_stage_echoes(v: int)
      ensures stmt_bytes(v) == seq![v, 10int] && capture_value(v) == v,
  {
-@@ -200,9 +228,6 @@ proof fn pin_last_stage_echoes(v: int)
+@@ -200,9 +222,6 @@ proof fn pin_last_stage_echoes(v: int)
      capture_sound(v);
  }
  
@@ -2258,7 +2322,7 @@ index 3e9ac3e1..cfb6c8fd 100644
  proof fn pin_wrapped_prints_value(v: int)
      ensures stmt_bytes(body_value(seq![v])) == seq![v, 10int],
  {
-@@ -218,193 +243,1410 @@ proof fn pin_bare_is_not_echo(v: int)
+@@ -218,193 +237,1404 @@ proof fn pin_bare_is_not_echo(v: int)
      assert(bare_bytes().len() == 0);
  }
  
@@ -2275,13 +2339,13 @@ index 3e9ac3e1..cfb6c8fd 100644
 -// path echoed). A refused body is never folded, so call sites are left
 -// untouched and the original bytes/status stand.
 +// ---- statement shapes and sizes ----
-+
+ 
 +pub enum Es {
 +    Need,
 +    Done,
 +    Dead,
 +}
- 
++
 +// Statements of the body language:
 +//   Echo(v)      a value echo (prints v + newline)
 +//   Call(v)      a bare call to an eligible function (prints its one value v)
@@ -2368,27 +2432,22 @@ index 3e9ac3e1..cfb6c8fd 100644
 +        S
 +    } else {
 +        seq![echo_one(S[0])].add(echo_image(S.drop_first()))
-+    }
-+}
-+
-+// A value return (Val) ends every live path (Need -> Dead, Dead stays).
-+pub open spec fn val_one(s: Es) -> Es {
-+    match s {
-+        Es::Need => Es::Dead,
-+        _ => s,
      }
  }
  
 -pub open spec fn has_status_ret(ss: Seq<Stmt>) -> bool
 -    decreases ss.len(),
++// A value return (Val) ends every live path (Need -> Dead, Dead stays).
++pub open spec fn val_one(s: Es) -> Es {
++    match s {
++        Es::Need => Es::Dead,
++        _ => s,
++    }
++}
++
 +pub open spec fn val_image(S: Seq<Es>) -> Seq<Es>
 +    decreases S,
- {
--    ss.len() > 0
--        && (match ss[0] {
--            Stmt::StatusRet(_) => true,
--            _ => false,
--        } || has_status_ret(ss.subrange(1, ss.len() as int)))
++{
 +    if S.len() == 0 {
 +        S
 +    } else {
@@ -2435,7 +2494,12 @@ index 3e9ac3e1..cfb6c8fd 100644
 +
 +pub open spec fn out_stmt(st: Stmt, S: Seq<Es>) -> Seq<Es>
 +    decreases st,
-+{
+ {
+-    ss.len() > 0
+-        && (match ss[0] {
+-            Stmt::StatusRet(_) => true,
+-            _ => false,
+-        } || has_status_ret(ss.subrange(1, ss.len() as int)))
 +    match st {
 +        Stmt::Silent => S,
 +        Stmt::Echo(_) => echo_image(S),
@@ -2641,12 +2705,10 @@ index 3e9ac3e1..cfb6c8fd 100644
 +            assert(a[k] == x);
 +        } else {
 +            assert(b[k - a.len()] == x);
-         }
-     }
- }
- 
--pub open spec fn folded(ss: Seq<Stmt>) -> Seq<Stmt> {
--    if accepted(ss) { rewrite(ss) } else { ss }
++        }
++    }
++}
++
 +proof fn mem_val_image(x: Es, S: Seq<Es>)
 +    ensures mem(x, val_image(S)) <==> (exists|s: Es| mem(s, S) && val_one(s) == x),
 +    decreases S,
@@ -2711,18 +2773,11 @@ index 3e9ac3e1..cfb6c8fd 100644
 +            }
 +        }
 +    }
- }
- 
--// THE OBLIGATION (the new refusal): a body carrying `return N` is
--// refused, at any position of the list.
--proof fn walk_status_ret_refused(ss: Seq<Stmt>, done: bool)
--    requires has_status_ret(ss),
--    ensures matches!(walk(ss, done), Option::None),
--    decreases ss.len(),
++}
++
 +proof fn in_add(t: Seq<int>, m: Es, a: Pairs, b: Pairs)
 +    ensures in_out(t, m, a + b) <==> (in_out(t, m, a) || in_out(t, m, b)),
- {
--    let tail = ss.subrange(1, ss.len() as int);
++{
 +    if in_out(t, m, a) {
 +        let i: int = choose|i: int| 0 <= i < a.len() && a[i] == (t, m);
 +        assert((a + b)[i] == (t, m));
@@ -2737,22 +2792,31 @@ index 3e9ac3e1..cfb6c8fd 100644
 +            assert(a[k] == (t, m));
 +        } else {
 +            assert(b[k - a.len()] == (t, m));
-+        }
-+    }
-+}
-+
+         }
+     }
+ }
+ 
+-pub open spec fn folded(ss: Seq<Stmt>) -> Seq<Stmt> {
+-    if accepted(ss) { rewrite(ss) } else { ss }
 +proof fn df_len<A>(W: Seq<A>)
 +    requires W.len() > 0,
 +    ensures W.drop_first().len() == W.len() - 1,
 +{
 +    assert(W.drop_first() =~= W.subrange(1, W.len() as int));
 +    assert(W.subrange(1, W.len() as int).len() == W.len() - 1);
-+}
-+
+ }
+ 
+-// THE OBLIGATION (the new refusal): a body carrying `return N` is
+-// refused, at any position of the list.
+-proof fn walk_status_ret_refused(ss: Seq<Stmt>, done: bool)
+-    requires has_status_ret(ss),
+-    ensures matches!(walk(ss, done), Option::None),
+-    decreases ss.len(),
 +proof fn in_out_tail(t: Seq<int>, m: Es, W: Pairs)
 +    requires W.len() > 0,
 +    ensures in_out(t, m, W.drop_first()) ==> in_out(t, m, W),
-+{
+ {
+-    let tail = ss.subrange(1, ss.len() as int);
 +    if in_out(t, m, W.drop_first()) {
 +        let i: int = choose|i: int| 0 <= i < W.drop_first().len() && W.drop_first()[i] == (t, m);
 +        assert(W.drop_first().len() > 0);
@@ -2761,12 +2825,6 @@ index 3e9ac3e1..cfb6c8fd 100644
 +        assert(0 <= i + 1 < W.len() && W[i + 1] == (t, m));
 +        assert(in_out(t, m, W));
 +    }
-+}
-+
-+proof fn in_single(t: Seq<int>, m: Es)
-+    ensures in_out(t, m, seq![(t, m)]),
-+{
-+    assert(seq![(t, m)][0] == (t, m));
 +}
 +
 +proof fn shift_len(t1: Seq<int>, O: Pairs)
@@ -3785,13 +3843,13 @@ index 3e9ac3e1..cfb6c8fd 100644
  
  fn main() {}
 diff --git a/proofs/verus/echo_return_sync.txt b/proofs/verus/echo_return_sync.txt
-index f1e0b9d4..0feaeb32 100644
+index f1e0b9d4..c8e49281 100644
 --- a/proofs/verus/echo_return_sync.txt
 +++ b/proofs/verus/echo_return_sync.txt
 @@ -1,5 +1,5 @@
  # verus-sync-coverage manifest: echo_return
 -# source sha: echo_return=dd9e4d0ad6a8  proof sha: 181eea82e9dd
-+# source sha: echo_return=dd9e4d0ad6a8  proof sha: dedcdd6c8540
++# source sha: echo_return=dd9e4d0ad6a8  proof sha: ad1617bfee4d
  
  [pins]
  pin pin_bare_is_not_echo -> UNMIRRORED (by design — see the proof-campaign plan §(b).4)
@@ -3814,7 +3872,7 @@ index f1e0b9d4..0feaeb32 100644
  [counts]
 -proof-fns: 20
 -pins: 12
-+proof-fns: 44
++proof-fns: 42
 +pins: 14
  # NOTE: proof-fns is a file-shape fact (change detector), NOT the
  # Verus obligation count — the gate asserts N verified separately.
@@ -3888,6 +3946,363 @@ index 9ecab7d8..4d296808 100644
  proof fn pin_int_operand_uses_roundtrip(x: real)
      ensures operand_exact(
          FVal {
+diff --git a/proofs/verus/isolate_accumulate.rs b/proofs/verus/isolate_accumulate.rs
+index b598e9c1..6af99a26 100644
+--- a/proofs/verus/isolate_accumulate.rs
++++ b/proofs/verus/isolate_accumulate.rs
+@@ -4,10 +4,10 @@
+ // self-referential `acc = G(acc, …)` tail remains. Proves the
+ // soundness obligation:
+ //
+-//   isolate_sound: inlining single-use pure temps preserves the
+-//   per-iteration store (every name reads the same value it would
+-//   have), so the loop runs identically — and the isolated tail is
+-//   self-referential.
++//   isolate_sound: inlining a single-use pure temp preserves every
++//   other name's value across the suffix (and the unique later read),
++//   provided the suffix neither writes the temp nor races the RHS's
++//   free variables — the ordered-defs gate of the source.
+ //
+ // Values are ints; expressions are Lit/Var/pure-Arith (+, *, % over
+ // ints — the hash-body operators); statements are straight-line
+@@ -54,13 +54,18 @@
+ //     the substituted tail reads the same value).
+ //
+ // MUTANT (checked red): inlining a MULTI-use temp (dropping the
+-// single-use gate) makes the same command report 17 verified, 1
+-// error — pin_multi_use_blocks goes red. The file was restored and
+-// re-checked at 18 verified, 0 errors.
++// single-use gate) makes pin_multi_use_blocks go red; the measured
++// mutant result is recorded in harness/model-mutants.tsv. The file
++// was restored and re-checked at 29 verified, 0 errors.
++//
++// Negative control: unstable_rhs_breaks_the_law instantiates a
++// suffix that writes the RHS's free variable (`t = x; x = 1; y = t`
++// gives y = 5; inlining gives y = 1), showing the no-race premise is
++// load-bearing. The premise-omitted form is not a theorem.
+ //
+ // Verus 0.2026.10.18.7d82994, rust toolchain 1.99.1:
+ //   verus --triggers-mode silent --rlimit 40 isolate_accumulate.rs
+-//   -> verification results:: 18 verified, 0 errors
++//   -> verification results:: 29 verified, 0 errors
+ use vstd::prelude::*;
+ 
+ verus! {
+@@ -247,6 +252,294 @@ proof fn subst_agrees(e: Expr, n: Name, rhs: Expr, s: Store)
+     }
+ }
+ 
++// ---- The whole-body law: inlining a single-use temp preserves every
++// other name's value and the unique later read ----
++
++// Writes of `n` in a statement sequence.
++pub open spec fn writes_in(body: Seq<Assign>, n: Name) -> nat
++    decreases body.len(),
++{
++    if body.len() == 0 {
++        0
++    } else if body[0].target == n {
++        1 + writes_in(body.drop_first(), n)
++    } else {
++        writes_in(body.drop_first(), n)
++    }
++}
++
++// Whether a statement sequence writes any name in `vs`.
++pub open spec fn hits_vars(body: Seq<Assign>, vs: Set<Name>) -> bool
++    decreases body.len(),
++{
++    if body.len() == 0 {
++        false
++    } else {
++        vs.contains(body[0].target) || hits_vars(body.drop_first(), vs)
++    }
++}
++
++// The two stores agree on every name except `skip`.
++pub open spec fn agrees_except(a: Store, b: Store, skip: Name) -> bool {
++    forall|m: Name| m != skip ==> lookup(a, m) == lookup(b, m)
++}
++
++// Execute a straight-line body: each assignment evaluates its RHS in the
++// store before the write.
++pub open spec fn run_body(body: Seq<Assign>, s: Store) -> Store
++    decreases body.len(),
++{
++    if body.len() == 0 {
++        s
++    } else {
++        run_body(body.drop_first(), s.insert(body[0].target, eval(body[0].rhs, s)))
++    }
++}
++
++// Substitute `rhs` for `n` in every RHS of a statement sequence.
++pub open spec fn subst_body(body: Seq<Assign>, n: Name, rhs: Expr) -> Seq<Assign>
++    decreases body.len(),
++{
++    if body.len() == 0 {
++        body
++    } else {
++        seq![Assign { target: body[0].target, rhs: subst(body[0].rhs, n, rhs) }]
++            .add(subst_body(body.drop_first(), n, rhs))
++    }
++}
++
++// Evaluating an expression only reads its free variables.
++proof fn eval_agrees_on_free_vars(e: Expr, s1: Store, s2: Store)
++    requires forall|m: Name| free_vars(e).contains(m) ==> lookup(s1, m) == lookup(s2, m),
++    ensures eval(e, s1) == eval(e, s2),
++    decreases e,
++{
++    match e {
++        Expr::Lit(_) => {},
++        Expr::Var(_) => {},
++        Expr::Add(a, b) => {
++            eval_agrees_on_free_vars(*a, s1, s2);
++            eval_agrees_on_free_vars(*b, s1, s2);
++        },
++        Expr::Mul(a, b) => {
++            eval_agrees_on_free_vars(*a, s1, s2);
++            eval_agrees_on_free_vars(*b, s1, s2);
++        },
++        Expr::Mod(a, b) => {
++            eval_agrees_on_free_vars(*a, s1, s2);
++            eval_agrees_on_free_vars(*b, s1, s2);
++        },
++    }
++}
++
++// A write to a name outside `e`'s free variables does not change `e`'s value.
++proof fn eval_insert_unrelated(e: Expr, k: Name, v: int, s: Store)
++    requires !free_vars(e).contains(k),
++    ensures eval(e, s.insert(k, v)) == eval(e, s),
++    decreases e,
++{
++    match e {
++        Expr::Lit(_) => {},
++        Expr::Var(_) => {},
++        Expr::Add(a, b) => {
++            eval_insert_unrelated(*a, k, v, s);
++            eval_insert_unrelated(*b, k, v, s);
++        },
++        Expr::Mul(a, b) => {
++            eval_insert_unrelated(*a, k, v, s);
++            eval_insert_unrelated(*b, k, v, s);
++        },
++        Expr::Mod(a, b) => {
++            eval_insert_unrelated(*a, k, v, s);
++            eval_insert_unrelated(*b, k, v, s);
++        },
++    }
++}
++
++// Substitution at one step: replacing `n` by `rhs` equals evaluating the
++// original expression in the store where `n` holds `rhs`'s value.
++proof fn eval_subst_insert(e: Expr, n: Name, rhs: Expr, s: Store)
++    ensures eval(subst(e, n, rhs), s) == eval(e, s.insert(n, eval(rhs, s))),
++    decreases e,
++{
++    match e {
++        Expr::Lit(_) => {},
++        Expr::Var(m) => {
++            if m == n {
++            } else {
++            }
++        },
++        Expr::Add(a, b) => {
++            eval_subst_insert(*a, n, rhs, s);
++            eval_subst_insert(*b, n, rhs, s);
++        },
++        Expr::Mul(a, b) => {
++            eval_subst_insert(*a, n, rhs, s);
++            eval_subst_insert(*b, n, rhs, s);
++        },
++        Expr::Mod(a, b) => {
++            eval_subst_insert(*a, n, rhs, s);
++            eval_subst_insert(*b, n, rhs, s);
++        },
++    }
++}
++
++// Running `subst_body` over a suffix agrees with running the original suffix
++// from the store where the removed temp still holds its RHS value, except on
++// the temp name itself. The two premises are the source's ordered-defs gate:
++// the suffix neither writes the temp nor races the RHS's free variables.
++proof fn subst_body_run_agrees(
++    body: Seq<Assign>,
++    n: Name,
++    rhs: Expr,
++    a: Store,
++    b: Store
++)
++    requires writes_in(body, n) == 0,
++        hits_vars(body, free_vars(rhs)) == false,
++        agrees_except(a, b, n),
++        lookup(b, n) == eval(rhs, a),
++    ensures agrees_except(run_body(subst_body(body, n, rhs), a), run_body(body, b), n),
++    decreases body.len(),
++{
++    if body.len() == 0 {
++    } else {
++        let s0 = body[0];
++        let rest = body.drop_first();
++        reveal_with_fuel(run_body, 2);
++        reveal_with_fuel(subst_body, 2);
++        assert(!free_vars(rhs).contains(s0.target));
++        assert(writes_in(rest, n) == 0);
++        assert(hits_vars(rest, free_vars(rhs)) == false);
++        assert(s0.target != n);
++        let rhs_sub = subst(s0.rhs, n, rhs);
++        let a1 = a.insert(s0.target, eval(rhs_sub, a));
++        let b1 = b.insert(s0.target, eval(s0.rhs, b));
++        // The substituted RHS evaluates as the original RHS in the store
++        // with the temp bound to rhs's value.
++        eval_subst_insert(s0.rhs, n, rhs, a);
++        assert(forall|m: Name| free_vars(s0.rhs).contains(m) ==> lookup(a.insert(n, eval(rhs, a)), m) == lookup(b, m)) by {
++            assert forall|m: Name| free_vars(s0.rhs).contains(m) implies lookup(a.insert(n, eval(rhs, a)), m) == lookup(b, m) by {
++                if m == n {
++                    assert(lookup(b, n) == eval(rhs, a));
++                } else {
++                    assert(lookup(a, m) == lookup(b, m));
++                }
++            }
++        };
++        eval_agrees_on_free_vars(s0.rhs, a.insert(n, eval(rhs, a)), b);
++        assert(eval(rhs_sub, a) == eval(s0.rhs, b));
++        // The invariant survives one write to a name outside free_vars(rhs).
++        assert(agrees_except(a1, b1, n)) by {
++            assert forall|m: Name| m != n implies lookup(a1, m) == lookup(b1, m) by {
++                if m == s0.target {
++                    assert(lookup(a1, m) == eval(rhs_sub, a));
++                    assert(lookup(b1, m) == eval(s0.rhs, b));
++                } else {
++                    assert(lookup(a1, m) == lookup(a, m));
++                    assert(lookup(b1, m) == lookup(b, m));
++                }
++            }
++        };
++        eval_insert_unrelated(rhs, s0.target, eval(rhs_sub, a), a);
++        assert(eval(rhs, a1) == eval(rhs, a));
++        assert(lookup(b1, n) == eval(rhs, a1));
++        assert(subst_body(body, n, rhs).len() > 0);
++        assert(subst_body(body, n, rhs)[0].target == s0.target);
++        assert(subst_body(body, n, rhs)[0].rhs == rhs_sub);
++        assert(subst_body(body, n, rhs).drop_first() == subst_body(rest, n, rhs));
++        assert(run_body(subst_body(body, n, rhs), a) == run_body(subst_body(rest, n, rhs), a1));
++        assert(body.len() > 0);
++        assert(body[0].target == s0.target);
++        assert(body[0].rhs == s0.rhs);
++        assert(body.drop_first() == rest);
++        assert(run_body(body, b) == run_body(rest, b1));
++        subst_body_run_agrees(rest, n, rhs, a1, b1);
++    }
++}
++
++// Concatenating statement sequences composes their runs.
++proof fn run_body_cat(a: Seq<Assign>, b: Seq<Assign>, s: Store)
++    ensures run_body(a.add(b), s) == run_body(b, run_body(a, s)),
++    decreases a.len(),
++{
++    if a.len() == 0 {
++    } else {
++        assert(a.add(b)[0] == a[0]);
++        assert(a.add(b).drop_first() == a.drop_first().add(b));
++        run_body_cat(a.drop_first(), b, s.insert(a[0].target, eval(a[0].rhs, s)));
++    }
++}
++
++// THE LAW OF RECORD: one inline step (`x = E` removed, `E` substituted at its
++// single later use) preserves every name except the removed temp, provided the
++// suffix does not write `x` and does not race `E`'s free variables. `inline_ok`
++// supplies the use-discipline side (single later use, no earlier read, no other
++// write); `ordered` supplies the no-race side.
++proof fn isolate_sound(
++    prefix: Seq<Assign>,
++    n: Name,
++    rhs: Expr,
++    suffix: Seq<Assign>,
++    s: Store
++)
++    requires !free_vars(rhs).contains(n),
++        writes_in(suffix, n) == 0,
++        hits_vars(suffix, free_vars(rhs)) == false,
++    ensures agrees_except(
++        run_body(prefix.add(subst_body(suffix, n, rhs)), s),
++        run_body(prefix.add(seq![Assign { target: n, rhs: rhs }]).add(suffix), s),
++        n,
++    ),
++{
++    let pre = run_body(prefix, s);
++    run_body_cat(prefix, subst_body(suffix, n, rhs), s);
++    run_body_cat(prefix, seq![Assign { target: n, rhs: rhs }].add(suffix), s);
++    run_body_cat(seq![Assign { target: n, rhs: rhs }], suffix, pre);
++    let with_def = pre.insert(n, eval(rhs, pre));
++    reveal_with_fuel(run_body, 2);
++    assert(seq![Assign { target: n, rhs: rhs }].drop_first().len() == 0);
++    assert(run_body(seq![Assign { target: n, rhs: rhs }], pre) == with_def);
++    assert(prefix.add(seq![Assign { target: n, rhs: rhs }]).add(suffix) == prefix.add(seq![Assign { target: n, rhs: rhs }].add(suffix)));
++    assert(agrees_except(pre, with_def, n)) by {
++        assert forall|m: Name| m != n implies lookup(pre, m) == lookup(with_def, m) by {
++        }
++    };
++    assert(lookup(with_def, n) == eval(rhs, pre));
++    subst_body_run_agrees(suffix, n, rhs, pre, with_def);
++}
++
++// Negative control: without the no-race premise, substitution captures the
++// new value of a free variable and changes the result.
++// Original `t = x; x = 1; y = t` gives y = 5; inlined `x = 1; y = x` gives
++// y = 1.
++proof fn unstable_rhs_breaks_the_law()
++    ensures (
++        lookup(run_body(subst_body(
++            seq![
++                Assign { target: 2nat, rhs: Expr::Lit(1) },
++                Assign { target: 3nat, rhs: Expr::Var(2nat) },
++            ], 1nat, Expr::Var(2nat)), Map::empty().insert(2nat, 5int)), 3nat) == 1
++        && lookup(run_body(seq![
++            Assign { target: 1nat, rhs: Expr::Var(2nat) },
++            Assign { target: 2nat, rhs: Expr::Lit(1) },
++            Assign { target: 3nat, rhs: Expr::Var(1nat) },
++        ], Map::empty().insert(2nat, 5int)), 3nat) == 5
++    ),
++{
++    let suffix = seq![
++        Assign { target: 2nat, rhs: Expr::Lit(1) },
++        Assign { target: 3nat, rhs: Expr::Var(2nat) },
++    ];
++    let s = Map::empty().insert(2nat, 5int);
++    reveal_with_fuel(eval, 3);
++    reveal_with_fuel(subst_body, 3);
++    reveal_with_fuel(run_body, 4);
++    reveal_with_fuel(subst, 3);
++    assert(lookup(run_body(subst_body(suffix, 1nat, Expr::Var(2nat)), s), 3nat) == 1);
++    assert(lookup(run_body(seq![Assign { target: 1nat, rhs: Expr::Var(2nat) }].add(seq![Assign { target: 2nat, rhs: Expr::Lit(1) }, Assign { target: 3nat, rhs: Expr::Var(1nat) }]), s), 3nat) == 5);
++}
++
+ // ---- Fidelity pins (mirror isolate_accumulate.rs's 8 unit tests) ----
+ 
+ // The hash body isolates: a/b inline into the s tail.
+diff --git a/proofs/verus/isolate_accumulate_sync.txt b/proofs/verus/isolate_accumulate_sync.txt
+index e1d4e389..cb3c1022 100644
+--- a/proofs/verus/isolate_accumulate_sync.txt
++++ b/proofs/verus/isolate_accumulate_sync.txt
+@@ -1,5 +1,5 @@
+ # verus-sync-coverage manifest: isolate_accumulate
+-# source sha: isolate_accumulate=207b8b75c2f8  proof sha: edc9a3ebbb38
++# source sha: isolate_accumulate=207b8b75c2f8  proof sha: f64c78dc4651
+ 
+ [pins]
+ pin pin_carried_blocks -> test carried_temp_blocks: MAPPED
+@@ -21,7 +21,7 @@ guard single-use gate: PRESENT
+ guard tail commit rule: PRESENT
+ 
+ [counts]
+-proof-fns: 10
++proof-fns: 17
+ pins: 9
+ # NOTE: proof-fns is a file-shape fact (change detector), NOT the
+ # Verus obligation count — the gate asserts N verified separately.
 diff --git a/proofs/verus/lane_private.rs b/proofs/verus/lane_private.rs
 index 52d9539e..c226a54b 100644
 --- a/proofs/verus/lane_private.rs
@@ -4943,6 +5358,87 @@ index 0326b021..07f48147 100644
  
  [pins]
  pin pin_break_call_escapes -> test pin_break_call_escapes: MAPPED
+diff --git a/src/ir.rs b/src/ir.rs
+index 026438b3..49dcbbe1 100644
+--- a/src/ir.rs
++++ b/src/ir.rs
+@@ -13965,6 +13965,18 @@ fn parse_test_primary(toks: &[String], i: &mut usize) -> String {
+             match op {
+                 "-z" => format!("!length({})", o),
+                 "-n" => format!("length({})", o),
++                // bash `-N FILE`: exists and was modified since last read
++                // (mtime > atime, sub-second precision). Perl has no `-N`
++                // file test and its built-in stat() truncates to whole
++                // seconds, so a just-written file compares equal to its
++                // atime; Time::HiRes::stat keeps the fractional part. The
++                // empty-list result for a missing file is false.
++                "-N" => format!(
++                    "(do {{ require Time::HiRes; my @__s = Time::HiRes::stat({o}); @__s && $__s[9] > $__s[8] }})"
++                ),
++                // bash `-G FILE`: owned by effective gid; Perl has no `-G`,
++                // so compare stat's [5] (gid) with `$)` (effective gid).
++                "-G" => format!("(-e {o} && (stat({o}))[5] == $))"),
+                 _ => format!("{} {}", op, o),
+             }
+         }
+@@ -14042,6 +14054,7 @@ fn is_file_test_op(op: &str) -> bool {
+         op,
+         "-f" | "-d" | "-e" | "-r" | "-w" | "-x" | "-s" | "-z" | "-n"
+             | "-h" | "-L" | "-a" | "-S" | "-p" | "-b" | "-c" | "-t" | "-g" | "-u" | "-k"
++            | "-N" | "-O" | "-G"
+     )
+ }
+ 
+diff --git a/src/perl_generator_fixed.rs b/src/perl_generator_fixed.rs
+index a0f99ce6..496180a8 100644
+--- a/src/perl_generator_fixed.rs
++++ b/src/perl_generator_fixed.rs
+@@ -4818,10 +4818,17 @@ pub fn needs_pos_slice_helper(perl_src: &str) -> bool {
+ // as the literal word (`ls *.nope` errors on `*.nope`); a bare perl
+ // `glob()` would return an EMPTY list and run `ls` with no arguments —
+ // listing the directory instead of failing. Matches are returned as the
+-// list, sorted, no dotfiles (same as bash's default collation).
++// list, sorted, no dotfiles. Bash sorts pathname expansions with the
++// current locale's collation (strcoll), while Perl's glob() uses byte
++// order — in en_NZ.UTF-8 `ref.txt` sorts before `r.txt` for bash and
++// after it for byte-order glob, which fails 064_hard_to_generate.sh's
++// `*.{txt,log,dat}` loop when run from the repo root. `use locale` is
++// scoped to this sub, so the sort matches bash without changing the
++// collation of the rest of the generated program.
+ pub const GLOB_PREAMBLE: &str = r#"sub __sh_glob {
++    use locale;
+     my @__g = glob($_[0]);
+-    return @__g ? @__g : ($_[0]);
++    return @__g ? sort @__g : ($_[0]);
+ }
+ "#;
+ 
+diff --git a/src/transforms.rs b/src/transforms.rs
+index 45409a1c..0c6d00af 100644
+--- a/src/transforms.rs
++++ b/src/transforms.rs
+@@ -198,6 +198,7 @@ pub mod cat_read; // `cat [-n] FILE` → ForEachLine streaming loop (native in e
+ pub mod cat_heredoc; // `cat <<'EOF'` (literal body) → a native Output print (retires the `bash -c` spawn; output-line-fold then makes it a line print)
+ pub mod process_subst;
+ pub mod ternary_desugar; // C frontend's `ternary(cond,a,b)` call → backend-neutral Ternary + test-call (non-estree backends)
++pub mod method_lowerings; // OFFER: `getVar(N).abs()` → ternary; statement `getVar(N).reverse()` → setVar(N, arrayItems(N).reverse())
+ pub mod seq_range_for; // worker-submitted: `for i in $(seq A B)` → native numeric range loop
+ /// Registered transforms. The estree worker APPENDS entries here (and a
+ /// `pub mod <name>;` above) when a worker-submitted transform is accepted
+@@ -511,6 +512,13 @@ pub fn all() -> Vec<(&'static str, TransformFn)> {
+         // gate; the census in split_inplace was hardened for activation:
+         // full read+write coverage, eval/unknown refusal.)
+         ("split-in-place", crate::shir_passes::split_inplace::transform),
++        // method-lowerings: backend-neutral method calls a frontend emits
++        // as MethodCall nodes — `abs` on an int receiver and `reverse` on
++        // an array receiver. The A1 ingress runs it for every frontend;
++        // the shell pipeline never emits these nodes, so it is a no-op
++        // there. `unwrap_or_default` stays in the frontend (its default
++        // depends on the frontend's type inference).
++        ("method-lowerings", method_lowerings::transform),
+     ]
+ }
+ 
 diff --git a/src/transforms/copy_propagation.rs b/src/transforms/copy_propagation.rs
 index a3d2a475..8cefe923 100644
 --- a/src/transforms/copy_propagation.rs

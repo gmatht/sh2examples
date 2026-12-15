@@ -1,5 +1,14 @@
+#![allow(non_upper_case_globals)]
 use std::cell::{Cell, RefCell};
 
+
+thread_local! {
+static __SH_RC: Cell<i32> = Cell::new(0);
+static __SHV___ps_tmp0: RefCell<String> = const { RefCell::new(String::new()) };
+static __SHV___ps_tmp1: RefCell<String> = const { RefCell::new(String::new()) };
+static __SHV___ps_tmp2: RefCell<String> = const { RefCell::new(String::new()) };
+static __SHV___ps_tmp3: RefCell<String> = const { RefCell::new(String::new()) };
+}
 
 fn __sh_spawn_argv(argv: &[&str]) -> i32 {
     if argv.is_empty() { return 0; }
@@ -7,6 +16,7 @@ fn __sh_spawn_argv(argv: &[&str]) -> i32 {
     c.args(&argv[1..]);
     let _ = std::io::Write::flush(&mut std::io::stdout()); (c).spawn().map_or(1, |mut ch| ch.wait().map_or(1, |s| s.code().unwrap_or(1)))
 }
+
 fn __sh_mktemp() -> String {
     let t = format!("{}/tmp.XXXXXX", std::env::temp_dir().display());
     let b = t.trim_end_matches('X'); let n = t.len() - b.len();
@@ -15,12 +25,10 @@ fn __sh_mktemp() -> String {
     String::new()
 }
 
+macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
+
+#[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
-    let __SH_RC: Cell<i32> = Cell::new(0);
-    let __SHV___ps_tmp0: RefCell<String> = RefCell::new(String::new());
-    let __SHV___ps_tmp1: RefCell<String> = RefCell::new(String::new());
-    let __SHV___ps_tmp2: RefCell<String> = RefCell::new(String::new());
-    let __SHV___ps_tmp3: RefCell<String> = RefCell::new(String::new());
     let _ = std::fs::write("/tmp/cmp_a.txt", "abcdefghij\n");
     let _ = std::fs::write("/tmp/cmp_same.txt", "abcdefghij\n");
     let _ = std::fs::write("/tmp/cmp_diff.txt", "abcdeZghij\n");
@@ -73,11 +81,11 @@ fn main() -> std::process::ExitCode {
     println!("-i 3 exit: {}", (__sh_spawn_argv(&["cmp", "-i", "3", "/tmp/cmp_a.txt", "/tmp/cmp_diff.txt"])));
     println!("-i 0:6 exit: {}", (__sh_spawn_argv(&["cmp", "-i", "0:6", "/tmp/cmp_a.txt", "/tmp/cmp_diff.txt"])));
     println!("-i 5:0 exit: {}", (__sh_spawn_argv(&["cmp", "-i", "5:0", "/tmp/cmp_a.txt", "/tmp/cmp_diff2.txt"])));
-    *__SHV___ps_tmp0.borrow_mut() = { let __sh_ch = __sh_mktemp(); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch };
-    let _ = std::fs::write(__SHV___ps_tmp0.borrow().clone(), "a\n");
-    *__SHV___ps_tmp1.borrow_mut() = { let __sh_ch = __sh_mktemp(); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch };
-    let _ = std::fs::write(__SHV___ps_tmp1.borrow().clone(), "a\n");
-    println!("aa -s exit: {}", (__sh_spawn_argv(&["cmp", "-s", &*(&*__SHV___ps_tmp0.borrow()), &*(&*__SHV___ps_tmp1.borrow())])));
+    shv!(__SHV___ps_tmp0, |v| *v.borrow_mut() = { let __sh_ch = __sh_mktemp(); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch });
+    let _ = std::fs::write(shv!(__SHV___ps_tmp0, |v| v.borrow().clone()), "a\n");
+    shv!(__SHV___ps_tmp1, |v| *v.borrow_mut() = { let __sh_ch = __sh_mktemp(); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch });
+    let _ = std::fs::write(shv!(__SHV___ps_tmp1, |v| v.borrow().clone()), "a\n");
+    let __ps_saved_rc = (__sh_spawn_argv(&["cmp", "-s", &*(shv!(__SHV___ps_tmp0, |v| v.borrow().clone())), &*(shv!(__SHV___ps_tmp1, |v| v.borrow().clone()))]));
     {
         let mut __sh_status: i32 = 0;
         let err_text = |__e: &std::io::Error| -> String { match __e.kind() {
@@ -87,7 +95,7 @@ fn main() -> std::process::ExitCode {
             std::io::ErrorKind::IsADirectory => "Is a directory".into(),
             std::io::ErrorKind::NotADirectory => "Not a directory".into(),
             _ => __e.to_string() } };
-        for __sh_path in &vec![__SHV___ps_tmp0.borrow().clone(), __SHV___ps_tmp1.borrow().clone()] {
+        for __sh_path in &vec![shv!(__SHV___ps_tmp0, |v| v.borrow().clone()), shv!(__SHV___ps_tmp1, |v| v.borrow().clone())] {
             match std::fs::symlink_metadata(__sh_path) {
                 Ok(__sh_mapped) => {
             if __sh_mapped.is_dir() {
@@ -112,11 +120,12 @@ fn main() -> std::process::ExitCode {
             }
         }
     }
-    *__SHV___ps_tmp2.borrow_mut() = { let __sh_ch = __sh_mktemp(); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch };
-    let _ = std::fs::write(__SHV___ps_tmp2.borrow().clone(), "b\n");
-    *__SHV___ps_tmp3.borrow_mut() = { let __sh_ch = __sh_mktemp(); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch };
-    let _ = std::fs::write(__SHV___ps_tmp3.borrow().clone(), "c\n");
-    println!("bc -s exit: {}", (__sh_spawn_argv(&["cmp", "-s", &*(&*__SHV___ps_tmp2.borrow()), &*(&*__SHV___ps_tmp3.borrow())])));
+    println!("aa -s exit: {}", (__ps_saved_rc));
+    shv!(__SHV___ps_tmp2, |v| *v.borrow_mut() = { let __sh_ch = __sh_mktemp(); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch });
+    let _ = std::fs::write(shv!(__SHV___ps_tmp2, |v| v.borrow().clone()), "b\n");
+    shv!(__SHV___ps_tmp3, |v| *v.borrow_mut() = { let __sh_ch = __sh_mktemp(); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch });
+    let _ = std::fs::write(shv!(__SHV___ps_tmp3, |v| v.borrow().clone()), "c\n");
+    let __ps_saved_rc = (__sh_spawn_argv(&["cmp", "-s", &*(shv!(__SHV___ps_tmp2, |v| v.borrow().clone())), &*(shv!(__SHV___ps_tmp3, |v| v.borrow().clone()))]));
     {
         let mut __sh_status: i32 = 0;
         let err_text = |__e: &std::io::Error| -> String { match __e.kind() {
@@ -126,7 +135,7 @@ fn main() -> std::process::ExitCode {
             std::io::ErrorKind::IsADirectory => "Is a directory".into(),
             std::io::ErrorKind::NotADirectory => "Not a directory".into(),
             _ => __e.to_string() } };
-        for __sh_path in &vec![__SHV___ps_tmp2.borrow().clone(), __SHV___ps_tmp3.borrow().clone()] {
+        for __sh_path in &vec![shv!(__SHV___ps_tmp2, |v| v.borrow().clone()), shv!(__SHV___ps_tmp3, |v| v.borrow().clone())] {
             match std::fs::symlink_metadata(__sh_path) {
                 Ok(__sh_mapped) => {
             if __sh_mapped.is_dir() {
@@ -151,6 +160,7 @@ fn main() -> std::process::ExitCode {
             }
         }
     }
+    println!("bc -s exit: {}", (__ps_saved_rc));
     {
         let mut __sh_status: i32 = 0;
         let err_text = |__e: &std::io::Error| -> String { match __e.kind() {

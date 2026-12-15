@@ -11,14 +11,14 @@ fn main() -> std::process::ExitCode {
 #[allow(dead_code)]
 fn outer() {
     let __sh_loc_msg: std::cell::RefCell<Option<String>> = std::cell::RefCell::new(None);
-    __SHV_msg.with(|v| *v.borrow_mut() = "hello".to_string());
+    shv!(__SHV_msg, |v| *v.borrow_mut() = "hello".to_string());
     
     inner();
-    if let Some(__sh_loc) = __sh_loc_msg.take() { __SHV_msg.with(|v| *v.borrow_mut() = __sh_loc); }
+    if let Some(__sh_loc) = __sh_loc_msg.take() { shv!(__SHV_msg, |v| *v.borrow_mut() = __sh_loc); }
 }
 
 #[allow(dead_code)]
 fn inner() {
-    println!("{}", __SHV_msg.with(|v| v.borrow().clone()));
+    println!("{}", shv!(__SHV_msg, |v| v.borrow().clone()));
     
 }

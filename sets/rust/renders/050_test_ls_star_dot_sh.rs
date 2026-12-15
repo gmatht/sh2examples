@@ -1,5 +1,11 @@
+#![allow(non_upper_case_globals)]
 use std::cell::{Cell, RefCell};
 
+
+thread_local! {
+static __SH_RC: Cell<i32> = Cell::new(0);
+static __SHV_d: RefCell<String> = const { RefCell::new(String::new()) };
+}
 
 fn __sh_spawn_argv(argv: &[&str]) -> i32 {
     if argv.is_empty() { return 0; }
@@ -7,12 +13,14 @@ fn __sh_spawn_argv(argv: &[&str]) -> i32 {
     c.args(&argv[1..]);
     let _ = std::io::Write::flush(&mut std::io::stdout()); (c).spawn().map_or(1, |mut ch| ch.wait().map_or(1, |s| s.code().unwrap_or(1)))
 }
+
 fn __sh_glob(pat: &str) -> Vec<String> {
     fn gm(p: &[u8], t: &[u8]) -> bool { if p.is_empty() { return t.is_empty(); } match p[0] { b'*' => (0..=t.len()).any(|i| gm(&p[1..], &t[i..])), b'?' => !t.is_empty() && gm(&p[1..], &t[1..]), c => !t.is_empty() && t[0] == c && gm(&p[1..], &t[1..]) } }
     let (d, b) = match pat.rfind('/') { Some(i) => (&pat[..=i], &pat[i + 1..]), None => ("", pat) };
     let mut h: Vec<String> = std::fs::read_dir(if d.is_empty() { "." } else { d }).map(|r| r.flatten().filter_map(|e| { let n = e.file_name().to_string_lossy().into_owned(); ((!n.starts_with('.') || b.starts_with('.')) && gm(b.as_bytes(), n.as_bytes())).then(|| format!("{}{}", d, n)) }).collect()).unwrap_or_default();
     if h.is_empty() { return vec![pat.to_string()]; } h.sort(); h.dedup(); h
 }
+
 fn __sh_mktemp() -> String {
     let t = format!("{}/tmp.XXXXXX", std::env::temp_dir().display());
     let b = t.trim_end_matches('X'); let n = t.len() - b.len();
@@ -21,11 +29,12 @@ fn __sh_mktemp() -> String {
     String::new()
 }
 
+macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
+
+#[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
-    let __SH_RC: Cell<i32> = Cell::new(0);
-    let __SHV_d: RefCell<String> = RefCell::new(String::new());
-    *__SHV_d.borrow_mut() = { let __sh_ch = __sh_mktemp(); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch };
-    { let __sh_buf = { let __sh_res = std::env::set_current_dir(__SHV_d.borrow().clone()); __sh_res.is_ok() }; __SH_RC.set(if __sh_buf { 0 } else { 1 }); if !__sh_buf {
+    shv!(__SHV_d, |v| *v.borrow_mut() = { let __sh_ch = __sh_mktemp(); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch });
+    { let __sh_buf = { let __sh_res = std::env::set_current_dir(shv!(__SHV_d, |v| v.borrow().clone())); __sh_res.is_ok() }; __SH_RC.set(if __sh_buf { 0 } else { 1 }); if !__sh_buf {
         {}
         std::process::exit(1);
     }
@@ -74,7 +83,7 @@ fn main() -> std::process::ExitCode {
             std::io::ErrorKind::IsADirectory => "Is a directory".into(),
             std::io::ErrorKind::NotADirectory => "Not a directory".into(),
             _ => __e.to_string() } };
-        for __sh_path in &vec![__SHV_d.borrow().clone()] {
+        for __sh_path in &vec![shv!(__SHV_d, |v| v.borrow().clone())] {
             match std::fs::symlink_metadata(__sh_path) {
                 Ok(__sh_mapped) => {
             let __sh_res = if __sh_mapped.is_dir() {

@@ -48,10 +48,10 @@ fn main() -> std::process::ExitCode {
 #[allow(dead_code)]
 fn complex_function(p0: String, p1: String, p2: String) {
     let __sh_loc_param1: std::cell::RefCell<Option<String>> = std::cell::RefCell::new(None);
-    __SHV_param1.with(|v| *v.borrow_mut() = p0.clone());
+    shv!(__SHV_param1, |v| *v.borrow_mut() = p0.clone());
     let param2 = { let __sh_value = p1.clone(); if __sh_value.is_empty() { "default".to_string() } else { __sh_value.to_string() } };
     let param3 = p2.clone().replace("\"", "\\\"");
-    __sh_print_words(&[vec![format!("Param1: {}", __SHV_param1.with(|v| v.borrow().clone()))]], true);
+    __sh_print_words(&[vec![format!("Param1: {}", shv!(__SHV_param1, |v| v.borrow().clone()))]], true);
     __sh_print_words(&[vec![format!("Param2: {}", param2)]], true);
     __sh_print_words(&[vec![format!("Param3: {}", param3)]], true);
     __SH_RC.set(0);
@@ -60,7 +60,7 @@ fn complex_function(p0: String, p1: String, p2: String) {
     let mut __sh_pbuf2: Vec<u8> = Vec::new();
     {
     let __sh_savedout = __SH_OUT.lock().unwrap().replace(Vec::new());
-    __sh_print_words(&[vec![__SHV_param1.with(|v| v.borrow().clone())]], true);
+    __sh_print_words(&[vec![shv!(__SHV_param1, |v| v.borrow().clone())]], true);
     __SH_RC.set(0);
     __sh_pbuf2 = __SH_OUT.lock().unwrap().take().unwrap();
     *__SH_OUT.lock().unwrap() = __sh_savedout;
@@ -74,5 +74,5 @@ fn complex_function(p0: String, p1: String, p2: String) {
 }).join(" ");
     __sh_print_words(&[vec![format!("Result: {}", result)]], true);
     __SH_RC.set(0);
-    if let Some(__sh_loc) = __sh_loc_param1.take() { __SHV_param1.with(|v| *v.borrow_mut() = __sh_loc); }
+    if let Some(__sh_loc) = __sh_loc_param1.take() { shv!(__SHV_param1, |v| *v.borrow_mut() = __sh_loc); }
 }

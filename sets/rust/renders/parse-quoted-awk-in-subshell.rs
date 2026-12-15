@@ -25,9 +25,11 @@ fn __sh_sink(b: &[u8]) {
     if let Some(o) = __SH_OUT.lock().unwrap().as_mut() { o.extend_from_slice(b); }
 }
 
+macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
+
 #[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
-    __SHV_RESULT.with(|v| *v.borrow_mut() = {
+    shv!(__SHV_RESULT, |v| *v.borrow_mut() = {
     let __sh_savedout = __SH_OUT.lock().unwrap().replace(Vec::new());
     let mut __sh_pbuf0: Vec<u8> = Vec::new();
     {
@@ -43,6 +45,6 @@ fn main() -> std::process::ExitCode {
     while __sh_str.ends_with('\n') { __sh_str.pop(); }
     __sh_str
 });
-    { let __sh_w = [__sh_split_words(&__SHV_RESULT.with(|v| v.borrow().clone()))].concat(); if !__sh_w.is_empty() { print!("{}", __sh_w.join(" ")); } println!(); }
+    { let __sh_w = [__sh_split_words(&shv!(__SHV_RESULT, |v| v.borrow().clone()))].concat(); if !__sh_w.is_empty() { print!("{}", __sh_w.join(" ")); } println!(); }
     std::process::ExitCode::SUCCESS
 }

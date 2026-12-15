@@ -1,9 +1,17 @@
+#![allow(non_upper_case_globals)]
 use std::sync::Mutex;
 use std::cell::{Cell, RefCell};
 
+
 static __SH_OUT: Mutex<Option<Vec<u8>>> = Mutex::new(None);
 
+thread_local! {
+static __SH_RC: Cell<i32> = Cell::new(0);
+static __SHV_d: RefCell<String> = const { RefCell::new(String::new()) };
+}
+
 fn __sh_q(s: &str) -> String { format!("'{}'", s.replace('\'', "'\\''")) }
+
 fn __sh_exec_child(mut c: std::process::Command) -> (Vec<u8>, i32) {
     use std::io::Write;
     use std::process::Stdio;
@@ -11,6 +19,7 @@ fn __sh_exec_child(mut c: std::process::Command) -> (Vec<u8>, i32) {
     let Ok(mut ch) = c.spawn() else { return (Vec::new(), 1) };
     ch.wait_with_output().map_or((Vec::new(), 1), |o| (o.stdout, o.status.code().unwrap_or(1)))
 }
+
 fn __sh_spawn(cmd: &str) -> i32 {
     let mut c = std::process::Command::new("bash");
     c.args(["-c", cmd]);
@@ -18,6 +27,7 @@ fn __sh_spawn(cmd: &str) -> i32 {
     __sh_sink(&out);
     rc
 }
+
 fn __sh_mktemp() -> String {
     let t = format!("{}/tmp.XXXXXX", std::env::temp_dir().display());
     let b = t.trim_end_matches('X'); let n = t.len() - b.len();
@@ -25,17 +35,19 @@ fn __sh_mktemp() -> String {
         if (std::fs::create_dir(&s)).is_ok() { return s; } }
     String::new()
 }
+
 fn __sh_sink(b: &[u8]) {
     if let Some(o) = __SH_OUT.lock().unwrap().as_mut() { o.extend_from_slice(b); return; }
     let _ = std::io::Write::write_all(&mut std::io::stdout(), b);
 }
 
+macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
+
+#[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
-    let __SH_RC: Cell<i32> = Cell::new(0);
-    let __SHV_d: RefCell<String> = RefCell::new(String::new());
     print!("=== File Manipulation Commands ===\n");
-    *__SHV_d.borrow_mut() = { let __sh_ch = __sh_mktemp(); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch };
-    { let __sh_buf = { let __sh_res = std::env::set_current_dir(__SHV_d.borrow().clone()); __sh_res.is_ok() }; __SH_RC.set(if __sh_buf { 0 } else { 1 }); if !__sh_buf {
+    shv!(__SHV_d, |v| *v.borrow_mut() = { let __sh_ch = __sh_mktemp(); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch });
+    { let __sh_buf = { let __sh_res = std::env::set_current_dir(shv!(__SHV_d, |v| v.borrow().clone())); __sh_res.is_ok() }; __SH_RC.set(if __sh_buf { 0 } else { 1 }); if !__sh_buf {
         {}
         std::process::exit(1);
     }
@@ -344,7 +356,7 @@ __SH_RC.get() == 0
             std::io::ErrorKind::IsADirectory => "Is a directory".into(),
             std::io::ErrorKind::NotADirectory => "Not a directory".into(),
             _ => __e.to_string() } };
-        for __sh_path in &vec![__SHV_d.borrow().clone()] {
+        for __sh_path in &vec![shv!(__SHV_d, |v| v.borrow().clone())] {
             match std::fs::symlink_metadata(__sh_path) {
                 Ok(__sh_mapped) => {
             let __sh_res = if __sh_mapped.is_dir() {

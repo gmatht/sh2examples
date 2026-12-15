@@ -1,0 +1,1 @@
+otranspiler: command expression not renderable: BinOp { lhs: Arith(Var("i"), None), op: Lt, rhs: Arith(Num(100), None) }

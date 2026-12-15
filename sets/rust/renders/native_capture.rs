@@ -1,19 +1,27 @@
+#![allow(non_upper_case_globals)]
 use std::sync::{atomic::{AtomicBool, Ordering}, Mutex};
 use std::cell::RefCell;
 
 static __SH_OUT: Mutex<Option<Vec<u8>>> = Mutex::new(None);
 
+static __SH_ARITH_WORD_FAIL: AtomicBool = AtomicBool::new(false);
+
+thread_local! {
+static __SHV_greeting: RefCell<String> = const { RefCell::new(String::new()) };
+}
+
 fn __sh_sink(b: &[u8]) {
     if let Some(o) = __SH_OUT.lock().unwrap().as_mut() { o.extend_from_slice(b); }
 }
 
+macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
+
+#[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
-    let __SH_ARITH_WORD_FAIL: AtomicBool = AtomicBool::new(false);
-    let __SHV_greeting: RefCell<String> = RefCell::new(String::new());
-    *__SHV_greeting.borrow_mut() = "hi".to_string();
+    shv!(__SHV_greeting, |v| *v.borrow_mut() = "hi".to_string());
     let x = {
     let __sh_savedout = __SH_OUT.lock().unwrap().replace(Vec::new());
-    {if !__SH_ARITH_WORD_FAIL.swap(false, Ordering::Relaxed){__sh_sink((__SHV_greeting.borrow().clone()).as_bytes());__sh_sink(b"\n");}};
+    {if !__SH_ARITH_WORD_FAIL.swap(false, Ordering::Relaxed){__sh_sink((shv!(__SHV_greeting, |v| v.borrow().clone())).as_bytes());__sh_sink(b"\n");}};
     __sh_sink("second\n".as_bytes());
     let __sh_captured = __SH_OUT.lock().unwrap().take().unwrap();
     *__SH_OUT.lock().unwrap() = __sh_savedout;

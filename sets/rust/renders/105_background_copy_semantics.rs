@@ -12,14 +12,16 @@ fn __sh_wait_all() {
     for th in ths { let _ = th.join(); }
 }
 
+macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
+
 #[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
-    __SHV_x.with(|v| *v.borrow_mut() = "1".to_string());
+    shv!(__SHV_x, |v| *v.borrow_mut() = "1".to_string());
     let __sh_bgthread = std::thread::spawn(move || {
-    __SHV_x.with(|v| *v.borrow_mut() = "2".to_string());
+    shv!(__SHV_x, |v| *v.borrow_mut() = "2".to_string());
 });
 __SH_BGTHREADS.lock().unwrap().push(__sh_bgthread);
     __sh_wait_all();
-    println!("x={}", __SHV_x.with(|v| v.borrow().clone()));
+    println!("x={}", shv!(__SHV_x, |v| v.borrow().clone()));
     std::process::ExitCode::SUCCESS
 }

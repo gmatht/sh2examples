@@ -62,20 +62,20 @@ fn main() -> std::process::ExitCode {
 #[allow(dead_code)]
 fn get_system_info() {
     let __sh_loc_info: std::cell::RefCell<Option<std::collections::BTreeMap<String, String>>> = std::cell::RefCell::new(None);
-    __SHV_info.with(|v| { v.borrow_mut().insert("os".to_string(), __sh_capture_rc_argv(&["uname", "-s"])); });
-    __SHV_info.with(|v| { v.borrow_mut().insert("arch".to_string(), __sh_capture_rc_argv(&["uname", "-m"])); });
-    __SHV_info.with(|v| { v.borrow_mut().insert("hostname".to_string(), __sh_capture_rc_argv(&["hostname"])); });
-    __SHV_info.with(|v| { v.borrow_mut().insert("user".to_string(), std::env::var("USER").unwrap_or_default()); });
+    shv!(__SHV_info, |v| { v.borrow_mut().insert("os".to_string(), __sh_capture_rc_argv(&["uname", "-s"])); });
+    shv!(__SHV_info, |v| { v.borrow_mut().insert("arch".to_string(), __sh_capture_rc_argv(&["uname", "-m"])); });
+    shv!(__SHV_info, |v| { v.borrow_mut().insert("hostname".to_string(), __sh_capture_rc_argv(&["hostname"])); });
+    shv!(__SHV_info, |v| { v.borrow_mut().insert("user".to_string(), std::env::var("USER").unwrap_or_default()); });
     __SH_RC.set(0);
     let mut __sh_pbuf4: Vec<u8> = Vec::new();
     {
     let __sh_savedout = __SH_OUT.lock().unwrap().replace(Vec::new());
-    let __sh_items6 = __SHV_info.with(|v| v.borrow().keys().cloned().collect::<Vec<String>>());
+    let __sh_items6 = shv!(__SHV_info, |v| v.borrow().keys().cloned().collect::<Vec<String>>());
     let mut __sh_index7: usize = 0;
     loop {
     if !(__sh_index7 < __sh_items6.len()) { break; }
-        __SHV_key.with(|v| *v.borrow_mut() = __sh_items6[__sh_index7].clone());
-        __sh_print_words(&[vec![format!("info[{}]={}", __SHV_key.with(|v| v.borrow().clone()), __SHV_info.with(|v| v.borrow().get(&__SHV_key.with(|v| v.borrow().clone())).cloned().unwrap_or_default()))]], true);
+        shv!(__SHV_key, |v| *v.borrow_mut() = __sh_items6[__sh_index7].clone());
+        __sh_print_words(&[vec![format!("info[{}]={}", shv!(__SHV_key, |v| v.borrow().clone()), shv!(__SHV_info, |v| v.borrow().get(&shv!(__SHV_key, |v| v.borrow().clone())).cloned().unwrap_or_default()))]], true);
         __SH_RC.set(0);
     __sh_index7 += 1;
     }
@@ -83,5 +83,5 @@ fn get_system_info() {
     *__SH_OUT.lock().unwrap() = __sh_savedout;
 }
     __SH_RC.set(__sh_spawn_argv(&["sort"],Some(&__sh_pbuf4)));
-    if let Some(__sh_loc) = __sh_loc_info.take() { __SHV_info.with(|v| *v.borrow_mut() = __sh_loc); }
+    if let Some(__sh_loc) = __sh_loc_info.take() { shv!(__SHV_info, |v| *v.borrow_mut() = __sh_loc); }
 }

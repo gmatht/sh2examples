@@ -1,5 +1,9 @@
+#![allow(non_upper_case_globals)]
 use std::cell::{Cell, RefCell};
 
+thread_local! {
+static __SHV_filename: RefCell<String> = const { RefCell::new(String::new()) };
+}
 
 fn __sh_spawn_argv(argv: &[&str]) -> i32 {
     if argv.is_empty() { return 0; }
@@ -7,6 +11,7 @@ fn __sh_spawn_argv(argv: &[&str]) -> i32 {
     c.args(&argv[1..]);
     let _ = std::io::Write::flush(&mut std::io::stdout()); (c).spawn().map_or(1, |mut ch| ch.wait().map_or(1, |s| s.code().unwrap_or(1)))
 }
+
 fn __sh_match_class(pat: &str, s: &str) -> bool {
     let pat = pat.split('\0').next().unwrap_or(pat);
     let p: Vec<char> = pat.chars().collect();
@@ -41,8 +46,10 @@ fn __sh_match_class(pat: &str, s: &str) -> bool {
     pi == p.len()
 }
 
+macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
+
+#[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
-    let __SHV_filename: RefCell<String> = RefCell::new(String::new());
     let __sh_arg = |i: usize| std::env::args().nth(i + 1).unwrap_or_default();
     print!("=== Basic Case Statement Example ===\n");
     if __sh_arg(0) == "start" {
@@ -57,15 +64,15 @@ fn main() -> std::process::ExitCode {
         std::process::exit(1);
     }
     print!("=== Case Statement with Pattern Matching ===\n");
-    *__SHV_filename.borrow_mut() = __sh_arg(1);
-    if __SHV_filename.borrow().clone().ends_with(".txt") {
-        println!("Processing text file: {}", &*__SHV_filename.borrow());
-    } else if __SHV_filename.borrow().clone().ends_with(".sh") {
-        println!("Processing shell script: {}", &*__SHV_filename.borrow());
-    } else if __SHV_filename.borrow().clone().ends_with(".py") {
-        println!("Processing Python file: {}", &*__SHV_filename.borrow());
+    shv!(__SHV_filename, |v| *v.borrow_mut() = __sh_arg(1));
+    if shv!(__SHV_filename, |v| v.borrow().clone()).ends_with(".txt") {
+        println!("Processing text file: {}", shv!(__SHV_filename, |v| v.borrow().clone()));
+    } else if shv!(__SHV_filename, |v| v.borrow().clone()).ends_with(".sh") {
+        println!("Processing shell script: {}", shv!(__SHV_filename, |v| v.borrow().clone()));
+    } else if shv!(__SHV_filename, |v| v.borrow().clone()).ends_with(".py") {
+        println!("Processing Python file: {}", shv!(__SHV_filename, |v| v.borrow().clone()));
     } else {
-        println!("Unknown file type: {}", &*__SHV_filename.borrow());
+        println!("Unknown file type: {}", shv!(__SHV_filename, |v| v.borrow().clone()));
     }
     print!("=== Case Statement with Multiple Patterns ===\n");
     if (((__sh_arg(2) == "help") || (__sh_arg(2) == "h")) || (__sh_arg(2) == "-h")) || (__sh_arg(2) == "--help") {

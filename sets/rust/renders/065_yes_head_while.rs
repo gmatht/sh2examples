@@ -1,6 +1,15 @@
+#![allow(non_upper_case_globals)]
 use std::sync::Mutex;
 use std::cell::{Cell, RefCell};
 
+
+static __SH_STDIN: Mutex<Option<Box<dyn std::io::Read + Send>>> = Mutex::new(None);
+
+thread_local! {
+static __SH_RC: Cell<i32> = Cell::new(0);
+static __SHV_L: RefCell<String> = const { RefCell::new(String::new()) };
+static __SHV_i: Cell<i64> = const { Cell::new(0) };
+}
 
 fn __sh_cap_bytes(cmd: &str, input: Option<&[u8]>) -> Vec<u8> {
     let mut c = std::process::Command::new("bash");
@@ -12,11 +21,10 @@ fn __sh_cap_bytes(cmd: &str, input: Option<&[u8]>) -> Vec<u8> {
     ch.wait_with_output().map(|o| o.stdout).unwrap_or_default()
 }
 
+macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
+
+#[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
-    let __SH_STDIN: Mutex<Option<Box<dyn std::io::Read + Send>>> = Mutex::new(None);
-    let __SH_RC: Cell<i32> = Cell::new(0);
-    let __SHV_L: RefCell<String> = RefCell::new(String::new());
-    let __SHV_i: Cell<i64> = Cell::new(0);
     let mut __sh_pbuf0: Vec<u8> = Vec::new();
     __sh_pbuf0 = __sh_cap_bytes(&format!("{}|{}", "'yes' 'Line:LINE'", "'head' '-n' '100'"),Some(&__sh_pbuf0));
     {
@@ -33,13 +41,13 @@ let n = br.read_until(b'\n', &mut b).unwrap_or(0);
 if b.last() == Some(&b'\n') { b.pop();
 } (String::from_utf8_lossy(&b).to_string(), n > 0)};
 let __sh_field: Vec<String> = vec![__sh_line.clone()];
-*__SHV_L.borrow_mut() = __sh_field.get(0).cloned().unwrap_or_default();
+shv!(__SHV_L, |v| *v.borrow_mut() = __sh_field.get(0).cloned().unwrap_or_default());
 __SH_RC.set(if __sh_gotline { 0 } else { 1 });
 __sh_gotline
 } {
         __sh_while_ran1 = true;
-        __SHV_i.set(__SHV_i.get() + 1);
-        println!("Line:{}", __SHV_i.get());
+        shv!(__SHV_i, |v| v.set(shv!(__SHV_i, |v| v.get()) + 1));
+        println!("Line:{}", shv!(__SHV_i, |v| v.get()));
         __sh_while_last2 = (0);
     }
     if !__sh_while_ran1 { __SH_RC.set(0); } else { __SH_RC.set(__sh_while_last2); }

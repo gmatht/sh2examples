@@ -1,10 +1,17 @@
+#![allow(non_upper_case_globals)]
 use std::cell::{Cell, RefCell};
 
+
+thread_local! {
+static __SH_RC: Cell<i32> = Cell::new(0);
+static __SHV_d: RefCell<String> = const { RefCell::new(String::new()) };
+}
 
 fn __sh_samefile(p: &str, q: &str) -> bool {
     use std::os::unix::fs::MetadataExt;
     match (std::fs::metadata(p), std::fs::metadata(q)) { (Ok(__sh_a), Ok(__sh_b)) => __sh_a.dev() == __sh_b.dev() && __sh_a.ino() == __sh_b.ino(), _ => false }
 }
+
 fn __sh_mktemp() -> String {
     let t = format!("{}/tmp.XXXXXX", std::env::temp_dir().display());
     let b = t.trim_end_matches('X'); let n = t.len() - b.len();
@@ -12,6 +19,10 @@ fn __sh_mktemp() -> String {
         if (std::fs::create_dir(&s)).is_ok() { return s; } }
     String::new()
 }
+
+macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
+
+#[allow(non_upper_case_globals)]
 fn __sh_spawn_argv(argv: &[&str]) -> i32 {
     if argv.is_empty() { return 0; }
     let mut c = std::process::Command::new(argv[0]);
@@ -20,9 +31,7 @@ fn __sh_spawn_argv(argv: &[&str]) -> i32 {
 }
 
 fn main() -> std::process::ExitCode {
-    let __SH_RC: Cell<i32> = Cell::new(0);
-    let __SHV_d: RefCell<String> = RefCell::new(String::new());
-    *__SHV_d.borrow_mut() = { let __sh_ch = __sh_mktemp(); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch };
+    shv!(__SHV_d, |v| *v.borrow_mut() = { let __sh_ch = __sh_mktemp(); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch });
     {
         let mut __sh_status: i32 = 0;
         let err_text = |__e: &std::io::Error| -> String { match __e.kind() {
@@ -32,7 +41,7 @@ fn main() -> std::process::ExitCode {
             std::io::ErrorKind::IsADirectory => "Is a directory".into(),
             std::io::ErrorKind::NotADirectory => "Not a directory".into(),
             _ => __e.to_string() } };
-        for __sh_path in &vec![format!("{}/a", __SHV_d.borrow().clone()), format!("{}/b", __SHV_d.borrow().clone())] {
+        for __sh_path in &vec![format!("{}/a", shv!(__SHV_d, |v| v.borrow().clone())), format!("{}/b", shv!(__SHV_d, |v| v.borrow().clone()))] {
             match std::fs::OpenOptions::new().create(true).append(true).open(__sh_path) {
                 Ok(__sh_field) => { let _ = __sh_field.set_modified(std::time::SystemTime::now()); }
                 // `touch DIR` is a legal time update: append-open refuses a
@@ -55,12 +64,12 @@ fn main() -> std::process::ExitCode {
             }
         }
     }
-    let _ = __sh_spawn_argv(&["ln", &*(format!("{}/a", __SHV_d.borrow().clone())), &*(format!("{}/a2", __SHV_d.borrow().clone()))]); 
-    { let __sh_buf = __sh_samefile(&format!("{}/a", __SHV_d.borrow().clone()), &format!("{}/a2", __SHV_d.borrow().clone())); __SH_RC.set(if __sh_buf { 0 } else { 1 }); if __sh_buf {
+    let _ = __sh_spawn_argv(&["ln", &*(format!("{}/a", shv!(__SHV_d, |v| v.borrow().clone()))), &*(format!("{}/a2", shv!(__SHV_d, |v| v.borrow().clone())))]); 
+    { let __sh_buf = __sh_samefile(&format!("{}/a", shv!(__SHV_d, |v| v.borrow().clone())), &format!("{}/a2", shv!(__SHV_d, |v| v.borrow().clone()))); __SH_RC.set(if __sh_buf { 0 } else { 1 }); if __sh_buf {
         print!("same file\n");
     }
     }
-    { let __sh_buf = __sh_samefile(&format!("{}/a", __SHV_d.borrow().clone()), &format!("{}/b", __SHV_d.borrow().clone())); __SH_RC.set(if __sh_buf { 0 } else { 1 }); if !__sh_buf {
+    { let __sh_buf = __sh_samefile(&format!("{}/a", shv!(__SHV_d, |v| v.borrow().clone())), &format!("{}/b", shv!(__SHV_d, |v| v.borrow().clone()))); __SH_RC.set(if __sh_buf { 0 } else { 1 }); if !__sh_buf {
         print!("different files\n");
     }
     }
@@ -73,7 +82,7 @@ fn main() -> std::process::ExitCode {
             std::io::ErrorKind::IsADirectory => "Is a directory".into(),
             std::io::ErrorKind::NotADirectory => "Not a directory".into(),
             _ => __e.to_string() } };
-        for __sh_path in &vec![__SHV_d.borrow().clone()] {
+        for __sh_path in &vec![shv!(__SHV_d, |v| v.borrow().clone())] {
             match std::fs::symlink_metadata(__sh_path) {
                 Ok(__sh_mapped) => {
             let __sh_res = if __sh_mapped.is_dir() {

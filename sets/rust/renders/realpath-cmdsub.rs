@@ -148,28 +148,28 @@ fn main() -> std::process::ExitCode {
 fn try_(p0: String, __rest: &[String]) {
     let __sh_loc_stdout: std::cell::RefCell<Option<String>> = std::cell::RefCell::new(None);
     let desc = p0.clone();
-    __SHV_cmd.with(|v| *v.borrow_mut() = __rest.to_vec());
+    shv!(__SHV_cmd, |v| *v.borrow_mut() = __rest.to_vec());
     __sh_print_words(&[vec![format!("==== {} ====", desc)]], true);
     print!("  $ ");
     __SH_RC.set(0);
-    let __sh_items5 = __SHV_cmd.with(|v| v.borrow().clone());
+    let __sh_items5 = shv!(__SHV_cmd, |v| v.borrow().clone());
     let mut __sh_index6: usize = 0;
     loop {
     if !(__sh_index6 < __sh_items5.len()) { break; }
-        __SHV_arg.with(|v| *v.borrow_mut() = __sh_items5[__sh_index6].clone());
-        if { let __sh_mapped = __sh_regex(&__SHV_arg.with(|v| v.borrow().clone()).to_string(), "[[:space:]]", ""); match __sh_mapped { Some(__sh_mapped) => __sh_mapped, None => { __SH_RC.set(2); false } } } {
-            __sh_print_words(&[vec![format!("'{}' ", __SHV_arg.with(|v| v.borrow().clone()))]], false);
+        shv!(__SHV_arg, |v| *v.borrow_mut() = __sh_items5[__sh_index6].clone());
+        if { let __sh_mapped = __sh_regex(&shv!(__SHV_arg, |v| v.borrow().clone()).to_string(), "[[:space:]]", ""); match __sh_mapped { Some(__sh_mapped) => __sh_mapped, None => { __SH_RC.set(2); false } } } {
+            __sh_print_words(&[vec![format!("'{}' ", shv!(__SHV_arg, |v| v.borrow().clone()))]], false);
             __SH_RC.set(0);
         } else {
-            __sh_print_words(&[vec![format!("{} ", __SHV_arg.with(|v| v.borrow().clone()))]], false);
+            __sh_print_words(&[vec![format!("{} ", shv!(__SHV_arg, |v| v.borrow().clone()))]], false);
             __SH_RC.set(0);
         }
     __sh_index6 += 1;
     }
     println!();
     __SH_RC.set(0);
-    if __sh_loc_stdout.borrow().is_none() { *__sh_loc_stdout.borrow_mut() = Some(__SHV_stdout.with(|v| v.borrow().clone())); }
-    __SHV_stdout.with(|v| *v.borrow_mut() = { let (__sh_ch, __sh_res) = __sh_capture_rc(&format!("{} 2> {}", __sh_wq(&__SHV_cmd.with(|v| v.borrow().clone()).iter().map(String::as_str).collect::<Vec<_>>()), __sh_q(&format!("/tmp/realpath_stderr.{}", std::process::id() as i64)))); __SH_RC.set(__sh_res); __sh_ch });
+    if __sh_loc_stdout.borrow().is_none() { *__sh_loc_stdout.borrow_mut() = Some(shv!(__SHV_stdout, |v| v.borrow().clone())); }
+    shv!(__SHV_stdout, |v| *v.borrow_mut() = { let (__sh_ch, __sh_res) = __sh_capture_rc(&format!("{} 2> {}", __sh_wq(&shv!(__SHV_cmd, |v| v.borrow().clone()).iter().map(String::as_str).collect::<Vec<_>>()), __sh_q(&format!("/tmp/realpath_stderr.{}", std::process::id() as i64)))); __SH_RC.set(__sh_res); __sh_ch });
     let rc = __SH_RC.get().to_string();
     __SH_RC.set(0);
     let stderr = {
@@ -221,14 +221,14 @@ fn try_(p0: String, __rest: &[String]) {
         }
         __SH_RC.set(__sh_status);
     }
-    if __SHV_stdout.with(|v| v.borrow().clone()) != "" {
-        if __sh_fnmatch(&format!("*{}*", "\x00"), &__SHV_stdout.with(|v| v.borrow().clone())) {
+    if shv!(__SHV_stdout, |v| v.borrow().clone()) != "" {
+        if __sh_fnmatch(&format!("*{}*", "\x00"), &shv!(__SHV_stdout, |v| v.borrow().clone())) {
             print!("  stdout (NUL‑terminated): ");
             __SH_RC.set(0);
             let mut __sh_pbuf7: Vec<u8> = Vec::new();
             {
     let __sh_savedout = __SH_OUT.lock().unwrap().replace(Vec::new());
-    __sh_print_words(&[vec![__SHV_stdout.with(|v| v.borrow().clone())]], false);
+    __sh_print_words(&[vec![shv!(__SHV_stdout, |v| v.borrow().clone())]], false);
     __SH_RC.set(0);
     __sh_pbuf7 = __SH_OUT.lock().unwrap().take().unwrap();
     *__SH_OUT.lock().unwrap() = __sh_savedout;
@@ -237,7 +237,7 @@ fn try_(p0: String, __rest: &[String]) {
             print!("\n");
             __SH_RC.set(0);
         } else {
-            __sh_print_words(&[vec![format!("  stdout: {}\n", __SHV_stdout.with(|v| v.borrow().clone()))]], false);
+            __sh_print_words(&[vec![format!("  stdout: {}\n", shv!(__SHV_stdout, |v| v.borrow().clone()))]], false);
             __SH_RC.set(0);
         }
     } else {
@@ -252,5 +252,5 @@ fn try_(p0: String, __rest: &[String]) {
     }
     __sh_print_words(&[vec![format!("  exit code: {}\n\n", __sh_atoi(&rc.clone()))]], false);
     __SH_RC.set(0);
-    if let Some(__sh_loc) = __sh_loc_stdout.take() { __SHV_stdout.with(|v| *v.borrow_mut() = __sh_loc); }
+    if let Some(__sh_loc) = __sh_loc_stdout.take() { shv!(__SHV_stdout, |v| *v.borrow_mut() = __sh_loc); }
 }

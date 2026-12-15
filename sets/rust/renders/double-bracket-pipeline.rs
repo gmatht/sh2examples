@@ -1,5 +1,10 @@
-use std::cell::Cell;
 
+use std::cell::Cell;
+thread_local! {
+static __SH_RC: Cell<i32> = Cell::new(0);
+}
+
+thread_local! { #[allow(non_upper_case_globals)] static __SHV_f: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) }; }
 
 fn __sh_mktemp() -> String {
     let t = format!("{}/tmp.XXXXXX", std::env::temp_dir().display());
@@ -9,11 +14,12 @@ fn __sh_mktemp() -> String {
     String::new()
 }
 
+macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
+
+#[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
-    let __SH_RC: Cell<i32> = Cell::new(0);
-    let __SHV_f: std::cell::RefCell<String> = std::cell::RefCell::new(String::new());
-    *__SHV_f.borrow_mut() = { let __sh_ch = __sh_mktemp(); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch };
-    { let __sh_buf = (__SHV_f.borrow().clone() != "") && std::path::Path::new(&__SHV_f.borrow().clone()).is_file(); __SH_RC.set(if __sh_buf { 0 } else { 1 }); if __sh_buf {
+    shv!(__SHV_f, |v| *v.borrow_mut() = { let __sh_ch = __sh_mktemp(); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch });
+    { let __sh_buf = (shv!(__SHV_f, |v| v.borrow().clone()) != "") && std::path::Path::new(&shv!(__SHV_f, |v| v.borrow().clone())).is_file(); __SH_RC.set(if __sh_buf { 0 } else { 1 }); if __sh_buf {
         print!("File exists\n");
     }
     }
@@ -26,7 +32,7 @@ fn main() -> std::process::ExitCode {
             std::io::ErrorKind::IsADirectory => "Is a directory".into(),
             std::io::ErrorKind::NotADirectory => "Not a directory".into(),
             _ => __e.to_string() } };
-        for __sh_path in &vec![__SHV_f.borrow().clone()] {
+        for __sh_path in &vec![shv!(__SHV_f, |v| v.borrow().clone())] {
             match std::fs::symlink_metadata(__sh_path) {
                 Ok(__sh_mapped) => {
             if __sh_mapped.is_dir() {

@@ -222,14 +222,16 @@ fn __sh_num_of(s: &str) -> i64 {
     s.trim().parse::<i64>().unwrap_or(0)
 }
 
+macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
+
 #[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
-    __SHV_result.with(|v| *v.borrow_mut() = vec![{ let __sh_value = ((((__sh_div((__SHV_a.with(|v| v.get()) + __SHV_b.with(|v| v.get())) * (__SHV_c.with(|v| v.get()) - __SHV_d.with(|v| v.get())),__sh_mod(__SHV_e.with(|v| v.get()),__SHV_f.with(|v| v.get()))) + __sh_pow(__SHV_g.with(|v| v.get()),__SHV_h.with(|v| v.get()))) - (__SHV_i.with(|v| v.get()) << __SHV_j.with(|v| v.get()))) | ((__SHV_k.with(|v| v.get()) & __SHV_l.with(|v| v.get())) ^ (__SHV_m.with(|v| v.get()) | __SHV_n.with(|v| v.get()))))).to_string(); let __sh_failed = __SH_ARITH_ERR.swap(false, Ordering::Relaxed); let _ = if __sh_failed { 1 } else { 0 }; if __sh_failed { String::new() } else { __sh_value } }]);
-    __SHV_matrix.with(|v| { v.borrow_mut().insert("0,0".to_string(), { let __sh_value = (((__SHV_x.with(|v| v.get()) + __SHV_y.with(|v| v.get())) * __SHV_z.with(|v| v.get()))).to_string(); let __sh_failed = __SH_ARITH_ERR.swap(false, Ordering::Relaxed); let _ = if __sh_failed { 1 } else { 0 }; if __sh_failed { String::new() } else { __sh_value } }); });
-    __SHV_matrix.with(|v| { v.borrow_mut().insert("1,1".to_string(), __SHV_array.with(|v| v.borrow().get(__SHV_index.with(|v| v.get()) as usize).cloned().unwrap_or_default())); });
-    __SHV_matrix.with(|v| { v.borrow_mut().insert("2,2".to_string(), String::new()); });
-    __SHV_matrix.with(|v| { v.borrow_mut().insert("3,3".to_string(), __SHV_array.with(|v| v.borrow().len().to_string())); });
-    __SHV_output.with(|v| *v.borrow_mut() = {
+    shv!(__SHV_result, |v| *v.borrow_mut() = vec![{ let __sh_value = ((((__sh_div((shv!(__SHV_a, |v| v.get()) + shv!(__SHV_b, |v| v.get())) * (shv!(__SHV_c, |v| v.get()) - shv!(__SHV_d, |v| v.get())),__sh_mod(shv!(__SHV_e, |v| v.get()),shv!(__SHV_f, |v| v.get()))) + __sh_pow(shv!(__SHV_g, |v| v.get()),shv!(__SHV_h, |v| v.get()))) - (shv!(__SHV_i, |v| v.get()) << shv!(__SHV_j, |v| v.get()))) | ((shv!(__SHV_k, |v| v.get()) & shv!(__SHV_l, |v| v.get())) ^ (shv!(__SHV_m, |v| v.get()) | shv!(__SHV_n, |v| v.get()))))).to_string(); let __sh_failed = __SH_ARITH_ERR.swap(false, Ordering::Relaxed); let _ = if __sh_failed { 1 } else { 0 }; if __sh_failed { String::new() } else { __sh_value } }]);
+    shv!(__SHV_matrix, |v| { v.borrow_mut().insert("0,0".to_string(), { let __sh_value = (((shv!(__SHV_x, |v| v.get()) + shv!(__SHV_y, |v| v.get())) * shv!(__SHV_z, |v| v.get()))).to_string(); let __sh_failed = __SH_ARITH_ERR.swap(false, Ordering::Relaxed); let _ = if __sh_failed { 1 } else { 0 }; if __sh_failed { String::new() } else { __sh_value } }); });
+    shv!(__SHV_matrix, |v| { v.borrow_mut().insert("1,1".to_string(), shv!(__SHV_array, |v| v.borrow().get(shv!(__SHV_index, |v| v.get()) as usize).cloned().unwrap_or_default())); });
+    shv!(__SHV_matrix, |v| { v.borrow_mut().insert("2,2".to_string(), String::new()); });
+    shv!(__SHV_matrix, |v| { v.borrow_mut().insert("3,3".to_string(), shv!(__SHV_array, |v| v.borrow().len().to_string())); });
+    shv!(__SHV_output, |v| *v.borrow_mut() = {
     let __cap_oldout = __SH_OUTFILE_TL.with(|v| v.borrow_mut().take());
     let __sh_savedout = __SH_OUT.lock().unwrap().replace(Vec::new());
     let __cap_oldin = __SH_STDIN.lock().unwrap().take();
@@ -279,7 +281,7 @@ fn main() -> std::process::ExitCode {
     __sh_str
 });
     println!("{}", { let __sh_value = std::env::var("var").unwrap_or_default(); if __sh_value.is_empty() { format!("{}", { let __sh_value = std::env::var("default").unwrap_or_default(); if __sh_value.is_empty() { format!("{}", { let __sh_value = std::env::var("fallback").unwrap_or_default(); if __sh_value.is_empty() { "computed".to_string() } else { __sh_value.to_string() } }) } else { __sh_value.to_string() } }) } else { __sh_value.to_string() } });
-    println!("{}", { let __sh_k = __SHV_index.with(|v| v.get()); __SHV_array.with(|v| __sh_aindex_slice(&v.borrow(), __sh_k)) });
+    println!("{}", { let __sh_k = shv!(__SHV_index, |v| v.get()); shv!(__SHV_array, |v| __sh_aindex_slice(&v.borrow(), __sh_k)) });
     println!("{}", std::env::var("!prefix*").unwrap_or_default().chars().skip((0) as usize).take((3) as usize).collect::<String>());
     let mut __sh_pbuf10: Vec<u8> = Vec::new();
     {
@@ -305,16 +307,16 @@ __SH_BGTHREADS.lock().unwrap().push(__sh_bgthread);
     for th in std::mem::take(&mut *__SH_BGTHREADS.lock().unwrap()) { let _ = th.join(); } }
     print!("All done\n");
     if (__sh_regex_rc(&std::env::var("var").unwrap_or_default().to_string(), "^[0-9]+$", "") && __sh_num_of(&std::env::var("var").unwrap_or_default()) > 0) && std::path::Path::new(&std::env::var("file").unwrap_or_default()).is_file() {
-        if __sh_regex_rc(&std::env::var("array[@]").unwrap_or_default().to_string(), "value", "") || __SHV_array.with(|v| v.borrow().len() as i64) > 5 {
+        if __sh_regex_rc(&std::env::var("array[@]").unwrap_or_default().to_string(), "value", "") || shv!(__SHV_array, |v| v.borrow().len() as i64) > 5 {
             if !__sh_capture_rc(&"echo \"$var\" | grep -q \"pattern\"").is_empty() {
                 print!("Deeply nested condition met\n");
             }
         }
     }
-    __SHV___sh2_casesubj_1_.with(|v| *v.borrow_mut() = format!("{}", __sh_trmap(&(std::env::var("var").unwrap_or_default()), "ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz")));
-    if __sh_match_esc("*[0-9]*", &__SHV___sh2_casesubj_1_.with(|v| v.borrow().clone())) {
-        __SHV___sh2_casesubj_0_.with(|v| *v.borrow_mut() = format!("{}", std::env::var("var").unwrap_or_default().to_lowercase()));
-        if __SHV___sh2_casesubj_0_.with(|v| v.borrow().clone()).contains("pattern") {
+    shv!(__SHV___sh2_casesubj_1_, |v| *v.borrow_mut() = format!("{}", __sh_trmap(&(std::env::var("var").unwrap_or_default()), "ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz")));
+    if __sh_match_esc("*[0-9]*", &shv!(__SHV___sh2_casesubj_1_, |v| v.borrow().clone())) {
+        shv!(__SHV___sh2_casesubj_0_, |v| *v.borrow_mut() = format!("{}", std::env::var("var").unwrap_or_default().to_lowercase()));
+        if shv!(__SHV___sh2_casesubj_0_, |v| v.borrow().clone()).contains("pattern") {
             print!("Double nested pattern\n");
         } else {
             print!("Single nested pattern\n");
@@ -322,33 +324,33 @@ __SH_BGTHREADS.lock().unwrap().push(__sh_bgthread);
     } else {
         print!("No numbers\n");
     }
-    let __sh_arith_value12 = { let __sh_value = 0; __SHV_i.with(|v| v.set(__sh_value)); __sh_value };
+    let __sh_arith_value12 = { let __sh_value = 0; shv!(__SHV_i, |v| v.set(__sh_value)); __sh_value };
     let __sh_num13 = if __SH_ARITH_ERR.swap(false, Ordering::Relaxed) { 0 } else { __sh_arith_value12 };
     let _ = if __sh_num13 != 0 { 0 } else { 1 }; 
     let mut __sh_while_ran14 = false;
     let mut __sh_while_last15 = 0;
-    while __SHV_i.with(|v| v.get()) < __SHV_array.with(|v| v.borrow().len() as i64) {
+    while shv!(__SHV_i, |v| v.get()) < shv!(__SHV_array, |v| v.borrow().len() as i64) {
         __sh_while_ran14 = true;
-        let __sh_arith_value16 = { let __sh_value = 0; __SHV_j.with(|v| v.set(__sh_value)); __sh_value };
+        let __sh_arith_value16 = { let __sh_value = 0; shv!(__SHV_j, |v| v.set(__sh_value)); __sh_value };
         let __sh_num17 = if __SH_ARITH_ERR.swap(false, Ordering::Relaxed) { 0 } else { __sh_arith_value16 };
         __SH_RC.set(if __sh_num17 != 0 { 0 } else { 1 });
-        while __SHV_j.with(|v| v.get()) < std::env::var("array[i]").unwrap_or_default().chars().count() as i64 {
-            if __sh_num_of(&__SHV_array.with(|v| v.borrow().get(__SHV_i.with(|v| v.get()) as usize).cloned().unwrap_or_default())) > __sh_num_of(&std::env::var("threshold").unwrap_or_default()) {
-                { let __sh_piece = (__sh_num_of(&__SHV_result.with(|v| v.borrow().get(__SHV_i.with(|v| v.get()) as usize).cloned().unwrap_or_default())) + __sh_num_of(&__SHV_array.with(|v| v.borrow().get(__SHV_i.with(|v| v.get()) as usize).cloned().unwrap_or_default()))).to_string(); __SHV_result.with(|v| { let mut b = v.borrow_mut(); let i = __SHV_i.with(|v| v.get()) as usize; if b.len() <= i { b.resize(i + 1, String::new()); } b[i] = __sh_piece; }); }
+        while shv!(__SHV_j, |v| v.get()) < std::env::var("array[i]").unwrap_or_default().chars().count() as i64 {
+            if __sh_num_of(&(shv!(__SHV_array, |v| v.borrow().get(shv!(__SHV_i, |v| v.get()) as usize).cloned().unwrap_or_default()))) > __sh_num_of(&std::env::var("threshold").unwrap_or_default()) {
+                { let __sh_piece = (__sh_num_of(&(shv!(__SHV_result, |v| v.borrow().get(shv!(__SHV_i, |v| v.get()) as usize).cloned().unwrap_or_default()))) + __sh_num_of(&(shv!(__SHV_array, |v| v.borrow().get(shv!(__SHV_i, |v| v.get()) as usize).cloned().unwrap_or_default())))).to_string(); shv!(__SHV_result, |v| { let mut b = v.borrow_mut(); let i = shv!(__SHV_i, |v| v.get()) as usize; if b.len() <= i { b.resize(i + 1, String::new()); } b[i] = __sh_piece; }); }
             }
-            let __sh_arith_value20 = { let __sh_old = __SHV_j.with(|v| v.get()); __SHV_j.with(|v| v.set(__sh_old +1)); __sh_old };
+            let __sh_arith_value20 = { let __sh_out = shv!(__SHV_j, |v| v.get()); shv!(__SHV_j, |v| v.set(shv!(__SHV_j, |v| v.get()) +1)); __sh_out };
             let __sh_num21 = if __SH_ARITH_ERR.swap(false, Ordering::Relaxed) { 0 } else { __sh_arith_value20 };
             __SH_RC.set(if __sh_num21 != 0 { 0 } else { 1 });
         }
-        let __sh_arith_value22 = { let __sh_old = __SHV_i.with(|v| v.get()); __SHV_i.with(|v| v.set(__sh_old +1)); __sh_old };
+        let __sh_arith_value22 = { let __sh_out = shv!(__SHV_i, |v| v.get()); shv!(__SHV_i, |v| v.set(shv!(__SHV_i, |v| v.get()) +1)); __sh_out };
         let __sh_num23 = if __SH_ARITH_ERR.swap(false, Ordering::Relaxed) { 0 } else { __sh_arith_value22 };
         __sh_while_last15 = (if __sh_num23 != 0 { 0 } else { 1 });
     }
     if !__sh_while_ran14 { __SH_RC.set(0); } else { __SH_RC.set(__sh_while_last15); }
-    __SHV___ps_tmp0.with(|v| *v.borrow_mut() = { let __sh_ch = __sh_mktemp(); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch });
+    shv!(__SHV___ps_tmp0, |v| *v.borrow_mut() = { let __sh_ch = __sh_mktemp(); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch });
     {
         let __oldout = __SH_OUTFILE_TL.with(|v| v.borrow_mut().take());
-        __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = Some(std::fs::File::create(&__SHV___ps_tmp0.with(|v| v.borrow().clone())).unwrap_or_else(|_| std::fs::File::open("/dev/null").unwrap())));
+        __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = Some(std::fs::File::create(&shv!(__SHV___ps_tmp0, |v| v.borrow().clone())).unwrap_or_else(|_| std::fs::File::open("/dev/null").unwrap())));
         let __sh_pbuf24: Vec<u8> = Vec::new();
         let _ = __sh_spawn(&format!("{}|{}", __sh_wq(&["grep", "-v", "^#", &*(std::env::var("input_file").unwrap_or_default())]), __sh_wq(&["head", "-n", &*(std::env::var("max_lines").unwrap_or_default())])),Some(&__sh_pbuf24)); 
         __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = __oldout);
@@ -356,8 +358,8 @@ __SH_BGTHREADS.lock().unwrap().push(__sh_bgthread);
     {
         let __oldin = __SH_STDIN.lock().unwrap().take();
         let __oldinp = __SH_STDIN_PATH.lock().unwrap().take();
-        *__SH_STDIN.lock().unwrap() = Some(Box::new(std::fs::File::open(&__SHV___ps_tmp0.with(|v| v.borrow().clone())).unwrap_or_else(|_| { let f = std::fs::File::open("/dev/null").unwrap(); f })));
-        *__SH_STDIN_PATH.lock().unwrap() = Some(std::path::PathBuf::from(&__SHV___ps_tmp0.with(|v| v.borrow().clone())));
+        *__SH_STDIN.lock().unwrap() = Some(Box::new(std::fs::File::open(&shv!(__SHV___ps_tmp0, |v| v.borrow().clone())).unwrap_or_else(|_| { let f = std::fs::File::open("/dev/null").unwrap(); f })));
+        *__SH_STDIN_PATH.lock().unwrap() = Some(std::path::PathBuf::from(&shv!(__SHV___ps_tmp0, |v| v.borrow().clone())));
         while {
 __SH_RC.set(0);
 { let __sh_buf = {
@@ -369,26 +371,26 @@ let n = br.read_until(b'\n', &mut b).unwrap_or(0);
 if b.last() == Some(&b'\n') { b.pop();
 } (String::from_utf8_lossy(&b).to_string(), n > 0)};
 let __sh_field: Vec<String> = vec![__sh_line.clone()];
-__SHV_line.with(|v| *v.borrow_mut() = __sh_field.get(0).cloned().unwrap_or_default());
+shv!(__SHV_line, |v| *v.borrow_mut() = __sh_field.get(0).cloned().unwrap_or_default());
 __SH_RC.set(if __sh_gotline { 0 } else { 1 });
 __sh_gotline
-} && !__SHV_line.with(|v| v.borrow().clone()).is_empty(); __SH_RC.set(if __sh_buf { 0 } else { 1 }); if __sh_buf {
-    { let __sh_value = (__SHV_counter.with(|v| v.get()) < __sh_num_of(&std::env::var("max_lines").unwrap_or_default())) as i64; __SH_RC.set(if __sh_value != 0 { 0 } else { 1 }); __sh_value };
+} && !shv!(__SHV_line, |v| v.borrow().clone()).is_empty(); __SH_RC.set(if __sh_buf { 0 } else { 1 }); if __sh_buf {
+    { let __sh_value = (shv!(__SHV_counter, |v| v.get()) < __sh_num_of(&std::env::var("max_lines").unwrap_or_default())) as i64; __SH_RC.set(if __sh_value != 0 { 0 } else { 1 }); __sh_value };
 }
 }
 __SH_RC.get() == 0
 } {
-            if __sh_regex_rc(&__SHV_line.with(|v| v.borrow().clone()).to_string(), "^[[:space:]]*#", "") {
+            if __sh_regex_rc(&shv!(__SHV_line, |v| v.borrow().clone()).to_string(), "^[[:space:]]*#", "") {
                 continue;
             }
-            if __sh_match_esc("*\\$\\(*\\)*", &__SHV_line.with(|v| v.borrow().clone())) {
-                println!("Contains command substitution: {}", __SHV_line.with(|v| v.borrow().clone()));
-            } else if __sh_match_esc("*\\$\\{[^}]*\\}*", &__SHV_line.with(|v| v.borrow().clone())) {
-                println!("Contains parameter expansion: {}", __SHV_line.with(|v| v.borrow().clone()));
-            } else if __sh_match_esc("*\\$\\(\\(*\\)\\)*", &__SHV_line.with(|v| v.borrow().clone())) {
-                println!("Contains arithmetic expansion: {}", __SHV_line.with(|v| v.borrow().clone()));
+            if __sh_match_esc("*\\$\\(*\\)*", &shv!(__SHV_line, |v| v.borrow().clone())) {
+                println!("Contains command substitution: {}", shv!(__SHV_line, |v| v.borrow().clone()));
+            } else if __sh_match_esc("*\\$\\{[^}]*\\}*", &shv!(__SHV_line, |v| v.borrow().clone())) {
+                println!("Contains parameter expansion: {}", shv!(__SHV_line, |v| v.borrow().clone()));
+            } else if __sh_match_esc("*\\$\\(\\(*\\)\\)*", &shv!(__SHV_line, |v| v.borrow().clone())) {
+                println!("Contains arithmetic expansion: {}", shv!(__SHV_line, |v| v.borrow().clone()));
             }
-            let __sh_arith_value27 = { let __sh_old = __SHV_counter.with(|v| v.get()); __SHV_counter.with(|v| v.set(__sh_old +1)); __sh_old };
+            let __sh_arith_value27 = { let __sh_out = shv!(__SHV_counter, |v| v.get()); shv!(__SHV_counter, |v| v.set(shv!(__SHV_counter, |v| v.get()) +1)); __sh_out };
             let __sh_num28 = if __SH_ARITH_ERR.swap(false, Ordering::Relaxed) { 0 } else { __sh_arith_value27 };
             __SH_RC.set(if __sh_num28 != 0 { 0 } else { 1 });
         }
@@ -405,7 +407,7 @@ __SH_RC.get() == 0
             std::io::ErrorKind::IsADirectory => "Is a directory".into(),
             std::io::ErrorKind::NotADirectory => "Not a directory".into(),
             _ => __e.to_string() } };
-        for __sh_path in &vec![__SHV___ps_tmp0.with(|v| v.borrow().clone())] {
+        for __sh_path in &vec![shv!(__SHV___ps_tmp0, |v| v.borrow().clone())] {
             match std::fs::symlink_metadata(__sh_path) {
                 Ok(__sh_mapped) => {
             if __sh_mapped.is_dir() {
@@ -430,7 +432,7 @@ __SH_RC.get() == 0
             }
         }
     }
-    { let __sh_piece = format!("{}", (__sh_num_of(&std::env::var("var").unwrap_or_default()) + __sh_num_of(&__SHV_array.with(|v| v.borrow().get(__SHV_index.with(|v| v.get()) as usize).cloned().unwrap_or_default()))).to_string()); __SHV_result.with(|v| { let mut b = v.borrow_mut(); let i = 0 as usize; if b.len() <= i { b.resize(i + 1, String::new()); } b[i] = __sh_piece; }); }
+    { let __sh_piece = format!("{}", (__sh_num_of(&std::env::var("var").unwrap_or_default()) + __sh_num_of(&(shv!(__SHV_array, |v| v.borrow().get(shv!(__SHV_index, |v| v.get()) as usize).cloned().unwrap_or_default())))).to_string()); shv!(__SHV_result, |v| { let mut b = v.borrow_mut(); let i = 0 as usize; if b.len() <= i { b.resize(i + 1, String::new()); } b[i] = __sh_piece; }); }
     let mut __sh_pbuf29: Vec<u8> = Vec::new();
     {
     let __sh_oldout30 = __SH_OUTFILE_TL.with(|v| v.borrow_mut().take());
@@ -461,21 +463,21 @@ __SH_RC.get() == 0
     __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = __sh_oldout30);
 }
     let _ = __sh_spawn_argv(&["wc", "-l"],Some(&__sh_pbuf29)); 
-    __SHV___ps_tmp1.with(|v| *v.borrow_mut() = { let __sh_ch = __sh_mktemp(); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch });
+    shv!(__SHV___ps_tmp1, |v| *v.borrow_mut() = { let __sh_ch = __sh_mktemp(); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch });
     {
         let __oldout = __SH_OUTFILE_TL.with(|v| v.borrow_mut().take());
-        __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = Some(std::fs::File::create(&__SHV___ps_tmp1.with(|v| v.borrow().clone())).unwrap_or_else(|_| std::fs::File::open("/dev/null").unwrap())));
+        __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = Some(std::fs::File::create(&shv!(__SHV___ps_tmp1, |v| v.borrow().clone())).unwrap_or_else(|_| std::fs::File::open("/dev/null").unwrap())));
         __sh_print_words(&[vec![{ let mut __sh_lines: Vec<String> = __sh_lines_of(&(std::fs::read_to_string("file1.txt").unwrap_or_default())); __sh_lines.sort();  __sh_lines.join("\n") }]], false);
         __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = __oldout);
     }
-    __SHV___ps_tmp2.with(|v| *v.borrow_mut() = { let __sh_ch = __sh_mktemp(); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch });
+    shv!(__SHV___ps_tmp2, |v| *v.borrow_mut() = { let __sh_ch = __sh_mktemp(); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch });
     {
         let __oldout = __SH_OUTFILE_TL.with(|v| v.borrow_mut().take());
-        __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = Some(std::fs::File::create(&__SHV___ps_tmp2.with(|v| v.borrow().clone())).unwrap_or_else(|_| std::fs::File::open("/dev/null").unwrap())));
+        __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = Some(std::fs::File::create(&shv!(__SHV___ps_tmp2, |v| v.borrow().clone())).unwrap_or_else(|_| std::fs::File::open("/dev/null").unwrap())));
         __sh_print_words(&[vec![{ let mut __sh_lines: Vec<String> = __sh_lines_of(&(std::fs::read_to_string("file2.txt").unwrap_or_default())); __sh_lines.sort();  __sh_lines.join("\n") }]], false);
         __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = __oldout);
     }
-    let __ps_saved_rc = (__sh_spawn(&format!("{} 2>&{}", format!("{} > {}", __sh_wq(&["diff", &*(__SHV___ps_tmp1.with(|v| v.borrow().clone())), &*(__SHV___ps_tmp2.with(|v| v.borrow().clone()))]), __sh_q("comparison.txt")), 1),None));
+    let __ps_saved_rc = (__sh_spawn(&format!("{} 2>&{}", format!("{} > {}", __sh_wq(&["diff", &*(shv!(__SHV___ps_tmp1, |v| v.borrow().clone())), &*(shv!(__SHV___ps_tmp2, |v| v.borrow().clone()))]), __sh_q("comparison.txt")), 1),None));
     {
         let mut __sh_status: i32 = 0;
         let err_text = |__e: &std::io::Error| -> String { match __e.kind() {
@@ -485,7 +487,7 @@ __SH_RC.get() == 0
             std::io::ErrorKind::IsADirectory => "Is a directory".into(),
             std::io::ErrorKind::NotADirectory => "Not a directory".into(),
             _ => __e.to_string() } };
-        for __sh_path in &vec![__SHV___ps_tmp1.with(|v| v.borrow().clone()), __SHV___ps_tmp2.with(|v| v.borrow().clone())] {
+        for __sh_path in &vec![shv!(__SHV___ps_tmp1, |v| v.borrow().clone()), shv!(__SHV___ps_tmp2, |v| v.borrow().clone())] {
             match std::fs::symlink_metadata(__sh_path) {
                 Ok(__sh_mapped) => {
             if __sh_mapped.is_dir() {
@@ -532,11 +534,11 @@ __SH_RC.get() == 0
     {
     let __sh_oldout36 = __SH_OUTFILE_TL.with(|v| v.borrow_mut().take());
     let __sh_savedout = __SH_OUT.lock().unwrap().replace(Vec::new());
-    let __sh_sv37 = __SHV___sh2_tc0_.with(|v| v.borrow().clone());
-    let __sh_sv38 = __SHV_array.with(|v| v.borrow().clone());
-    let __sh_sv39 = __SHV_i.with(|v| v.get());
-    let __sh_sv40 = __SHV_result.with(|v| v.borrow().clone());
-    __SHV___sh2_tc0_.with(|v| *v.borrow_mut() = {
+    let __sh_sv37 = shv!(__SHV___sh2_tc0_, |v| v.borrow().clone());
+    let __sh_sv38 = shv!(__SHV_array, |v| v.borrow().clone());
+    let __sh_sv39 = shv!(__SHV_i, |v| v.get());
+    let __sh_sv40 = shv!(__SHV_result, |v| v.borrow().clone());
+    shv!(__SHV___sh2_tc0_, |v| *v.borrow_mut() = {
     let __cap_oldout = __SH_OUTFILE_TL.with(|v| v.borrow_mut().take());
     let __sh_savedout = __SH_OUT.lock().unwrap().replace(Vec::new());
     let __cap_oldin = __SH_STDIN.lock().unwrap().take();
@@ -558,31 +560,31 @@ __SH_RC.get() == 0
     while __sh_str.ends_with('\n') { __sh_str.pop(); }
     __sh_str
 });
-    if __sh_regex_rc(&__SHV___sh2_tc0_.with(|v| v.borrow().clone()).to_string(), "^[a-z]+$", "") {
-        let __sh_arith_value43 = { let __sh_value = 0; __SHV_i.with(|v| v.set(__sh_value)); __sh_value };
+    if __sh_regex_rc(&shv!(__SHV___sh2_tc0_, |v| v.borrow().clone()).to_string(), "^[a-z]+$", "") {
+        let __sh_arith_value43 = { let __sh_value = 0; shv!(__SHV_i, |v| v.set(__sh_value)); __sh_value };
         let __sh_num44 = if __SH_ARITH_ERR.swap(false, Ordering::Relaxed) { 0 } else { __sh_arith_value43 };
         let _ = if __sh_num44 != 0 { 0 } else { 1 }; 
         let mut __sh_while_ran45 = false;
         let mut __sh_while_last46 = 0;
-        while __SHV_i.with(|v| v.get()) < __SHV_array.with(|v| v.borrow().len() as i64) {
+        while shv!(__SHV_i, |v| v.get()) < shv!(__SHV_array, |v| v.borrow().len() as i64) {
             __sh_while_ran45 = true;
-            if __sh_num_of(&__SHV_array.with(|v| v.borrow().get(__SHV_i.with(|v| v.get()) as usize).cloned().unwrap_or_default())) > __sh_num_of(&std::env::var("threshold").unwrap_or_default()) && std::path::Path::new(&std::env::var("files[i]").unwrap_or_default()).is_file() {
-                { let __sh_piece = (__sh_num_of(&__SHV_result.with(|v| v.borrow().get(__SHV_i.with(|v| v.get()) as usize).cloned().unwrap_or_default())) + __sh_num_of(&__sh_capture_rc(&"(wc -l < \"${files[i]}\")"))).to_string(); __SHV_result.with(|v| { let mut b = v.borrow_mut(); let i = __SHV_i.with(|v| v.get()) as usize; if b.len() <= i { b.resize(i + 1, String::new()); } b[i] = __sh_piece; }); }
+            if __sh_num_of(&(shv!(__SHV_array, |v| v.borrow().get(shv!(__SHV_i, |v| v.get()) as usize).cloned().unwrap_or_default()))) > __sh_num_of(&std::env::var("threshold").unwrap_or_default()) && std::path::Path::new(&std::env::var("files[i]").unwrap_or_default()).is_file() {
+                { let __sh_piece = (__sh_num_of(&(shv!(__SHV_result, |v| v.borrow().get(shv!(__SHV_i, |v| v.get()) as usize).cloned().unwrap_or_default()))) + __sh_num_of(&__sh_capture_rc(&"(wc -l < \"${files[i]}\")"))).to_string(); shv!(__SHV_result, |v| { let mut b = v.borrow_mut(); let i = shv!(__SHV_i, |v| v.get()) as usize; if b.len() <= i { b.resize(i + 1, String::new()); } b[i] = __sh_piece; }); }
                 __SH_RC.set(0);
             } else {
                 __SH_RC.set(0);
             }
-            let __sh_arith_value47 = { let __sh_old = __SHV_i.with(|v| v.get()); __SHV_i.with(|v| v.set(__sh_old +1)); __sh_old };
+            let __sh_arith_value47 = { let __sh_out = shv!(__SHV_i, |v| v.get()); shv!(__SHV_i, |v| v.set(shv!(__SHV_i, |v| v.get()) +1)); __sh_out };
             let __sh_num48 = if __SH_ARITH_ERR.swap(false, Ordering::Relaxed) { 0 } else { __sh_arith_value47 };
             __sh_while_last46 = (if __sh_num48 != 0 { 0 } else { 1 });
         }
         if !__sh_while_ran45 { __SH_RC.set(0); } else { __SH_RC.set(__sh_while_last46); }
     } else {
     }
-    __SHV___sh2_tc0_.with(|v| *v.borrow_mut() = __sh_sv37);
-    __SHV_array.with(|v| *v.borrow_mut() = __sh_sv38);
-    __SHV_i.with(|v| v.set(__sh_sv39));
-    __SHV_result.with(|v| *v.borrow_mut() = __sh_sv40);
+    shv!(__SHV___sh2_tc0_, |v| *v.borrow_mut() = __sh_sv37);
+    shv!(__SHV_array, |v| *v.borrow_mut() = __sh_sv38);
+    shv!(__SHV_i, |v| v.set(__sh_sv39));
+    shv!(__SHV_result, |v| *v.borrow_mut() = __sh_sv40);
     __sh_pbuf35 = __SH_OUT.lock().unwrap().take().unwrap();
     *__SH_OUT.lock().unwrap() = __sh_savedout;
     __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = __sh_oldout36);
@@ -597,42 +599,42 @@ fn complex_function(__argv: &[String]) -> String {
     let __sh_loc_j: std::cell::RefCell<Option<i64>> = std::cell::RefCell::new(None);
     let __sh_loc_key: std::cell::RefCell<Option<i64>> = std::cell::RefCell::new(None);
     let __sh_loc_value: std::cell::RefCell<Option<i64>> = std::cell::RefCell::new(None);
-    __SHV_args.with(|v| *v.borrow_mut() = __argv.to_vec());
-    { let __words = Vec::<String>::new(); __SHV_options.with(|v| { let mut __sh_mapped = v.borrow_mut(); __sh_mapped.clear(); for __sh_word in __words { if let Some(rest) = __sh_word.strip_prefix('[') { if let Some(eq) = rest.find(']') { let __sh_key = rest[..eq].to_string(); let __sh_value = rest[eq + 2..].to_string(); __sh_mapped.insert(__sh_key, __sh_value); } } } }); }
+    shv!(__SHV_args, |v| *v.borrow_mut() = __argv.to_vec());
+    { let __words = Vec::<String>::new(); shv!(__SHV_options, |v| { let mut __sh_mapped = v.borrow_mut(); __sh_mapped.clear(); for __sh_word in __words { if let Some(rest) = __sh_word.strip_prefix('[') { if let Some(eq) = rest.find(']') { let __sh_key = rest[..eq].to_string(); let __sh_value = rest[eq + 2..].to_string(); __sh_mapped.insert(__sh_key, __sh_value); } } } }); }
     __SH_RC.set(0);
-    if __sh_loc_i.borrow().is_none() { *__sh_loc_i.borrow_mut() = Some(__SHV_i.with(|v| v.get())); }
-    __SHV_i.with(|v| v.set(0));
+    if __sh_loc_i.borrow().is_none() { *__sh_loc_i.borrow_mut() = Some(shv!(__SHV_i, |v| v.get())); }
+    shv!(__SHV_i, |v| v.set(0));
     __SH_RC.set(0);
     let mut __sh_while_ran49 = false;
     let mut __sh_while_last50 = 0;
-    while __SHV_i.with(|v| v.get()) < __SHV_args.with(|v| v.borrow().len() as i64) {
+    while shv!(__SHV_i, |v| v.get()) < shv!(__SHV_args, |v| v.borrow().len() as i64) {
         __sh_while_ran49 = true;
-        __SHV___sh2_casesubj_2_.with(|v| *v.borrow_mut() = format!("{}", { let __sh_k = __SHV_i.with(|v| v.get()); __SHV_args.with(|v| __sh_aindex_slice(&v.borrow(), __sh_k)) }));
+        shv!(__SHV___sh2_casesubj_2_, |v| *v.borrow_mut() = format!("{}", { let __sh_k = shv!(__SHV_i, |v| v.get()); shv!(__SHV_args, |v| __sh_aindex_slice(&v.borrow(), __sh_k)) }));
         __SH_RC.set(0);
-        if __SHV___sh2_casesubj_2_.with(|v| v.borrow().clone()).starts_with("--") {
-            __SHV_key.with(|v| v.set(__sh_num_of(&{ let __sh_str: String = { let __sh_k = __SHV_i.with(|v| v.get()); __SHV_args.with(|v| __sh_aindex_slice(&v.borrow(), __sh_k)) }.to_string(); if let Some(__sh_res) = __sh_str.strip_prefix("--") { __sh_res.to_string() } else { __sh_str } })));
-            __SHV_value.with(|v| v.set(__sh_num_of(&{ let __sh_k = __SHV_i.with(|v| v.get()) + 1; __SHV_args.with(|v| __sh_aindex_slice(&v.borrow(), __sh_k)) })));
-            __SHV_options.with(|v| { v.borrow_mut().insert(format!("{}", __SHV_key.with(|v| v.get()).to_string()), __SHV_value.with(|v| v.get()).to_string()); });
-            let __sh_arith_value51 = { __SHV_i.with(|v| v.set(__SHV_i.with(|v| v.get()) + 2)); __SHV_i.with(|v| v.get()) };
+        if shv!(__SHV___sh2_casesubj_2_, |v| v.borrow().clone()).starts_with("--") {
+            shv!(__SHV_key, |v| v.set(__sh_num_of(&{ let __sh_str: String = { let __sh_k = shv!(__SHV_i, |v| v.get()); shv!(__SHV_args, |v| __sh_aindex_slice(&v.borrow(), __sh_k)) }.to_string(); if let Some(__sh_res) = __sh_str.strip_prefix("--") { __sh_res.to_string() } else { __sh_str } })));
+            shv!(__SHV_value, |v| v.set(__sh_num_of(&{ let __sh_k = shv!(__SHV_i, |v| v.get()) + 1; shv!(__SHV_args, |v| __sh_aindex_slice(&v.borrow(), __sh_k)) })));
+            shv!(__SHV_options, |v| { v.borrow_mut().insert(format!("{}", shv!(__SHV_key, |v| v.get()).to_string()), shv!(__SHV_value, |v| v.get()).to_string()); });
+            let __sh_arith_value51 = { shv!(__SHV_i, |v| v.set(shv!(__SHV_i, |v| v.get()) + 2)); shv!(__SHV_i, |v| v.get()) };
             let __sh_num52 = if __SH_ARITH_ERR.swap(false, Ordering::Relaxed) { 0 } else { __sh_arith_value51 };
             __SH_RC.set(if __sh_num52 != 0 { 0 } else { 1 });
-        } else if __SHV___sh2_casesubj_2_.with(|v| v.borrow().clone()).starts_with("-") {
-            __SHV_flags.with(|v| *v.borrow_mut() = { let __sh_str: String = { let __sh_k = __SHV_i.with(|v| v.get()); __SHV_args.with(|v| __sh_aindex_slice(&v.borrow(), __sh_k)) }.to_string(); if let Some(__sh_res) = __sh_str.strip_prefix("-") { __sh_res.to_string() } else { __sh_str } });
+        } else if shv!(__SHV___sh2_casesubj_2_, |v| v.borrow().clone()).starts_with("-") {
+            shv!(__SHV_flags, |v| *v.borrow_mut() = { let __sh_str: String = { let __sh_k = shv!(__SHV_i, |v| v.get()); shv!(__SHV_args, |v| __sh_aindex_slice(&v.borrow(), __sh_k)) }.to_string(); if let Some(__sh_res) = __sh_str.strip_prefix("-") { __sh_res.to_string() } else { __sh_str } });
             __SH_RC.set(0);
-            if __sh_loc_j.borrow().is_none() { *__sh_loc_j.borrow_mut() = Some(__SHV_j.with(|v| v.get())); }
-            __SHV_j.with(|v| v.set(0));
+            if __sh_loc_j.borrow().is_none() { *__sh_loc_j.borrow_mut() = Some(shv!(__SHV_j, |v| v.get())); }
+            shv!(__SHV_j, |v| v.set(0));
             __SH_RC.set(0);
             let mut __sh_while_ran53 = false;
             let mut __sh_while_last54 = 0;
-            while __SHV_j.with(|v| v.get()) < __SHV_flags.with(|v| v.borrow().clone()).chars().count() as i64 {
+            while shv!(__SHV_j, |v| v.get()) < shv!(__SHV_flags, |v| v.borrow().clone()).chars().count() as i64 {
                 __sh_while_ran53 = true;
-                __SHV_options.with(|v| { v.borrow_mut().insert(format!("{}", __sh_substr(&(__SHV_flags.with(|v| v.borrow().clone())), __SHV_j.with(|v| v.get()), 1)), "true".to_string()); });
-                let __sh_arith_value55 = { let __sh_old = __SHV_j.with(|v| v.get()); __SHV_j.with(|v| v.set(__sh_old +1)); __sh_old };
+                shv!(__SHV_options, |v| { v.borrow_mut().insert(format!("{}", __sh_substr(&(shv!(__SHV_flags, |v| v.borrow().clone())), shv!(__SHV_j, |v| v.get()), 1)), "true".to_string()); });
+                let __sh_arith_value55 = { let __sh_out = shv!(__SHV_j, |v| v.get()); shv!(__SHV_j, |v| v.set(shv!(__SHV_j, |v| v.get()) +1)); __sh_out };
                 let __sh_num56 = if __SH_ARITH_ERR.swap(false, Ordering::Relaxed) { 0 } else { __sh_arith_value55 };
                 __sh_while_last54 = (if __sh_num56 != 0 { 0 } else { 1 });
             }
             if !__sh_while_ran53 { __SH_RC.set(0); } else { __SH_RC.set(__sh_while_last54); }
-            let __sh_arith_value57 = { let __sh_old = __SHV_i.with(|v| v.get()); __SHV_i.with(|v| v.set(__sh_old +1)); __sh_old };
+            let __sh_arith_value57 = { let __sh_out = shv!(__SHV_i, |v| v.get()); shv!(__SHV_i, |v| v.set(shv!(__SHV_i, |v| v.get()) +1)); __sh_out };
             let __sh_num58 = if __SH_ARITH_ERR.swap(false, Ordering::Relaxed) { 0 } else { __sh_arith_value57 };
             __SH_RC.set(if __sh_num58 != 0 { 0 } else { 1 });
         } else {
@@ -642,11 +644,11 @@ fn complex_function(__argv: &[String]) -> String {
         __sh_while_last50 = __SH_RC.get();
     }
     if !__sh_while_ran49 { __SH_RC.set(0); } else { __SH_RC.set(__sh_while_last50); }
-    let __sh_value = format!("Processed {} options", __SHV_options.with(|v| v.borrow().len() as i64).to_string()); *__SH_RET.lock().unwrap() = __sh_value.clone(); __SH_RC.set(__sh_ret_rc(&__sh_value));
-    if let Some(__sh_loc) = __sh_loc_flags.take() { __SHV_flags.with(|v| *v.borrow_mut() = __sh_loc); }
-    if let Some(__sh_loc) = __sh_loc_i.take() { __SHV_i.with(|v| v.set(__sh_loc)); }
-    if let Some(__sh_loc) = __sh_loc_j.take() { __SHV_j.with(|v| v.set(__sh_loc)); }
-    if let Some(__sh_loc) = __sh_loc_key.take() { __SHV_key.with(|v| v.set(__sh_loc)); }
-    if let Some(__sh_loc) = __sh_loc_value.take() { __SHV_value.with(|v| v.set(__sh_loc)); }
+    let __sh_value = format!("Processed {} options", (shv!(__SHV_options, |v| v.borrow().len() as i64)).to_string()); *__SH_RET.lock().unwrap() = __sh_value.clone(); __SH_RC.set(__sh_ret_rc(&__sh_value));
+    if let Some(__sh_loc) = __sh_loc_flags.take() { shv!(__SHV_flags, |v| *v.borrow_mut() = __sh_loc); }
+    if let Some(__sh_loc) = __sh_loc_i.take() { shv!(__SHV_i, |v| v.set(__sh_loc)); }
+    if let Some(__sh_loc) = __sh_loc_j.take() { shv!(__SHV_j, |v| v.set(__sh_loc)); }
+    if let Some(__sh_loc) = __sh_loc_key.take() { shv!(__SHV_key, |v| v.set(__sh_loc)); }
+    if let Some(__sh_loc) = __sh_loc_value.take() { shv!(__SHV_value, |v| v.set(__sh_loc)); }
     return __sh_value;
 }

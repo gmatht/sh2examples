@@ -1,9 +1,16 @@
+#![allow(non_upper_case_globals)]
 use std::sync::{atomic::{AtomicBool, Ordering}, Mutex};
 use std::cell::RefCell;
 use std::collections::BTreeMap;
 
 static __SH_OUT: Mutex<Option<Vec<u8>>> = Mutex::new(None);
+
 static __SH_ARITH_WORD_FAIL: AtomicBool = AtomicBool::new(false);
+
+thread_local! {
+static __SHV_k: RefCell<String> = const { RefCell::new(String::new()) };
+static __SHV_map: RefCell<BTreeMap<String, String>> = const { RefCell::new(BTreeMap::new()) };
+}
 
 fn __sh_print_words(ws: &[Vec<String>], nl: bool) {
     if __SH_ARITH_WORD_FAIL.swap(false, Ordering::Relaxed) { return; }
@@ -11,10 +18,15 @@ fn __sh_print_words(ws: &[Vec<String>], nl: bool) {
     if nl { s.push('\n'); }
     __sh_sink(s.as_bytes());
 }
+
 fn __sh_sink(b: &[u8]) {
     if let Some(o) = __SH_OUT.lock().unwrap().as_mut() { o.extend_from_slice(b); return; }
     let _ = std::io::Write::write_all(&mut std::io::stdout(), b);
 }
+
+macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
+
+#[allow(non_upper_case_globals)]
 fn __sh_native_sort(neg: bool, input: Option<&[u8]>, file: &str) -> (Vec<u8>, i32) {
     let data: Vec<u8> = match input { Some(b) => b.to_vec(), None => match std::fs::read(file) { Ok(b) => b, Err(e) => { let es = e.to_string(); eprint!("sort: cannot read: {}: {}\n", file, es.split(" (os error").next().unwrap_or(&es)); return (Vec::new(), 2); } } };
     let mut lines: Vec<&[u8]> = data.split(|&b| b == b'\n').collect();
@@ -27,23 +39,21 @@ fn __sh_native_sort(neg: bool, input: Option<&[u8]>, file: &str) -> (Vec<u8>, i3
 }
 
 fn main() -> std::process::ExitCode {
-    let __SHV_k: RefCell<String> = RefCell::new(String::new());
-    let __SHV_map: RefCell<BTreeMap<String, String>> = RefCell::new(BTreeMap::new());
     print!("== Associative arrays ==\n");
-    { __SHV_map.borrow_mut().insert("foo".to_string(), "bar".to_string()); };
-    { __SHV_map.borrow_mut().insert("answer".to_string(), "42".to_string()); };
-    { __SHV_map.borrow_mut().insert("two".to_string(), "1 + 1".to_string()); };
-    println!("{}", __SHV_map.borrow().get("foo").cloned().unwrap_or_default());
-    println!("{}", __SHV_map.borrow().get("answer").cloned().unwrap_or_default());
+    shv!(__SHV_map, |v| { v.borrow_mut().insert("foo".to_string(), "bar".to_string()); });
+    shv!(__SHV_map, |v| { v.borrow_mut().insert("answer".to_string(), "42".to_string()); });
+    shv!(__SHV_map, |v| { v.borrow_mut().insert("two".to_string(), "1 + 1".to_string()); });
+    println!("{}", shv!(__SHV_map, |v| v.borrow().get("foo").cloned().unwrap_or_default()));
+    println!("{}", shv!(__SHV_map, |v| v.borrow().get("answer").cloned().unwrap_or_default()));
     let mut __sh_pbuf0: Vec<u8> = Vec::new();
     {
     let __sh_savedout = __SH_OUT.lock().unwrap().replace(Vec::new());
-    let __sh_items2 = __SHV_map.borrow().keys().cloned().collect::<Vec<String>>();
+    let __sh_items2 = shv!(__SHV_map, |v| v.borrow().keys().cloned().collect::<Vec<String>>());
     let mut __sh_index3: usize = 0;
     loop {
     if !(__sh_index3 < __sh_items2.len()) { break; }
-        *__SHV_k.borrow_mut() = __sh_items2[__sh_index3].clone();
-        __sh_print_words(&[vec![format!("{} => {}", __SHV_k.borrow().clone(), __SHV_map.borrow().get(&__SHV_k.borrow().clone()).cloned().unwrap_or_default())]], true);
+        shv!(__SHV_k, |v| *v.borrow_mut() = __sh_items2[__sh_index3].clone());
+        __sh_print_words(&[vec![format!("{} => {}", shv!(__SHV_k, |v| v.borrow().clone()), shv!(__SHV_map, |v| v.borrow().get(&shv!(__SHV_k, |v| v.borrow().clone())).cloned().unwrap_or_default()))]], true);
     __sh_index3 += 1;
     }
     __sh_pbuf0 = __SH_OUT.lock().unwrap().take().unwrap();

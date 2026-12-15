@@ -30,15 +30,17 @@ fn __sh_spawn(cmd: &str, input: Option<&[u8]>) -> i32 {
     __sh_exec_child(c, input)
 }
 
+macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
+
 #[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
     let __sh_arg = |i: usize| std::env::args().nth(i + 1).unwrap_or_default();
-    __SHV_INTERPRETER_UNDER_TEST.with(|v| *v.borrow_mut() = __sh_capture_rc(&__sh_wq(&["command", "-v", &*({ let __sh_value = __sh_arg(0); if __sh_value.is_empty() { "python3".to_string() } else { __sh_value.to_string() } })])));
-    if __SHV_INTERPRETER_UNDER_TEST.with(|v| v.borrow().clone()) == "" {
+    shv!(__SHV_INTERPRETER_UNDER_TEST, |v| *v.borrow_mut() = __sh_capture_rc(&__sh_wq(&["command", "-v", &*({ let __sh_value = __sh_arg(0); if __sh_value.is_empty() { "python3".to_string() } else { __sh_value.to_string() } })])));
+    if shv!(__SHV_INTERPRETER_UNDER_TEST, |v| v.borrow().clone()) == "" {
         print!("Interpreter must be the command line argument.\n");
         {}
         std::process::exit(4);
     } else {
     }
-    std::process::ExitCode::from((__sh_spawn(&__sh_wq(&[&*(__SHV_INTERPRETER_UNDER_TEST.with(|v| v.borrow().clone())), "-E", "-"]),Some("print('Hello from embedded Python')\n".as_bytes()))) as u8)
+    std::process::ExitCode::from((__sh_spawn(&__sh_wq(&[&*(shv!(__SHV_INTERPRETER_UNDER_TEST, |v| v.borrow().clone())), "-E", "-"]),Some("print('Hello from embedded Python')\n".as_bytes()))) as u8)
 }

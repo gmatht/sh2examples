@@ -187,6 +187,8 @@ fn __sh_num_of(s: &str) -> i64 {
     s.trim().parse::<i64>().unwrap_or(0)
 }
 
+macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
+
 #[allow(non_upper_case_globals)]
 fn __sh_arith_str_norc(v: String) -> String {
     if __SH_ARITH_ERR.swap(false, Ordering::Relaxed) { String::new() } else { v }
@@ -194,19 +196,19 @@ fn __sh_arith_str_norc(v: String) -> String {
 
 fn main() -> std::process::ExitCode {
     let __sh_arg = |i: usize| std::env::args().nth(i + 1).unwrap_or_default();
-    __SHV___ps_tmp1.with(|v| *v.borrow_mut() = { let __sh_ch = __sh_mktemp(); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch });
+    shv!(__SHV___ps_tmp1, |v| *v.borrow_mut() = { let __sh_ch = __sh_mktemp(); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch });
     {
         let __oldout = __SH_OUTFILE_TL.with(|v| v.borrow_mut().take());
-        __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = Some(std::fs::File::create(&__SHV___ps_tmp1.with(|v| v.borrow().clone())).unwrap_or_else(|_| std::fs::File::open("/dev/null").unwrap())));
-        __SHV___ps_tmp0.with(|v| *v.borrow_mut() = { let __sh_ch = __sh_mktemp(); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch });
+        __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = Some(std::fs::File::create(&shv!(__SHV___ps_tmp1, |v| v.borrow().clone())).unwrap_or_else(|_| std::fs::File::open("/dev/null").unwrap())));
+        shv!(__SHV___ps_tmp0, |v| *v.borrow_mut() = { let __sh_ch = __sh_mktemp(); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch });
         {
             let __oldout = __SH_OUTFILE_TL.with(|v| v.borrow_mut().take());
-            __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = Some(std::fs::File::create(&__SHV___ps_tmp0.with(|v| v.borrow().clone())).unwrap_or_else(|_| std::fs::File::open("/dev/null").unwrap())));
+            __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = Some(std::fs::File::create(&shv!(__SHV___ps_tmp0, |v| v.borrow().clone())).unwrap_or_else(|_| std::fs::File::open("/dev/null").unwrap())));
             let __sh_pbuf0: Vec<u8> = Vec::new();
             let _ = __sh_spawn(&format!("{}|{}", "'grep' '-v' '^#' '/etc/passwd'", "'cut' '-d' ':' '-f' '1'"),Some(&__sh_pbuf0)); 
             __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = __oldout);
         }
-        let __ps_saved_rc = (__sh_spawn(&__sh_wq(&["sort", &*(__SHV___ps_tmp0.with(|v| v.borrow().clone()))]),None));
+        let __ps_saved_rc = (__sh_spawn(&__sh_wq(&["sort", &*(shv!(__SHV___ps_tmp0, |v| v.borrow().clone()))]),None));
         {
             let mut __sh_status: i32 = 0;
             let err_text = |__e: &std::io::Error| -> String { match __e.kind() {
@@ -216,7 +218,7 @@ fn main() -> std::process::ExitCode {
                 std::io::ErrorKind::IsADirectory => "Is a directory".into(),
                 std::io::ErrorKind::NotADirectory => "Not a directory".into(),
                 _ => __e.to_string() } };
-            for __sh_path in &vec![__SHV___ps_tmp0.with(|v| v.borrow().clone())] {
+            for __sh_path in &vec![shv!(__SHV___ps_tmp0, |v| v.borrow().clone())] {
                 match std::fs::symlink_metadata(__sh_path) {
                     Ok(__sh_mapped) => {
                 if __sh_mapped.is_dir() {
@@ -243,19 +245,19 @@ fn main() -> std::process::ExitCode {
         }
         __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = __oldout);
     }
-    __SHV___ps_tmp3.with(|v| *v.borrow_mut() = { let __sh_ch = __sh_mktemp(); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch });
+    shv!(__SHV___ps_tmp3, |v| *v.borrow_mut() = { let __sh_ch = __sh_mktemp(); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch });
     {
         let __oldout = __SH_OUTFILE_TL.with(|v| v.borrow_mut().take());
-        __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = Some(std::fs::File::create(&__SHV___ps_tmp3.with(|v| v.borrow().clone())).unwrap_or_else(|_| std::fs::File::open("/dev/null").unwrap())));
-        __SHV___ps_tmp2.with(|v| *v.borrow_mut() = { let __sh_ch = __sh_mktemp(); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch });
+        __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = Some(std::fs::File::create(&shv!(__SHV___ps_tmp3, |v| v.borrow().clone())).unwrap_or_else(|_| std::fs::File::open("/dev/null").unwrap())));
+        shv!(__SHV___ps_tmp2, |v| *v.borrow_mut() = { let __sh_ch = __sh_mktemp(); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch });
         {
             let __oldout = __SH_OUTFILE_TL.with(|v| v.borrow_mut().take());
-            __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = Some(std::fs::File::create(&__SHV___ps_tmp2.with(|v| v.borrow().clone())).unwrap_or_else(|_| std::fs::File::open("/dev/null").unwrap())));
+            __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = Some(std::fs::File::create(&shv!(__SHV___ps_tmp2, |v| v.borrow().clone())).unwrap_or_else(|_| std::fs::File::open("/dev/null").unwrap())));
             let __sh_pbuf1: Vec<u8> = Vec::new();
             let _ = __sh_spawn(&format!("{}|{}", "'grep' '-v' '^#' '/etc/group'", "'cut' '-d' ':' '-f' '1'"),Some(&__sh_pbuf1)); 
             __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = __oldout);
         }
-        let __ps_saved_rc = (__sh_spawn(&__sh_wq(&["sort", &*(__SHV___ps_tmp2.with(|v| v.borrow().clone()))]),None));
+        let __ps_saved_rc = (__sh_spawn(&__sh_wq(&["sort", &*(shv!(__SHV___ps_tmp2, |v| v.borrow().clone()))]),None));
         {
             let mut __sh_status: i32 = 0;
             let err_text = |__e: &std::io::Error| -> String { match __e.kind() {
@@ -265,7 +267,7 @@ fn main() -> std::process::ExitCode {
                 std::io::ErrorKind::IsADirectory => "Is a directory".into(),
                 std::io::ErrorKind::NotADirectory => "Not a directory".into(),
                 _ => __e.to_string() } };
-            for __sh_path in &vec![__SHV___ps_tmp2.with(|v| v.borrow().clone())] {
+            for __sh_path in &vec![shv!(__SHV___ps_tmp2, |v| v.borrow().clone())] {
                 match std::fs::symlink_metadata(__sh_path) {
                     Ok(__sh_mapped) => {
                 if __sh_mapped.is_dir() {
@@ -292,7 +294,7 @@ fn main() -> std::process::ExitCode {
         }
         __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = __oldout);
     }
-    let __ps_saved_rc = (__sh_spawn(&__sh_wq(&["diff", &*(__SHV___ps_tmp1.with(|v| v.borrow().clone())), &*(__SHV___ps_tmp3.with(|v| v.borrow().clone()))]),None));
+    let __ps_saved_rc = (__sh_spawn(&__sh_wq(&["diff", &*(shv!(__SHV___ps_tmp1, |v| v.borrow().clone())), &*(shv!(__SHV___ps_tmp3, |v| v.borrow().clone()))]),None));
     {
         let mut __sh_status: i32 = 0;
         let err_text = |__e: &std::io::Error| -> String { match __e.kind() {
@@ -302,7 +304,7 @@ fn main() -> std::process::ExitCode {
             std::io::ErrorKind::IsADirectory => "Is a directory".into(),
             std::io::ErrorKind::NotADirectory => "Not a directory".into(),
             _ => __e.to_string() } };
-        for __sh_path in &vec![__SHV___ps_tmp1.with(|v| v.borrow().clone()), __SHV___ps_tmp3.with(|v| v.borrow().clone())] {
+        for __sh_path in &vec![shv!(__SHV___ps_tmp1, |v| v.borrow().clone()), shv!(__SHV___ps_tmp3, |v| v.borrow().clone())] {
             match std::fs::symlink_metadata(__sh_path) {
                 Ok(__sh_mapped) => {
             if __sh_mapped.is_dir() {
@@ -351,28 +353,28 @@ fn main() -> std::process::ExitCode {
     let j = __sh_arith_value3.clone();
     { let __sh_value = __sh_arith_value3; let __sh_num = __sh_num_of(&__sh_value); let _ = if __sh_num != 0 { 0 } else { 1 }; __sh_value };
     println!("i={}, j={}", i, j);
-    __SHV_config.with(|v| { v.borrow_mut().insert("user".to_string(), "admin".to_string()); });
-    __SHV_config.with(|v| { v.borrow_mut().insert("host".to_string(), "localhost".to_string()); });
-    __SHV_config.with(|v| { v.borrow_mut().insert("port".to_string(), "8080".to_string()); });
+    shv!(__SHV_config, |v| { v.borrow_mut().insert("user".to_string(), "admin".to_string()); });
+    shv!(__SHV_config, |v| { v.borrow_mut().insert("host".to_string(), "localhost".to_string()); });
+    shv!(__SHV_config, |v| { v.borrow_mut().insert("port".to_string(), "8080".to_string()); });
     let _ = __sh_spawn(&format!("{} > {}", "'cat'", __sh_q("config.txt")),Some("User: $USER\nHost: ${HOSTNAME:-localhost}\nPath: $PWD\n".as_bytes())); 
-    __SHV___ps_tmp4.with(|v| *v.borrow_mut() = { let __sh_ch = __sh_mktemp(); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch });
+    shv!(__SHV___ps_tmp4, |v| *v.borrow_mut() = { let __sh_ch = __sh_mktemp(); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch });
     {
         let __oldout = __SH_OUTFILE_TL.with(|v| v.borrow_mut().take());
-        __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = Some(std::fs::File::create(&__SHV___ps_tmp4.with(|v| v.borrow().clone())).unwrap_or_else(|_| std::fs::File::open("/dev/null").unwrap())));
+        __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = Some(std::fs::File::create(&shv!(__SHV___ps_tmp4, |v| v.borrow().clone())).unwrap_or_else(|_| std::fs::File::open("/dev/null").unwrap())));
         let __sh_pbuf4: Vec<u8> = Vec::new();
         let _ = __sh_spawn(&format!("{}|{}", "'cut' '-d' ':' '-f' '1' '/etc/passwd'", "'sort'"),Some(&__sh_pbuf4)); 
         __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = __oldout);
     }
-    __SHV___ps_tmp5.with(|v| *v.borrow_mut() = { let __sh_ch = __sh_mktemp(); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch });
+    shv!(__SHV___ps_tmp5, |v| *v.borrow_mut() = { let __sh_ch = __sh_mktemp(); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch });
     {
         let __oldout = __SH_OUTFILE_TL.with(|v| v.borrow_mut().take());
-        __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = Some(std::fs::File::create(&__SHV___ps_tmp5.with(|v| v.borrow().clone())).unwrap_or_else(|_| std::fs::File::open("/dev/null").unwrap())));
+        __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = Some(std::fs::File::create(&shv!(__SHV___ps_tmp5, |v| v.borrow().clone())).unwrap_or_else(|_| std::fs::File::open("/dev/null").unwrap())));
         let __sh_pbuf5: Vec<u8> = Vec::new();
         let _ = __sh_spawn(&format!("{}|{}", "'cut' '-d' ':' '-f' '3' '/etc/passwd'", "'sort' '-n'"),Some(&__sh_pbuf5)); 
         __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = __oldout);
     }
     let __sh_pbuf6: Vec<u8> = Vec::new();
-    let __ps_saved_rc = (__sh_spawn(&format!("{}|{}", __sh_wq(&["paste", &*(__SHV___ps_tmp4.with(|v| v.borrow().clone())), &*(__SHV___ps_tmp5.with(|v| v.borrow().clone()))]), "'head' '-10'"),Some(&__sh_pbuf6)));
+    let __ps_saved_rc = (__sh_spawn(&format!("{}|{}", __sh_wq(&["paste", &*(shv!(__SHV___ps_tmp4, |v| v.borrow().clone())), &*(shv!(__SHV___ps_tmp5, |v| v.borrow().clone()))]), "'head' '-10'"),Some(&__sh_pbuf6)));
     {
         let mut __sh_status: i32 = 0;
         let err_text = |__e: &std::io::Error| -> String { match __e.kind() {
@@ -382,7 +384,7 @@ fn main() -> std::process::ExitCode {
             std::io::ErrorKind::IsADirectory => "Is a directory".into(),
             std::io::ErrorKind::NotADirectory => "Not a directory".into(),
             _ => __e.to_string() } };
-        for __sh_path in &vec![__SHV___ps_tmp4.with(|v| v.borrow().clone()), __SHV___ps_tmp5.with(|v| v.borrow().clone())] {
+        for __sh_path in &vec![shv!(__SHV___ps_tmp4, |v| v.borrow().clone()), shv!(__SHV___ps_tmp5, |v| v.borrow().clone())] {
             match std::fs::symlink_metadata(__sh_path) {
                 Ok(__sh_mapped) => {
             if __sh_mapped.is_dir() {
@@ -434,11 +436,11 @@ fn main() -> std::process::ExitCode {
         }
     }
     let filename = "my_file.txt".to_string();
-    __SHV_basename.with(|v| *v.borrow_mut() = __sh_cutat_last(&(filename.clone()), ".", true));
-    __SHV_extension.with(|v| *v.borrow_mut() = __sh_cutat_last(&(filename.clone()), ".", false));
+    shv!(__SHV_basename, |v| *v.borrow_mut() = __sh_cutat_last(&(filename.clone()), ".", true));
+    shv!(__SHV_extension, |v| *v.borrow_mut() = __sh_cutat_last(&(filename.clone()), ".", false));
     let mut uppercase = filename.clone().to_uppercase();
-    __SHV_lowercase.with(|v| *v.borrow_mut() = filename.clone().to_lowercase());
-    __SHV_result.with(|v| *v.borrow_mut() = {
+    shv!(__SHV_lowercase, |v| *v.borrow_mut() = filename.clone().to_lowercase());
+    shv!(__SHV_result, |v| *v.borrow_mut() = {
     let __cap_oldout = __SH_OUTFILE_TL.with(|v| v.borrow_mut().take());
     let __sh_savedout = __SH_OUT.lock().unwrap().replace(Vec::new());
     let __cap_oldin = __SH_STDIN.lock().unwrap().take();
@@ -467,53 +469,53 @@ let n = br.read_until(b'\n', &mut b).unwrap_or(0);
 if b.last() == Some(&b'\n') { b.pop();
 } (String::from_utf8_lossy(&b).to_string(), n > 0)};
 let __sh_field: Vec<String> = __sh_read_fields(&__sh_line, ":", 7usize);
-__SHV_user.with(|v| *v.borrow_mut() = __sh_field.get(0).cloned().unwrap_or_default());
-__SHV_pass.with(|v| *v.borrow_mut() = __sh_field.get(1).cloned().unwrap_or_default());
-__SHV_uid.with(|v| *v.borrow_mut() = __sh_field.get(2).cloned().unwrap_or_default());
-__SHV_gid.with(|v| *v.borrow_mut() = __sh_field.get(3).cloned().unwrap_or_default());
-__SHV_info.with(|v| *v.borrow_mut() = __sh_field.get(4).cloned().unwrap_or_default());
-__SHV_home.with(|v| *v.borrow_mut() = __sh_field.get(5).cloned().unwrap_or_default());
-__SHV_shell.with(|v| *v.borrow_mut() = __sh_field.get(6).cloned().unwrap_or_default());
+shv!(__SHV_user, |v| *v.borrow_mut() = __sh_field.get(0).cloned().unwrap_or_default());
+shv!(__SHV_pass, |v| *v.borrow_mut() = __sh_field.get(1).cloned().unwrap_or_default());
+shv!(__SHV_uid, |v| *v.borrow_mut() = __sh_field.get(2).cloned().unwrap_or_default());
+shv!(__SHV_gid, |v| *v.borrow_mut() = __sh_field.get(3).cloned().unwrap_or_default());
+shv!(__SHV_info, |v| *v.borrow_mut() = __sh_field.get(4).cloned().unwrap_or_default());
+shv!(__SHV_home, |v| *v.borrow_mut() = __sh_field.get(5).cloned().unwrap_or_default());
+shv!(__SHV_shell, |v| *v.borrow_mut() = __sh_field.get(6).cloned().unwrap_or_default());
 __sh_gotline
 } {
-            if (__SHV_uid.with(|v| __sh_num_of(&v.borrow())) > 1000) && __SHV_shell.with(|v| v.borrow().clone()).to_lowercase() != "/bin/false".to_lowercase() {
-                if __sh_regex_rc(&__SHV_home.with(|v| v.borrow().clone()).to_string(), "^/home/", "i") {
-                    println!("User: {} (UID: {}) - {}", __SHV_user.with(|v| v.borrow().clone()), __SHV_uid.with(|v| v.borrow().clone()), __SHV_home.with(|v| v.borrow().clone()));
+            if (shv!(__SHV_uid, |v| __sh_num_of(&v.borrow())) > 1000) && shv!(__SHV_shell, |v| v.borrow().clone()).to_lowercase() != "/bin/false".to_lowercase() {
+                if __sh_regex_rc(&shv!(__SHV_home, |v| v.borrow().clone()).to_string(), "^/home/", "i") {
+                    println!("User: {} (UID: {}) - {}", shv!(__SHV_user, |v| v.borrow().clone()), shv!(__SHV_uid, |v| v.borrow().clone()), shv!(__SHV_home, |v| v.borrow().clone()));
                 }
             }
         }
         *__SH_STDIN.lock().unwrap() = __oldin;
         *__SH_STDIN_PATH.lock().unwrap() = __oldinp;
     }
-    __SHV_numbers.with(|v| *v.borrow_mut() = vec![1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
-    __SHV_middle.with(|v| *v.borrow_mut() = vec![{ let __sh_value = __SHV_numbers.with(|v| v.borrow().iter().map(|n| n.to_string()).collect::<Vec<String>>()); __sh_value[3.min(__sh_value.len())..7.min(__sh_value.len())].join(" ") }]);
-    __SHV_first_half.with(|v| *v.borrow_mut() = vec![{ let __sh_value = __SHV_numbers.with(|v| v.borrow().iter().map(|n| n.to_string()).collect::<Vec<String>>()); __sh_value[0.min(__sh_value.len())..5.min(__sh_value.len())].join(" ") }]);
-    __SHV_last_half.with(|v| *v.borrow_mut() = vec![__SHV_numbers.with(|v| v.borrow().iter().map(|n| n.to_string()).collect::<Vec<String>>()).get(5..).unwrap_or(&[]).join(" ")]);
+    shv!(__SHV_numbers, |v| *v.borrow_mut() = vec![1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    shv!(__SHV_middle, |v| *v.borrow_mut() = vec![{ let __sh_value = shv!(__SHV_numbers, |v| v.borrow().iter().map(|n| n.to_string()).collect::<Vec<String>>()); __sh_value[3.min(__sh_value.len())..7.min(__sh_value.len())].join(" ") }]);
+    shv!(__SHV_first_half, |v| *v.borrow_mut() = vec![{ let __sh_value = shv!(__SHV_numbers, |v| v.borrow().iter().map(|n| n.to_string()).collect::<Vec<String>>()); __sh_value[0.min(__sh_value.len())..5.min(__sh_value.len())].join(" ") }]);
+    shv!(__SHV_last_half, |v| *v.borrow_mut() = vec![shv!(__SHV_numbers, |v| v.borrow().iter().map(|n| n.to_string()).collect::<Vec<String>>()).get(5..).unwrap_or(&[]).join(" ")]);
     let __sh_items10 = [__sh_glob("*.txt"), __sh_glob("*.log"), __sh_glob("*.dat")].concat();
     let mut __sh_index11: usize = 0;
     loop {
     if !(__sh_index11 < __sh_items10.len()) { break; }
-        __SHV_file.with(|v| *v.borrow_mut() = __sh_items10[__sh_index11].clone());
-        let __sh_case12 = __SHV_file.with(|v| v.borrow().clone());
+        shv!(__SHV_file, |v| *v.borrow_mut() = __sh_items10[__sh_index11].clone());
+        let __sh_case12 = shv!(__SHV_file, |v| v.borrow().clone());
         if __sh_match_class_ch("*.txt", &__sh_case12.chars().collect::<Vec<_>>()) || __sh_match_class_ch("*.log", &__sh_case12.chars().collect::<Vec<_>>()) {
-            println!("Text file: {}", __SHV_file.with(|v| v.borrow().clone()));
+            println!("Text file: {}", shv!(__SHV_file, |v| v.borrow().clone()));
         } else if __sh_match_class_ch("*.dat", &__sh_case12.chars().collect::<Vec<_>>()) {
-            println!("Data file: {}", __SHV_file.with(|v| v.borrow().clone()));
+            println!("Data file: {}", shv!(__SHV_file, |v| v.borrow().clone()));
         } else if true {
-            println!("Other file: {}", __SHV_file.with(|v| v.borrow().clone()));
+            println!("Other file: {}", shv!(__SHV_file, |v| v.borrow().clone()));
         } else {
         }
     __sh_index11 += 1;
     }
-    __SHV_DEBUG.with(|v| *v.borrow_mut() = "1".to_string());
+    shv!(__SHV_DEBUG, |v| *v.borrow_mut() = "1".to_string());
     std::env::set_var("DEBUG", "1");
-    __SHV_LOG_LEVEL.with(|v| *v.borrow_mut() = "verbose".to_string());
+    shv!(__SHV_LOG_LEVEL, |v| *v.borrow_mut() = "verbose".to_string());
     std::env::set_var("LOG_LEVEL", "verbose");
-    let __sh_sv13 = __SHV_DEBUG.with(|v| v.borrow().clone());
-    __SHV_DEBUG.with(|v| *v.borrow_mut() = String::new());
-    println!("Inner: LOG_LEVEL={}, DEBUG={}", __SHV_LOG_LEVEL.with(|v| v.borrow().clone()), { let __sh_value = __SHV_DEBUG.with(|v| v.borrow().clone()); if __sh_value.is_empty() { "unset".to_string() } else { __sh_value.to_string() } });
-    __SHV_DEBUG.with(|v| *v.borrow_mut() = __sh_sv13);
-    println!("Outer: LOG_LEVEL={}, DEBUG={}", __SHV_LOG_LEVEL.with(|v| v.borrow().clone()), __SHV_DEBUG.with(|v| v.borrow().clone()));
+    let __sh_sv13 = shv!(__SHV_DEBUG, |v| v.borrow().clone());
+    shv!(__SHV_DEBUG, |v| *v.borrow_mut() = String::new());
+    println!("Inner: LOG_LEVEL={}, DEBUG={}", shv!(__SHV_LOG_LEVEL, |v| v.borrow().clone()), { let __sh_value = shv!(__SHV_DEBUG, |v| v.borrow().clone()); if __sh_value.is_empty() { "unset".to_string() } else { __sh_value.to_string() } });
+    shv!(__SHV_DEBUG, |v| *v.borrow_mut() = __sh_sv13);
+    println!("Outer: LOG_LEVEL={}, DEBUG={}", shv!(__SHV_LOG_LEVEL, |v| v.borrow().clone()), shv!(__SHV_DEBUG, |v| v.borrow().clone()));
     let message = format!("Hello {} from {}", { let __sh_value = std::env::var("USER").unwrap_or_default(); if __sh_value.is_empty() { "guest".to_string() } else { __sh_value.to_string() } }, { let __sh_value = __sh_hostname(); if __sh_value.is_empty() { "localhost".to_string() } else { __sh_value.to_string() } });
     println!("{}", message);
     __SH_TRAPS.lock().unwrap().push("echo \"Cleaning up...\"; rm -f /tmp/064_hard_temp_*".to_string());

@@ -1,5 +1,10 @@
-use std::cell::Cell;
 
+use std::cell::Cell;
+thread_local! {
+static __SH_RC: Cell<i32> = Cell::new(0);
+}
+
+thread_local! { #[allow(non_upper_case_globals)] static __SHV_d: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) }; }
 
 fn __sh_atoi(s: &str) -> i64 {
     let t = s.trim();
@@ -8,9 +13,11 @@ fn __sh_atoi(s: &str) -> i64 {
     }
     t.parse::<i64>().unwrap_or(0)
 }
+
 fn __sh_split_words(s: &str) -> Vec<String> {
     s.split(|c: char| c == ' ' || c == '\t' || c == '\n').filter(|w| !w.is_empty()).map(str::to_string).collect()
 }
+
 fn __sh_mktemp() -> String {
     let t = format!("{}/tmp.XXXXXX", std::env::temp_dir().display());
     let b = t.trim_end_matches('X'); let n = t.len() - b.len();
@@ -19,11 +26,12 @@ fn __sh_mktemp() -> String {
     String::new()
 }
 
+macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
+
+#[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
-    let __SH_RC: Cell<i32> = Cell::new(0);
-    let __SHV_d: std::cell::RefCell<String> = std::cell::RefCell::new(String::new());
-    *__SHV_d.borrow_mut() = { let __sh_ch = __sh_mktemp(); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch };
-    { let __sh_res = std::env::set_current_dir(__SHV_d.borrow().clone()); let _ = if __sh_res.is_ok() { 0 } else { 1 }; };
+    shv!(__SHV_d, |v| *v.borrow_mut() = { let __sh_ch = __sh_mktemp(); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch });
+    { let __sh_res = std::env::set_current_dir(shv!(__SHV_d, |v| v.borrow().clone())); let _ = if __sh_res.is_ok() { 0 } else { 1 }; };
     __SH_RC.set('__b:{let mut c=std::process::Command::new(["cat"][0]);
         c.args(&["cat"][1..]);
         match std::fs::File::create("test.py"){Ok(f)=>{c.stdout(std::process::Stdio::from(f));
@@ -53,7 +61,7 @@ fn main() -> std::process::ExitCode {
             std::io::ErrorKind::IsADirectory => "Is a directory".into(),
             std::io::ErrorKind::NotADirectory => "Not a directory".into(),
             _ => __e.to_string() } };
-        for __sh_path in &vec![__SHV_d.borrow().clone()] {
+        for __sh_path in &vec![shv!(__SHV_d, |v| v.borrow().clone())] {
             match std::fs::symlink_metadata(__sh_path) {
                 Ok(__sh_mapped) => {
             let __sh_res = if __sh_mapped.is_dir() {

@@ -1,5 +1,10 @@
-use std::cell::Cell;
 
+use std::cell::Cell;
+thread_local! {
+static __SH_RC: Cell<i32> = Cell::new(0);
+}
+
+thread_local! { #[allow(non_upper_case_globals)] static __SHV_tmpf: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) }; }
 
 fn __sh_mktemp(tmpl: &str) -> String {
     let t = if tmpl.is_empty() { format!("{}/tmp.XXXXXX", std::env::temp_dir().display()) } else { tmpl.into() };
@@ -9,13 +14,14 @@ fn __sh_mktemp(tmpl: &str) -> String {
     String::new()
 }
 
+macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
+
+#[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
-    let __SH_RC: Cell<i32> = Cell::new(0);
-    let __SHV_tmpf: std::cell::RefCell<String> = std::cell::RefCell::new(String::new());
-    *__SHV_tmpf.borrow_mut() = { let __sh_ch = __sh_mktemp("/tmp/heredoc_with_redirect_same_line.XXXXXX"); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch };
+    shv!(__SHV_tmpf, |v| *v.borrow_mut() = { let __sh_ch = __sh_mktemp("/tmp/heredoc_with_redirect_same_line.XXXXXX"); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch });
     __SH_RC.set('__b:{let mut c=std::process::Command::new(["cat"][0]);
         c.args(&["cat"][1..]);
-        match std::fs::File::create(&__SHV_tmpf.borrow().clone()){Ok(f)=>{c.stdout(std::process::Stdio::from(f));
+        match std::fs::File::create(&shv!(__SHV_tmpf, |v| v.borrow().clone())){Ok(f)=>{c.stdout(std::process::Stdio::from(f));
         },Err(_)=>break '__b 1
         }c.stdin(std::process::Stdio::piped());
         let Ok(mut ch)=c.spawn()else{break '__b 127
@@ -24,7 +30,7 @@ fn main() -> std::process::ExitCode {
         }ch.wait().map_or(1,|s|s.code().unwrap_or(1))
         });
     print!("heredoc+same-line-redirect content=[{}]\n", { let __sh_ch = {
-        let o = vec![__SHV_tmpf.borrow().clone()].into_iter().map(|p| std::fs::read(p).ok()).collect::<Option<Vec<Vec<u8>>>>().map(|v| {
+        let o = vec![shv!(__SHV_tmpf, |v| v.borrow().clone())].into_iter().map(|p| std::fs::read(p).ok()).collect::<Option<Vec<Vec<u8>>>>().map(|v| {
         let mut o = String::from_utf8_lossy(&v.concat()).into_owned();
         while o.ends_with('\n') { o.pop();
         } o 
@@ -40,7 +46,7 @@ fn main() -> std::process::ExitCode {
             std::io::ErrorKind::IsADirectory => "Is a directory".into(),
             std::io::ErrorKind::NotADirectory => "Not a directory".into(),
             _ => __e.to_string() } };
-        for __sh_path in &vec![__SHV_tmpf.borrow().clone()] {
+        for __sh_path in &vec![shv!(__SHV_tmpf, |v| v.borrow().clone())] {
             match std::fs::symlink_metadata(__sh_path) {
                 Ok(__sh_mapped) => {
             if __sh_mapped.is_dir() {

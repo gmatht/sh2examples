@@ -73,18 +73,18 @@ fn test_arrays(p0: String, p1: String, p2: String) -> String {
     let __sh_loc_new_value: std::cell::RefCell<Option<String>> = std::cell::RefCell::new(None);
     let array_name = format!("{}", p0.clone());
     let index = format!("{}", p1.clone());
-    __SHV_new_value.with(|v| *v.borrow_mut() = format!("{}", p2.clone()));
+    shv!(__SHV_new_value, |v| *v.borrow_mut() = format!("{}", p2.clone()));
         if index.clone() == "first" {
-        let __sh_value = format!("Setting first element of {} to {}", array_name, __SHV_new_value.with(|v| v.borrow().clone())); *__SH_RET.lock().unwrap() = __sh_value.clone(); let _ = __sh_ret_rc(&__sh_value);
-        if let Some(__sh_loc) = __sh_loc_new_value.take() { __SHV_new_value.with(|v| *v.borrow_mut() = __sh_loc); }
+        let __sh_value = format!("Setting first element of {} to {}", array_name, shv!(__SHV_new_value, |v| v.borrow().clone())); *__SH_RET.lock().unwrap() = __sh_value.clone(); let _ = __sh_ret_rc(&__sh_value);
+        if let Some(__sh_loc) = __sh_loc_new_value.take() { shv!(__SHV_new_value, |v| *v.borrow_mut() = __sh_loc); }
         return __sh_value;
     } else if index.clone() == "last" {
-        let __sh_value = format!("Setting last element of {} to {}", array_name, __SHV_new_value.with(|v| v.borrow().clone())); *__SH_RET.lock().unwrap() = __sh_value.clone(); let _ = __sh_ret_rc(&__sh_value);
-        if let Some(__sh_loc) = __sh_loc_new_value.take() { __SHV_new_value.with(|v| *v.borrow_mut() = __sh_loc); }
+        let __sh_value = format!("Setting last element of {} to {}", array_name, shv!(__SHV_new_value, |v| v.borrow().clone())); *__SH_RET.lock().unwrap() = __sh_value.clone(); let _ = __sh_ret_rc(&__sh_value);
+        if let Some(__sh_loc) = __sh_loc_new_value.take() { shv!(__SHV_new_value, |v| *v.borrow_mut() = __sh_loc); }
         return __sh_value;
     } else {
-        let __sh_value = format!("Setting element {} of {} to {}", index, array_name, __SHV_new_value.with(|v| v.borrow().clone())); *__SH_RET.lock().unwrap() = __sh_value.clone(); let _ = __sh_ret_rc(&__sh_value);
-        if let Some(__sh_loc) = __sh_loc_new_value.take() { __SHV_new_value.with(|v| *v.borrow_mut() = __sh_loc); }
+        let __sh_value = format!("Setting element {} of {} to {}", index, array_name, shv!(__SHV_new_value, |v| v.borrow().clone())); *__SH_RET.lock().unwrap() = __sh_value.clone(); let _ = __sh_ret_rc(&__sh_value);
+        if let Some(__sh_loc) = __sh_loc_new_value.take() { shv!(__SHV_new_value, |v| *v.borrow_mut() = __sh_loc); }
         return __sh_value;
     }
 }

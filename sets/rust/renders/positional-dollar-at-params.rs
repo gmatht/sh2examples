@@ -17,8 +17,8 @@ fn show(__argv: &[String]) {
     let mut __sh_index3: usize = 0;
     loop {
     if !(__sh_index3 < __sh_items2.len()) { break; }
-        __SHV_a.with(|v| *v.borrow_mut() = __sh_items2[__sh_index3].clone());
-        println!("arg={}", __SHV_a.with(|v| v.borrow().clone()));
+        shv!(__SHV_a, |v| *v.borrow_mut() = __sh_items2[__sh_index3].clone());
+        println!("arg={}", shv!(__SHV_a, |v| v.borrow().clone()));
         
     __sh_index3 += 1;
     }

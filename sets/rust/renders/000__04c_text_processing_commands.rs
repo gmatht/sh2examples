@@ -1,7 +1,12 @@
+#![allow(non_upper_case_globals)]
 use std::sync::Mutex;
 use std::cell::RefCell;
 
 static __SH_OUT: Mutex<Option<Vec<u8>>> = Mutex::new(None);
+
+thread_local! {
+static __SHV_d: RefCell<String> = const { RefCell::new(String::new()) };
+}
 
 fn __sh_exec_child(mut c: std::process::Command, input: Option<&[u8]>) -> (Vec<u8>, i32) {
     use std::io::Write;
@@ -12,6 +17,7 @@ fn __sh_exec_child(mut c: std::process::Command, input: Option<&[u8]>) -> (Vec<u
     if let (Some(d), Some(mut si)) = (input, ch.stdin.take()) { let _ = si.write_all(d); }
     ch.wait_with_output().map_or((Vec::new(), 1), |o| (o.stdout, o.status.code().unwrap_or(1)))
 }
+
 fn __sh_capture_rc_argv(argv: &[&str]) -> String {
     if argv.is_empty() { String::new()} else {
     let mut c = std::process::Command::new(argv[0]);
@@ -20,6 +26,7 @@ fn __sh_capture_rc_argv(argv: &[&str]) -> String {
     let (out, _) = __sh_exec_child(c, None);
     String::from_utf8_lossy(&out).trim_end_matches('\n').to_string() }
 }
+
 fn __sh_spawn(cmd: &str, input: Option<&[u8]>) -> i32 {
     let mut c = std::process::Command::new("bash");
     c.args(["-c", cmd]);
@@ -27,6 +34,7 @@ fn __sh_spawn(cmd: &str, input: Option<&[u8]>) -> i32 {
     __sh_sink(&out);
     rc
 }
+
 fn __sh_mktemp() -> String {
     let t = format!("{}/tmp.XXXXXX", std::env::temp_dir().display());
     let b = t.trim_end_matches('X'); let n = t.len() - b.len();
@@ -34,24 +42,29 @@ fn __sh_mktemp() -> String {
         if (std::fs::create_dir(&s)).is_ok() { return s; } }
     String::new()
 }
+
 fn __sh_sink(b: &[u8]) {
     if let Some(o) = __SH_OUT.lock().unwrap().as_mut() { o.extend_from_slice(b); return; }
     let _ = std::io::Write::write_all(&mut std::io::stdout(), b);
 }
+
 fn __sh_lines_of(s: &str) -> Vec<String> {
     if s.is_empty() { return Vec::new(); }
     let mut v: Vec<String> = s.split('\n').map(str::to_string).collect();
     if s.ends_with('\n') { v.pop(); }
     v
 }
+
 fn __sh_firstn(s: &str, n: i64, from_end: bool) -> String {
     if n <= 0 { return String::new(); }
     let ls: Vec<&str> = s.split('\n').collect();
     if from_end { ls[ls.len().saturating_sub(n as usize)..].join("\n") } else { ls[..(n as usize).min(ls.len())].join("\n") }
 }
 
+macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
+
+#[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
-    let __SHV_d: RefCell<String> = RefCell::new(String::new());
     let cut_result: String;
     let head_result: String;
     let line_count: String;
@@ -175,8 +188,8 @@ fn main() -> std::process::ExitCode {
     let diff_result = __sh_capture_rc_argv(&["diff", "file1.txt", "file2.txt"]);
     print!("File differences:\n");
     println!("{}", diff_result);
-    *__SHV_d.borrow_mut() = { let __sh_ch = __sh_mktemp(); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch };
-    { let __sh_buf = { let __sh_res = std::env::set_current_dir(__SHV_d.borrow().clone()); __sh_res.is_ok() };  if !__sh_buf {
+    shv!(__SHV_d, |v| *v.borrow_mut() = { let __sh_ch = __sh_mktemp(); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch });
+    { let __sh_buf = { let __sh_res = std::env::set_current_dir(shv!(__SHV_d, |v| v.borrow().clone())); __sh_res.is_ok() };  if !__sh_buf {
         {}
         std::process::exit(1);
     }
@@ -245,7 +258,7 @@ fn main() -> std::process::ExitCode {
             std::io::ErrorKind::IsADirectory => "Is a directory".into(),
             std::io::ErrorKind::NotADirectory => "Not a directory".into(),
             _ => __e.to_string() } };
-        for __sh_path in &vec![__SHV_d.borrow().clone()] {
+        for __sh_path in &vec![shv!(__SHV_d, |v| v.borrow().clone())] {
             match std::fs::symlink_metadata(__sh_path) {
                 Ok(__sh_mapped) => {
             let __sh_res = if __sh_mapped.is_dir() {

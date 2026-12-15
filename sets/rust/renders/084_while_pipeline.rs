@@ -1,11 +1,21 @@
 use std::sync::Mutex;
-use std::cell::Cell;
 
+use std::cell::Cell;
+thread_local! {
+static __SH_RC: Cell<i32> = Cell::new(0);
+}
+
+static __SH_STDIN: Mutex<Option<Box<dyn std::io::Read + Send>>> = Mutex::new(None);
+static __SH_STDIN_PATH: Mutex<Option<std::path::PathBuf>> = Mutex::new(None);
+
+thread_local! { #[allow(non_upper_case_globals)] static __SHV_word: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) }; }
+
+fn __sh_readline() -> (String, bool) { let mut br = std::io::BufReader::new(match __SH_STDIN.lock().unwrap().take() { Some(r) => r, None => Box::new(std::io::stdin()) }); let mut b: Vec<u8> = Vec::new(); use std::io::BufRead; let n = br.read_until(b'\n', &mut b).unwrap_or(0); *__SH_STDIN.lock().unwrap() = Some(Box::new(std::io::Cursor::new(br.buffer().to_vec()))); if b.last() == Some(&b'\n') { b.pop(); } (String::from_utf8_lossy(&b).to_string(), n > 0) }
+
+macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
+
+#[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
-    let __SH_RC: Cell<i32> = Cell::new(0);
-    let __SH_STDIN: Mutex<Option<Box<dyn std::io::Read + Send>>> = Mutex::new(None);
-    let __SH_STDIN_PATH: Mutex<Option<std::path::PathBuf>> = Mutex::new(None);
-    let __SHV_word: std::cell::RefCell<String> = std::cell::RefCell::new(String::new());
     let _ = std::fs::write("/tmp/084_test.txt", "hello\n");
     { let mut __sh_field = std::fs::OpenOptions::new().append(true).create(true).open("/tmp/084_test.txt").unwrap_or_else(|_| { let f = std::fs::File::open("/dev/null").unwrap(); f }); use std::io::Write; let _ = __sh_field.write_all("world\n".as_bytes()); }
     {
@@ -14,19 +24,13 @@ fn main() -> std::process::ExitCode {
         *__SH_STDIN.lock().unwrap() = Some(Box::new(std::fs::File::open("/tmp/084_test.txt").unwrap_or_else(|_| { let f = std::fs::File::open("/dev/null").unwrap(); f })));
         *__SH_STDIN_PATH.lock().unwrap() = Some(std::path::PathBuf::from("/tmp/084_test.txt"));
         while {
-let (__sh_line, __sh_gotline) = {let mut br = std::io::BufReader::new(match __SH_STDIN.lock().unwrap().take() { Some(r) => r, None => Box::new(std::io::stdin()) });
-let mut b: Vec<u8> = Vec::new();
-use std::io::BufRead;
-let n = br.read_until(b'\n', &mut b).unwrap_or(0);
-*__SH_STDIN.lock().unwrap() = Some(Box::new(std::io::Cursor::new(br.buffer().to_vec())));
-if b.last() == Some(&b'\n') { b.pop();
-} (String::from_utf8_lossy(&b).to_string(), n > 0)};
+let (__sh_line, __sh_gotline) = __sh_readline();
 let __sh_field: Vec<String> = vec![__sh_line.clone()];
-*__SHV_word.borrow_mut() = __sh_field.get(0).cloned().unwrap_or_default();
+shv!(__SHV_word, |v| *v.borrow_mut() = __sh_field.get(0).cloned().unwrap_or_default());
 __SH_RC.set(if __sh_gotline { 0 } else { 1 });
 __sh_gotline
 } {
-            println!("{}", __SHV_word.borrow().clone().chars().map(|__sh_ch| match "abcdefghijklmnopqrstuvwxyz".chars().position(|__sh_from_ch| __sh_from_ch == __sh_ch) { Some(i) => "ABCDEFGHIJKLMNOPQRSTUVWXYZ".chars().nth(i.min(25)).unwrap_or(__sh_ch), None => __sh_ch }).collect::<String>());
+            println!("{}", shv!(__SHV_word, |v| v.borrow().clone()).chars().map(|__sh_ch| match "abcdefghijklmnopqrstuvwxyz".chars().position(|__sh_from_ch| __sh_from_ch == __sh_ch) { Some(i) => "ABCDEFGHIJKLMNOPQRSTUVWXYZ".chars().nth(i.min(25)).unwrap_or(__sh_ch), None => __sh_ch }).collect::<String>());
             __SH_RC.set((0) as i32);
         }
         *__SH_STDIN.lock().unwrap() = __oldin;

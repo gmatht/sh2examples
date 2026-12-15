@@ -1,0 +1,15 @@
+set_id	20261215T191404Z-3ff6df9-java
+backend	java
+sh2perl_sha	3ff6df9d55a10bded79ee544fe4950b8e3620862
+sh2perl_base_sha	d1cd56e65ee623b88b33f0761ee73d1b4d9f0f5e
+commits	173
+renderer_kind	cli
+renderer_sha256	c2d257bc21f0c6d4b2308f0b937ccbb6dcf066c6b79a5ab75fa9e5a105dbc72f
+corpus_sha256	97ee54e48e019c6863942e39e326e8d3ed595e3549217d5311d6f2c56855a57c
+rendered	497
+refused	62
+error	0
+oversize	0
+unstable	0
+render_fingerprint	bb5593efed297ae6315e04fcaac630558f774f32f72748b4f75ee26e97dda4fd
+created_utc	2026-12-15T19:18:00Z

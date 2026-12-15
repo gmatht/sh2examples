@@ -1,5 +1,12 @@
+#![allow(non_upper_case_globals)]
 use std::cell::{Cell, RefCell};
 
+
+thread_local! {
+static __SH_RC: Cell<i32> = Cell::new(0);
+static __SHV_f1: RefCell<String> = const { RefCell::new(String::new()) };
+static __SHV_f2: RefCell<String> = const { RefCell::new(String::new()) };
+}
 
 fn __sh_fnmatch(pat: &str, s: &str) -> bool {
     let pat = pat.split('\0').next().unwrap_or(pat);
@@ -89,6 +96,7 @@ fn __sh_fnmatch(pat: &str, s: &str) -> bool {
     }
     m(&p, &t)
 }
+
 fn __sh_regex(text: &str, pat: &str, flags: &str) -> Option<bool> {
     let pat = if flags.contains('i') { format!("(?i){pat}") } else { pat.to_string() };
     match regex::Regex::new(&pat) {
@@ -97,10 +105,10 @@ fn __sh_regex(text: &str, pat: &str, flags: &str) -> Option<bool> {
     }
 }
 
+macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
+
+#[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
-    let __SH_RC: Cell<i32> = Cell::new(0);
-    let __SHV_f1: RefCell<String> = RefCell::new(String::new());
-    let __SHV_f2: RefCell<String> = RefCell::new(String::new());
     print!("== [[ pattern and regex ]]\n");
     { let __sh_buf = __sh_fnmatch("*.txt", "file.txt"); __SH_RC.set(if __sh_buf { 0 } else { 1 }); if __sh_buf {
         print!("pattern-match\n");
@@ -111,8 +119,8 @@ fn main() -> std::process::ExitCode {
     }
     }
     print!("== extglob ==\n");
-    *__SHV_f1.borrow_mut() = "file.js".to_string();
-    *__SHV_f2.borrow_mut() = "thing.min.js".to_string();
+    shv!(__SHV_f1, |v| *v.borrow_mut() = "file.js".to_string());
+    shv!(__SHV_f2, |v| *v.borrow_mut() = "thing.min.js".to_string());
     { let __sh_buf = __sh_fnmatch("!(*.min).js", "file.js"); __SH_RC.set(if __sh_buf { 0 } else { 1 }); if __sh_buf {
         print!("f1-ok\n");
     }

@@ -90,13 +90,13 @@ fn __sh_fn_capture(p0: String, __rest: &[String]) {
     let __sh_loc_tmp_stderr: std::cell::RefCell<Option<String>> = std::cell::RefCell::new(None);
     let __sh_loc_tmp_stdout: std::cell::RefCell<Option<String>> = std::cell::RefCell::new(None);
     let label = p0.clone();
-        if __sh_loc_tmp_stdout.borrow().is_none() { *__sh_loc_tmp_stdout.borrow_mut() = Some(__SHV_tmp_stdout.with(|v| v.borrow().clone())); }
-        if __sh_loc_tmp_stderr.borrow().is_none() { *__sh_loc_tmp_stderr.borrow_mut() = Some(__SHV_tmp_stderr.with(|v| v.borrow().clone())); }
-    __SHV_tmp_stdout.with(|v| *v.borrow_mut() = { let __sh_ch = __sh_mktemp("/tmp/readonly_demo_stdout_XXXXXX"); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch });
-    __SHV_tmp_stderr.with(|v| *v.borrow_mut() = { let __sh_ch = __sh_mktemp("/tmp/readonly_demo_stderr_XXXXXX"); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch });
-    let ec = (__sh_split_words(&(__sh_spawn(&format!("{} 2> {}", format!("{} > {}", __sh_wq(&__rest.to_vec().iter().map(String::as_str).collect::<Vec<_>>()), __sh_q(&__SHV_tmp_stdout.with(|v| v.borrow().clone()))), __sh_q(&__SHV_tmp_stderr.with(|v| v.borrow().clone()))))).to_string())).join(" ");
-    let so = { let __sh_ch = __sh_catf(&vec![__SHV_tmp_stdout.with(|v| v.borrow().clone())]); let _ = if __sh_ch.is_some() { 0 } else { 1 }; __sh_ch.unwrap_or_default() };
-    let se = { let __sh_ch = __sh_catf(&vec![__SHV_tmp_stderr.with(|v| v.borrow().clone())]); let _ = if __sh_ch.is_some() { 0 } else { 1 }; __sh_ch.unwrap_or_default() };
+        if __sh_loc_tmp_stdout.borrow().is_none() { *__sh_loc_tmp_stdout.borrow_mut() = Some(shv!(__SHV_tmp_stdout, |v| v.borrow().clone())); }
+        if __sh_loc_tmp_stderr.borrow().is_none() { *__sh_loc_tmp_stderr.borrow_mut() = Some(shv!(__SHV_tmp_stderr, |v| v.borrow().clone())); }
+    shv!(__SHV_tmp_stdout, |v| *v.borrow_mut() = { let __sh_ch = __sh_mktemp("/tmp/readonly_demo_stdout_XXXXXX"); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch });
+    shv!(__SHV_tmp_stderr, |v| *v.borrow_mut() = { let __sh_ch = __sh_mktemp("/tmp/readonly_demo_stderr_XXXXXX"); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch });
+    let ec = (__sh_split_words(&(__sh_spawn(&format!("{} 2> {}", format!("{} > {}", __sh_wq(&__rest.to_vec().iter().map(String::as_str).collect::<Vec<_>>()), __sh_q(&shv!(__SHV_tmp_stdout, |v| v.borrow().clone()))), __sh_q(&shv!(__SHV_tmp_stderr, |v| v.borrow().clone()))))).to_string())).join(" ");
+    let so = { let __sh_ch = __sh_catf(&vec![shv!(__SHV_tmp_stdout, |v| v.borrow().clone())]); let _ = if __sh_ch.is_some() { 0 } else { 1 }; __sh_ch.unwrap_or_default() };
+    let se = { let __sh_ch = __sh_catf(&vec![shv!(__SHV_tmp_stderr, |v| v.borrow().clone())]); let _ = if __sh_ch.is_some() { 0 } else { 1 }; __sh_ch.unwrap_or_default() };
     {
         let mut __sh_status: i32 = 0;
         let err_text = |__e: &std::io::Error| -> String { match __e.kind() {
@@ -106,7 +106,7 @@ fn __sh_fn_capture(p0: String, __rest: &[String]) {
             std::io::ErrorKind::IsADirectory => "Is a directory".into(),
             std::io::ErrorKind::NotADirectory => "Not a directory".into(),
             _ => __e.to_string() } };
-        for __sh_path in &vec![__SHV_tmp_stdout.with(|v| v.borrow().clone()), __SHV_tmp_stderr.with(|v| v.borrow().clone())] {
+        for __sh_path in &vec![shv!(__SHV_tmp_stdout, |v| v.borrow().clone()), shv!(__SHV_tmp_stderr, |v| v.borrow().clone())] {
             match std::fs::symlink_metadata(__sh_path) {
                 Ok(__sh_mapped) => {
             if __sh_mapped.is_dir() {
@@ -144,7 +144,7 @@ fn __sh_fn_capture(p0: String, __rest: &[String]) {
             }
     println!();
     let __sh_value = ec.clone(); *__SH_RET.lock().unwrap() = __sh_value.clone(); let _ = (match (&__sh_value).trim().parse::<i64>() { Ok(n) => (n & 0xff) as i32, Err(_) => 255 });
-    if let Some(__sh_loc) = __sh_loc_tmp_stderr.take() { __SHV_tmp_stderr.with(|v| *v.borrow_mut() = __sh_loc); }
-    if let Some(__sh_loc) = __sh_loc_tmp_stdout.take() { __SHV_tmp_stdout.with(|v| *v.borrow_mut() = __sh_loc); }
+    if let Some(__sh_loc) = __sh_loc_tmp_stderr.take() { shv!(__SHV_tmp_stderr, |v| *v.borrow_mut() = __sh_loc); }
+    if let Some(__sh_loc) = __sh_loc_tmp_stdout.take() { shv!(__SHV_tmp_stdout, |v| *v.borrow_mut() = __sh_loc); }
     return;
 }

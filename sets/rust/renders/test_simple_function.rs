@@ -15,18 +15,18 @@ fn main() -> std::process::ExitCode {
 #[allow(dead_code)]
 fn get_file_size(p0: String) {
     let __sh_loc_file: std::cell::RefCell<Option<String>> = std::cell::RefCell::new(None);
-    __SHV_file.with(|v| *v.borrow_mut() = format!("{}", p0.clone()));
+    shv!(__SHV_file, |v| *v.borrow_mut() = format!("{}", p0.clone()));
     
     let size = __sh_split_words(&'b:{let mut c=std::process::Command::new(["wc", "-c"][0]);
         c.args(&["wc", "-c"][1..]);
         c.stdout(std::process::Stdio::piped());
-        match std::fs::File::open(&__SHV_file.with(|v| v.borrow().clone())){Ok(f)=>{c.stdin(std::process::Stdio::from(f));
+        match std::fs::File::open(&shv!(__SHV_file, |v| v.borrow().clone())){Ok(f)=>{c.stdin(std::process::Stdio::from(f));
         },Err(_)=>break 'b String::new()
         }let Ok(mut ch)=c.spawn()else{break 'b String::new()
         };
         ch.wait_with_output().map(|o|String::from_utf8_lossy(&o.stdout).trim_end_matches('\n').to_string()).unwrap_or_default()
         }).join(" ");
-    println!("File {} has {} bytes", __SHV_file.with(|v| v.borrow().clone()), size);
+    println!("File {} has {} bytes", shv!(__SHV_file, |v| v.borrow().clone()), size);
     
-    if let Some(__sh_loc) = __sh_loc_file.take() { __SHV_file.with(|v| *v.borrow_mut() = __sh_loc); }
+    if let Some(__sh_loc) = __sh_loc_file.take() { shv!(__SHV_file, |v| *v.borrow_mut() = __sh_loc); }
 }

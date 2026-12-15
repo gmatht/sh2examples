@@ -1,14 +1,12 @@
 #![allow(non_upper_case_globals)]
 use std::sync::{atomic::{AtomicBool, Ordering}, Mutex};
-use std::cell::{Cell, RefCell};
-
+use std::cell::RefCell;
 
 static __SH_OUT: Mutex<Option<Vec<u8>>> = Mutex::new(None);
 
 static __SH_ARITH_WORD_FAIL: AtomicBool = AtomicBool::new(false);
 
 thread_local! {
-static __SH_RC: Cell<i32> = Cell::new(0);
 static __SH_OUTFILE_TL: RefCell<Option<std::fs::File>> = const { RefCell::new(None) };
 static __SHV___ps_tmp0: RefCell<String> = const { RefCell::new(String::new()) };
 }
@@ -21,18 +19,12 @@ fn __sh_exec_child(mut c: std::process::Command) -> (Vec<u8>, i32) {
     ch.wait_with_output().map_or((Vec::new(), 1), |o| (o.stdout, o.status.code().unwrap_or(1)))
 }
 
-fn __sh_mktemp() -> String {
-    let t = format!("{}/tmp.XXXXXX", std::env::temp_dir().display());
-    let b = t.trim_end_matches('X'); let n = t.len() - b.len();
-    for i in 0..100000u64 { let s = format!("{}{:0w$x}", b, (std::process::id() as u64 + i * 0x9E37) & ((1u64 << (4 * n.min(16))) - 1), w = n);
-        if (std::fs::File::create_new(&s).map(|_| ())).is_ok() { return s; } }
-    String::new()
-}
-
 fn __sh_sink(b: &[u8]) {
     if __SH_OUTFILE_TL.with(|v| v.borrow_mut().as_mut().is_some_and(|f| { let _ = std::io::Write::write_all(f, b); true })) { return; }
     let _ = std::io::Write::write_all(&mut std::io::stdout(), b);
 }
+
+macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
 
 #[allow(non_upper_case_globals)]
 fn __sh_spawn_argv(argv: &[&str]) -> i32 {
@@ -45,9 +37,16 @@ fn __sh_spawn_argv(argv: &[&str]) -> i32 {
 }
 
 fn main() -> std::process::ExitCode {
-    __SHV___ps_tmp0.with(|v| *v.borrow_mut() = { let __sh_ch = __sh_mktemp(); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch });
-    { let __sh_path = __SHV___ps_tmp0.with(|v| v.borrow().clone()); let _ = std::fs::remove_file(&__sh_path); let _ = std::process::Command::new("mkfifo").arg(&__sh_path).status(); }
-    let __ps_tmp_loc = __SHV___ps_tmp0.with(|v| v.borrow().clone());
+    shv!(__SHV___ps_tmp0, |v| *v.borrow_mut() = { let __sh_ch = {
+        let mut __sh_g = String::new();
+        for i in 0..100000u64 {
+        let s = format!("{}/tmp.{:06x}", std::env::temp_dir().display(), (std::process::id() as u64 + i * 0x9E37) & 0xffffff);
+        if (std::fs::File::create_new(&s).map(|_| ())).is_ok() { __sh_g = s;
+        break;
+        } } __sh_g 
+        }; let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch });
+    { let __sh_path = shv!(__SHV___ps_tmp0, |v| v.borrow().clone()); let _ = std::fs::remove_file(&__sh_path); let _ = std::process::Command::new("mkfifo").arg(&__sh_path).status(); }
+    let __ps_tmp_loc = shv!(__SHV___ps_tmp0, |v| v.borrow().clone());
     std::thread::spawn(move || { 
     let __oldout = __SH_OUTFILE_TL.with(|v| v.borrow_mut().take());
     __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = Some(std::fs::File::create(&__ps_tmp_loc).unwrap_or_else(|_| std::fs::File::open("/dev/null").unwrap())));
@@ -56,7 +55,7 @@ fn main() -> std::process::ExitCode {
         std::thread::sleep(std::time::Duration::from_secs_f64(("1").trim().parse::<f64>().unwrap_or(0.0).max(0.0)));
     }
  });
-    println!("exit: {}", (__sh_spawn_argv(&["head", &*(__SHV___ps_tmp0.with(|v| v.borrow().clone()))])));
+    let __ps_saved_rc = (__sh_spawn_argv(&["head", &*(shv!(__SHV___ps_tmp0, |v| v.borrow().clone()))]));
     {
         let mut __sh_status: i32 = 0;
         let err_text = |__e: &std::io::Error| -> String { match __e.kind() {
@@ -66,7 +65,7 @@ fn main() -> std::process::ExitCode {
             std::io::ErrorKind::IsADirectory => "Is a directory".into(),
             std::io::ErrorKind::NotADirectory => "Not a directory".into(),
             _ => __e.to_string() } };
-        for __sh_path in &vec![__SHV___ps_tmp0.with(|v| v.borrow().clone())] {
+        for __sh_path in &vec![shv!(__SHV___ps_tmp0, |v| v.borrow().clone())] {
             match std::fs::symlink_metadata(__sh_path) {
                 Ok(__sh_mapped) => {
             if __sh_mapped.is_dir() {
@@ -90,7 +89,7 @@ fn main() -> std::process::ExitCode {
                 }
             }
         }
-        __SH_RC.set(__sh_status);
     }
-    std::process::ExitCode::from(__SH_RC.get() as u8)
+    println!("exit: {}", (__ps_saved_rc));
+    std::process::ExitCode::SUCCESS
 }

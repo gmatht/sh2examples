@@ -62,6 +62,8 @@ fn __sh_sink(b: &[u8]) {
     let _ = std::io::Write::write_all(&mut std::io::stdout(), b);
 }
 
+macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
+
 #[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
     print!("== Basic grep parameters ==\n");
@@ -300,7 +302,7 @@ __SH_RC.get() == 0
         }
     }
     print!("== Line length parameters ==\n");
-    __SHV_longline.with(|v| *v.borrow_mut() = {
+    shv!(__SHV_longline, |v| *v.borrow_mut() = {
     let __cap_oldout = __SH_OUTFILE_TL.with(|v| v.borrow_mut().take());
     let __sh_savedout = __SH_OUT.lock().unwrap().replace(Vec::new());
     __sh_print_words(&[vec!["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa".to_string()]], false);
@@ -316,7 +318,7 @@ let mut __sh_pbuf15: Vec<u8> = Vec::new();
 {
     let __sh_oldout16 = __SH_OUTFILE_TL.with(|v| v.borrow_mut().take());
     let __sh_savedout = __SH_OUT.lock().unwrap().replace(Vec::new());
-    __sh_print_words(&[vec![__SHV_longline.with(|v| v.borrow().clone())]], true);
+    __sh_print_words(&[vec![shv!(__SHV_longline, |v| v.borrow().clone())]], true);
     __sh_pbuf15 = __SH_OUT.lock().unwrap().take().unwrap();
     *__SH_OUT.lock().unwrap() = __sh_savedout;
     __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = __sh_oldout16);

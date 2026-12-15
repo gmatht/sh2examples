@@ -17,19 +17,19 @@ fn main() -> std::process::ExitCode {
 
 #[allow(dead_code)]
 fn process_files(__argv: &[String]) {
-    __SHV_files.with(|v| *v.borrow_mut() = __argv.to_vec());
+    shv!(__SHV_files, |v| *v.borrow_mut() = __argv.to_vec());
     let mut count = 0;
     
-    let __sh_items4 = __SHV_files.with(|v| v.borrow().clone());
+    let __sh_items4 = shv!(__SHV_files, |v| v.borrow().clone());
     let mut __sh_index5: usize = 0;
     loop {
     if !(__sh_index5 < __sh_items4.len()) { break; }
-        __SHV_file.with(|v| *v.borrow_mut() = __sh_items4[__sh_index5].clone());
-        if std::path::Path::new(&__SHV_file.with(|v| v.borrow().clone())).is_file() {
+        shv!(__SHV_file, |v| *v.borrow_mut() = __sh_items4[__sh_index5].clone());
+        if std::path::Path::new(&shv!(__SHV_file, |v| v.borrow().clone())).is_file() {
             let __sh_arith_value6 = { let __sh_out = count; count = count +1; __sh_out };
             let __sh_num7 = if __SH_ARITH_ERR.swap(false, Ordering::Relaxed) { 0 } else { __sh_arith_value6 };
             let _ = if __sh_num7 != 0 { 0 } else { 1 }; 
-            println!("Processing: {}", __SHV_file.with(|v| v.borrow().clone()));
+            println!("Processing: {}", shv!(__SHV_file, |v| v.borrow().clone()));
             
         } else {
             

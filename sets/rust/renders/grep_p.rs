@@ -49,6 +49,8 @@ fn __sh_sink(b: &[u8]) {
     let _ = std::io::Write::write_all(&mut std::io::stdout(), b);
 }
 
+macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
+
 #[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
     { let __sh_res = std::env::set_current_dir("/tmp"); let _ = if __sh_res.is_ok() { 0 } else { 1 }; };
@@ -153,11 +155,11 @@ fn main() -> std::process::ExitCode {
     std::thread::sleep(std::time::Duration::from_secs_f64(("0.01").trim().parse::<f64>().unwrap_or(0.0).max(0.0)));
 });
 __SH_BGTHREADS.lock().unwrap().push(__sh_bgthread);
-    __SHV_BGPID.with(|v| *v.borrow_mut() = { let __sh_bgpid = __SH_BGPID.load(Ordering::Relaxed); if __sh_bgpid == 0 { String::new() } else { __sh_bgpid.to_string() } });
+    shv!(__SHV_BGPID, |v| *v.borrow_mut() = { let __sh_bgpid = __SH_BGPID.load(Ordering::Relaxed); if __sh_bgpid == 0 { String::new() } else { __sh_bgpid.to_string() } });
     #[allow(non_snake_case)] let CPID = {
     let __sh_savedout = __SH_OUT.lock().unwrap().replace(Vec::new());
     { let __sh_buf = {
-(__sh_spawn(&format!("{} 2> {}", __sh_wq(&["pgrep", "-P", &*(__SHV_BGPID.with(|v| v.borrow().clone())), "no-such-name-xyz"]), __sh_q("/dev/null")),None)) == 0
+(__sh_spawn(&format!("{} 2> {}", __sh_wq(&["pgrep", "-P", &*(shv!(__SHV_BGPID, |v| v.borrow().clone())), "no-such-name-xyz"]), __sh_q("/dev/null")),None)) == 0
 };  if !__sh_buf {
     }
     }

@@ -59,12 +59,14 @@ fn __sh_cutat_last(s: &str, d: &str, head: bool) -> String {
     match s.rfind(d) { Some(i) => if head { s[..i].to_string() } else { s[i + d.len()..].to_string() }, None => s.to_string() }
 }
 
+macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
+
 #[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
     let __sh_arg = |i: usize| std::env::args().nth(i + 1).unwrap_or_default();
     print!("Testing ambiguous operators...\n");
-    __SHV_result.with(|v| *v.borrow_mut() = __sh_arith_str((512).to_string()));
-    println!("2**3**2 = {}", __SHV_result.with(|v| v.borrow().clone()));
+    shv!(__SHV_result, |v| *v.borrow_mut() = __sh_arith_str((512).to_string()));
+    println!("2**3**2 = {}", shv!(__SHV_result, |v| v.borrow().clone()));
     print!("Testing complex parameter expansions...\n");
     let complex_var = "hello world".to_string();
     println!("{}", __sh_cutat(&(complex_var.clone()), "o", false));
@@ -77,8 +79,8 @@ This is not a test line
 This is another test line
 "#);
     print!("Testing nested arithmetic...\n");
-    __SHV_result.with(|v| *v.borrow_mut() = __sh_arith_str((40).to_string()));
-    println!("Complex arithmetic: {}", __SHV_result.with(|v| v.borrow().clone()));
+    shv!(__SHV_result, |v| *v.borrow_mut() = __sh_arith_str((40).to_string()));
+    println!("Complex arithmetic: {}", shv!(__SHV_result, |v| v.borrow().clone()));
     print!("Testing nested command substitution...\n");
     println!("Current dir: {}", { let __sh_value = std::env::var("PWD").unwrap_or_default(); if __sh_value.is_empty() { format!("{}", __sh_capture_rc(&"pwd")) } else { __sh_value.to_string() } });
     println!("User: {}", { let __sh_value = std::env::var("USER").unwrap_or_default(); if __sh_value.is_empty() { format!("{}", __sh_capture_rc(&"whoami")) } else { __sh_value.to_string() } });
@@ -99,8 +101,8 @@ This is another test line
     __sh_sink(&out);
     rc}; 
     print!("Testing mixed arithmetic...\n");
-    __SHV_result.with(|v| *v.borrow_mut() = __sh_arith_str((776).to_string()));
-    println!("Mixed base result: {}", __SHV_result.with(|v| v.borrow().clone()));
+    shv!(__SHV_result, |v| *v.borrow_mut() = __sh_arith_str((776).to_string()));
+    println!("Mixed base result: {}", shv!(__SHV_result, |v| v.borrow().clone()));
     print!("Testing complex string interpolation...\n");
     let message = format!("Hello, {}! Your home is {}", { let __sh_value = std::env::var("USER").unwrap_or_default(); if __sh_value.is_empty() { format!("{}", __sh_capture_rc(&"whoami")) } else { __sh_value.to_string() } }, { let __sh_value = std::env::var("HOME").unwrap_or_default(); if __sh_value.is_empty() { format!("{}", __sh_capture_rc(&"echo ~")) } else { __sh_value.to_string() } });
     println!("{}", message);
@@ -111,11 +113,11 @@ This is another test line
         print!("File does not exist\n");
     }
     print!("Testing complex array operations...\n");
-    __SHV_array.with(|v| *v.borrow_mut() = vec!["item1".to_string(), "item2".to_string(), "item3".to_string()]);
-    __SHV_array.with(|v| { let mut b = v.borrow_mut(); for __sh_word in vec!["item4".to_string()] { b.push(__sh_word); } });
-    println!("Array: {}", __SHV_array.with(|v| v.borrow().clone()).join(" "));
-    println!("Length: {}", __SHV_array.with(|v| v.borrow().len() as i64).to_string());
-    println!("First item: {}", { let __sh_idx = 0; let __sh_num = __SHV_array.with(|v| v.borrow().len()) as i64; let __sh_pos = if __sh_idx < 0 { __sh_num + __sh_idx } else { __sh_idx }; if __sh_pos >= 0 && __sh_pos < __sh_num { __SHV_array.with(|v| v.borrow()[__sh_pos as usize].clone()) } else { String::new() } });
+    shv!(__SHV_array, |v| *v.borrow_mut() = vec!["item1".to_string(), "item2".to_string(), "item3".to_string()]);
+    shv!(__SHV_array, |v| { let mut b = v.borrow_mut(); for __sh_word in vec!["item4".to_string()] { b.push(__sh_word); } });
+    println!("Array: {}", shv!(__SHV_array, |v| v.borrow().clone()).join(" "));
+    println!("Length: {}", (shv!(__SHV_array, |v| v.borrow().len() as i64)).to_string());
+    println!("First item: {}", { let __sh_idx = 0; let __sh_num = shv!(__SHV_array, |v| v.borrow().len()) as i64; let __sh_pos = if __sh_idx < 0 { __sh_num + __sh_idx } else { __sh_idx }; if __sh_pos >= 0 && __sh_pos < __sh_num { shv!(__SHV_array, |v| v.borrow()[__sh_pos as usize].clone()) } else { String::new() } });
     complex_function("test\"quote".to_string(), "second_param".to_string(), "third\"param".to_string());
     test_locals("hello".to_string(), "world".to_string());
     std::process::ExitCode::from((0) as u8)
@@ -125,18 +127,18 @@ This is another test line
 fn complex_function(p0: String, p1: String, p2: String) {
     let __sh_loc_param1: std::cell::RefCell<Option<String>> = std::cell::RefCell::new(None);
     let __sh_loc_result: std::cell::RefCell<Option<String>> = std::cell::RefCell::new(None);
-    __SHV_param1.with(|v| *v.borrow_mut() = p0.clone());
+    shv!(__SHV_param1, |v| *v.borrow_mut() = p0.clone());
     let param2 = { let __sh_value = p1.clone(); if __sh_value.is_empty() { "default".to_string() } else { __sh_value.to_string() } };
     let param3 = p2.clone().replace("\"", "\\\"");
-    __sh_print_words(&[vec![format!("Param1: {}", __SHV_param1.with(|v| v.borrow().clone()))]], true);
+    __sh_print_words(&[vec![format!("Param1: {}", shv!(__SHV_param1, |v| v.borrow().clone()))]], true);
     __sh_print_words(&[vec![format!("Param2: {}", param2)]], true);
     __sh_print_words(&[vec![format!("Param3: {}", param3)]], true);
-        __SHV_result.with(|v| *v.borrow_mut() = __sh_split_words(&{
+        shv!(__SHV_result, |v| *v.borrow_mut() = __sh_split_words(&{
     let __sh_savedout = __SH_OUT.lock().unwrap().replace(Vec::new());
     let mut __sh_pbuf3: Vec<u8> = Vec::new();
     {
     let __sh_savedout = __SH_OUT.lock().unwrap().replace(Vec::new());
-    __sh_print_words(&[vec![__SHV_param1.with(|v| v.borrow().clone())]], true);
+    __sh_print_words(&[vec![shv!(__SHV_param1, |v| v.borrow().clone())]], true);
         __sh_pbuf3 = __SH_OUT.lock().unwrap().take().unwrap();
     *__SH_OUT.lock().unwrap() = __sh_savedout;
 }
@@ -147,9 +149,9 @@ fn complex_function(p0: String, p1: String, p2: String) {
     while __sh_str.ends_with('\n') { __sh_str.pop(); }
     __sh_str
 }).join(" "));
-    __sh_print_words(&[vec![format!("Result: {}", __SHV_result.with(|v| v.borrow().clone()))]], true);
-        if let Some(__sh_loc) = __sh_loc_param1.take() { __SHV_param1.with(|v| *v.borrow_mut() = __sh_loc); }
-    if let Some(__sh_loc) = __sh_loc_result.take() { __SHV_result.with(|v| *v.borrow_mut() = __sh_loc); }
+    __sh_print_words(&[vec![format!("Result: {}", shv!(__SHV_result, |v| v.borrow().clone()))]], true);
+        if let Some(__sh_loc) = __sh_loc_param1.take() { shv!(__SHV_param1, |v| *v.borrow_mut() = __sh_loc); }
+    if let Some(__sh_loc) = __sh_loc_result.take() { shv!(__SHV_result, |v| *v.borrow_mut() = __sh_loc); }
 }
 
 #[allow(dead_code)]
