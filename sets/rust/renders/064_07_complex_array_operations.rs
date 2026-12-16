@@ -38,8 +38,8 @@ fn main() -> std::process::ExitCode {
         __sh_values.sort();
         __sh_values.join(" ") 
         }));
-        let mut c=std::process::Command::new(&["sort"][0]);
-        c.args(&&["sort"][1..]);
+        let mut c=std::process::Command::new(["sort"][0]);
+        c.args(&["sort"][1..]);
         c.stdin(std::process::Stdio::piped());
         let Ok(mut ch)=c.spawn()else{break 's 1
         };

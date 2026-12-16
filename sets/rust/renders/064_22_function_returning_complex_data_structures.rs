@@ -54,6 +54,9 @@ fn __sh_sink(b: &[u8]) {
     let _ = std::io::Write::write_all(&mut std::io::stdout(), b);
 }
 
+macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
+
+#[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
     get_system_info();
     std::process::ExitCode::from(__SH_RC.get() as u8)

@@ -27,6 +27,9 @@ fn __sh_sink(b: &[u8]) {
     if let Some(o) = __SH_OUT.lock().unwrap().as_mut() { o.extend_from_slice(b); }
 }
 
+macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
+
+#[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
     let __sh2_tc0_: String;
     __sh2_tc0_ = {

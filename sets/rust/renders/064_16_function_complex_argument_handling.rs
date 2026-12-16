@@ -10,6 +10,9 @@ static __SHV_file: RefCell<String> = const { RefCell::new(String::new()) };
 static __SHV_files: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
 }
 
+macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
+
+#[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
     { let __sh_operand: Vec<String> = vec!["file1.txt".to_string(), "file2.txt".to_string(), "nonexistent.txt".to_string()]; process_files(&__sh_operand); }
     std::process::ExitCode::from(0 as u8)

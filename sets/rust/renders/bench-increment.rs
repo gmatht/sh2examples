@@ -1,7 +1,11 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 
+static __SH_ARITH_ERR: AtomicBool = AtomicBool::new(false);
+
+macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
+
+#[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
-    let __SH_ARITH_ERR: AtomicBool = AtomicBool::new(false);
     let mut __n: i64;
     let mut i = 1;
     __n = 0;

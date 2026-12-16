@@ -8,6 +8,9 @@ fn __sh_ret_rc(v: &str) -> i32 {
     match v.trim().parse::<i64>() { Ok(n) => (n & 0xff) as i32, Err(_) => 255 }
 }
 
+macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
+
+#[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
     println!("{}", mul_xy("3".to_string(), "4".to_string()));
     std::process::ExitCode::SUCCESS

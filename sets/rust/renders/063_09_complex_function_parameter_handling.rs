@@ -33,6 +33,9 @@ fn __sh_aindex_slice(v: &[String], k: i64) -> String {
     if p >= 0 && p < n { v[p as usize].clone() } else { String::new() }
 }
 
+macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
+
+#[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
     println!("{}", { let __sh_operand: Vec<String> = vec!["--flag1".to_string(), "--option1=value1".to_string(), "-abc".to_string()]; complex_function(&__sh_operand) });
     std::process::ExitCode::SUCCESS

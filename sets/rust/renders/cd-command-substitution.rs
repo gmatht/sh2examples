@@ -2,12 +2,16 @@ use std::sync::{atomic::{AtomicBool, Ordering}, Mutex};
 
 static __SH_OUT: Mutex<Option<Vec<u8>>> = Mutex::new(None);
 
+static __SH_ARITH_WORD_FAIL: AtomicBool = AtomicBool::new(false);
+
 fn __sh_sink(b: &[u8]) {
     if let Some(o) = __SH_OUT.lock().unwrap().as_mut() { o.extend_from_slice(b); }
 }
 
+macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
+
+#[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
-    let __SH_ARITH_WORD_FAIL: AtomicBool = AtomicBool::new(false);
     #[allow(non_snake_case)] let DIR = {
     let __sh_savedout = __SH_OUT.lock().unwrap().replace(Vec::new());
     { let __sh_buf = { let __sh_res = std::env::set_current_dir("/some/dir"); __sh_res.is_ok() };  if __sh_buf {

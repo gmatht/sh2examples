@@ -1,6 +1,6 @@
 fn main() -> std::process::ExitCode {
     println!("exit: {}", ('s:{let __sh_in=format!("{}\n", "hello world");
-        let a=&["grep","-q","hello"];
+        let a=["grep","-q","hello"];
         let mut c=std::process::Command::new(a[0]);
         c.args(&a[1..]);
         c.stdin(std::process::Stdio::piped());

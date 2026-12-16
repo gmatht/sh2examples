@@ -1,5 +1,9 @@
 use std::sync::Mutex;
+
 use std::cell::Cell;
+thread_local! {
+static __SH_RC: Cell<i32> = Cell::new(0);
+}
 
 static __SH_OUT: Mutex<Option<Vec<u8>>> = Mutex::new(None);
 
@@ -12,6 +16,7 @@ fn __sh_exec_child(mut c: std::process::Command, input: Option<&[u8]>) -> (Vec<u
     if let (Some(d), Some(mut si)) = (input, ch.stdin.take()) { let _ = si.write_all(d); }
     ch.wait_with_output().map_or((Vec::new(), 1), |o| (o.stdout, o.status.code().unwrap_or(1)))
 }
+
 fn __sh_capture_rc_argv(argv: &[&str]) -> String {
     if argv.is_empty() { String::new()} else {
     let mut c = std::process::Command::new(argv[0]);
@@ -20,6 +25,7 @@ fn __sh_capture_rc_argv(argv: &[&str]) -> String {
     let (out, _) = __sh_exec_child(c, None);
     String::from_utf8_lossy(&out).trim_end_matches('\n').to_string() }
 }
+
 fn __sh_spawn(cmd: &str, input: Option<&[u8]>) -> i32 {
     let mut c = std::process::Command::new("bash");
     c.args(["-c", cmd]);
@@ -27,24 +33,29 @@ fn __sh_spawn(cmd: &str, input: Option<&[u8]>) -> i32 {
     __sh_sink(&out);
     rc
 }
+
 fn __sh_sink(b: &[u8]) {
     if let Some(o) = __SH_OUT.lock().unwrap().as_mut() { o.extend_from_slice(b); return; }
     let _ = std::io::Write::write_all(&mut std::io::stdout(), b);
 }
+
 fn __sh_lines_of(s: &str) -> Vec<String> {
     if s.is_empty() { return Vec::new(); }
     let mut v: Vec<String> = s.split('\n').map(str::to_string).collect();
     if s.ends_with('\n') { v.pop(); }
     v
 }
+
 fn __sh_firstn(s: &str, n: i64, from_end: bool) -> String {
     if n <= 0 { return String::new(); }
     let ls: Vec<&str> = s.split('\n').collect();
     if from_end { ls[ls.len().saturating_sub(n as usize)..].join("\n") } else { ls[..(n as usize).min(ls.len())].join("\n") }
 }
 
+macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
+
+#[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
-    let __SH_RC: Cell<i32> = Cell::new(0);
     let cut_result: String;
     let head_result: String;
     let line_count: String;
@@ -119,7 +130,7 @@ fn main() -> std::process::ExitCode {
     println!("First 3 numbers: {}", head_result);
     tail_result = __sh_firstn(&("1\n2\n3\n4\n5\n6\n7\n8\n9\n10".to_string()), 3, true);
     println!("Last 3 numbers: {}", tail_result);
-    cut_result = { let __sh_s: String = "apple:banana:cherry".to_string(); let __sh_d: &str = ":"; if !__sh_s.contains(__sh_d) { if false { String::new() } else { __sh_s } } else { __sh_s.split(__sh_d).enumerate() .filter(|(i, _)| [1].contains(i)) .map(|(_, f)| f).collect::<Vec<&str>>().join(":") } };
+    cut_result = { let __sh_s: String = "apple:banana:cherry".to_string(); let __sh_d: &str = ":"; if !__sh_s.contains(__sh_d) { __sh_s } else { __sh_s.split(__sh_d).enumerate() .filter(|(i, _)| [1].contains(i)) .map(|(_, f)| f).collect::<Vec<&str>>().join(":") } };
     println!("Second field: {}", cut_result);
     let _ = std::fs::write("temp1.txt", "1\n2\n3\n");
     let _ = std::fs::write("temp2.txt", "a\nb\nc\n");

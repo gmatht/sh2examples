@@ -1,5 +1,9 @@
 use std::sync::Mutex;
+
 use std::cell::Cell;
+thread_local! {
+static __SH_RC: Cell<i32> = Cell::new(0);
+}
 
 static __SH_OUT: Mutex<Option<Vec<u8>>> = Mutex::new(None);
 
@@ -12,6 +16,7 @@ fn __sh_exec_child(mut c: std::process::Command, input: Option<&[u8]>) -> (Vec<u
     if let (Some(d), Some(mut si)) = (input, ch.stdin.take()) { let _ = si.write_all(d); }
     ch.wait_with_output().map_or((Vec::new(), 1), |o| (o.stdout, o.status.code().unwrap_or(1)))
 }
+
 fn __sh_spawn_argv(argv: &[&str], input: Option<&[u8]>) -> i32 {
     if argv.is_empty() { return 0; }
     let mut c = std::process::Command::new(argv[0]);
@@ -20,12 +25,15 @@ fn __sh_spawn_argv(argv: &[&str], input: Option<&[u8]>) -> i32 {
     __sh_sink(&out);
     rc
 }
+
 fn __sh_sink(b: &[u8]) {
     if let Some(o) = __SH_OUT.lock().unwrap().as_mut() { o.extend_from_slice(b); }
 }
 
+macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
+
+#[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
-    let __SH_RC: Cell<i32> = Cell::new(0);
     { let __sh_buf = { let __sh_res = __sh_spawn_argv(&["grep","pattern","/dev/null"],None); __SH_RC.set(__sh_res); __sh_res == 0 }; __SH_RC.set(if __sh_buf { 0 } else { 1 }); if !__sh_buf {
         print!("No matches found\n");
     }

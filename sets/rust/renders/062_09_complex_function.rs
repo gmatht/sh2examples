@@ -28,6 +28,9 @@ fn __sh_sink(b: &[u8]) {
     let _ = std::io::Write::write_all(&mut std::io::stdout(), b);
 }
 
+macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
+
+#[allow(non_upper_case_globals)]
 fn __sh_native_sed(pat: &str, rep: &str, glob: bool, input: Option<&[u8]>, file: &str) -> (Vec<u8>, i32) {
     let data: Vec<u8> = match input { Some(b) => b.to_vec(), None => match std::fs::read(file) { Ok(b) => b, Err(e) => { let es = e.to_string(); eprint!("sed: can't read {}: {}\n", file, es.split(" (os error").next().unwrap_or(&es)); return (Vec::new(), 2); } } };
     let p = pat.as_bytes(); if p.is_empty() { return (data, 0); } let mut out: Vec<u8> = Vec::new();

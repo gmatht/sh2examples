@@ -9,7 +9,7 @@ fn main() -> std::process::ExitCode {
         let Ok(mut ch)=c.spawn()else{break 'b String::new()
         };
         ch.wait_with_output().map(|o|String::from_utf8_lossy(&o.stdout).trim_end_matches('\n').to_string()).unwrap_or_default()
-        } == "target")) && { let __sh_res = 's:{let a=&["dpkg","--compare-versions","--","1.0","le","2.0"];
+        } == "target")) && { let __sh_res = 's:{let a=["dpkg","--compare-versions","--","1.0","le","2.0"];
         let mut c=std::process::Command::new(a[0]);
         c.args(&a[1..]);
         let Ok(mut ch)=c.spawn()else{break 's 1

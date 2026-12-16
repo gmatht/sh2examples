@@ -14,6 +14,9 @@ fn __sh_num_of(s: &str) -> i64 {
     s.trim().parse::<i64>().unwrap_or(0)
 }
 
+macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
+
+#[allow(non_upper_case_globals)]
 fn __sh_arith_str_norc(v: String) -> String {
     if __SH_ARITH_ERR.swap(false, Ordering::Relaxed) { String::new() } else { v }
 }

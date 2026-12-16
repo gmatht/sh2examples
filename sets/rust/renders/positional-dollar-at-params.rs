@@ -3,6 +3,9 @@ use std::cell::Cell;
 
 thread_local! { #[allow(non_upper_case_globals)] static __SHV_a: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) }; }
 
+macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
+
+#[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
     { let __sh_operand: Vec<String> = vec!["one".to_string(), "two three".to_string(), "four".to_string()]; show(&__sh_operand); }
     std::process::ExitCode::from(0 as u8)

@@ -37,6 +37,9 @@ fn __sh_strippre(s: &str, pat: &str, greedy: bool, m: fn(&str, &[char]) -> bool)
     match hit { Some(l) => ch[l..].iter().collect(), None => s.to_string() }
 }
 
+macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
+
+#[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
     let p = "/opt/tool/git-tool";
     let basename = __sh_strippre(&p, "*[/\\\\]", true, __sh_match_class_ch);

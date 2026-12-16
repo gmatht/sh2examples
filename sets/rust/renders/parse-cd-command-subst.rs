@@ -27,7 +27,7 @@ fn __sh_dirname_args(argv: &[String]) -> Option<String> {
 
 fn main() -> std::process::ExitCode {
     { let __sh_buf = { let __sh_res = std::env::set_current_dir(format!("{}/../..", match __sh_dirname_args(&vec![std::env::args().next().unwrap_or_default()]) { Some(__sh_ch) => {  __sh_ch } None => {  String::new() } })); __sh_res.is_ok() };  if !__sh_buf {
-        let _ = 's:{let a=&["die","Could not cd"];
+        let _ = 's:{let a=["die","Could not cd"];
         let mut c=std::process::Command::new(a[0]);
         c.args(&a[1..]);
         let Ok(mut ch)=c.spawn()else{break 's 1

@@ -6,6 +6,9 @@ fn __sh_div(a: i64, b: i64) -> i64 {
     if b == 0 { __SH_ARITH_ERR.store(true, Ordering::Relaxed); 0 } else { a / b }
 }
 
+macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
+
+#[allow(non_upper_case_globals)]
 fn __sh_arith_str_norc(v: String) -> String {
     if __SH_ARITH_ERR.swap(false, Ordering::Relaxed) { String::new() } else { v }
 }

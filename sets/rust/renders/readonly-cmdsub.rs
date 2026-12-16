@@ -45,6 +45,9 @@ fn __sh_mktemp(tmpl: &str) -> String {
     String::new()
 }
 
+macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
+
+#[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
     print!("============================================================\n");
     print!(" SECTION 1: Basic readonly variable\n");

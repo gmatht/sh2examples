@@ -1,5 +1,8 @@
-use std::cell::Cell;
 
+use std::cell::Cell;
+thread_local! {
+static __SH_RC: Cell<i32> = Cell::new(0);
+}
 
 fn __sh_spawn(cmd: &str) -> i32 {
     let mut c = std::process::Command::new("bash");
@@ -7,8 +10,10 @@ fn __sh_spawn(cmd: &str) -> i32 {
     let _ = std::io::Write::flush(&mut std::io::stdout()); (c).spawn().map_or(1, |mut ch| ch.wait().map_or(1, |s| s.code().unwrap_or(1)))
 }
 
+macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
+
+#[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
-    let __SH_RC: Cell<i32> = Cell::new(0);
     for var in ["BASH_ENV", "ENV", "MAIL"] {
         { let __sh_buf = {
 __SH_RC.set(__sh_spawn(&format!("test \\{}", { let __sh_value = std::env::var("$var").unwrap_or_default(); if __sh_value.is_empty() { String::new() } else { "y".to_string() } })));

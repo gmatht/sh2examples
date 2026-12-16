@@ -1,7 +1,13 @@
-use std::cell::Cell;
 
+use std::cell::Cell;
+thread_local! {
+static __SH_RC: Cell<i32> = Cell::new(0);
+}
+
+macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
+
+#[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
-    let __SH_RC: Cell<i32> = Cell::new(0);
     #[allow(non_snake_case)] let X = "test";
     { let __sh_buf = {
 println!("--x={}", X);

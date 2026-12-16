@@ -2,6 +2,8 @@ use std::sync::{atomic::{AtomicBool, Ordering}, Mutex};
 
 static __SH_OUT: Mutex<Option<Vec<u8>>> = Mutex::new(None);
 
+static __SH_ARITH_WORD_FAIL: AtomicBool = AtomicBool::new(false);
+
 fn __sh_dirname_args(argv: &[String]) -> Option<String> {
     if argv.is_empty() {
         eprintln!("dirname: missing operand\nTry 'dirname --help' for more information.");
@@ -28,12 +30,15 @@ fn __sh_dirname_args(argv: &[String]) -> Option<String> {
     }
     Some(out.join("\n"))
 }
+
 fn __sh_sink(b: &[u8]) {
     if let Some(o) = __SH_OUT.lock().unwrap().as_mut() { o.extend_from_slice(b); }
 }
 
+macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
+
+#[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
-    let __SH_ARITH_WORD_FAIL: AtomicBool = AtomicBool::new(false);
     let script_dir = {
     let __sh_savedout = __SH_OUT.lock().unwrap().replace(Vec::new());
     { let __sh_buf = { let __sh_res = std::env::set_current_dir(match __sh_dirname_args(&vec![std::env::args().next().unwrap_or_default()]) { Some(__sh_ch) => {  __sh_ch } None => {  String::new() } }); __sh_res.is_ok() };  if __sh_buf {

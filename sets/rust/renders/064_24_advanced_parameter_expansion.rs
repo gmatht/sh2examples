@@ -55,6 +55,9 @@ fn __sh_replace(s: &str, pat0: &str, repl: &str, all: bool, m: fn(&str, &[char])
     if done { out } else { s.into() }
 }
 
+macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
+
+#[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
     let __sh_arg = |i: usize| std::env::args().nth(i + 1).unwrap_or_default();
     let input = { let __sh_value = __sh_arg(0); if __sh_value.is_empty() { "default_value".to_string() } else { __sh_value.to_string() } };

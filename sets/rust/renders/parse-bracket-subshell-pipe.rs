@@ -1,5 +1,9 @@
 use std::sync::Mutex;
+
 use std::cell::Cell;
+thread_local! {
+static __SH_RC: Cell<i32> = Cell::new(0);
+}
 
 static __SH_OUT: Mutex<Option<Vec<u8>>> = Mutex::new(None);
 
@@ -8,8 +12,10 @@ fn __sh_sink(b: &[u8]) {
     let _ = std::io::Write::write_all(&mut std::io::stdout(), b);
 }
 
+macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
+
+#[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
-    let __SH_RC: Cell<i32> = Cell::new(0);
     let __sh2_tc0_: String;
     __sh2_tc0_ = {
     let __sh_savedout = __SH_OUT.lock().unwrap().replace(Vec::new());

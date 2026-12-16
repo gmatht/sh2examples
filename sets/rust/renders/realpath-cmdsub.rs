@@ -100,6 +100,9 @@ fn __sh_sink(b: &[u8]) {
     let _ = std::io::Write::write_all(&mut std::io::stdout(), b);
 }
 
+macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
+
+#[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
     try_("realpath (default, --physical) on a simple file".to_string(), &["realpath".to_string(), "/bin".to_string()]);
     try_("realpath on a two‑hop symlink chain: /usr/bin/vi → /etc/alternatives/vi → /usr/bin/vim.basic".to_string(), &["realpath".to_string(), "/usr/bin/vi".to_string()]);

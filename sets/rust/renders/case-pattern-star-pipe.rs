@@ -12,6 +12,9 @@ fn __sh_match_simple(pat: &str, s: &str) -> bool {
     p[pi..].iter().all(|&c| c == '*')
 }
 
+macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
+
+#[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
     let mut cpu = String::new();
     if (__sh_match_simple("i*86", &std::env::var("arch").unwrap_or_default())) || (std::env::var("arch").unwrap_or_default() == "x86_64") {
