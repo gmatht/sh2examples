@@ -1,8 +1,5 @@
 fn __sh_q(s: &str) -> String { format!("'{}'", s.replace('\'', "'\\''")) }
 
-macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
-
-#[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
     let _ = "/path/to/file".to_string();
     if !{

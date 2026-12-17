@@ -1,14 +1,20 @@
+fn __sh_exec_child(mut c: std::process::Command, input: Option<&[u8]>) -> i32 {
+    use std::io::Write;
+    use std::process::Stdio;
+    let _ = std::io::stdout().flush();
+    if input.is_some() { c.stdin(Stdio::piped()); }
+    let Ok(mut ch) = c.spawn() else { return 1 };
+    if let (Some(d), Some(mut si)) = (input, ch.stdin.take()) { let _ = si.write_all(d); }
+    ch.wait().map_or(1, |s| s.code().unwrap_or(1))
+}
+
+fn __sh_spawn(cmd: &str, input: Option<&[u8]>) -> i32 {
+    let mut c = std::process::Command::new("bash");
+    c.args(["-c", cmd]);
+    __sh_exec_child(c, input)
+}
+
 fn main() -> std::process::ExitCode {
-    println!("exit: {}", ('s:{let __sh_in=format!("{}\n", "hello world");
-        let a=["grep","-q","hello"];
-        let mut c=std::process::Command::new(a[0]);
-        c.args(&a[1..]);
-        c.stdin(std::process::Stdio::piped());
-        let Ok(mut ch)=c.spawn()else{break 's 1
-        };
-        {use std::io::Write as _;
-        let _=ch.stdin.take().map(|mut si|si.write_all(__sh_in.as_bytes()));
-        }ch.wait().map_or(1,|s|s.code().unwrap_or(1))
-        }));
+    println!("exit: {}", (__sh_spawn("'grep' '-q' 'hello'",Some(format!("{}\n", "hello world").as_bytes()))));
     std::process::ExitCode::SUCCESS
 }

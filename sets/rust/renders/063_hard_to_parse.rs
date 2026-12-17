@@ -5,6 +5,7 @@ use std::collections::BTreeMap;
 
 
 static __SH_OUT: Mutex<Option<Vec<u8>>> = Mutex::new(None);
+
 static __SH_STDIN: Mutex<Option<Box<dyn std::io::Read + Send>>> = Mutex::new(None);
 static __SH_STDIN_PATH: Mutex<Option<std::path::PathBuf>> = Mutex::new(None);
 static __SH_BG: Mutex<Vec<(u32, std::process::Child)>> = Mutex::new(Vec::new());
@@ -282,7 +283,8 @@ fn main() -> std::process::ExitCode {
 });
     println!("{}", { let __sh_value = std::env::var("var").unwrap_or_default(); if __sh_value.is_empty() { format!("{}", { let __sh_value = std::env::var("default").unwrap_or_default(); if __sh_value.is_empty() { format!("{}", { let __sh_value = std::env::var("fallback").unwrap_or_default(); if __sh_value.is_empty() { "computed".to_string() } else { __sh_value.to_string() } }) } else { __sh_value.to_string() } }) } else { __sh_value.to_string() } });
     println!("{}", { let __sh_k = shv!(__SHV_index, |v| v.get()); shv!(__SHV_array, |v| __sh_aindex_slice(&v.borrow(), __sh_k)) });
-    println!("{}", std::env::var("!prefix*").unwrap_or_default().chars().skip((0) as usize).take((3) as usize).collect::<String>());
+    __SH_ARITH_WORD_FAIL.store(false, Ordering::Relaxed);
+    { let __sh_wordlist = vec![{ __SH_ARITH_WORD_FAIL.store(true, Ordering::Relaxed); String::new() }]; let __sh_wordfail = __SH_ARITH_WORD_FAIL.swap(false, Ordering::Relaxed); if !__sh_wordfail { __sh_print_words(&[__sh_wordlist], true); } let _ = if __sh_wordfail { 1 } else { 0 }; }
     let mut __sh_pbuf10: Vec<u8> = Vec::new();
     {
     let __sh_oldout11 = __SH_OUTFILE_TL.with(|v| v.borrow_mut().take());
@@ -384,11 +386,11 @@ __SH_RC.get() == 0
                 continue;
             }
             if __sh_match_esc("*\\$\\(*\\)*", &shv!(__SHV_line, |v| v.borrow().clone())) {
-                println!("Contains command substitution: {}", shv!(__SHV_line, |v| v.borrow().clone()));
+                __sh_print_words(&[vec![format!("Contains command substitution: {}", shv!(__SHV_line, |v| v.borrow().clone()))]], true);
             } else if __sh_match_esc("*\\$\\{[^}]*\\}*", &shv!(__SHV_line, |v| v.borrow().clone())) {
-                println!("Contains parameter expansion: {}", shv!(__SHV_line, |v| v.borrow().clone()));
+                __sh_print_words(&[vec![format!("Contains parameter expansion: {}", shv!(__SHV_line, |v| v.borrow().clone()))]], true);
             } else if __sh_match_esc("*\\$\\(\\(*\\)\\)*", &shv!(__SHV_line, |v| v.borrow().clone())) {
-                println!("Contains arithmetic expansion: {}", shv!(__SHV_line, |v| v.borrow().clone()));
+                __sh_print_words(&[vec![format!("Contains arithmetic expansion: {}", shv!(__SHV_line, |v| v.borrow().clone()))]], true);
             }
             let __sh_arith_value27 = { let __sh_out = shv!(__SHV_counter, |v| v.get()); shv!(__SHV_counter, |v| v.set(shv!(__SHV_counter, |v| v.get()) +1)); __sh_out };
             let __sh_num28 = if __SH_ARITH_ERR.swap(false, Ordering::Relaxed) { 0 } else { __sh_arith_value27 };
@@ -516,7 +518,7 @@ __SH_RC.get() == 0
         print!("Complex test passed\n");
     }
     print!("a1x a1y a1z a2x a2y a2z a3x a3y a3z b1x b1y b1z b2x b2y b2z b3x b3y b3z c1x c1y c1z c2x c2y c2z c3x c3y c3z\n");
-    println!("{}", __sh_trmap(&({
+    __sh_print_words(&[vec![__sh_trmap(&({
     let __cap_oldout = __SH_OUTFILE_TL.with(|v| v.borrow_mut().take());
     let __sh_savedout = __SH_OUT.lock().unwrap().replace(Vec::new());
     let __cap_oldin = __SH_STDIN.lock().unwrap().take();
@@ -528,7 +530,7 @@ __SH_RC.get() == 0
     let mut __sh_str = String::from_utf8_lossy(&__sh_captured).to_string();
     while __sh_str.ends_with('\n') { __sh_str.pop(); }
     __sh_str
-}), "ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz"));
+}), "ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz")]], true);
     println!("{}", { let __sh_operand: Vec<String> = vec!["--long-option=value with spaces".to_string(), "--array-option".to_string(), "item1".to_string(), "item2".to_string(), "item3".to_string(), "--flag".to_string(), "positional argument".to_string(), { let __sh_value = std::env::var("var").unwrap_or_default(); if __sh_value.is_empty() { "default".to_string() } else { __sh_value.to_string() } }, "computed".to_string()]; complex_function(&__sh_operand) });
     let mut __sh_pbuf35: Vec<u8> = Vec::new();
     {

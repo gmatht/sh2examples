@@ -1,8 +1,5 @@
 
 
-macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
-
-#[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
     test_locals("hello".to_string(), "world".to_string());
     std::process::ExitCode::from(0 as u8)

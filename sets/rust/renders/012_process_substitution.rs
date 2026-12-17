@@ -4,6 +4,7 @@ use std::cell::{Cell, RefCell};
 
 
 static __SH_OUT: Mutex<Option<Vec<u8>>> = Mutex::new(None);
+
 static __SH_STDIN: Mutex<Option<Box<dyn std::io::Read + Send>>> = Mutex::new(None);
 static __SH_STDIN_PATH: Mutex<Option<std::path::PathBuf>> = Mutex::new(None);
 
@@ -192,7 +193,8 @@ fn main() -> std::process::ExitCode {
         let _ = __sh_spawn_argv(&["sort"],Some(&__sh_pbuf2)); 
         __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = __oldout);
     }
-    if (__sh_spawn_argv(&["diff", &*(shv!(__SHV___ps_tmp3, |v| v.borrow().clone())), &*(shv!(__SHV___ps_tmp4, |v| v.borrow().clone()))],None)) == 0 {
+    __SH_RC.set(__sh_spawn_argv(&["diff", &*(shv!(__SHV___ps_tmp3, |v| v.borrow().clone())), &*(shv!(__SHV___ps_tmp4, |v| v.borrow().clone()))],None));
+    if __SH_RC.get() == 0 {
         {
             let mut __sh_status: i32 = 0;
             let err_text = |__e: &std::io::Error| -> String { match __e.kind() {

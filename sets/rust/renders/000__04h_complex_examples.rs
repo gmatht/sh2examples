@@ -137,7 +137,8 @@ fn main() -> std::process::ExitCode {
         let _ = __sh_spawn(&format!("{} > {}", "'sort' 'file1.txt'", __sh_q(&shv!(__SHV___ps_tmp0, |v| v.borrow().clone()))),None); 
         shv!(__SHV___ps_tmp1, |v| *v.borrow_mut() = { let __sh_ch = __sh_mktemp(false); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch });
         let _ = __sh_spawn(&format!("{} > {}", "'sort' 'file2.txt'", __sh_q(&shv!(__SHV___ps_tmp1, |v| v.borrow().clone()))),None); 
-        if (__sh_spawn(&__sh_wq(&["comm", "-23", &*(shv!(__SHV___ps_tmp0, |v| v.borrow().clone())), &*(shv!(__SHV___ps_tmp1, |v| v.borrow().clone()))]),None)) == 0 {
+        __SH_RC.set(__sh_spawn(&__sh_wq(&["comm", "-23", &*(shv!(__SHV___ps_tmp0, |v| v.borrow().clone())), &*(shv!(__SHV___ps_tmp1, |v| v.borrow().clone()))]),None));
+        if __SH_RC.get() == 0 {
             {
                 let mut __sh_status: i32 = 0;
                 let err_text = |__e: &std::io::Error| -> String { match __e.kind() {

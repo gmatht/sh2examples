@@ -8,9 +8,6 @@ fn __sh_capture_rc_argv(argv: &[&str]) -> String {
     c.spawn().map_or(String::new(), |mut ch| ch.wait_with_output().map_or(String::new(), |o| String::from_utf8_lossy(&o.stdout).trim_end_matches('\n').to_string())) }
 }
 
-macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
-
-#[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
     let __sh2_tc0_: String;
     __sh2_tc0_ = __sh_capture_rc_argv(&["apt-cache", "--names-only", "search", "^libssl"]);

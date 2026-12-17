@@ -86,7 +86,8 @@ fn __sh_dirname_args(argv: &[String]) -> Option<String> {
 }
 
 fn __sh_sink(b: &[u8]) {
-    if let Some(o) = __SH_OUT.lock().unwrap().as_mut() { o.extend_from_slice(b); }
+    if let Some(o) = __SH_OUT.lock().unwrap().as_mut() { o.extend_from_slice(b); return; }
+    let _ = std::io::Write::write_all(&mut std::io::stdout(), b);
 }
 
 fn __sh_cutat(s: &str, d: &str, head: bool) -> String {

@@ -5,9 +5,6 @@ fn __sh_substr(s: &str, off: i64, len: i64) -> String {
     s.chars().skip(o as usize).take(l.clamp(0, n - o) as usize).collect()
 }
 
-macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
-
-#[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
     let mut ch = String::new();
     let s = "HELLOWORLD";

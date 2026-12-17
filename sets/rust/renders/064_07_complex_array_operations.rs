@@ -36,16 +36,25 @@ fn main() -> std::process::ExitCode {
     let _ = 's:{let __sh_in=format!("{}\n", shv!(__SHV_config, |v| {
         let mut __sh_values = v.borrow().values().cloned().collect::<Vec<String>>();
         __sh_values.sort();
-        __sh_values.join(" ") 
+        __sh_values.join(&{
+        let __sh_ifs = shv!(__SHV_IFS, |v| v.borrow().clone());
+        if __sh_ifs.is_empty() { String::new() 
+        } else { __sh_ifs.chars().next().unwrap().to_string() 
+        } }) 
         }));
         let mut c=std::process::Command::new(["sort"][0]);
         c.args(&["sort"][1..]);
         c.stdin(std::process::Stdio::piped());
-        let Ok(mut ch)=c.spawn()else{break 's 1
+        c.stdout(std::process::Stdio::piped());
+        let Ok(mut ch)=c.spawn()else{break 's 127
         };
         {use std::io::Write as _;
         let _=ch.stdin.take().map(|mut si|si.write_all(__sh_in.as_bytes()));
-        }ch.wait().map_or(1,|s|s.code().unwrap_or(1))
+        }let __sh_co=ch.wait_with_output().map_or((1,Vec::new()),|o|(o.status.code().unwrap_or(1),o.stdout));
+        {if let Some(__sh_buf)=__SH_OUT.lock().unwrap().as_mut(){__sh_buf.extend_from_slice(&__sh_co.1);
+        }else{use std::io::Write as _;
+        let _=std::io::stdout().write_all(&__sh_co.1);
+        }}__sh_co.0
         };
     let __sh_captured = __SH_OUT.lock().unwrap().take().unwrap();
     *__SH_OUT.lock().unwrap() = __sh_savedout;

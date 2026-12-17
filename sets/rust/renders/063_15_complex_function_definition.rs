@@ -3,9 +3,6 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 static __SH_ARITH_ERR: AtomicBool = AtomicBool::new(false);
 
-macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
-
-#[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
     complex_func("3".to_string(), "7".to_string());
     complex_func("10".to_string(), "20".to_string());

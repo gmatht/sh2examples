@@ -1,6 +1,3 @@
-macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
-
-#[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
     let all_interfaces = 'b:{let a=["sed", "-n", "s/.*//p"];
         let mut c=std::process::Command::new(a[0]);

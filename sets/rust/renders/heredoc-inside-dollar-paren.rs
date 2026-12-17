@@ -7,9 +7,6 @@ fn __sh_sink(b: &[u8]) {
     let _ = std::io::Write::write_all(&mut std::io::stdout(), b);
 }
 
-macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
-
-#[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
     let x = {
     let __sh_savedout = __SH_OUT.lock().unwrap().replace(Vec::new());

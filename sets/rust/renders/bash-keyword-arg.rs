@@ -21,12 +21,10 @@ fn __sh_spawn(cmd: &str, input: Option<&[u8]>) -> i32 {
 }
 
 fn __sh_sink(b: &[u8]) {
-    if let Some(o) = __SH_OUT.lock().unwrap().as_mut() { o.extend_from_slice(b); }
+    if let Some(o) = __SH_OUT.lock().unwrap().as_mut() { o.extend_from_slice(b); return; }
+    let _ = std::io::Write::write_all(&mut std::io::stdout(), b);
 }
 
-macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
-
-#[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
     let result = {
     let __sh_savedout = __SH_OUT.lock().unwrap().replace(Vec::new());

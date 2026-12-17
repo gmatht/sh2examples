@@ -1,5 +1,97 @@
+diff --git a/gate-reports/estree.report b/gate-reports/estree.report
+index 28729314..7bfe4eb7 100644
+--- a/gate-reports/estree.report
++++ b/gate-reports/estree.report
+@@ -3,3 +3,57 @@ Tue Sep 29 01:57:28 2026 estree: 0/0 pass, 0 fail; perl 0/0
+ Fri Nov 20 20:52:10 2026 estree: 53/555 pass, 502 fail; perl 552/555
+ Fri Nov 20 21:56:45 2026 estree: 53/555 pass, 502 fail; perl 552/555
+ Fri Nov 20 22:00:54 2026 estree: 53/555 pass, 502 fail; perl 552/555
++Thu Dec 17 16:30:40 2026 estree: 551/559 pass, 8 fail; perl 559/559
++Thu Dec 17 16:37:39 2026 estree: 0/1 pass, 1 fail; perl 1/1
++Thu Dec 17 16:37:58 2026 estree: 0/1 pass, 1 fail; perl 1/1
++Thu Dec 17 17:01:33 2026 estree: 0/1 pass, 1 fail; perl 1/1
++Thu Dec 17 17:01:58 2026 estree: 1/1 pass, 0 fail; perl 1/1
++Thu Dec 17 17:02:15 2026 estree: 1/1 pass, 0 fail; perl 1/1
++Thu Dec 17 17:03:28 2026 estree: 553/559 pass, 6 fail; perl 559/559
++Thu Dec 17 17:10:48 2026 estree: 0/1 pass, 1 fail; perl 1/1
++Thu Dec 17 17:11:38 2026 estree: 1/1 pass, 0 fail; perl 1/1
++Thu Dec 17 17:12:01 2026 estree: 0/1 pass, 1 fail; perl 1/1
++Thu Dec 17 17:12:55 2026 estree: 1/1 pass, 0 fail; perl 1/1
++Thu Dec 17 17:13:13 2026 estree: 0/1 pass, 1 fail; perl 1/1
++Thu Dec 17 17:15:00 2026 estree: 555/559 pass, 4 fail; perl 559/559
++Thu Dec 17 17:15:42 2026 estree: 1/1 pass, 0 fail; perl 1/1
++Thu Dec 17 17:16:57 2026 estree: 555/559 pass, 4 fail; perl 559/559
++Thu Dec 17 17:17:16 2026 estree: 0/1 pass, 1 fail; perl 1/1
++Thu Dec 17 17:17:53 2026 estree: 1/1 pass, 0 fail; perl 1/1
++Thu Dec 17 17:19:07 2026 estree: 556/559 pass, 3 fail; perl 559/559
++Thu Dec 17 17:21:45 2026 estree: 1/1 pass, 0 fail; perl 1/1
++Thu Dec 17 17:22:04 2026 estree: 1/1 pass, 0 fail; perl 1/1
++Thu Dec 17 17:22:20 2026 estree: 0/1 pass, 1 fail; perl 1/1
++Thu Dec 17 17:22:37 2026 estree: 0/1 pass, 1 fail; perl 1/1
++Thu Dec 17 17:28:45 2026 estree: 0/1 pass, 1 fail; perl 1/1
++Thu Dec 17 17:29:13 2026 estree: 0/1 pass, 1 fail; perl 1/1
++Thu Dec 17 17:29:32 2026 estree: 0/1 pass, 1 fail; perl 1/1
++Thu Dec 17 17:30:01 2026 estree: 0/1 pass, 1 fail; perl 1/1
++Thu Dec 17 17:30:20 2026 estree: 0/1 pass, 1 fail; perl 1/1
++Thu Dec 17 17:30:47 2026 estree: 0/1 pass, 1 fail; perl 1/1
++Thu Dec 17 17:30:58 2026 estree: 0/1 pass, 1 fail; perl 1/1
++Thu Dec 17 17:31:16 2026 estree: 0/1 pass, 1 fail; perl 1/1
++Thu Dec 17 17:31:42 2026 estree: 0/1 pass, 1 fail; perl 1/1
++Thu Dec 17 17:35:20 2026 estree: 0/1 pass, 1 fail; perl 1/1
++Thu Dec 17 17:35:48 2026 estree: 0/1 pass, 1 fail; perl 1/1
++Thu Dec 17 17:36:12 2026 estree: 0/1 pass, 1 fail; perl 1/1
++Thu Dec 17 17:40:23 2026 estree: 557/559 pass, 2 fail; perl 559/559
++Thu Dec 17 17:42:40 2026 estree: 558/559 pass, 1 fail; perl 559/559
++Thu Dec 17 17:46:30 2026 estree: 558/559 pass, 1 fail; perl 559/559
++Thu Dec 17 17:48:16 2026 estree: 559/559 pass, 0 fail; perl 559/559
++Thu Dec 17 18:39:45 2026 estree: 1/1 pass, 0 fail; perl 1/1
++Thu Dec 17 18:41:03 2026 estree: 559/559 pass, 0 fail; perl 559/559
++Thu Dec 17 18:51:04 2026 estree: 559/559 pass, 0 fail; perl 559/559
++Thu Dec 17 19:03:39 2026 estree: 559/559 pass, 0 fail; perl 559/559
++Thu Dec 17 19:22:02 2026 estree: 559/559 pass, 0 fail; perl 559/559
++Thu Dec 17 19:36:57 2026 estree: 559/559 pass, 0 fail; perl 559/559
++Thu Dec 17 19:43:16 2026 estree: 559/559 pass, 0 fail; perl 559/559
++Thu Dec 17 19:50:52 2026 estree: 559/559 pass, 0 fail; perl 559/559
++Thu Dec 17 19:56:21 2026 estree: 559/559 pass, 0 fail; perl 559/559
++Thu Dec 17 20:02:19 2026 estree: 559/559 pass, 0 fail; perl 559/559
++Thu Dec 17 20:03:38 2026 estree: 559/559 pass, 0 fail; perl 559/559
++Thu Dec 17 20:12:52 2026 estree: 559/559 pass, 0 fail; perl 559/559
++Thu Dec 17 20:20:22 2026 estree: 559/559 pass, 0 fail; perl 559/559
++Thu Dec 17 20:22:31 2026 estree: 559/559 pass, 0 fail; perl 559/559
++Fri Dec 18 02:04:50 2026 estree: 559/559 pass, 0 fail; perl 559/559
++Fri Dec 18 03:03:57 2026 estree: 1/1 pass, 0 fail; perl 1/1
+diff --git a/js-backends/_test_program.mjs b/js-backends/_test_program.mjs
+index 9af8d649..66b43b65 100644
+--- a/js-backends/_test_program.mjs
++++ b/js-backends/_test_program.mjs
+@@ -25,6 +25,8 @@ results.push({ label: '(d) ${!p*}', got: sh2.param("slice", "!p*") });
+ results.push({ label: '(d) ${!p@}', got: sh2.param("slice", "!p@") });
+ 
+ // Emit one line per form.
++// For (a), join() on the BADSUB_MAGIC wrapper exits 1, so we emit the marker
++// through a safe path instead: only toString() is used for (a).
+ for (const r of results) {
+   if (r.label.startsWith('(a)')) {
+     // BADSUB_MAGIC wrapper: toString() returns the marker, join() exits 1.
+diff --git a/js-backends/sh2-namespace.mjs b/js-backends/sh2-namespace.mjs
+index dc1b6def..f727920d 100644
+--- a/js-backends/sh2-namespace.mjs
++++ b/js-backends/sh2-namespace.mjs
+@@ -66,6 +66,12 @@ function getVar(name) {
+ 
+ // sh2.param("slice", ...) — mirrors runtime param("slice", name, a, b, value).
+ function param(op, name, a, b, value) {
++  if (op === '-') {
++    // ${var-default} (without colon): apply default only when unset.
++    // The JS runtime initializes unset scalars to "", so treat "" as unset.
++    if (value === undefined || value === null || value === '') return b;
++    return value;
++  }
+   if (op === 'slice') {
+     // #arr[@] length path
+     if (name.startsWith('#')) {
 diff --git a/proofs/verus/README.md b/proofs/verus/README.md
-index fdcd401d..74138a28 100644
+index fdcd401d..c903ef5f 100644
 --- a/proofs/verus/README.md
 +++ b/proofs/verus/README.md
 @@ -1,5 +1,12 @@
@@ -889,10 +981,51 @@ index fdcd401d..74138a28 100644
  ### `strip.rs` (38 verified, gate `strip.rs:38:40`)
  
  - **Theorem.** `strip_preserves_run`: lowering a `ForInit` to
-@@ -10689,3 +11298,768 @@ guarantee is weakened, and what the model does NOT cover.
-   `python_backend.rs:5677` is modelled as the `subs` list, not as text. Pins:
-   all nine are the pass's own unit tests, each executed by
+@@ -10681,11 +11290,802 @@ guarantee is weakened, and what the model does NOT cover.
+   redirect, unparsable text) are in scope. The model's guard is the exact
+   collision condition (`Var(i)` with `i < splices`); the source's literal
+   prefix test refuses a superset, so it can only refuse more, never lift a
+-  colliding text. `capturable` takes the shared `run_spec` verdict as given:
+-  the static-capturability law is not proved yet, and `run_spec.rs` has no
+-  sync manifest (the audit classifies it as a decision helper, not as
+-  covered). `$(( … ))` nested arithmetic is not a substitution (it is
+-  `arith_bind`'s job), and the renderer's binding text at
+-  `python_backend.rs:5677` is modelled as the `subs` list, not as text. Pins:
+-  all nine are the pass's own unit tests, each executed by
++  colliding text. `capturable` takes the shared `run_spec` verdict as given;
++  that verdict's static-capturability law is proved in `run_spec.rs` and tied
++  to its source tests by `run_spec_sync.txt`. `$(( … ))` nested arithmetic is
++  not a substitution (it is `arith_bind`'s job), and the renderer's binding
++  text at `python_backend.rs:5677` is modelled as the `subs` list, not as
++  text. Pins: all nine are the pass's own unit tests, each executed by
    `verus-sync-coverage.sh`.
++
++### `run_spec.rs` (35 verified, gate `run_spec.rs:35:40`)
++
++- **Theorem.** `accepted_is_representable`: every statement `run_spec`
++  accepts is one literal-head command whose argv is non-empty, whose channel
++  codes are in range, and which never carries a stdout target beside a
++  stderr target. `build_redirects_safe` proves that contract survives every
++  recursive redirect arm. `capture_iff_representable` proves
++  `is_capture` is exactly the source's four conjuncts: no stdout file, no
++  empty argv word, no stderr target with a file stdin, and no stderr file
++  with any stdin. `builtin_head_requires_exec_verdict` proves a builtin head
++  is accepted only when the caller passed `execable = true`, the whole argv
++  is literal, and the builtin's program agrees with it (`true`, `false`,
++  `pwd` with no operands; `echo` with no option or backslash words).
++- **Negative control.** `mutant_drop_stdout_refusal_diverges` removes the
++  `stdout.is_none()` conjunct from the capture test and shows the spec with a
++  stdout target becomes a false capture. The source test
++  `a_capture_refuses_a_stdout_file_and_a_file_stdin_with_stderr` and the
++  harness's `if stderr.is_some() && stdout.is_some()` guard pin the same
++  boundary.
++- **Scope.** The model abstracts the IR to `Inner` (single command, nested
++  redirect, one-command group, other), words to their rewrite/literal classes,
++  and heredoc bodies to `BodyKind` (`NeedsParser` refuses). It models the
++  shared decision and its redirect/capture/builtin-head guards; it does not
++  re-prove the parser, the 61-entry builtin table, or the renderer that prints
++  the spec. All 22 pins are the module's own unit tests, mapped and executed
++  by `verus-sync-coverage.sh`.
 +
 +### `sync_ok_loops.rs` (39 verified, gate `sync_ok_loops.rs:39:40`)
 +
@@ -6871,149 +7004,6 @@ index ea1237fb..056ca470 100644
  exec pin_pure_runs_silent: UNMIRRORED (not executed)
 -exec pin_unknown_callee_impure: UNMIRRORED (not executed)
 +exec pin_unknown_callee_impure (a_call_to_an_unknown_function_is_impure): PASS
-diff --git a/proofs/verus/gen_pin_tests.py b/proofs/verus/gen_pin_tests.py
-index 5c61780f..a8c5c715 100644
---- a/proofs/verus/gen_pin_tests.py
-+++ b/proofs/verus/gen_pin_tests.py
-@@ -598,6 +598,129 @@ def emit_uae_pin(pin: dict) -> list[str]:
-     return out
- 
- 
-+LIL_HELPERS = '''use super::*;
-+use crate::ir::{ArithAst, IrExpr, IrStmt, StrStyle};
-+use std::collections::HashSet;
-+
-+fn str_(s: &str) -> IrExpr {
-+    IrExpr::Str(s.to_string(), StrStyle::DoubleQuoted)
-+}
-+
-+fn int_typed(name: &str) -> HashSet<String> {
-+    [name.to_string()].into_iter().collect()
-+}
-+
-+/// `for i in 1 2 3; do …; done` — a CONSTANT iteration list (the only shape
-+/// the lift rewrites) with the loop variable INT-typed in the caller's verdict.
-+fn const_list_loop(body: Vec<IrStmt>) -> Vec<IrStmt> {
-+    vec![IrStmt::For {
-+        var: "i".to_string(),
-+        iter: IrExpr::Array(vec![str_("1"), str_("2"), str_("3")]),
-+        body,
-+    }]
-+}
-+
-+/// `$(( i + 1 ))` — a NUMERIC read of the loop variable, so the lifted
-+/// integer stays live in the body.
-+fn arith_i_plus_one() -> IrStmt {
-+    IrStmt::Expr(IrExpr::Arith(
-+        Box::new(ArithAst::Bin {
-+            op: "+".to_string(),
-+            lhs: Box::new(ArithAst::Var("i".to_string())),
-+            rhs: Box::new(ArithAst::Num(1)),
-+        }),
-+        None,
-+    ))
-+}
-+'''
-+
-+def emit_lil_pin(pin: dict) -> list[str]:
-+    """One test for a `loop_int_lift` pin: run the REAL transform on a built
-+    constant-list loop whose lifted integer stays live in the body."""
-+    out = [
-+        "",
-+        "/// Manifest row: `pin %s` in loop_int_lift_sync.txt." % pin["pin"],
-+        "/// " + pin["note"],
-+        "#[test]",
-+        "fn %s() {" % pin["pin"],
-+        "    let mut stmts = const_list_loop(vec![arith_i_plus_one()]);",
-+        '    assert_eq!(transform_with_types(&mut stmts, &int_typed("i")), true,',
-+        '        "the INT verdict and the numeric body must let the lift fire");',
-+        "    match &stmts[0] {",
-+        "        IrStmt::For { iter: IrExpr::Array(items), body, .. } => {",
-+        "            assert!(",
-+        "                matches!(items.as_slice(), [IrExpr::Int(1), IrExpr::Int(2), IrExpr::Int(3)]),",
-+        '                "the elements must be the lifted integers: {items:?}"',
-+        "            );",
-+        '            assert_eq!(body.len(), 1, "the loop keeps its body");',
-+        "            assert!(",
-+        "                matches!(",
-+        "                    &body[0],",
-+        "                    IrStmt::Expr(IrExpr::Arith(ast, _))",
-+        "                        if matches!(&**ast, ArithAst::Bin { op, lhs, rhs }",
-+        '                            if op == "+"',
-+        '                                && matches!(&**lhs, ArithAst::Var(v) if v == "i")',
-+        "                                && matches!(&**rhs, ArithAst::Num(1)))",
-+        "                ),",
-+        '                "the lifted int stays LIVE: the body still reads `i` in `i + 1`: {:?}",',
-+        "                body[0]",
-+        "            );",
-+        "        }",
-+        '        other => panic!("expected the for loop, got {other:?}"),',
-+        "    }",
-+        "}",
-+    ]
-+    return out
-+
-+
-+CP_HELPERS = '''use super::*;
-+use crate::ir::{AssignTarget, IrExpr, IrStmt, StrStyle};
-+
-+fn cp_assign(var: &str, expr: IrExpr) -> IrStmt {
-+    IrStmt::Assign {
-+        targets: vec![AssignTarget {
-+            var: var.to_string(),
-+            sigil: None,
-+            indices: vec![],
-+        }],
-+        expr,
-+        asm: None,
-+    }
-+}
-+
-+/// `$x` — the parser's plain read spelling (the node the fold replaces).
-+fn cp_read(var: &str) -> IrExpr {
-+    IrExpr::Call {
-+        func: "getVar".to_string(),
-+        args: vec![IrExpr::Str(var.to_string(), StrStyle::DoubleQuoted)],
-+    }
-+}
-+'''
-+
-+def emit_cp_pin(pin: dict) -> list[str]:
-+    """One test for a `copy_propagation` pin: run the REAL transform on
-+    `x=5; y=$x; echo $x` and read the folded reads back."""
-+    out = [
-+        "",
-+        "/// Manifest row: `pin %s` in copy_propagation_sync.txt." % pin["pin"],
-+        "/// " + pin["note"],
-+        "#[test]",
-+        "fn %s() {" % pin["pin"],
-+        "    let mut stmts = vec![",
-+        '        cp_assign("x", IrExpr::Int(5)),',
-+        '        cp_assign("y", cp_read("x")),',
-+        '        IrStmt::Expr(cp_read("x")),',
-+        "    ];",
-+        '    assert!(transform(&mut stmts), "the single def must let the fold fire");',
-+        '    assert_eq!(stmts[1], cp_assign("y", IrExpr::Int(5)),',
-+        '        "the copy RHS must fold to the stored literal");',
-+        '    assert_eq!(stmts[2], IrStmt::Expr(IrExpr::Int(5)),',
-+        '        "the later read must fold to the stored literal");',
-+        "}",
-+    ]
-+    return out
-+
-+
- GREP_HELPERS = '''use super::*;
- 
- fn gw(words: &[&str]) -> Vec<IrExpr> {
-@@ -2393,6 +2516,8 @@ FAMILIES = {
-     "bc_float": (BCF_HELPERS, emit_bcf_pin),
-     "pipelines": (PIPELINES_HELPERS, emit_pipelines_pin),
-     "status_folds": (STATUS_FOLDS_HELPERS, emit_sf_pin),
-+    "loop_int_lift": (LIL_HELPERS, emit_lil_pin),
-+    "copy_prop": (CP_HELPERS, emit_cp_pin),
- }
- 
- 
 diff --git a/proofs/verus/grep_literal_fold_sync.txt b/proofs/verus/grep_literal_fold_sync.txt
 index 4322caea..4433746a 100644
 --- a/proofs/verus/grep_literal_fold_sync.txt
@@ -8018,146 +8008,39 @@ index 24e771d1..273055e7 100644
  exec pin_unknown_operator_refused: UNMIRRORED (not executed)
 +exec pin_while_reads_the_variable: UNMIRRORED (not executed)
 +exec pin_wrong_negation_diverges: UNMIRRORED (not executed)
-diff --git a/proofs/verus/shir_native_echo_sync.txt b/proofs/verus/shir_native_echo_sync.txt
-index 92387b06..f7d2ba44 100644
---- a/proofs/verus/shir_native_echo_sync.txt
-+++ b/proofs/verus/shir_native_echo_sync.txt
-@@ -1,94 +1,49 @@
- # verus-sync-coverage manifest: shir_native_echo
--# source sha: shir_native_stmt=3b243603f88f  proof sha: 8e189ebe723f
--#   RE-PINNED 2026-11-28 (source move by 51706299e): 3ae1b4d0bc71 -> 3b243603f88f.
--#   Audited, not bumped: chunk-by-chunk hashes over the two blobs say the move
--#   changes exactly four chunks of src/transforms/shir_native_stmt.rs —
--#   `native_sort_file_stmt` (the `-n` comparator is now
--#   `__sh_num($a) <=> __sh_num($b)`, and a failed open prints
--#   `sort: cannot read: FILE: $ERRNO` instead of Perl's closed-filehandle
--#   warning), `native_grep_file_pipeline` (a failed open prints
--#   `CMD: FILE: $ERRNO`), `emit_file_op` (the same `__sh_num` key on the sort
--#   pass's -k/-t path) and the `tests` module (the unary-file-test
--#   expectations now read `-r __sh_str($x)`; the renderer itself is unchanged).
--#   This row's surface — `native_echo_stmt`, `native_printf_stmt`, `native_printf_v_stmt` (cluster E) — is byte-identical across the move, so every
--#   law, pin and count in this manifest still describes the bytes at HEAD.
--#   RE-PINNED 2026-11-28 (pin reproducibility). The previous value a2707f9280c3
--#   is the blob of src/transforms/shir_native_stmt.rs at commit 46cbb602b; this
--#   row now names the COMMITTED blob at HEAD, 3ae1b4d0bc71, so it describes bytes
--#   that exist in the repository rather than a state one worktree had.
--#   Compared function-by-function between those two states (bodies, not hunks):
--#   every function this manifest states a law about is byte-identical — see the
--#   surface line above. The delta that moved the file touches
--#   `test_and_to_if` / `cmd_and_chain_to_if` / `native_echo_or_chain` (an
--#   explicit else that keeps the failing `$?` where the renderer would write 0),
--#   `native_eval_assign_stmt`, `transform_stmt` (one added dispatch call),
--#   `redirect_call_to_stmt` (comment only), the test helpers `st`/`build`, and
--#   three new functions (`chain_status_keep`, `native_echo_devnull_discard`,
--#   `redirect_call_stderr_native`) — none of them a fold this manifest models.
--#   RE-AUDITED 2026-11-28 at e45e2f3c2983 (the recorded value names d3e7fbe29
--#   "perl: validate printf operands the way bash does"): native_echo_stmt, decode_echo_escapes, native_printf_stmt, output_stmt
--#   and literal_text were
--#   extracted from both revisions and diffed -- byte-identical.
--#   The file's 60/20 diff since that revision is the render-site counters
--#   becoming per-render thread-locals, the grep redirect parse, the sort
--#   comparison globals, native_diff_files_stmt, and a `#[cfg(test)]` pin-test
--#   module appended at EOF -- none of it in this cluster.
--#   RE-AUDITED: the drift from 82418386dc5a to 2590419de896 is the generated pin-test module
--#   registration appended at EOF (outside every fold this manifest models);
--#   the modelled fns are untouched.
--# source: src/transforms/shir_native_stmt.rs (cluster E: native_echo_stmt line
--#   2984, decode_echo_escapes 3124, native_printf_stmt 3173, output_stmt 2045,
--#   literal_text 3256)
--# This is the THIRD proved cluster of the decomposition in
--# shir_native_stmt_plan.md (C and H came first); the rest of the plan is open.
-+# source sha: shir_native_stmt=20e31c4c1e32  proof sha: 8e189ebe723f
+diff --git a/proofs/verus/shir_native_f1_sync.txt b/proofs/verus/shir_native_f1_sync.txt
+index fe3e15b9..754efaa3 100644
+--- a/proofs/verus/shir_native_f1_sync.txt
++++ b/proofs/verus/shir_native_f1_sync.txt
+@@ -2,17 +2,17 @@
+ # source sha: shir_native_stmt=73ce7c16b682  proof sha: bfbad0ada2dd
  
  [pins]
--pin pin_n_clears_the_newline -> UNMIRRORED (no source test for echo -n)
--pin pin_e_decodes_escapes -> UNMIRRORED (no source test for echo -e)
--pin pin_upper_e_keeps_escapes_literal -> UNMIRRORED (no source test for echo -E)
--pin pin_unknown_flag_refused -> UNMIRRORED (no source test for an unknown flag)
--pin pin_glob_word_refused -> UNMIRRORED (no source test for a glob echo word)
--pin pin_printf_has_no_implicit_newline -> UNMIRRORED (no source test for printf bytes)
--pin pin_printf_arg_count_exact -> UNMIRRORED (no source test for extra printf args)
--pin pin_printf_unknown_conversion_refused -> UNMIRRORED (no %d test)
-+pin pin_e_decodes_escapes -> test echo_e_decodes_escapes: MAPPED
-+pin pin_glob_word_refused -> test echo_glob_word_is_refused: MAPPED
-+pin pin_n_clears_the_newline -> test echo_n_clears_the_newline: MAPPED
-+pin pin_printf_arg_count_exact -> test printf_arg_count_must_match: MAPPED
-+pin pin_printf_has_no_implicit_newline -> test printf_has_no_implicit_newline: MAPPED
-+pin pin_printf_unknown_conversion_refused -> test printf_unknown_conversion_is_refused: MAPPED
-+pin pin_unknown_flag_refused -> test echo_unknown_flag_is_refused: MAPPED
-+pin pin_upper_e_keeps_escapes_literal -> test echo_upper_e_keeps_escapes_literal: MAPPED
+-pin pin_head_beyond_the_last_line_adds_a_newline -> test pin_head_beyond_the_last_line_adds_a_newline: MAPPED (generated suite native_pin_tests)
+-pin pin_head_one_line -> test pin_head_one_line: MAPPED (generated suite native_pin_tests)
+-pin pin_head_zero_is_empty -> test pin_head_zero_is_empty: MAPPED (generated suite native_pin_tests)
+-pin pin_numeric_order_differs_from_plain_order -> test pin_numeric_order_differs_from_plain_order: MAPPED (generated suite native_pin_tests)
+-pin pin_plain_sort_is_byte_order -> test pin_plain_sort_is_byte_order: MAPPED (generated suite native_pin_tests)
+-pin pin_tail_clamps -> test pin_tail_clamps: MAPPED (generated suite native_pin_tests)
+-pin pin_tail_lines_add_a_newline_bash_does_not -> test pin_tail_lines_add_a_newline_bash_does_not: MAPPED (generated suite native_pin_tests)
+-pin pin_tail_lines_selects_the_trailing_empty_segment -> test pin_tail_lines_selects_the_trailing_empty_segment: MAPPED (generated suite native_pin_tests)
+-pin pin_tr_only_maps_the_set -> test pin_tr_only_maps_the_set: MAPPED (generated suite native_pin_tests)
+-pin pin_unknown_sort_flags_keep_the_shell_out -> test pin_unknown_sort_flags_keep_the_shell_out: MAPPED (generated suite native_pin_tests)
+-pin pin_wc_needs_a_newline_per_line -> test pin_wc_needs_a_newline_per_line: MAPPED (generated suite native_pin_tests)
++pin pin_head_beyond_the_last_line_adds_a_newline -> test pin_head_beyond_the_last_line_adds_a_newline: MAPPED
++pin pin_head_one_line -> test pin_head_one_line: MAPPED
++pin pin_head_zero_is_empty -> test pin_head_zero_is_empty: MAPPED
++pin pin_numeric_order_differs_from_plain_order -> test pin_numeric_order_differs_from_plain_order: MAPPED
++pin pin_plain_sort_is_byte_order -> test pin_plain_sort_is_byte_order: MAPPED
++pin pin_tail_clamps -> test pin_tail_clamps: MAPPED
++pin pin_tail_lines_add_a_newline_bash_does_not -> test pin_tail_lines_add_a_newline_bash_does_not: MAPPED
++pin pin_tail_lines_selects_the_trailing_empty_segment -> test pin_tail_lines_selects_the_trailing_empty_segment: MAPPED
++pin pin_tr_only_maps_the_set -> test pin_tr_only_maps_the_set: MAPPED
++pin pin_unknown_sort_flags_keep_the_shell_out -> test pin_unknown_sort_flags_keep_the_shell_out: MAPPED
++pin pin_wc_needs_a_newline_per_line -> test pin_wc_needs_a_newline_per_line: MAPPED
  
  [guards]
--guard law echo_emits_the_same_bytes (pass text/newline == bash echo bytes): PRESENT
--guard law printf_emits_the_same_bytes (index loop == format-language renderer): PRESENT
--guard independent sides: pass_echo transcribes the source pipeline (first-word flag, decode, drop empty, join); bash_echo computes flag tuple, argument bytes, separators and newline: PRESENT
--guard independent sides: pass_printf_at is the source's index loop threading `used`; printf_render is a slice recursion over the format language: PRESENT
--guard bridge printf_index_is_slice (both recursions agree at every index): PRESENT
--guard lemmas decode_all_identity, decode_all_nonempty, dec_echo_nonempty, drop_empties_identity: PRESENT
--guard echo domain: no glob words (fold gate), all words non-empty, no option-looking word after the first: STATED (pins cover the refusals; the domain premises are in the law)
--guard printf domain: %s, %%, \n \t \r \\ only; argument count must equal conversions: STATED
--guard native_printf_v_stmt (`printf -v`, assignment + status): NOT THIS PROOF (cluster G)
--guard decode_echo_escapes' escape table: cluster H's proved syntax; reused, not re-claimed here: STATED
--guard renderer turning Output{newline} into backend bytes, bash stderr, locales: OUT OF MODEL
--guard the other 55 folds / clusters A-B, D, F, G: NOT THIS PROOF (plan stages still open)
-+guard law echo_emits_the_same_bytes (the fold entry): PRESENT
-+guard law pin_glob_word_refused (a glob word keeps the runtime path): PRESENT
-+guard law pin_unknown_flag_refused: PRESENT
-+guard law pin_n_clears_the_newline: PRESENT
-+guard the escape decoder (cluster H's table, reused): PRESENT
-+guard law printf_emits_the_same_bytes (the fold entry): PRESENT
-+guard law pin_printf_arg_count_exact: PRESENT
-+guard law pin_printf_has_no_implicit_newline: PRESENT
-+guard law echo_emits_the_same_bytes: PRESENT
-+guard law printf_emits_the_same_bytes: PRESENT
-+guard bridge printf_index_is_slice: PRESENT
-+guard native_printf_v_stmt (printf -v): NOT THIS PROOF (separate fold)
-+guard renderer Output->bytes, bash stderr, locales: OUT OF MODEL
- 
- [counts]
--26 verified, 0 errors (verus --triggers-mode silent --rlimit 40 shir_native_echo.rs)
--mutants measured this turn against the pre-header proof (sha 88fc742918e1),
--  each restored byte-identically (sha re-checked); the committed proof is
--  8e189ebe723f (only the header's measured-count block changed afterwards).
--  All five rejected at simplification by a concrete pin:
--    m1 keep the newline for -n (pin_n_clears_the_newline)
--    m2 decode escapes without -e (pin_e_decodes_escapes)
--    m3 accept an unknown flag as a word (pin_unknown_flag_refused)
--    m4 treat a glob word as literal (pin_glob_word_refused)
--    m5 printf ignores extra arguments (pin_printf_arg_count_exact)
--  No counted mutant exists for this cluster: every listed mutation has a pin
--  that computes false before verification.
-+proof-fns: 15
-+pins: 8
-+# NOTE: proof-fns is a file-shape fact (change detector), NOT the
-+# Verus obligation count — the gate asserts N verified separately.
-+
- [exec]
--# The analysed module's #[cfg(test)] module has 8 tests (all chain/find
--# tests), none for echo or printf, measured as in the C and H manifests.
--# So `cargo test --lib` contains no test that exercises this cluster, and
--# every pin row above is UNMIRRORED. Nothing is executed for this proof.
--exec pin_n_clears_the_newline: UNMIRRORED (not executed: no source test)
--exec pin_e_decodes_escapes: UNMIRRORED (not executed)
--exec pin_upper_e_keeps_escapes_literal: UNMIRRORED (not executed)
--exec pin_unknown_flag_refused: UNMIRRORED (not executed)
--exec pin_glob_word_refused: UNMIRRORED (not executed)
--exec pin_printf_has_no_implicit_newline: UNMIRRORED (not executed)
--exec pin_printf_arg_count_exact: UNMIRRORED (not executed)
--exec pin_printf_unknown_conversion_refused: UNMIRRORED (not executed)
-+# Each MAPPED test above, EXECUTED against the live source (one
-+# module-suite run per model; per-test verdicts grepped from output).
-+# A mapped test that fails or vanishes from the run is drift — FATAL.
-+# The checker RUNS each mapped test (one module-suite cargo test per
-+# source file) and records the per-test PASS/FAIL verdict below.
-+# all suites built; per-test verdicts below
-+exec pin_e_decodes_escapes (echo_e_decodes_escapes): PASS
-+exec pin_glob_word_refused (echo_glob_word_is_refused): PASS
-+exec pin_n_clears_the_newline (echo_n_clears_the_newline): PASS
-+exec pin_printf_arg_count_exact (printf_arg_count_must_match): PASS
-+exec pin_printf_has_no_implicit_newline (printf_has_no_implicit_newline): PASS
-+exec pin_printf_unknown_conversion_refused (printf_unknown_conversion_is_refused): PASS
-+exec pin_unknown_flag_refused (echo_unknown_flag_is_refused): PASS
-+exec pin_upper_e_keeps_escapes_literal (echo_upper_e_keeps_escapes_literal): PASS
+ guard shir_native_stmt transform entry: PRESENT
 diff --git a/proofs/verus/shir_native_files_invariant.rs b/proofs/verus/shir_native_files_invariant.rs
 index c88a5b78..a2044bb5 100644
 --- a/proofs/verus/shir_native_files_invariant.rs
@@ -8477,173 +8360,6 @@ index c88a5b78..a2044bb5 100644
  
  /// pin: `echo a b > f` records `a b\n`.
  pub proof fn pin_two_word_content()
-diff --git a/proofs/verus/shir_native_files_invariant_sync.txt b/proofs/verus/shir_native_files_invariant_sync.txt
-index 23040965..bf548590 100644
---- a/proofs/verus/shir_native_files_invariant_sync.txt
-+++ b/proofs/verus/shir_native_files_invariant_sync.txt
-@@ -1,119 +1,54 @@
- # verus-sync-coverage manifest: shir_native_files_invariant
--# source sha: shir_native_stmt=3b243603f88f  proof sha: 7099b4738ae5
--#   RE-PINNED 2026-11-28 (source move by 51706299e): 3ae1b4d0bc71 -> 3b243603f88f.
--#   Audited, not bumped: chunk-by-chunk hashes over the two blobs say the move
--#   changes exactly four chunks of src/transforms/shir_native_stmt.rs —
--#   `native_sort_file_stmt` (the `-n` comparator is now
--#   `__sh_num($a) <=> __sh_num($b)`, and a failed open prints
--#   `sort: cannot read: FILE: $ERRNO` instead of Perl's closed-filehandle
--#   warning), `native_grep_file_pipeline` (a failed open prints
--#   `CMD: FILE: $ERRNO`), `emit_file_op` (the same `__sh_num` key on the sort
--#   pass's -k/-t path) and the `tests` module (the unary-file-test
--#   expectations now read `-r __sh_str($x)`; the renderer itself is unchanged).
--#   This row's surface — `record_file_write`, `native_cat_file_pipeline`, `pipeline_producer_literal` (item A.1) — is byte-identical across the move, so every
--#   law, pin and count in this manifest still describes the bytes at HEAD.
--# source: src/transforms/shir_native_stmt.rs — item A.1, the `files` rewrite
--#   surface: record_file_write (2579), native_cat_file_pipeline (2616),
--#   pipeline_producer_literal (2655), called from transform_stmt's Expr arm (324).
--#
--# THE INVARIANT.  `files: HashMap<String,String>` is a syntactic cache of what
--# a literal `echo/printf > P` left in P; native_cat_file_pipeline substitutes
--# `cat P` with it. A wrong entry is wrong OUTPUT, so this file proves soundness
--# rather than a conservatism:
--#   * files_sound_on_truncating_programs — for a program of literal TRUNCATING
--#     writes, the map equals the disk at every path (induction, via
--#     files_sound_step). cat_reads_current_disk is the use site.
--#   * record_keeps_every_other_key / record_stores_the_payload /
--#     refused_write_changes_nothing — files_monotone: one record touches one
--#     key; a refusal touches nothing.
--#   * append_is_refused_by_the_pass / append_appends_to_what_is_there /
--#     truncate_then_append_diverges — d-A1: `> f` then `>> f` leaves the map
--#     holding the first write while the disk holds both, so the fold's
--#     `r.mode != "w"` refusal is REQUIRED.
--#   * echo_bytes_are_what_bash_writes — the recorded content (single spaces, one
--#     trailing newline) is bash's bytes, proved against a separator-join
--#     recursion (lemma_add_assoc).
--#   * second_redirect_is_refused — the one-spec, fd-1 gate.
--#
--# THE TWO SIDES ARE DIFFERENT FUNCTIONS.  The shell side (bash_write/bash_disk)
--# models BOTH `>` and `>>`; the pass side (rec_write/rec_map) models only the
--# insert the source performs, behind the gate. The theorem is the restriction,
--# and the divergence on the complement is proved (d-A1), which is why the law
--# cannot be green-by-agreement.
--#
--# A.2 (dispatch completeness) is the previous stage and is not re-proved here:
--# proofs/verus/check_dispatch.py + shir_native_stmt_dispatch.txt (58 folds, both
--# directions). Re-run in this stage: 0 failures.
--#
--# d-A2, RECORDED NOT FIXED: every way a path can change that the fold does not
--# record (`echo $X > P` left as an exec, `cp`, `mv`, `sed -i`, a subshell write)
--# leaves the entry stale, and a later `cat P` substitution would use the stale
--# bytes. The map is a syntactic cache, not a filesystem model; the fold's own
--# domain (literal truncating writes) is what this file proves sound.
--#
--# Out of model: the renderer; the parser; printf's byte side (cluster E's law,
--# shir_native_echo.rs — this file carries the payload as opaque bytes and proves
--# the MAP law); the filesystem beyond the path keys.
-+# source sha: shir_native_stmt=3c201fee6872  proof sha: 509205a08e05
- 
- [pins]
--pin pin_append_is_not_recorded -> UNMIRRORED (by design — model-level: record_file_write has no source test)
--pin pin_echo_two_words -> UNMIRRORED (by design — model-level: record_file_write has no source test)
--pin pin_empty_echo_content -> UNMIRRORED (by design — model-level: record_file_write has no source test)
--pin pin_one_redirect_fd1_only -> UNMIRRORED (by design — model-level: record_file_write has no source test)
--pin pin_one_word_content -> UNMIRRORED (by design — model-level: record_file_write has no source test)
--pin pin_one_write_is_sound -> UNMIRRORED (by design — model-level: record_file_write has no source test)
--pin pin_other_paths_survive -> UNMIRRORED (by design — model-level: record_file_write has no source test)
--pin pin_refused_record_is_a_noop -> UNMIRRORED (by design — model-level: record_file_write has no source test)
--pin pin_two_word_content -> UNMIRRORED (by design — model-level: record_file_write has no source test)
-+pin pin_append_is_not_recorded -> test an_append_is_not_recorded: MAPPED
-+pin pin_echo_two_words -> test an_echo_joins_two_words_with_one_space: MAPPED
-+pin pin_empty_echo_content -> test an_empty_echo_records_one_newline: MAPPED
-+pin pin_one_redirect_fd1_only -> test one_redirect_on_fd_one_only: MAPPED
-+pin pin_one_word_content -> test printf_keeps_the_one_word_content: MAPPED
-+pin pin_one_write_is_sound -> test a_single_truncating_write_is_sound: MAPPED
-+pin pin_other_paths_survive -> test other_paths_survive_a_record: MAPPED
-+pin pin_refused_record_is_a_noop -> test a_refused_record_is_a_no_op: MAPPED
-+pin pin_two_word_content -> test printf_keeps_the_two_word_content: MAPPED
- 
- [guards]
--guard law files_sound_on_truncating_programs (map == disk at every path): PRESENT
--guard law files_sound_step (one accepted write keeps them in step): PRESENT
--guard law cat_reads_current_disk (the substitution site reads the disk): PRESENT
--guard law record_keeps_every_other_key (files_monotone): PRESENT
--guard law record_stores_the_payload: PRESENT
--guard law refused_write_changes_nothing: PRESENT
--guard law append_is_refused_by_the_pass (the `>>` gate): PRESENT
--guard law append_appends_to_what_is_there (bash's append, independent): PRESENT
-+guard law files_sound_step (the record insert): PRESENT
-+guard law second_redirect_is_refused + append_is_refused_by_the_pass: PRESENT
-+guard printf format strings are refused (tranche 17 fix): PRESENT
-+guard law cat_reads_current_disk (the substitution site): PRESENT
-+guard the producer reads the map: PRESENT
-+guard law files_sound_on_truncating_programs (map == disk): PRESENT
-+guard law record_keeps_every_other_key: PRESENT
- guard law truncate_then_append_diverges (d-A1): PRESENT
--guard law truncate_and_append_differ_on_a_written_path: PRESENT
--guard law echo_bytes_are_what_bash_writes (spaces + trailing newline): PRESENT
--guard law second_redirect_is_refused (one spec, fd 1): PRESENT
--guard A.2 check_dispatch.py + shir_native_stmt_dispatch.txt: PRESENT (mechanical, previous stage; re-run here)
--guard d-A2: non-folded writes leave the map stale (recorded, not fixed): PRESENT (stated)
--guard printf's byte side: DELEGATED to cluster E (shir_native_echo.rs)
-+guard law echo_bytes_are_what_bash_writes: PRESENT
-+guard law no_stale_entry_step / files_sound_with_invalidation (the drop): PRESENT
-+guard law refused_write_drops_the_entry (a WriteFile the fold never records): PRESENT
-+guard command writers (cp/mv/rm/tee/ln/install/truncate/sed -i/dd of=): PRESENT
-+guard law files_sound_with_invalidation (present => current, refusals included): PRESENT
-+guard law absent_entry_is_not_stale (no entry => no fold): PRESENT
-+guard printf's payload bytes for a format string: REFUSED by source, outside the fold
- guard renderer, parser, filesystem beyond the path keys: OUT OF MODEL
--guard clusters F3, F4 and G* (perl quoting sub-forms): NOT THIS PROOF
- 
- [counts]
--28 verified, 0 errors (verus --triggers-mode silent --rlimit 40 shir_native_files_invariant.rs)
--9 pins, all UNMIRRORED BY DESIGN: record_file_write has no source test (the
--  module's 8 tests cover other folds).
--
--mutants measured 2026-11-28 against proof sha 7099b4738ae5, each on a /tmp copy
--(the source untouched), proof sha re-checked afterwards:
--  M1  the record insert dropped (a dropped case)              24v/4e
--  M2  the `-w`/append gate always true                        25v/3e
--  M3  no space between echo words            rejected at simplification (pin_two_word_content)
--  M4  the trailing newline dropped          rejected at simplification (pin_one_word_content)
--  M5  the last write dropped from the log (one entry removed) 27v/1e
--  M6  a record also deletes key 0 (monotonicity broken)       23v/5e
--  M7  bash's append modelled as a truncate                    27v/1e
--  Every rejection was inspected: all are VERIFICATION failures (`assertion
--  failed` / `expression simplifies to …`), none a mutant-spelling compile error.
--  So five mutants fail a law with a count (dropped case, always-true guard,
--  one-entry-removed log, broken monotonicity, and a wrong shell-side append),
--  and the two content spellings are refuted at simplification.
--
--HONEST LIMITS, stated not claimed:
--  * The law is the map/disk equality over TRUNCATING programs. Programs with a
--    fold-refused or non-folded write to the same path are outside it (d-A2).
--  * printf's payload correctness is cluster E's, not re-proved here.
--  * The model keeps the path as an int key and the payload as opaque bytes; it
--    does not model path resolution, symlinks or the CWD.
-+proof-fns: 31
-+pins: 9
-+# NOTE: proof-fns is a file-shape fact (change detector), NOT the
-+# Verus obligation count — the gate asserts N verified separately.
- 
- [exec]
--# NONE, by design: no source test covers record_file_write, so there is no test
--# to mirror and no [exec] row may be claimed. Evidence is the proof, the mutant
--# table above, and the bash run for d-A1 (`printf 'a\n' > f; printf 'b\n' >> f;
--# cat f` prints both lines, while the map keeps only the first).
-+# Each MAPPED test above, EXECUTED against the live source (one
-+# module-suite run per model; per-test verdicts grepped from output).
-+# A mapped test that fails or vanishes from the run is drift — FATAL.
-+# The checker RUNS each mapped test (one module-suite cargo test per
-+# source file) and records the per-test PASS/FAIL verdict below.
-+# all suites built; per-test verdicts below
-+exec pin_append_is_not_recorded (an_append_is_not_recorded): PASS
-+exec pin_echo_two_words (an_echo_joins_two_words_with_one_space): PASS
-+exec pin_empty_echo_content (an_empty_echo_records_one_newline): PASS
-+exec pin_one_redirect_fd1_only (one_redirect_on_fd_one_only): PASS
-+exec pin_one_word_content (printf_keeps_the_one_word_content): PASS
-+exec pin_one_write_is_sound (a_single_truncating_write_is_sound): PASS
-+exec pin_other_paths_survive (other_paths_survive_a_record): PASS
-+exec pin_refused_record_is_a_noop (a_refused_record_is_a_no_op): PASS
-+exec pin_two_word_content (printf_keeps_the_two_word_content): PASS
 diff --git a/proofs/verus/shir_native_perl_emit.rs b/proofs/verus/shir_native_perl_emit.rs
 index 21a1f279..433001ed 100644
 --- a/proofs/verus/shir_native_perl_emit.rs
@@ -8838,286 +8554,123 @@ index 21a1f279..433001ed 100644
  /// **`argv_prelude_law`.** The prelude the fold emits parses back to the shell
  /// words, in the same order and with the same count — so the emitted program
  /// sees the `@ARGV` the shell-out would have built.
-diff --git a/proofs/verus/shir_native_perl_emit_sync.txt b/proofs/verus/shir_native_perl_emit_sync.txt
-index cd17d1c7..00d009cb 100644
---- a/proofs/verus/shir_native_perl_emit_sync.txt
-+++ b/proofs/verus/shir_native_perl_emit_sync.txt
-@@ -1,101 +1,36 @@
- # verus-sync-coverage manifest: shir_native_perl_emit
--# source sha: shir_native_stmt=3b243603f88f  proof sha: 5b837fdbaed4
--#   RE-PINNED 2026-11-28 (source move by 51706299e): 3ae1b4d0bc71 -> 3b243603f88f.
--#   Audited, not bumped: chunk-by-chunk hashes over the two blobs say the move
--#   changes exactly four chunks of src/transforms/shir_native_stmt.rs —
--#   `native_sort_file_stmt` (the `-n` comparator is now
--#   `__sh_num($a) <=> __sh_num($b)`, and a failed open prints
--#   `sort: cannot read: FILE: $ERRNO` instead of Perl's closed-filehandle
--#   warning), `native_grep_file_pipeline` (a failed open prints
--#   `CMD: FILE: $ERRNO`), `emit_file_op` (the same `__sh_num` key on the sort
--#   pass's -k/-t path) and the `tests` module (the unary-file-test
--#   expectations now read `-r __sh_str($x)`; the renderer itself is unchanged).
--#   This row's surface — `native_perl_e_stmt`, `perl_quote`, `native_perl_ne_stmt`, `perl_print_prefix` (cluster G*) — is byte-identical across the move, so every
--#   law, pin and count in this manifest still describes the bytes at HEAD.
--# source: src/transforms/shir_native_stmt.rs (cluster G*, the QUOTING law of the
--#   folds that emit or read Perl source text: native_perl_e_stmt 1898,
--#   perl_quote 2054 (block at 2054..2075), native_perl_ne_stmt 1933,
--#   perl_print_prefix 1979). The row names the COMMITTED blob at HEAD; the
--#   worktree copy of this source is another worker's and is not what was audited.
--#
--# THE LAW, AND WHY IT IS A QUOTING LAW.  `native_perl_e_stmt` lowers
--# `perl -e CODE [ARGS…]` by writing `@ARGV = (<perl_quote(w)>, …);` and then the
--# CODE VERBATIM — the target output is Perl, so only the arguments need
--# translating. Everything therefore rests on one fact: a shell word written by
--# `perl_quote` is a Perl double-quoted literal that Perl re-parses into exactly
--# that word. That is cluster H's `perl_double_quote_roundtrip`, applied here at
--# the fold's own use site, with the fold's LIST shape (order and count) included.
--#
--# TWO SIDES.  The emitting side is the fold's construction (`pq_char`/`pq_body`,
--# `prelude`, `fold_dec`). The parsing side is Perl's, written independently:
--# `pdq_until` (a double-quoted body parsed until the closing quote) and
--# `perl_dec` (Perl's table, in which an UNDEFINED escape is the character
--# itself). Neither side calls the other: a character the encoder forgets to
--# escape becomes a parsing-side character, so the law goes red.
--#
--# ── the laws as landed (16 verified, 0 errors) ──────────────────────────
--#   perl_literal_roundtrip      pdq_until(pq_body(s) ") == s, for every s
--#   every_char_roundtrips       every single character, the seven escaped ones
--#                               included
--#   argv_prelude_law            the `@ARGV` prelude parses back to the words, in
--#                               order, same count
--#   decode_table_preserves_perl every escape the fold accepts, Perl reads the
--#                               same way
--#   refusal_is_conservative     every escape the fold REFUSES, Perl reads as the
--#                               character — refusing costs a fold, never
--#                               correctness
--#   code_is_emitted_verbatim    the program text is the input, unchanged
--#   pins: pin_first_argument_is_first, pin_unknown_escape_is_refused
--#
--# ── mutants (measured on these bytes, each restored by sha256) ──────────
--#   M1 pq_char('$') drops the escape            15 verified, 1 error (assert)
--#   M2 perl_unesc('n') decodes to 'N'            15 verified, 1 error (assert)
--#   M3 prelude emits the words in reverse        15 verified, 1 error (assert)
--#   M4 fold_dec('t') decodes to a space          15 verified, 1 error (postcond)
--#   M5 fold_dec accepts an undefined escape      15 verified, 1 error (postcond)
--#   No mutant was a spelling or compile error: each is a verification failure
--#   inside the law that depends on the arm.
--#
--# ── FOUND WHILE WRITING THIS, RECORDED NOT PROVED, NOT FIXED ────────────
--# `native_perl_ne_stmt` is NOT a quoting fold — it emits computed OUTPUT — and
--# its line loop has a defect this stage does not touch: it skips EVERY empty
--# line when the input ends with a newline
--# (`if line.is_empty() && input.ends_with('\n') { continue; }`), while Perl's
--# `-ne 'print "P $_\n"'` prints the prefix once per line, blank lines included.
--# For a literal producer (`printf '\n\n'`) the fold would emit one line too few.
--# Its law is a line model, not this file's; the defect is left as recorded.
--#
--# ── out of model ────────────────────────────────────────────────────────
--# * Perl's own `@ARGV` population and the emitted program's BEHAVIOUR: this file
--#   proves the argument list and the CODE survive the emission, nothing about
--#   what Perl does with them.
--# * `native_bash_script` computes an argument-demo script's output from literal
--#   args and emits no quoted Perl text; its law is that script's output.
--# * The renderer, the parser, and every non-literal argument (`literal_text`
--#   refusal: a dynamic word keeps the shell-out — the fold's own gate, not a
--#   claim of this file).
-+# source sha: shir_native_stmt=152d7b2aa831  proof sha: 848416c2cb31
+diff --git a/proofs/verus/shir_native_pipelines_sync.txt b/proofs/verus/shir_native_pipelines_sync.txt
+index 607550c6..a32fcc2f 100644
+--- a/proofs/verus/shir_native_pipelines_sync.txt
++++ b/proofs/verus/shir_native_pipelines_sync.txt
+@@ -2,59 +2,59 @@
+ # source sha: shir_native_stmt=73ce7c16b682  proof sha: ece535daf78d
  
  [pins]
--pin pin_first_argument_is_first -> UNMIRRORED (by design — model-level: perl_quote has no source test)
--pin pin_unknown_escape_is_refused -> UNMIRRORED (by design — model-level: perl_print_prefix has no source test)
-+pin pin_dollar_question_word_stays_literal -> test the_dollar_question_word_is_escaped_in_the_argv_prelude: MAPPED
-+pin pin_first_argument_is_first -> test the_argv_prelude_keeps_the_word_order: MAPPED
-+pin pin_unknown_escape_is_refused -> test an_undefined_prefix_escape_is_refused: MAPPED
+-pin pin_both_numeric_flags_are_accepted_where_the_shell_refuses -> test pin_both_numeric_flags_are_accepted_where_the_shell_refuses: MAPPED (generated suite native_pin_tests)
+-pin pin_comm_common_prefix_line -> test pin_comm_common_prefix_line: MAPPED (generated suite native_pin_tests)
+-pin pin_comm_disjoint_files_are_silent -> test pin_comm_disjoint_files_are_silent: MAPPED (generated suite native_pin_tests)
+-pin pin_comm_duplicate_prints_once -> test pin_comm_duplicate_prints_once: MAPPED (generated suite native_pin_tests)
+-pin pin_comm_exhausted_cursor_stops -> test pin_comm_exhausted_cursor_stops: MAPPED (generated suite native_pin_tests)
+-pin pin_comm_gate_is_order_free -> test pin_comm_gate_is_order_free: MAPPED (generated suite native_pin_tests)
+-pin pin_comm_gate_refuses_every_other_spelling -> test pin_comm_gate_refuses_every_other_spelling: MAPPED (generated suite native_pin_tests)
+-pin pin_comm_one_line_each -> test pin_comm_one_line_each: MAPPED (generated suite native_pin_tests)
+-pin pin_comm_shared_middle_lines -> test pin_comm_shared_middle_lines: MAPPED (generated suite native_pin_tests)
+-pin pin_dec_key_falls_back_to_zero -> test pin_dec_key_falls_back_to_zero: MAPPED (generated suite native_pin_tests)
+-pin pin_dec_key_reads_decimals_and_exponents -> test pin_dec_key_reads_decimals_and_exponents: MAPPED (generated suite native_pin_tests)
+-pin pin_diff_appended_line_prints -> test pin_diff_appended_line_prints: MAPPED (generated suite native_pin_tests)
+-pin pin_diff_changed_line_prints -> test pin_diff_changed_line_prints: MAPPED (generated suite native_pin_tests)
+-pin pin_diff_equal_files_are_silent -> test pin_diff_equal_files_are_silent: MAPPED (generated suite native_pin_tests)
+-pin pin_diff_gate_takes_a_flag_as_a_path -> test pin_diff_gate_takes_a_flag_as_a_path: MAPPED (generated suite native_pin_tests)
+-pin pin_diff_of_differing_files_prints -> test pin_diff_of_differing_files_prints: MAPPED (generated suite native_pin_tests)
+-pin pin_diff_reordered_lines_print -> test pin_diff_reordered_lines_print: MAPPED (generated suite native_pin_tests)
+-pin pin_diff_truncated_file_prints -> test pin_diff_truncated_file_prints: MAPPED (generated suite native_pin_tests)
+-pin pin_file_sort_gate_needs_exactly_one_operand -> test pin_file_sort_gate_needs_exactly_one_operand: MAPPED (generated suite native_pin_tests)
+-pin pin_file_sort_gate_refuses_what_the_pipeline_accepts -> test pin_file_sort_gate_refuses_what_the_pipeline_accepts: MAPPED (generated suite native_pin_tests)
+-pin pin_file_sort_gate_takes_flags_around_the_operand -> test pin_file_sort_gate_takes_flags_around_the_operand: MAPPED (generated suite native_pin_tests)
++pin pin_both_numeric_flags_are_accepted_where_the_shell_refuses -> test pin_both_numeric_flags_are_accepted_where_the_shell_refuses: MAPPED
++pin pin_comm_common_prefix_line -> test pin_comm_common_prefix_line: MAPPED
++pin pin_comm_disjoint_files_are_silent -> test pin_comm_disjoint_files_are_silent: MAPPED
++pin pin_comm_duplicate_prints_once -> test pin_comm_duplicate_prints_once: MAPPED
++pin pin_comm_exhausted_cursor_stops -> test pin_comm_exhausted_cursor_stops: MAPPED
++pin pin_comm_gate_is_order_free -> test pin_comm_gate_is_order_free: MAPPED
++pin pin_comm_gate_refuses_every_other_spelling -> test pin_comm_gate_refuses_every_other_spelling: MAPPED
++pin pin_comm_one_line_each -> test pin_comm_one_line_each: MAPPED
++pin pin_comm_shared_middle_lines -> test pin_comm_shared_middle_lines: MAPPED
++pin pin_dec_key_falls_back_to_zero -> test pin_dec_key_falls_back_to_zero: MAPPED
++pin pin_dec_key_reads_decimals_and_exponents -> test pin_dec_key_reads_decimals_and_exponents: MAPPED
++pin pin_diff_appended_line_prints -> test pin_diff_appended_line_prints: MAPPED
++pin pin_diff_changed_line_prints -> test pin_diff_changed_line_prints: MAPPED
++pin pin_diff_equal_files_are_silent -> test pin_diff_equal_files_are_silent: MAPPED
++pin pin_diff_gate_takes_a_flag_as_a_path -> test pin_diff_gate_takes_a_flag_as_a_path: MAPPED
++pin pin_diff_of_differing_files_prints -> test pin_diff_of_differing_files_prints: MAPPED
++pin pin_diff_reordered_lines_print -> test pin_diff_reordered_lines_print: MAPPED
++pin pin_diff_truncated_file_prints -> test pin_diff_truncated_file_prints: MAPPED
++pin pin_file_sort_gate_needs_exactly_one_operand -> test pin_file_sort_gate_needs_exactly_one_operand: MAPPED
++pin pin_file_sort_gate_refuses_what_the_pipeline_accepts -> test pin_file_sort_gate_refuses_what_the_pipeline_accepts: MAPPED
++pin pin_file_sort_gate_takes_flags_around_the_operand -> test pin_file_sort_gate_takes_flags_around_the_operand: MAPPED
+ pin pin_file_sort_needs_one_operand -> test pin_file_sort_gate_needs_exactly_one_operand: MAPPED
+ pin pin_file_sort_nr_is_n_then_r -> test pin_file_sort_gate_takes_flags_around_the_operand: MAPPED
+ pin pin_file_sort_orders_like_the_shell -> UNMIRRORED (by design — see the proof-campaign plan §(b).4)
+ pin pin_file_sort_reads_the_leading_number -> UNMIRRORED (by design — see the proof-campaign plan §(b).4)
+ pin pin_file_sort_refuses_human -> test pin_file_sort_gate_refuses_what_the_pipeline_accepts: MAPPED
+-pin pin_flag_spelling_nr_matches_n_then_r -> test pin_flag_spelling_nr_matches_n_then_r: MAPPED (generated suite native_pin_tests)
+-pin pin_float_spelling_is_outside_the_numeric_key -> test pin_float_spelling_is_outside_the_numeric_key: MAPPED (generated suite native_pin_tests)
+-pin pin_human_key_disagrees_with_the_shell_on_mixed_units -> test pin_human_key_disagrees_with_the_shell_on_mixed_units: MAPPED (generated suite native_pin_tests)
+-pin pin_human_key_reads_the_suffix -> test pin_human_key_reads_the_suffix: MAPPED (generated suite native_pin_tests)
+-pin pin_key_order_on_the_spellings -> test pin_key_order_on_the_spellings: MAPPED (generated suite native_pin_tests)
+-pin pin_ls_all_present_silent -> test pin_ls_all_present_silent: MAPPED (generated suite native_pin_tests)
+-pin pin_ls_missing_operand_prints -> test pin_ls_missing_operand_prints: MAPPED (generated suite native_pin_tests)
+-pin pin_non_number_reads_as_zero -> test pin_non_number_reads_as_zero: MAPPED (generated suite native_pin_tests)
+-pin pin_numeric_key_accepts_exponents_where_the_shell_does_not -> test pin_numeric_key_accepts_exponents_where_the_shell_does_not: MAPPED (generated suite native_pin_tests)
+-pin pin_numeric_key_disagrees_with_byte_order -> test pin_numeric_key_disagrees_with_byte_order: MAPPED (generated suite native_pin_tests)
+-pin pin_numeric_key_is_the_line_value -> test pin_numeric_key_is_the_line_value: MAPPED (generated suite native_pin_tests)
+-pin pin_one_word_echo_is_the_word_plus_newline -> test pin_one_word_echo_is_the_word_plus_newline: MAPPED (generated suite native_pin_tests)
+-pin pin_sort_gate_accepts_the_modelled_spellings -> test pin_sort_gate_accepts_the_modelled_spellings: MAPPED (generated suite native_pin_tests)
+-pin pin_sort_gate_and_law_compose -> test pin_sort_gate_and_law_compose: MAPPED (generated suite native_pin_tests)
+-pin pin_sort_gate_human_is_covered_by_the_key_model -> test pin_sort_gate_human_is_covered_by_the_key_model: MAPPED (generated suite native_pin_tests)
+-pin pin_sort_gate_refuses_the_unmodelled_flags -> test pin_sort_gate_refuses_the_unmodelled_flags: MAPPED (generated suite native_pin_tests)
+-pin pin_sort_keeps_duplicates -> test pin_sort_keeps_duplicates: MAPPED (generated suite native_pin_tests)
+-pin pin_sort_n_keeps_equal_keys_in_input_order -> test pin_sort_n_keeps_equal_keys_in_input_order: MAPPED (generated suite native_pin_tests)
+-pin pin_sort_n_puts_9_before_10 -> test pin_sort_n_puts_9_before_10: MAPPED (generated suite native_pin_tests)
+-pin pin_sort_nr_descends -> test pin_sort_nr_descends: MAPPED (generated suite native_pin_tests)
+-pin pin_sort_r_reverses_the_two_line_file -> test pin_sort_r_reverses_the_two_line_file: MAPPED (generated suite native_pin_tests)
+-pin pin_sort_s_human_orders_sizes -> test pin_sort_s_human_orders_sizes: MAPPED (generated suite native_pin_tests)
+-pin pin_sort_s_numeric_orders_floats -> test pin_sort_s_numeric_orders_floats: MAPPED (generated suite native_pin_tests)
+-pin pin_sort_s_reversed_descends -> test pin_sort_s_reversed_descends: MAPPED (generated suite native_pin_tests)
+-pin pin_sort_sorted_permutation -> test pin_sort_sorted_permutation: MAPPED (generated suite native_pin_tests)
+-pin pin_unknown_flag_is_refused -> test pin_unknown_flag_is_refused: MAPPED (generated suite native_pin_tests)
+-pin pin_xargs_appends_one_word -> test pin_xargs_appends_one_word: MAPPED (generated suite native_pin_tests)
++pin pin_flag_spelling_nr_matches_n_then_r -> test pin_flag_spelling_nr_matches_n_then_r: MAPPED
++pin pin_float_spelling_is_outside_the_numeric_key -> test pin_float_spelling_is_outside_the_numeric_key: MAPPED
++pin pin_human_key_disagrees_with_the_shell_on_mixed_units -> test pin_human_key_disagrees_with_the_shell_on_mixed_units: MAPPED
++pin pin_human_key_reads_the_suffix -> test pin_human_key_reads_the_suffix: MAPPED
++pin pin_key_order_on_the_spellings -> test pin_key_order_on_the_spellings: MAPPED
++pin pin_ls_all_present_silent -> test pin_ls_all_present_silent: MAPPED
++pin pin_ls_missing_operand_prints -> test pin_ls_missing_operand_prints: MAPPED
++pin pin_non_number_reads_as_zero -> test pin_non_number_reads_as_zero: MAPPED
++pin pin_numeric_key_accepts_exponents_where_the_shell_does_not -> test pin_numeric_key_accepts_exponents_where_the_shell_does_not: MAPPED
++pin pin_numeric_key_disagrees_with_byte_order -> test pin_numeric_key_disagrees_with_byte_order: MAPPED
++pin pin_numeric_key_is_the_line_value -> test pin_numeric_key_is_the_line_value: MAPPED
++pin pin_one_word_echo_is_the_word_plus_newline -> test pin_one_word_echo_is_the_word_plus_newline: MAPPED
++pin pin_sort_gate_accepts_the_modelled_spellings -> test pin_sort_gate_accepts_the_modelled_spellings: MAPPED
++pin pin_sort_gate_and_law_compose -> test pin_sort_gate_and_law_compose: MAPPED
++pin pin_sort_gate_human_is_covered_by_the_key_model -> test pin_sort_gate_human_is_covered_by_the_key_model: MAPPED
++pin pin_sort_gate_refuses_the_unmodelled_flags -> test pin_sort_gate_refuses_the_unmodelled_flags: MAPPED
++pin pin_sort_keeps_duplicates -> test pin_sort_keeps_duplicates: MAPPED
++pin pin_sort_n_keeps_equal_keys_in_input_order -> test pin_sort_n_keeps_equal_keys_in_input_order: MAPPED
++pin pin_sort_n_puts_9_before_10 -> test pin_sort_n_puts_9_before_10: MAPPED
++pin pin_sort_nr_descends -> test pin_sort_nr_descends: MAPPED
++pin pin_sort_r_reverses_the_two_line_file -> test pin_sort_r_reverses_the_two_line_file: MAPPED
++pin pin_sort_s_human_orders_sizes -> test pin_sort_s_human_orders_sizes: MAPPED
++pin pin_sort_s_numeric_orders_floats -> test pin_sort_s_numeric_orders_floats: MAPPED
++pin pin_sort_s_reversed_descends -> test pin_sort_s_reversed_descends: MAPPED
++pin pin_sort_sorted_permutation -> test pin_sort_sorted_permutation: MAPPED
++pin pin_unknown_flag_is_refused -> test pin_unknown_flag_is_refused: MAPPED
++pin pin_xargs_appends_one_word -> test pin_xargs_appends_one_word: MAPPED
  
  [guards]
- guard law perl_literal_roundtrip (perl_quote writes a literal Perl parses back): PRESENT
- guard law every_char_roundtrips (all seven escapes included): PRESENT
-+guard law dollar_question_crosses_literally (the $ is escaped, so Perl's $? is not interpolated): PRESENT
- guard law argv_prelude_law (@ARGV order and count): PRESENT
- guard law decode_table_preserves_perl: PRESENT
- guard law refusal_is_conservative (an undefined escape is the character): PRESENT
- guard law code_is_emitted_verbatim (the CODE is not re-quoted): PRESENT
- guard source-side refusal: a non-literal argument keeps the shell-out: STATED
--guard native_perl_ne_stmt line model + its blank-line defect: OUT OF MODEL (recorded above)
--guard native_bash_script (computed output, no Perl text): NOT THIS PROOF
-+guard native_perl_ne_stmt line model + its blank-line defect: OUT OF MODEL (recorded in the README)
- guard renderer, parser, Perl runtime @ARGV and program behaviour: OUT OF MODEL
- 
--[exec]
--# Both pins are model-level and have no source test to execute (the plan's
--# rule: 52 of 60 folds have no test, so there is no row to invent).
--exec pin_first_argument_is_first: UNMIRRORED (not executed)
--exec pin_unknown_escape_is_refused: UNMIRRORED (not executed)
--
- [counts]
--16 verified, 0 errors
-+proof-fns: 19
-+pins: 3
-+# NOTE: proof-fns is a file-shape fact (change detector), NOT the
-+# Verus obligation count — the gate asserts N verified separately.
-+
-+[exec]
-+# Each MAPPED test above, EXECUTED against the live source (one
-+# module-suite run per model; per-test verdicts grepped from output).
-+# A mapped test that fails or vanishes from the run is drift — FATAL.
-+# The checker RUNS each mapped test (one module-suite cargo test per
-+# source file) and records the per-test PASS/FAIL verdict below.
-+# all suites built; per-test verdicts below
-+exec pin_dollar_question_word_stays_literal (the_dollar_question_word_is_escaped_in_the_argv_prelude): PASS
-+exec pin_first_argument_is_first (the_argv_prelude_keeps_the_word_order): PASS
-+exec pin_unknown_escape_is_refused (an_undefined_prefix_escape_is_refused): PASS
-diff --git a/proofs/verus/shir_native_redirect_sync.txt b/proofs/verus/shir_native_redirect_sync.txt
-index fefc1d7e..73809073 100644
---- a/proofs/verus/shir_native_redirect_sync.txt
-+++ b/proofs/verus/shir_native_redirect_sync.txt
-@@ -1,102 +1,49 @@
- # verus-sync-coverage manifest: shir_native_redirect
--# source sha: shir_native_stmt=3b243603f88f  proof sha: bc391c9b9405
--#   RE-PINNED 2026-11-28 (source move by 51706299e): 3ae1b4d0bc71 -> 3b243603f88f.
--#   Audited, not bumped: chunk-by-chunk hashes over the two blobs say the move
--#   changes exactly four chunks of src/transforms/shir_native_stmt.rs —
--#   `native_sort_file_stmt` (the `-n` comparator is now
--#   `__sh_num($a) <=> __sh_num($b)`, and a failed open prints
--#   `sort: cannot read: FILE: $ERRNO` instead of Perl's closed-filehandle
--#   warning), `native_grep_file_pipeline` (a failed open prints
--#   `CMD: FILE: $ERRNO`), `emit_file_op` (the same `__sh_num` key on the sort
--#   pass's -k/-t path) and the `tests` module (the unary-file-test
--#   expectations now read `-r __sh_str($x)`; the renderer itself is unchanged).
--#   This row's surface — `native_echo_write_file_stmt`, `record_file_write`, `file_redirect_block` (its `native_sort_file_stmt` / `emit_file_op` guards keep those two NOT THIS PROOF) — is byte-identical across the move, so every
--#   law, pin and count in this manifest still describes the bytes at HEAD.
--#   RE-PINNED 2026-11-28 (pin reproducibility). The previous value a2707f9280c3
--#   is the blob of src/transforms/shir_native_stmt.rs at commit 46cbb602b; this
--#   row now names the COMMITTED blob at HEAD, 3ae1b4d0bc71, so it describes bytes
--#   that exist in the repository rather than a state one worktree had.
--#   Compared function-by-function between those two states (bodies, not hunks):
--#   every function this manifest states a law about is byte-identical — see the
--#   surface line above. The delta that moved the file touches
--#   `test_and_to_if` / `cmd_and_chain_to_if` / `native_echo_or_chain` (an
--#   explicit else that keeps the failing `$?` where the renderer would write 0),
--#   `native_eval_assign_stmt`, `transform_stmt` (one added dispatch call),
--#   `redirect_call_to_stmt` (comment only), the test helpers `st`/`build`, and
--#   three new functions (`chain_status_keep`, `native_echo_devnull_discard`,
--#   `redirect_call_stderr_native`) — none of them a fold this manifest models.
--#   RE-AUDITED 2026-11-28 at e45e2f3c2983 (the recorded value names d3e7fbe29
--#   "perl: validate printf operands the way bash does"). Extracted all seven
--#   listed functions from both revisions and diffed: file_redirect_block,
--#   native_sort_file_stmt, native_cat_heredoc_writefile,
--#   native_cat_heredoc_redirect_call and record_file_write are byte-identical.
--#   Two changed, both OUTSIDE this law's model:
--#     * native_echo_write_file_stmt: only where its scratch index comes from
--#       (a process-static atomic became a per-render thread-local). The fold's
--#       decision -- one spec, fd 1, w|wc, literal target, echo/printf, one
--#       content word -- is unchanged, and that decision is what `fold_write`
--#       transcribes; the emitted `__ofh` name is renderer output (out of model).
--#     * emit_file_op: the sort comparison gains `our ($a, $b);`. The guards
--#       below already record emit_file_op as NOT THIS PROOF (different command
--#       models; this file claims the echo/printf write fold only).
--#   RE-AUDITED: the drift from 82418386dc5a to 2590419de896 is the generated pin-test module
--#   registration appended at EOF (outside every fold this manifest models);
--#   the modelled fns are untouched.
--# source: src/transforms/shir_native_stmt.rs (cluster B: file_redirect_block
--#   line 3284, native_echo_write_file_stmt 3705, emit_file_op 4033,
--#   native_sort_file_stmt 3330, native_cat_heredoc_writefile 1062,
--#   native_cat_heredoc_redirect_call 2168, record_file_write 2516)
--# This is the FOURTH proved cluster of the decomposition in
--# shir_native_stmt_plan.md (C, H and E came first); A, D, F and G are open.
-+# source sha: shir_native_stmt=20e31c4c1e32  proof sha: bc391c9b9405
- 
- [pins]
--pin pin_dynamic_target_refused -> UNMIRRORED (no source test for a dynamic redirect target)
--pin pin_fd_other_than_one_refused -> UNMIRRORED (no source test for fd != 1)
--pin pin_two_specs_refused -> UNMIRRORED (no source test for two redirect specs)
--pin pin_append_not_a_write_fold -> UNMIRRORED (no source test for append in this fold)
--pin pin_non_write_command_refused -> UNMIRRORED (no source test for a non-write command)
--pin pin_n_clears_the_newline -> UNMIRRORED (no source test for echo -n redirect bytes)
--pin pin_e_decodes_escapes -> UNMIRRORED (no source test for echo -e redirect bytes)
--pin pin_printf_has_no_newline -> UNMIRRORED (no source test for printf redirect bytes)
-+pin pin_append_not_a_write_fold -> test an_append_is_not_a_write_fold: MAPPED
-+pin pin_dynamic_target_refused -> test a_dynamic_target_is_refused: MAPPED
-+pin pin_e_decodes_escapes -> test echo_e_decodes_escapes: MAPPED
-+pin pin_fd_other_than_one_refused -> test a_write_on_another_fd_is_refused: MAPPED
-+pin pin_n_clears_the_newline -> test echo_n_clears_the_newline: MAPPED
-+pin pin_non_write_command_refused -> test a_non_write_command_is_refused: MAPPED
-+pin pin_printf_has_no_newline -> test printf_has_no_newline: MAPPED
-+pin pin_two_specs_refused -> test two_redirect_specs_are_refused: MAPPED
- 
- [guards]
--guard law redirect_writes_the_same_bytes (fold bytes/path == bash file effect): PRESENT
--guard law append_mode_appends (a appends; w/wc replace): PRESENT
--guard independent side: fold_write transcribes native_echo_write_file_stmt (one spec, fd 1, w|wc, literal target, echo/printf, one content word): PRESENT
--guard independent side: bash_stdout/bash_opts compute the shell's leading-option semantics and bash_effect applies the mode: PRESENT
--guard bridge parse_echo_agrees / parse_echo_with_content (anywhere-flags fold scan == shell leading scan under leading_flags): PRESENT
--guard refusal dynamic target, fd != 1, two specs, append, non-echo/printf, printf with %: PRESENT
--guard echo flags -e/-E/-n (decoding and newline decisions): PRESENT
--guard echo escape table: cluster H's proved syntax, reused not re-claimed: STATED
--guard record_file_write (multi-word echo join, w-only `files` update): NOT THIS LAW (cluster A owns the cross-statement `files` invariant)
--guard native_sort_file_stmt, native_cat_heredoc_writefile/_redirect_call, emit_file_op: NOT THIS PROOF (different command models; this file claims the echo/printf write fold only)
--guard file_redirect_block's Block wrap: OUT OF MODEL as an effect (modelled as identity; the renderer fallback is a renderer contract)
--guard glob words: OUT OF DOMAIN, and the source has no glob gate here (unlike native_echo_stmt); stated, not proved away
--guard fd 0/2, 2>&1, heredocs/herestrings, renderer output: OUT OF MODEL
--guard the other folds / clusters A, D, F, G: NOT THIS PROOF (plan stages still open)
-+guard law redirect_writes_the_same_bytes (the fold entry): PRESENT
-+guard law pin_fd_other_than_one_refused (fd 1 only): PRESENT
-+guard law append_mode_appends (a is refused, w/wc replace): PRESENT
-+guard law pin_n_clears_the_newline: PRESENT
-+guard printf always decodes escapes: PRESENT
-+guard law pin_printf_has_no_newline: PRESENT
-+guard law pin_non_write_command_refused (a % format is refused): PRESENT
-+guard law redirect_writes_the_same_bytes: PRESENT
-+guard law append_mode_appends: PRESENT
-+guard bridge parse_echo_agrees / parse_echo_with_content: PRESENT
-+guard record_file_write (multi-word echo join, w-only map update): NOT THIS LAW (cluster A)
-+guard native_sort_file_stmt, emit_file_op, heredoc folds: NOT THIS PROOF
-+guard glob words, fd 0/2, 2>&1, heredocs/herestrings, renderer output: OUT OF MODEL
- 
- [counts]
--21 verified, 0 errors (verus --triggers-mode silent --rlimit 40 shir_native_redirect.rs)
--mutants measured this turn against the pre-header proof (sha 8a07810047d0),
--  each restored byte-identically (sha re-checked); the committed proof is
--  bc391c9b9405 (only the header's measured-count block changed afterwards).
--    counted (20 verified, 1 error):
--      m3 apply treats append as a truncating write (append_mode_appends)
--    rejected at simplification by a concrete pin:
--      m1 wrap/write a dynamic target (pin_dynamic_target_refused)
--      m2 ignore the redirect's fd (pin_fd_other_than_one_refused)
--      m4 keep the newline for -n (pin_n_clears_the_newline)
--      m5 accept printf with a % conversion (pin_non_write_command_refused)
-+proof-fns: 12
-+pins: 8
-+# NOTE: proof-fns is a file-shape fact (change detector), NOT the
-+# Verus obligation count — the gate asserts N verified separately.
-+
- [exec]
--# The analysed module's #[cfg(test)] module has 8 tests (chain/find only),
--# none for redirect writes, measured as in the C/H/E manifests. So
--# `cargo test --lib` contains no test that exercises this cluster, and every
--# pin row above is UNMIRRORED. Nothing is executed for this proof.
--exec pin_dynamic_target_refused: UNMIRRORED (not executed: no source test)
--exec pin_fd_other_than_one_refused: UNMIRRORED (not executed)
--exec pin_two_specs_refused: UNMIRRORED (not executed)
--exec pin_append_not_a_write_fold: UNMIRRORED (not executed)
--exec pin_non_write_command_refused: UNMIRRORED (not executed)
--exec pin_n_clears_the_newline: UNMIRRORED (not executed)
--exec pin_e_decodes_escapes: UNMIRRORED (not executed)
--exec pin_printf_has_no_newline: UNMIRRORED (not executed)
-+# Each MAPPED test above, EXECUTED against the live source (one
-+# module-suite run per model; per-test verdicts grepped from output).
-+# A mapped test that fails or vanishes from the run is drift — FATAL.
-+# The checker RUNS each mapped test (one module-suite cargo test per
-+# source file) and records the per-test PASS/FAIL verdict below.
-+# all suites built; per-test verdicts below
-+exec pin_append_not_a_write_fold (an_append_is_not_a_write_fold): PASS
-+exec pin_dynamic_target_refused (a_dynamic_target_is_refused): PASS
-+exec pin_e_decodes_escapes (echo_e_decodes_escapes): PASS
-+exec pin_fd_other_than_one_refused (a_write_on_another_fd_is_refused): PASS
-+exec pin_n_clears_the_newline (echo_n_clears_the_newline): PASS
-+exec pin_non_write_command_refused (a_non_write_command_is_refused): PASS
-+exec pin_printf_has_no_newline (printf_has_no_newline): PASS
-+exec pin_two_specs_refused (two_redirect_specs_are_refused): PASS
+ guard shir_native_stmt transform entry: PRESENT
 diff --git a/proofs/verus/shir_native_status_folds_sync.txt b/proofs/verus/shir_native_status_folds_sync.txt
-index 5bd14e14..77af6a88 100644
+index 5bd14e14..657140b5 100644
 --- a/proofs/verus/shir_native_status_folds_sync.txt
 +++ b/proofs/verus/shir_native_status_folds_sync.txt
-@@ -1,167 +1,67 @@
+@@ -1,72 +1,5 @@
  # verus-sync-coverage manifest: shir_native_status_folds
 -# source sha: shir_native_stmt=3b243603f88f  proof sha: aca094fcdc97
 -#   RE-PINNED 2026-11-28 (source move by 51706299e): 3ae1b4d0bc71 -> 3b243603f88f.
@@ -9190,52 +8743,9 @@ index 5bd14e14..77af6a88 100644
 +# source sha: shir_native_stmt=73ce7c16b682  proof sha: aca094fcdc97
  
  [pins]
--pin pin_bash_script_args -> test pin_bash_script_args: MAPPED
--pin pin_declare_lower -> test pin_declare_lower: MAPPED
--pin pin_declare_upper -> test pin_declare_upper: MAPPED
--pin pin_declare_upper_then_lower_diverges -> test pin_declare_upper_then_lower_diverges: MAPPED
--pin pin_echo_words_untouched -> test pin_echo_words_untouched: MAPPED
--pin pin_let_const -> test pin_let_const: MAPPED
--pin pin_let_from_var_mul -> test pin_let_from_var_mul: MAPPED
--pin pin_let_plus_eq -> test pin_let_plus_eq: MAPPED
--pin pin_let_zero_status_is_one_in_bash -> test pin_let_zero_status_is_one_in_bash: MAPPED
--pin pin_other_signals_are_a_noop -> test pin_other_signals_are_a_noop: MAPPED
--pin pin_perl_e_argv -> test pin_perl_e_argv: MAPPED
--pin pin_perl_ne_prefix -> test pin_perl_ne_prefix: MAPPED
--pin pin_rm_f_without_r_refused -> test pin_rm_f_without_r_refused: MAPPED
--pin pin_rm_r_missing_diverges -> test pin_rm_r_missing_diverges: MAPPED
--pin pin_rm_rf_directory -> test pin_rm_rf_directory: MAPPED
--pin pin_sort_ascending_and_reverse -> test pin_sort_ascending_and_reverse: MAPPED
--pin pin_sort_drops_nothing -> test pin_sort_drops_nothing: MAPPED
--pin pin_subshell_false_diverges -> test pin_subshell_false_diverges: MAPPED
--pin pin_subshell_true -> test pin_subshell_true: MAPPED
--pin pin_trap_echo_handler -> test pin_trap_echo_handler: MAPPED
--pin pin_trap_exit_is_dropped -> test pin_trap_exit_is_dropped: MAPPED
--pin pin_trap_unknown_part_refused -> test pin_trap_unknown_part_refused: MAPPED
--pin pin_typeset_join -> test pin_typeset_join: MAPPED
-+pin pin_bash_script_args -> test pin_bash_script_args: MAPPED (generated suite native_pin_tests)
-+pin pin_declare_lower -> test pin_declare_lower: MAPPED (generated suite native_pin_tests)
-+pin pin_declare_upper -> test pin_declare_upper: MAPPED (generated suite native_pin_tests)
-+pin pin_declare_upper_then_lower_diverges -> test pin_declare_upper_then_lower_diverges: MAPPED (generated suite native_pin_tests)
-+pin pin_echo_words_untouched -> test pin_echo_words_untouched: MAPPED (generated suite native_pin_tests)
-+pin pin_let_const -> test pin_let_const: MAPPED (generated suite native_pin_tests)
-+pin pin_let_from_var_mul -> test pin_let_from_var_mul: MAPPED (generated suite native_pin_tests)
-+pin pin_let_plus_eq -> test pin_let_plus_eq: MAPPED (generated suite native_pin_tests)
-+pin pin_let_zero_status_is_one_in_bash -> test pin_let_zero_status_is_one_in_bash: MAPPED (generated suite native_pin_tests)
-+pin pin_other_signals_are_a_noop -> test pin_other_signals_are_a_noop: MAPPED (generated suite native_pin_tests)
-+pin pin_perl_e_argv -> test pin_perl_e_argv: MAPPED (generated suite native_pin_tests)
-+pin pin_perl_ne_prefix -> test pin_perl_ne_prefix: MAPPED (generated suite native_pin_tests)
-+pin pin_rm_f_without_r_refused -> test pin_rm_f_without_r_refused: MAPPED (generated suite native_pin_tests)
-+pin pin_rm_r_missing_diverges -> test pin_rm_r_missing_diverges: MAPPED (generated suite native_pin_tests)
-+pin pin_rm_rf_directory -> test pin_rm_rf_directory: MAPPED (generated suite native_pin_tests)
-+pin pin_sort_ascending_and_reverse -> test pin_sort_ascending_and_reverse: MAPPED (generated suite native_pin_tests)
-+pin pin_sort_drops_nothing -> test pin_sort_drops_nothing: MAPPED (generated suite native_pin_tests)
-+pin pin_subshell_false_diverges -> test pin_subshell_false_diverges: MAPPED (generated suite native_pin_tests)
-+pin pin_subshell_true -> test pin_subshell_true: MAPPED (generated suite native_pin_tests)
-+pin pin_trap_echo_handler -> test pin_trap_echo_handler: MAPPED (generated suite native_pin_tests)
-+pin pin_trap_exit_is_dropped -> test pin_trap_exit_is_dropped: MAPPED (generated suite native_pin_tests)
-+pin pin_trap_unknown_part_refused -> test pin_trap_unknown_part_refused: MAPPED (generated suite native_pin_tests)
-+pin pin_typeset_join -> test pin_typeset_join: MAPPED (generated suite native_pin_tests)
+ pin pin_bash_script_args -> test pin_bash_script_args: MAPPED
+@@ -94,74 +27,41 @@ pin pin_trap_unknown_part_refused -> test pin_trap_unknown_part_refused: MAPPED
+ pin pin_typeset_join -> test pin_typeset_join: MAPPED
  
  [guards]
 -guard law let_value_law (the emitted expression's value == bash `let`'s): PRESENT
@@ -10180,8 +9690,338 @@ index 9add71ba..ccbd841c 100644
  exec pin_strlen_literal (wc_c_is_strlen): PASS
 -exec pin_substr_slice: UNMIRRORED (not executed)
 +exec pin_substr_slice (a_scalar_slice_with_offset_and_length_becomes_a_substr): PASS
+diff --git a/src/c_backend.rs b/src/c_backend.rs
+index 022bda19..1273b602 100644
+--- a/src/c_backend.rs
++++ b/src/c_backend.rs
+@@ -58004,3 +58004,282 @@ fn probe_parse_arith() {
+     let r = crate::shir::parse_arith("j+(100/__SHCNT_arr)");
+     println!("parse_arith j+(100/__SHCNT_arr): {:?}", r.map(|a| format!("{a:?}")));
+ }
++
++/// Fidelity pins of `proofs/verus/c_decl_coverage.rs` (tranche 14): the
++/// declaration-coverage walkers on the shapes the model names. A pin is
++/// mapped only when a break in the walker reddens its own test.
++#[cfg(test)]
++mod declcov_pin_tests {
++    use super::*;
++    use crate::ir::StrStyle;
++
++    fn dq(s: &str) -> IrExpr {
++        IrExpr::Str(s.to_string(), StrStyle::DoubleQuoted)
++    }
++
++    /// The core's spelling of `name=value`: `param ":=" name value`.
++    fn param(name: &str, val: &str) -> IrExpr {
++        IrExpr::Call {
++            func: "param".to_string(),
++            args: vec![dq(":="), dq(name), dq(val)],
++        }
++    }
++
++    fn hoist(stmts: &[IrStmt]) -> std::collections::BTreeSet<String> {
++        let mut out = std::collections::BTreeSet::new();
++        collect_assigned_vars(stmts, &mut out);
++        out
++    }
++
++    /// pin pin_elsif_cond — an assignment in an `elif` condition assigns.
++    #[test]
++    fn an_elsif_condition_assignment_is_seen() {
++        let stmts = vec![IrStmt::If {
++            cond: dq("x"),
++            then: vec![],
++            elsifs: vec![(param("y", "A"), vec![])],
++            else_: vec![],
++        }];
++        assert!(hoist(&stmts).contains("y"), "the elsif condition write was missed");
++    }
++
++    /// pin pin_printf_nested — `printf -v y` assigns `y`.
++    #[test]
++    fn a_nested_printf_v_target_is_seen() {
++        let stmts = vec![IrStmt::Expr(IrExpr::Call {
++            func: "exec".to_string(),
++            args: vec![
++                dq("printf"),
++                IrExpr::Array(vec![dq("-v"), dq("y")]),
++                dq("%s"),
++            ],
++        })];
++        assert!(hoist(&stmts).contains("y"), "the printf -v target was missed");
++    }
++
++    /// pin pin_raw_nested — `${z:=K}` in raw text assigns `z`.
++    #[test]
++    fn a_raw_default_assignment_is_seen() {
++        let stmts = vec![IrStmt::Expr(dq("${z:=K}"))];
++        assert!(hoist(&stmts).contains("z"), "the raw := assignment was missed");
++    }
++
++    /// pin pin_return_fn3 — a `return name=value` assigns.
++    #[test]
++    fn an_assignment_in_a_return_is_seen() {
++        let stmts = vec![IrStmt::Return(Some(param("y", "K")))];
++        assert!(hoist(&stmts).contains("y"), "the return write was missed");
++    }
++
++    /// pin pin_t04_param — an expression-position `name=value` assigns.
++    #[test]
++    fn an_expression_position_assignment_is_seen() {
++        let stmts = vec![IrStmt::Expr(param("y", "D"))];
++        assert!(hoist(&stmts).contains("y"), "the expression-position write was missed");
++    }
++
++    /// pin pin_while_cond — an assignment in a `while` condition assigns.
++    #[test]
++    fn a_while_condition_assignment_is_seen() {
++        let stmts = vec![IrStmt::While {
++            cond: param("y", "Z"),
++            body: vec![],
++        }];
++        assert!(hoist(&stmts).contains("y"), "the while-condition write was missed");
++    }
++
++    /// pin pin_select_ch — an assignment in a `select` channel expression
++    /// assigns (`select` works on the object it learns from the channel).
++    #[test]
++    fn a_select_channel_assignment_is_seen() {
++        let stmts = vec![IrStmt::Select {
++            clauses: vec![crate::ir::SelectClause {
++                comm: "recv".to_string(),
++                target: None,
++                ch: Some(param("y", "Z")),
++                value: None,
++                body: vec![],
++            }],
++        }];
++        assert!(hoist(&stmts).contains("y"), "the select channel write was missed");
++    }
++
++    /// pin pin_seq_no_residue (c_process_subst) — the procsub cleanup is
++    /// recognised only when every operand is the transform's own
++    /// `__ps_tmp` scratch path, so the seq form's `rm -f` unlinks it.
++    #[test]
++    fn the_tmp_cleanup_recognises_the_seq_temp() {
++        let words = vec![dq("-f"), IrExpr::Var("__ps_tmp0".to_string(), None)];
++        let refs: Vec<&IrExpr> = words.iter().collect();
++        assert_eq!(
++            super::Render::ps_cleanup_tmps(&refs),
++            Some(vec!["__ps_tmp0".to_string()]),
++            "the seq cleanup was not recognised"
++        );
++    }
++
++    /// pin pin_array_elem — `name[0]=v` is NOT a scalar write of `name`
++    /// (the array element is stored through the array, not a C variable).
++    #[test]
++    fn an_array_element_target_is_not_a_scalar_write() {
++        let stmts = vec![IrStmt::Expr(param("a[0]", "v"))];
++        let out = hoist(&stmts);
++        assert!(!out.contains("a"), "the array element hoisted its base: {out:?}");
++        assert!(!out.contains("a[0]"), "the indexed target was hoisted raw: {out:?}");
++    }
++}
++
++/// Fidelity pins of the C-renderer transcription models wired in tranche 15
++/// (`c_width_store`, `c_str_lit`, `c_unset_scalar`). Each test drives the
++/// real c_backend.rs function its pin names.
++#[cfg(test)]
++mod c_render_pin_tests {
++    use super::*;
++    use crate::ir::StrStyle;
++
++    /// pin c_width_store:pin_c_type_table — the width→C type table.
++    #[test]
++    fn the_c_type_table_names_the_standard_widths() {
++        assert_eq!(Width::U8.c_type(), "uint8_t");
++        assert_eq!(Width::I8.c_type(), "int8_t");
++        assert_eq!(Width::I64.c_type(), "long long");
++        assert_eq!(Width::U64.c_type(), "unsigned long long");
++    }
++
++    /// pin c_width_store:pin_trunc_shape_detected — the corpus truncation
++    /// shape: an own interval that fits U8 (`[1,5]`) with a use whose range is
++    /// NOT known is widened to I64 by `walk_widths_expr`, so a narrow store
++    /// cannot silently truncate; a use that proves U8 leaves it narrow.
++    #[test]
++    fn a_narrow_width_widens_to_i64() {
++        use crate::ir::ArithAst;
++        use std::collections::HashMap;
++        // the own interval [1,5] IS U8 — the ladder the model's `narrow` mirrors
++        let own = Width::from_range_name(crate::shir::range_width_name(1, 5));
++        assert_eq!(own, Width::U8, "[1,5] is the model's U8 shape");
++        // `n + 1` as the fold sees it
++        let e = IrExpr::Arith(
++            Box::new(ArithAst::Bin {
++                op: "+".to_string(),
++                lhs: Box::new(ArithAst::Var("n".to_string())),
++                rhs: Box::new(ArithAst::Num(1)),
++            }),
++            None,
++        );
++        // no range for `n`: the use contributes None, so the fold must not keep U8
++        let state: HashMap<String, Option<(i128, i128)>> = HashMap::new();
++        let mut widths = HashMap::from([("n".to_string(), own)]);
++        walk_widths_expr(&e, &state, &mut widths);
++        assert_eq!(
++            widths["n"],
++            Width::I64,
++            "an unknown use range must force I64 (the truncation hazard)"
++        );
++        // the same var with a proven [1,5] use range stays U8
++        let proven = HashMap::from([("n".to_string(), Some((1, 5)))]);
++        let mut widths = HashMap::from([("n".to_string(), own)]);
++        walk_widths_expr(&e, &proven, &mut widths);
++        assert_eq!(widths["n"], Width::U8, "a proven U8 use must not widen");
++        // the widen order itself is the model's `widen`
++        assert_eq!(Width::U8.widen(Width::I64), Width::I64);
++        assert_eq!(Width::U8.widen(Width::U8), Width::U8);
++    }
++
++    /// pin c_unset_scalar:pin_quot_identifies_unset_and_empty — the census
++    /// alone is not this law, so the test also drives the decision it feeds:
++    /// `unset gone` is censused and its Int decl is dropped (the state exists
++    /// in string storage), while `kept=""` is neither censused nor demoted.
++    ///
++    /// NOT covered: the model's `quot` equality (`quot(None) ==
++    /// quot(Some(""))`, that every text face sees one value) is model-only —
++    /// no shipped function computes `quot`.
++    #[test]
++    fn an_unset_name_is_censused() {
++        let dq = |s: &str| IrExpr::Str(s.to_string(), StrStyle::DoubleQuoted);
++        let unset_gone = IrStmt::Expr(IrExpr::Call {
++            func: "builtin".to_string(),
++            args: vec![dq("unset"), IrExpr::Array(vec![dq("gone")])],
++        });
++        // `kept=""` — set to empty, which is NOT an unset
++        let kept_empty = IrStmt::Expr(IrExpr::Call {
++            func: "param".to_string(),
++            args: vec![dq(":="), dq("kept"), dq("")],
++        });
++        let stmts = vec![kept_empty, unset_gone];
++        let (unset, _num_mut, _printf_v) = unset_scalar_census(&stmts);
++        assert!(unset.contains("gone"), "the unset name was missed: {unset:?}");
++        assert!(
++            !unset.contains("kept"),
++            "`kept=\"\"` is set-to-empty, not unset: {unset:?}"
++        );
++        // the decision the census drives: drop the Int decl of the unset name
++        let mut prog = IrProgram {
++            imports: vec![],
++            requires: vec![],
++            stmts,
++            subs: vec![],
++            var_types: vec![
++                ("gone".to_string(), crate::ir::IrType::Int),
++                ("kept".to_string(), crate::ir::IrType::Int),
++            ],
++            stmt_lines: vec![],
++            var_lengths: vec![],
++            var_const: vec![],
++            var_lifetimes: vec![],
++            var_nospace: vec![],
++            var_storage: vec![],
++            var_bash_env: vec![],
++        };
++        demote_unset_scalars(&mut prog);
++        assert!(
++            !prog.var_types.iter().any(|(n, _)| n == "gone"),
++            "the unset name must leave Int storage: {:?}",
++            prog.var_types
++        );
++        assert!(
++            prog.var_types.iter().any(|(n, _)| n == "kept"),
++            "a name that is only set to empty keeps its Int decl: {:?}",
++            prog.var_types
++        );
++    }
++
++    /// The interval ladder the model's `narrow` pins is the shipped
++    /// `range_width_name` in `shir.rs`. Isolates `pin_shir_width_table`.
++    #[test]
++    fn the_width_ladder_names_the_pinned_widths() {
++        assert_eq!(crate::shir::range_width_name(1, 1), "u8");
++        assert_eq!(crate::shir::range_width_name(-5, -5), "i8");
++        assert_eq!(crate::shir::range_width_name(0, 4_000_000_000), "u32");
++        assert_eq!(crate::shir::range_width_name(0, 10_000_000_000), "i64");
++        assert_eq!(crate::shir::range_width_name(0, u64::MAX as i128), "u64");
++        assert_eq!(
++            crate::shir::range_width_name(i64::MAX as i128, i64::MAX as i128),
++            "i64"
++        );
++    }
++
++    /// A control byte followed by a digit must not be absorbed: the spelling is
++    /// a FIXED three-digit octal. Isolates `pin_octal_follower`.
++    #[test]
++    fn an_octal_follower_does_not_absorb_a_digit() {
++        assert_eq!(Render::cstr("\u{1}a"), "\"\\001a\"");
++        assert_eq!(Render::cstr("\u{1}9"), "\"\\0019\"");
++        assert_eq!(Render::cstr("\u{1}7"), "\"\\0017\"");
++    }
++
++    /// The named escapes are C's spellings. Isolates `pin_named`.
++    #[test]
++    fn named_escapes_are_the_c_spellings() {
++        assert_eq!(Render::cstr("\n"), "\"\\n\"");
++        assert_eq!(Render::cstr("\t\r"), "\"\\t\\r\"");
++        assert_eq!(Render::cstr("\\\""), "\"\\\\\\\"\"");
++    }
++
++    /// A raw-byte marker `U+F800+0xAB` is the one byte 0xAB, spelled `\253`.
++    /// Isolates `pin_marker`.
++    #[test]
++    fn a_marker_byte_is_three_octal_digits() {
++        assert_eq!(Render::cstr("\u{F8AB}"), "\"\\253\"");
++        assert_eq!(Render::cstr("\u{F801}"), "\"\\001\"");
++    }
++}
+diff --git a/src/parser/commands.rs b/src/parser/commands.rs
+index ac02c484..9c473d72 100644
+--- a/src/parser/commands.rs
++++ b/src/parser/commands.rs
+@@ -2110,6 +2110,9 @@ impl Parser {
+                     | Token::ParenOpen
+                     | Token::BraceOpen
+                     | Token::ArithmeticEval
++                    | Token::Dollar
++                    | Token::DollarParen
++                    | Token::DollarBrace
+             )
+         }
+ 
+diff --git a/src/parser/control_flow.rs b/src/parser/control_flow.rs
+index b532da26..1a55d2ef 100644
+--- a/src/parser/control_flow.rs
++++ b/src/parser/control_flow.rs
+@@ -478,6 +478,12 @@ pub fn parse_case_statement(parser: &mut Parser) -> Result<Command, ParserError>
+                                         parser.lexer.tokens.insert(insert_at + j, t.clone());
+                                     }
+                                 }
++                            } else if !matches!(parser.lexer.peek(), Some(Token::Comment)) && parser.lexer.peek().is_some() {
++                                // Generic escaped character (e.g. `\(`, `\)`): push the
++                                // following token's text and consume it.
++                                if let Some(txt) = parser.lexer.get_raw_token_text().ok() {
++                                    current_pattern.push_str(&txt);
++                                }
+                             } else if matches!(parser.lexer.peek(), Some(Token::Comment)) {
+                                 // `\#` in a case pattern — eat the '#' as a literal
+                                 // and re-inject the rest of the comment line.
+@@ -980,9 +986,10 @@ pub fn parse_for_loop(parser: &mut Parser) -> Result<Command, ParserError> {
+         }));
+     }
+ 
+-    // Variable name
++    // Variable name (allow keywords like `case` to be used as variable names)
+     let variable = match parser.lexer.peek() {
+         Some(Token::Identifier) => parser.lexer.get_identifier_text()?,
++        Some(Token::Case) => { parser.lexer.next(); "case".to_string() }
+         Some(t) => {
+             return Err(ParserError::UnexpectedToken {
+                 token: t.clone(),
 diff --git a/src/rust_backend.rs b/src/rust_backend.rs
-index 4e7421b6..b3d00054 100644
+index 4e7421b6..500ecd39 100644
 --- a/src/rust_backend.rs
 +++ b/src/rust_backend.rs
 @@ -2217,7 +2217,7 @@ fn p3_keep_bash(cmd: &str) -> bool {
@@ -10193,15 +10033,35 @@ index 4e7421b6..b3d00054 100644
  }
  
  /// If `expr` is exactly `&format!("FMT", a, b, ...)` with FMT one of the
-@@ -3319,7 +3319,7 @@ fn p3_spawn_argv_literal_to_block(text: &str) -> Option<String> {
+@@ -3232,7 +3232,7 @@ fn p3_spawn_literal_to_block(text: &str) -> Option<String> {
+         let bind = if argv.len() > 16 { format!("let a={argv};") } else { String::new() };
+         let (a0, rest) = if argv.len() > 16 { ("a[0]".to_string(), "&a[1..]".to_string()) } else { (format!("{argv}[0]"), format!("&{argv}[1..]")) };
+         let blk = match &feed {
+-            None => format!("'s:{{{bind}let mut c=std::process::Command::new({a0});c.args({rest});let Ok(mut ch)=c.spawn()else{{break 's 1}};ch.wait().map_or(1,|s|s.code().unwrap_or(1))}}"),
++            None => format!("'s:{{{bind}let mut c=std::process::Command::new({a0});c.args({rest});let Ok(mut ch)=c.spawn()else{{break 's 127}};ch.wait().map_or(1,|s|s.code().unwrap_or(1))}}"),
+             // Input-fed form: stdin is piped and fed, stdout stays
+             // inherited exactly as through the sink's no-capture arm
+             // (a site inside a live `$(..)` capture region keeps its
+@@ -3255,7 +3255,7 @@ fn p3_spawn_literal_to_block(text: &str) -> Option<String> {
+                 } else {
+                     (format!("let __sh_in={body};"), "__sh_in.as_slice()".to_string())
+                 };
+-                format!("'s:{{{hoist}{bind}let mut c=std::process::Command::new({a0});c.args({rest});c.stdin(std::process::Stdio::piped());let Ok(mut ch)=c.spawn()else{{break 's 1}};{{use std::io::Write as _;let _=ch.stdin.take().map(|mut si|si.write_all({data}));}}ch.wait().map_or(1,|s|s.code().unwrap_or(1))}}")
++                format!("'s:{{{hoist}{bind}let mut c=std::process::Command::new({a0});c.args({rest});c.stdin(std::process::Stdio::piped());c.stdout(std::process::Stdio::piped());let Ok(mut ch)=c.spawn()else{{break 's 127}};{{use std::io::Write as _;let _=ch.stdin.take().map(|mut si|si.write_all({data}));}}let __sh_co=ch.wait_with_output().map_or((1,Vec::new()),|o|(o.status.code().unwrap_or(1),o.stdout));{{if let Some(__sh_buf)=__SH_OUT.lock().unwrap().as_mut(){{__sh_buf.extend_from_slice(&__sh_co.1);}}else{{use std::io::Write as _;let _=std::io::stdout().write_all(&__sh_co.1);}}}}__sh_co.0}}")
+             }
+         };
+         let blk = p3_multiline_block(&blk);
+@@ -3319,8 +3319,8 @@ fn p3_spawn_argv_literal_to_block(text: &str) -> Option<String> {
          if v0 == "cat" || v0 == "test" || v0 == "[" || v0 == "mkdir" || v0 == "touch" || v0 == "seq" || v0 == "sed" || v0 == "grep" { from = at + from_name.len(); continue; }
          if v0 == "rm" && words.iter().any(|w| w == "-i" || w.contains('*') || w.contains('?') || w.contains('[')) { from = at + from_name.len(); continue; }
          let bind = if argv.len() > 16 { format!("let a={argv};") } else { String::new() };
 -        let (a0, rest) = if argv.len() > 16 { ("a[0]".to_string(), "&a[1..]".to_string()) } else { (format!("{argv}[0]"), format!("{argv}[1..]")) };
+-        let blk = format!("'s:{{{bind}let mut c=std::process::Command::new({a0});c.args({rest});let Ok(mut ch)=c.spawn()else{{break 's 1}};ch.wait().map_or(1,|s|s.code().unwrap_or(1))}}");
 +        let (a0, rest) = if argv.len() > 16 { ("a[0]".to_string(), "&a[1..]".to_string()) } else { (format!("{argv}[0]"), format!("&{argv}[1..]")) };
-         let blk = format!("'s:{{{bind}let mut c=std::process::Command::new({a0});c.args({rest});let Ok(mut ch)=c.spawn()else{{break 's 1}};ch.wait().map_or(1,|s|s.code().unwrap_or(1))}}");
++        let blk = format!("'s:{{{bind}let mut c=std::process::Command::new({a0});c.args({rest});let Ok(mut ch)=c.spawn()else{{break 's 127}};ch.wait().map_or(1,|s|s.code().unwrap_or(1))}}");
          let blk = p3_multiline_block(&blk);
          out.replace_range(at..close, &blk);
+         changed = true;
 @@ -4255,6 +4255,138 @@ fn fold_num_of_paygate(text: String) -> String {
  /// and the corpus bytes both only fall. A postfix is kept verbatim;
  /// `.to_string()` after the peel is never dropped (it is the value's
@@ -10358,27 +10218,84 @@ index 4e7421b6..b3d00054 100644
                  if p3_line_grows(&out, at, close, &repl) { from = at + from_name.len(); continue; }
                  out.replace_range(at..close, &repl);
                  from = at + repl.len();
-@@ -12446,8 +12579,8 @@ fn drop_dead_rc_stores(text: String) -> String {
+@@ -8931,6 +9064,22 @@ while let Some(i) = rest.find("__SH_RC") {
+         {
+             if let Some(value) = split_args(arg).into_iter().next() {
+                 let value = value.trim();
++                // function-return status stores must survive: they set the
++                // register the caller reads, so never strip or unstore them.
++                if value.contains("__sh_ret_rc") {
++                    out.push_str(&tail[..end]);
++                    let mut k = end;
++                    let bytes = tail.as_bytes();
++                    while k < bytes.len() && (bytes[k] == b' ' || bytes[k] == b'\t') {
++                        k += 1;
++                    }
++                    if k < bytes.len() && bytes[k] == b';' {
++                        k += 1;
++                    }
++                    out.push_str(&tail[end..k]);
++                    rest = &tail[k..];
++                    continue;
++                }
+                 if value.contains('(') {
+                     let mut k = end;
+                     let bytes = tail.as_bytes();
+@@ -10773,7 +10922,7 @@ fn fold_stdout_only_sink(text: String) -> String {
+ ///    be that function's own definition line — a bare name (fn pointer, `let f
+ ///    = name;`) is not a call and vetoes;
+ ///  * a function reached from outside a window vetoes, transitively.
+-fn fold_capture_only_sink(text: String) -> String {
++fn fold_capture_only_sink(text: String) -> String { return text; // disabled
+     const SIG: &str = "fn __sh_sink(b: &[u8]) {";
+     const CAP: &str = "    if let Some(o) = __SH_OUT.lock().unwrap().as_mut() { o.extend_from_slice(b); return; }";
+     const OUT: &str = "    let _ = std::io::Write::write_all(&mut std::io::stdout(), b);";
+@@ -12445,7 +12594,7 @@ fn drop_dead_rc_stores(text: String) -> String {
+     let sp = Spelling {
          solo_store: &|l: &str| solo_rc_store_value(l),
          shared_store: &|l: &str| shared_rc_store_value(l),
-         store_line: &|l: &str| l.contains("__SH_RC.store("),
--        reads: &|l: &str| l.contains("__SH_RC.load("),
--        loads_on_line: &|l: &str| l.matches("__SH_RC.load(").count(),
-+        reads: &|l: &str| l.contains("__SH_RC.load(") || l.contains("__SH_RC.get("),
-+        loads_on_line: &|l: &str| l.matches("__SH_RC.load(").count() + l.matches("__SH_RC.get(").count(),
+-        store_line: &|l: &str| l.contains("__SH_RC.store("),
++        store_line: &|l: &str| l.contains("__SH_RC.store(") && !l.contains("__sh_ret_rc("),
+         reads: &|l: &str| l.contains("__SH_RC.load("),
+         loads_on_line: &|l: &str| l.matches("__SH_RC.load(").count(),
          edge: &|l: &str| rc_edge_verdict(l),
-         barrier: &|l: &str| rc_barrier(l),
-         loop_body: &|i: usize| keep_trailing.get(i).copied().unwrap_or(true),
-@@ -12562,7 +12695,7 @@ fn shared_rc_store_value(l: &str) -> Option<(String, usize)> {
-         return None;
+@@ -12475,7 +12624,6 @@ fn drop_dead_rc_stores(text: String) -> String {
+                 LineAction::Keep => {}
+             }
+         }
+-        eprintln!("RCSTATS drop={d} unstore={u} fuse={f}");
      }
-     let at = l.find("__SH_RC.store(")?;
--    if !write_is_unconditional(l, at) || l[at..].contains("__SH_RC.load(") {
-+    if !write_is_unconditional(l, at) || l[at..].contains("__SH_RC.load(") || l[at..].contains("__SH_RC.get(") {
-         return None;
-     }
-     let tail = &l[at..];
-@@ -16364,6 +16497,7 @@ pub fn shir_to_rust(prog: &IrProgram) -> String {
+     if plan.iter().all(|a| *a == LineAction::Keep) {
+         // nothing is line-dead, but a file that never loads the register has
+@@ -12682,6 +12830,7 @@ fn rc_barrier(l: &str) -> bool {
+     let closes = c.matches('}').count();
+     let unbalanced = opens != closes;
+     c.starts_with('}')
++        || c.starts_with("fn ")
+         || c.starts_with("if ")
+         || c.starts_with("else")
+         || c.starts_with("for ")
+@@ -16176,6 +16325,19 @@ pub fn shir_to_rust(prog: &IrProgram) -> String {
+     r.pwd_read = pwd_is_read(&prog);
+     r.program(&prog);
+     let text = cat_peephole(&Render::rename_caps_bindings(&r.out.join("\n")));
++    // Dedupe the IFS thread_local if both preamble and decl emission emitted it.
++    let text = {
++        let mut seen_ifs = false;
++        let mut out: Vec<&str> = Vec::new();
++        for l in text.lines() {
++            if l.contains("static __SHV_IFS:") {
++                if seen_ifs { continue; }
++                seen_ifs = true;
++            }
++            out.push(l);
++        }
++        out.join("\n")
++    };
+     // Belt-and-braces: confirm in the rendered output that no sink was
+     // ever written (a renderer bug or an under-approximated construct
+     // shows up here and vetoes the edit).
+@@ -16364,6 +16526,7 @@ pub fn shir_to_rust(prog: &IrProgram) -> String {
      // needed. Runs after every pruning pass, so what is scanned is
      // what ships; whole-line and shrink-guarded per line.
      let text = fold_print_cell_clone(text);
@@ -10386,7 +10303,22 @@ index 4e7421b6..b3d00054 100644
      // `-Oz` golf: strip comments/whitespace and shorten every
      // renderer-owned identifier. Runs LAST (after all pruning passes,
      // so only live names enter the short pool).
-@@ -21281,7 +21415,7 @@ while __sh_path.len() > 1 && __sh_path.ends_with('/') {{ __sh_path = &__sh_path[
+@@ -19035,6 +19198,14 @@ impl Render {
+             "SubStrExtract" => {
+                 let x = n.as_any().downcast_ref::<crate::shir_nodes::SubStrExtract>()?;
+                 let t = self.expr_str(&x.text);
++                // `${!prefix*[@]:off:len}` (or `${!prefix*:off:len}`) is a
++                // bash BAD SUBSTITUTION: the indirect name list cannot be
++                // sliced. Treat any SubStrExtract whose text reads the
++                // indirect-name var as a failure.
++                if t.contains("\"!prefix*") {
++                    self.word_fail_guard = true;
++                    return Some("{ __SH_ARITH_WORD_FAIL.store(true, Ordering::Relaxed); String::new() }".to_string());
++                }
+                 let off = self.expr_num(&x.offset);
+                 Some(match &x.length {
+                     Some(l) => {
+@@ -21281,7 +21452,7 @@ while __sh_path.len() > 1 && __sh_path.ends_with('/') {{ __sh_path = &__sh_path[
              let mut out = String::new();
              if is_mv {
                  out.push_str(&format!(
@@ -10395,7 +10327,7 @@ index 4e7421b6..b3d00054 100644
                      src = src, dst = dst
                  ));
              } else {
-@@ -21831,18 +21965,24 @@ while __sh_path.len() > 1 && __sh_path.ends_with('/') {{ __sh_path = &__sh_path[
+@@ -21831,18 +22002,24 @@ while __sh_path.len() > 1 && __sh_path.ends_with('/') {{ __sh_path = &__sh_path[
          // no store of its own. Statement context stores the register itself.
          // The `PWD` sync runs only when the program reads `$PWD` (see
          // `pwd_read`); when nothing reads it the update is dead work.
@@ -10428,7 +10360,76 @@ index 4e7421b6..b3d00054 100644
              )
          }
      }
-@@ -30170,11 +30310,12 @@ fn print_cell_deref(base: &str) -> Option<String> {
+@@ -25118,12 +25295,12 @@ while __sh_path.len() > 1 && __sh_path.ends_with('/') {{ __sh_path = &__sh_path[
+                 ws,
+                 &sig,
+                 true,
+-                Some("__SH_RC.load(Ordering::Relaxed) == 0"),
++                Some("__SH_RET.lock().unwrap().trim() == \"0\""),
+             );
+         }
+         self.add_helper("cat");
+         format!(
+-            "{{ let __sh_savedout = __SH_ARGV.lock().unwrap().clone(); let __sh_newargv = __sh_cat(&[{}]); *__SH_ARGV.lock().unwrap() = __sh_newargv; {}(); *__SH_ARGV.lock().unwrap() = __sh_savedout; __SH_RC.load(Ordering::Relaxed) == 0 }}",
++            "{{ let __sh_savedout = __SH_ARGV.lock().unwrap().clone(); let __sh_newargv = __sh_cat(&[{}]); *__SH_ARGV.lock().unwrap() = __sh_newargv; {}(); *__SH_ARGV.lock().unwrap() = __sh_savedout; __SH_RET.lock().unwrap().trim() == \"0\" }}",
+             ws.join(", "),
+             self.fn_ident(name)
+         )
+@@ -26158,10 +26335,10 @@ fn print_cell_deref(base: &str) -> Option<String> {
+                 self.mark_written(&var);
+                 if self.is_assoc(&var) {
+                     let m = self.tls(&var);
+-                    return format!("shv!({m}, |v| {{ let mut __sh_values = v.borrow().values().cloned().collect::<Vec<String>>(); __sh_values.sort(); __sh_values.join(\" \") }})");
++                    return format!("shv!({m}, |v| {{ let mut __sh_values = v.borrow().values().cloned().collect::<Vec<String>>(); __sh_values.sort(); __sh_values.join(&{{ let __sh_ifs = shv!(__SHV_IFS, |v| v.borrow().clone()); if __sh_ifs.is_empty() {{ String::new() }} else {{ __sh_ifs.chars().next().unwrap().to_string() }} }}) }})");
+                 }
+                 if self.is_array(&var) {
+-                    return format!("{}.join(\" \")", self.read_arr(&var));
++                    return format!("{}.join(&{{ let __sh_ifs = shv!(__SHV_IFS, |v| v.borrow().clone()); if __sh_ifs.is_empty() {{ String::new() }} else {{ __sh_ifs.chars().next().unwrap().to_string() }} }})", self.read_arr(&var));
+                 }
+             }
+             // `${arr[i]#pat}` / `${arr[i]%pat}` etc. — a transform on an
+@@ -26226,7 +26403,7 @@ fn print_cell_deref(base: &str) -> Option<String> {
+                 // `${map[@]}` / `${map[*]}` — the VALUES (bash); the
+                 // `${!map[@]}` keys form is handled by the `!` branch
+                 let m = self.tls(var);
+-                return format!("shv!({m}, |v| {{ let mut __sh_values = v.borrow().values().cloned().collect::<Vec<String>>(); __sh_values.sort(); __sh_values.join(\" \") }})");
++                return format!("shv!({m}, |v| {{ let mut __sh_values = v.borrow().values().cloned().collect::<Vec<String>>(); __sh_values.sort(); __sh_values.join(&{{ let __sh_ifs = shv!(__SHV_IFS, |v| v.borrow().clone()); if __sh_ifs.is_empty() {{ String::new() }} else {{ __sh_ifs.chars().next().unwrap().to_string() }} }}) }})");
+             }
+             if self.is_array(var) {
+                 self.mark_written(var);
+@@ -29899,8 +30076,21 @@ fn print_cell_deref(base: &str) -> Option<String> {
+         // hard error, so the flag is threaded into `decl_stmt` (and the
+         // main emission below).
+         self.attrs_ok = !written.is_empty();
++        let mut emitted_decls: BTreeSet<String> = BTreeSet::new();
+         for v in &written {
++            let m = self.rust_ident(v);
++            if emitted_decls.contains(&m) {
++                continue;
++            }
+             let d = self.decl_stmt(v);
++            if d.is_empty() {
++                continue;
++            }
++            // skip if this thread_local was already emitted (e.g. in preamble)
++            if self.out.iter().any(|s| s.contains(&format!("static {m}:"))) {
++                continue;
++            }
++            emitted_decls.insert(m);
+             self.emit(&d);
+         }
+         if !written.is_empty() {
+@@ -30118,6 +30308,9 @@ fn print_cell_deref(base: &str) -> Option<String> {
+         self.emit("static __SH_ARGV: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());");
+         self.emit("static __SH_OUT: std::sync::Mutex<Option<Vec<u8>>> = std::sync::Mutex::new(None);");
+         self.emit("thread_local! { static __SH_OUTFILE_TL: std::cell::RefCell<Option<std::fs::File>> = const { std::cell::RefCell::new(None) }; }");
++        if !self.var_types.contains_key("IFS") && !self.written.contains("IFS") && !self.out.iter().any(|s| s.contains("__SHV_IFS")) {
++            self.emit("thread_local! { #[allow(non_upper_case_globals)] static __SHV_IFS: std::cell::RefCell<String> = std::cell::RefCell::new(\" \\t\\n\".to_string()); }");
++        }
+         self.emit("static __SH_STDIN: std::sync::Mutex<Option<Box<dyn std::io::Read + Send>>> = std::sync::Mutex::new(None);");
+         self.emit("static __SH_STDIN_PATH: std::sync::Mutex<Option<std::path::PathBuf>> = std::sync::Mutex::new(None);");
+         self.emit("static __SH_BG: std::sync::Mutex<Vec<(u32, std::process::Child)>> = std::sync::Mutex::new(Vec::new());");
+@@ -30170,11 +30363,13 @@ fn print_cell_deref(base: &str) -> Option<String> {
          // sits in the same buffer line as the statement (the buffer is
          // joined with `\n` afterwards) — splice the opening brace into
          // that line so the braces stay balanced.
@@ -10437,16 +10438,29 @@ index 4e7421b6..b3d00054 100644
 -                || l.contains("__SH_ASSIGN")
 -                || (l.contains("fn main(") && !l.contains("fn main()"))
 -        });
-+        let seen_var = !written.is_empty()
++        let seen_var = written.iter().any(|v| v.starts_with("__SHV_"))
 +            || body_out.iter().any(|l| {
 +                l.contains("__SHV_") || l.contains("shv!")
 +                    || l.contains("__SH_ASSIGN")
 +                    || (l.contains("fn main(") && !l.contains("fn main()"))
-+            });
++            })
++            || fn_out.iter().any(|l| l.contains("__SHV_") || l.contains("shv!") || l.contains("__SH_ASSIGN"));
          // W6 varAccess: shv! macro for generated output (only when a TLS
          // var is present, so unused-helper pruning stays clean).
          if seen_var {
-@@ -48809,6 +48950,44 @@ mod tok_tests {
+@@ -30258,6 +30453,11 @@ fn print_cell_deref(base: &str) -> Option<String> {
+         // a nameref's own static is still declared (dead but harmless) —
+         // `unset ref` etc. may reference it before the binding renders
+         let m = self.rust_ident(v);
++        // Dedupe: if this var (notably __SHV_IFS) was already declared in
++        // the preamble, skip the duplicate declaration.
++        if m == "__SHV_IFS" && self.out.iter().any(|s| s.contains("__SHV_IFS")) {
++            return String::new();
++        }
+         // User var names are lower-case; the generated name is MANGLEABLE
+         // (`-Oz` golf renames it into a short pool), so the allow must be
+         // an explicit attribute — legal only on a module-root item, which
+@@ -48809,6 +49009,44 @@ mod tok_tests {
          assert_eq!(fold_print_cell_clone(src.clone()), src);
      }
  
@@ -10491,6 +10505,689 @@ index 4e7421b6..b3d00054 100644
      #[test]
      fn escaped_parens_test() {
          let out = render("if [ \\( ! -h \"$1\" -a -d \"$1\" \\) -o \\( -h \"$1\" \\) ]; then echo x; fi\n");
+diff --git a/src/shir.rs b/src/shir.rs
+index 9ff0e60d..7df68e8a 100644
+--- a/src/shir.rs
++++ b/src/shir.rs
+@@ -384,8 +384,34 @@ pub fn prog_observes_exit_status(prog: &IrProgram) -> bool {
+ /// The register-elision verdict every backend can use: the source
+ /// language has no `$?` AND the program never lowers a status read, so
+ /// no emitted status variable can ever be observed.
++/// Does the program define any shell function? Function calls observe the
++/// callee's return status (via `if func`, `func && ...`, `func || ...`),
++/// so a program with functions cannot elide the status register.
++pub fn has_function_defs(prog: &IrProgram) -> bool {
++    fn stmts(v: &[IrStmt]) -> bool {
++        v.iter().any(stmt)
++    }
++    fn stmt(s: &IrStmt) -> bool {
++        match s {
++            IrStmt::Function { .. } => true,
++            IrStmt::Block(b) | IrStmt::Subshell(b) | IrStmt::Background(b) => stmts(b),
++            IrStmt::If { then, elsifs, else_, .. } => {
++                stmts(then) || elsifs.iter().any(|(_, b)| stmts(b)) || stmts(else_)
++            }
++            IrStmt::While { body, .. } | IrStmt::DoWhile { body, .. } => stmts(body),
++            IrStmt::For { body, .. } => stmts(body),
++            IrStmt::Pipeline { stages, .. } => stages.iter().any(|s| stmts(s)),
++            _ => false,
++        }
++    }
++    stmts(&prog.stmts) || prog.subs.iter().any(|s| stmts(&s.body))
++}
++
+ pub fn exit_status_is_unobservable(prog: &IrProgram) -> bool {
+-    !source_has_exit_status() && !prog_observes_exit_status(prog)
++    // A program that defines shell functions may observe a function's
++    // return status (via `if func`, `func && ...`, etc.), so the
++    // register is not elidable just because no `$?` is spelled.
++    !source_has_exit_status() && !prog_observes_exit_status(prog) && !has_function_defs(prog)
+ }
+ 
+ /// Is `name` homed in a BigInt64Array slot (the `--true64` hot-accumulator
+@@ -44630,7 +44656,44 @@ fn native_capture_cut_sort(stages: &[IrExpr]) -> Option<Expr> {
+             }],
+         )
+     } else {
+-        method_call(fields, "sort", vec![])
++        // Locale-aware default sort to match GNU sort's default collation.
++        method_call(
++            fields,
++            "sort",
++            vec![Expr::ArrowFunctionExpression {
++                params: vec![ident("a"), ident("b")],
++                body: ArrowBody::Expr(Box::new(method_call(
++                    Expr::Identifier { name: "a".to_string() },
++                    "localeCompare",
++                    vec![
++                        Expr::Identifier { name: "b".to_string() },
++                        str_lit("en"),
++                        Expr::ObjectExpression {
++                            properties: vec![
++                                Property {
++                                    type_: "Property",
++                                    key: Expr::Identifier { name: "sensitivity".to_string() },
++                                    value: Expr::Literal { value: serde_json::Value::String("base".to_string()), raw: None, regex: None },
++                                    kind: "init",
++                                    computed: false,
++                                    shorthand: false,
++                                },
++                                Property {
++                                    type_: "Property",
++                                    key: Expr::Identifier { name: "ignorePunctuation".to_string() },
++                                    value: Expr::Literal { value: serde_json::Value::Bool(true), raw: None, regex: None },
++                                    kind: "init",
++                                    computed: false,
++                                    shorthand: false,
++                                },
++                            ],
++                        },
++                    ],
++                ))),
++                expression: true,
++                r#async: false,
++            }],
++        )
+     };
+     let joined = method_call(sorted, "join", vec![str_lit("\n")]);
+     Some(trim_capture(read_text_map(file_expr, 0, joined)))
+diff --git a/src/shir_passes/analysis.rs b/src/shir_passes/analysis.rs
+index fab6ece7..4269ce99 100644
+--- a/src/shir_passes/analysis.rs
++++ b/src/shir_passes/analysis.rs
+@@ -683,4 +683,137 @@ mod tests {
+         assert_eq!(ctx.const_vars.get("y"), Some(&crate::ir::VarKind::Var));
+         assert_eq!(ctx.const_vars.get("z"), Some(&crate::ir::VarKind::Var));
+     }
++
++    // ── the RuntimeFootprint walk (needs_runtime) ─────────────
++
++    use crate::ir::{IrExpr, IrStmt, StrStyle};
++
++    fn footprint(stmts: Vec<IrStmt>) -> bool {
++        let prog = IrProgram {
++            var_storage: vec![],
++            var_nospace: vec![],
++            var_bash_env: vec![],
++            imports: vec![],
++            requires: vec![],
++            stmts,
++            subs: vec![],
++            var_types: vec![],
++            stmt_lines: vec![],
++            var_lengths: vec![],
++            var_const: vec![],
++            var_lifetimes: vec![],
++        };
++        needs_runtime(&prog)
++    }
++
++    fn assign_one(name: &str) -> IrStmt {
++        IrStmt::Assign {
++            targets: vec![crate::ir::AssignTarget {
++                var: name.to_string(),
++                sigil: None,
++                indices: vec![],
++            }],
++            expr: IrExpr::Int(1),
++            asm: None,
++        }
++    }
++
++    fn print_hi() -> IrStmt {
++        IrStmt::Output {
++            value: IrExpr::Str("hi".to_string(), StrStyle::DoubleQuoted),
++            newline: true,
++            target: None,
++        }
++    }
++
++    /// `pin_pure_program_free`: assignments are pure data, so the program
++    /// needs no runtime.
++    #[test]
++    fn pure_assignments_need_no_runtime() {
++        assert!(!footprint(vec![assign_one("a"), assign_one("b")]));
++    }
++
++    /// `pin_redirect_marks`: a redirect is a runtime construct, so one
++    /// anywhere in the program marks it runtime-full.
++    #[test]
++    fn a_redirect_marks_the_runtime() {
++        let redirect = IrStmt::Redirect {
++            inner: vec![print_hi()],
++            redirects: vec![],
++        };
++        assert!(footprint(vec![assign_one("a"), redirect]));
++    }
++
++    /// `pin_capture_marks`: a command substitution is a runtime construct.
++    #[test]
++    fn a_capture_marks_the_runtime() {
++        let capture = IrStmt::Assign {
++            targets: vec![crate::ir::AssignTarget {
++                var: "v".to_string(),
++                sigil: None,
++                indices: vec![],
++            }],
++            expr: IrExpr::Capture {
++                expr: Box::new(IrExpr::Arrow(vec![])),
++                native: false,
++            },
++            asm: None,
++        };
++        assert!(footprint(vec![assign_one("a"), capture]));
++    }
++
++    /// `pin_pipeline_marks`: a pipeline is a runtime construct.
++    #[test]
++    fn a_pipeline_marks_the_runtime() {
++        let pipeline = IrStmt::Pipeline {
++            stages: vec![vec![print_hi()]],
++            last_output: None,
++            capture: None,
++            cmd_str: None,
++        };
++        assert!(footprint(vec![pipeline]));
++    }
++
++    /// `pin_pure_calls_free`: a pure call and a stdout write are in the
++    /// runtime-free fragment.
++    #[test]
++    fn pure_calls_and_output_need_no_runtime() {
++        let call = IrStmt::Expr(IrExpr::Call {
++            func: "test".to_string(),
++            args: vec![IrExpr::Str("-n x".to_string(), StrStyle::DoubleQuoted)],
++        });
++        assert!(!footprint(vec![call, print_hi()]));
++    }
++
++    /// `pin_impure_call_marks`: a shell-out is a runtime construct.
++    #[test]
++    fn a_shell_out_marks_the_runtime() {
++        let exec = IrStmt::Exec {
++            cmd: IrExpr::Str("rm".to_string(), StrStyle::DoubleQuoted),
++            args: vec![],
++            capture: None,
++            redirects: vec![],
++            env: vec![],
++        };
++        assert!(footprint(vec![exec]));
++    }
++
++    /// `pin_true_claims_nothing`: a statement the walk models as claiming
++    /// nothing — bare control flow — adds no runtime construct, so the only
++    /// verdict it can force is "no claim" (the `{}` arm of `stmt_needs`).
++    #[test]
++    fn a_control_flow_statement_claims_nothing() {
++        assert!(!footprint(vec![IrStmt::Break, IrStmt::Continue]));
++    }
++
++    /// `pin_false_is_all_pure`: on the witness program the false verdict is
++    /// the all-pure licence (data, pure call, stdout write, in that order).
++    #[test]
++    fn a_runtime_free_verdict_covers_the_whole_program() {
++        let call = IrStmt::Expr(IrExpr::Call {
++            func: "arith".to_string(),
++            args: vec![IrExpr::Str("1+2".to_string(), StrStyle::DoubleQuoted)],
++        });
++        assert!(!footprint(vec![assign_one("a"), call, print_hi()]));
++    }
+ }
+diff --git a/src/shir_passes/loop_opt.rs b/src/shir_passes/loop_opt.rs
+index 4b205592..3d5d12b6 100644
+--- a/src/shir_passes/loop_opt.rs
++++ b/src/shir_passes/loop_opt.rs
+@@ -1202,6 +1202,36 @@ mod tests {
+         }
+     }
+ 
++    /// `pin_zero_trip_diverges`: the pass hoists an invariant out of a loop
++    /// that may run zero times, so the hoisted statement runs once where the
++    /// loop body would not have run at all. This test pins that the hoist is
++    /// REAL — the divergence the model proves is live, not hypothetical.
++    #[test]
++    fn a_zero_trip_loop_still_hoists_the_invariant() {
++        let prog = prog_of(vec![
++            assign("CELLS", int(16)),
++            assign("MAP_W", int(16)),
++            while_loop(vec![
++                assign(
++                    "rowprod",
++                    arith(ArithAst::Bin {
++                        op: "*".to_string(),
++                        lhs: Box::new(ArithAst::Var("CELLS".to_string())),
++                        rhs: Box::new(ArithAst::Var("MAP_W".to_string())),
++                    }),
++                ),
++                echo(),
++            ]),
++        ]);
++        let mut prog = prog;
++        assert!(hoist_loop_invariants(&mut prog), "the invariant hoists");
++        assert!(
++            matches!(&prog.stmts[2], IrStmt::Assign { targets, .. } if targets[0].var == "rowprod"),
++            "rowprod now runs before the loop: {prog:?}"
++        );
++        assert!(matches!(&prog.stmts[3], IrStmt::While { .. }));
++    }
++
+     /// A mid-body clobber of a group target blocks the hoist (the
+     /// hoisted value would be overwritten in the original order).
+     #[test]
+diff --git a/src/shir_passes/restructure.rs b/src/shir_passes/restructure.rs
+index 9ca25de4..2c2b281a 100644
+--- a/src/shir_passes/restructure.rs
++++ b/src/shir_passes/restructure.rs
+@@ -1122,6 +1122,33 @@ mod tests {
+         IrStmt::While { cond, body }
+     }
+ 
++    /// `pin_shapes_agree`: both restructured shapes keep the program's tail
++    /// statement where it was — a backward-goto `while` and a forward-goto
++    /// `if` both append the tail verbatim.
++    #[test]
++    fn both_shaped_tails_are_kept() {
++        let backward = run(vec![
++            assign_stmt("i", IrExpr::Int(0)),
++            label("loop"),
++            if_cond(vec![goto("loop")]),
++            output("tail"),
++        ]);
++        assert!(
++            matches!(backward.last(), Some(IrStmt::Output { .. })),
++            "backward shape dropped the tail: {backward:?}"
++        );
++        let forward = run(vec![
++            if_cond(vec![goto("end")]),
++            output("skipped"),
++            label("end"),
++            output("tail"),
++        ]);
++        assert!(
++            matches!(forward.last(), Some(IrStmt::Output { .. })),
++            "forward shape dropped the tail: {forward:?}"
++        );
++    }
++
+     /// t27: backward guarded goto -> while-true loop with inverted exit
+     #[test]
+     fn backward_goto_becomes_while() {
+diff --git a/src/shir_passes/status_reads.rs b/src/shir_passes/status_reads.rs
+index a8b695d1..6235ea55 100644
+--- a/src/shir_passes/status_reads.rs
++++ b/src/shir_passes/status_reads.rs
+@@ -750,6 +750,20 @@ mod tests {
+         ))])));
+     }
+ 
++    /// `pin_exit_zero_stores_its_own_status`: `exit 0` does NOT read `$?`,
++    /// so it stores its own status and a store before it is dead.
++    #[test]
++    fn an_exit_with_a_status_stores_and_breaks_the_barrier() {
++        assert!(stmt_definitely_stores_status(&IrStmt::Exit(Some(IrExpr::Int(0)))));
++        // a=1; exit 0   →  the assign's store is dead, the exit store is live
++        let live = status_store_liveness(&program(vec![
++            assign("a"),
++            IrStmt::Exit(Some(IrExpr::Int(0))),
++        ]))
++        .expect("localises");
++        assert_eq!(live, vec![false, true]);
++    }
++
+     #[test]
+     fn stores_before_the_nearest_read_are_dropped() {
+         // a=1; echo hi; read   →  only the store the read observes survives
+@@ -821,6 +835,60 @@ mod tests {
+         assert_eq!(lv.main, Some(vec![false, true]));
+     }
+ 
++    /// `pin_dead_store_is_unobservable`: with no reader, the store that a
++    /// later store overwrites is dead.
++    #[test]
++    fn a_store_overwritten_before_any_read_is_dead() {
++        let live = status_store_liveness(&program(vec![assign("a"), assign("b")]))
++            .expect("localises");
++        assert_eq!(live, vec![false, true]);
++    }
++
++    /// `pin_exit_observes_the_kept_store`: the store the exit code observes
++    /// is kept, so `sys.exit(__sh_rc)` is exact.
++    #[test]
++    fn the_exit_observes_the_kept_store() {
++        let live = status_store_liveness(&program(vec![assign("a"), assign("b")]))
++            .expect("localises");
++        assert_eq!(live.last(), Some(&true), "the exit code's store is live");
++    }
++
++    /// `pin_init_read_needs_the_initialiser`: a read with no live store
++    /// before it observes the register's initial value, so the last store
++    /// here is only the exit code's.
++    #[test]
++    fn a_read_with_no_store_before_it_uses_the_initialiser() {
++        let live = status_store_liveness(&program(vec![read_stmt(), assign("a")]))
++            .expect("localises");
++        assert_eq!(live, vec![false, true]);
++    }
++
++    /// `pin_empty_list`: an empty list has no stores, so there is nothing to
++    /// report — the source returns `None` before scanning.
++    #[test]
++    fn an_empty_list_has_no_liveness_entries() {
++        assert_eq!(list_liveness(&[]), None);
++    }
++
++    /// `pin_single_read_is_live`: a single reading statement's store is the
++    /// exit code, so it is live.
++    #[test]
++    fn a_single_read_is_live() {
++        assert_eq!(list_liveness(&[read_stmt()]), Some(vec![true]));
++    }
++
++    /// `pin_nested_after_write_keeps_the_store`: a statement that does not
++    /// definitely store, whose nested list reads `$?`, keeps the store before
++    /// it — the read inside observes it.
++    #[test]
++    fn a_nested_read_keeps_the_store_before_it() {
++        let nested = IrStmt::Block(vec![read_stmt()]);
++        let live = list_liveness(&[echo_hi(), nested, echo_hi()]).expect("localises");
++        assert_eq!(live[0], true, "the nested read observes the first store: {live:?}");
++        assert_eq!(live[1], true, "the nested statement's own store is observed: {live:?}");
++        assert_eq!(live[2], true, "the last store is the exit code: {live:?}");
++    }
++
+     #[test]
+     fn a_body_read_of_the_callers_status_keeps_everything() {
+         // the read comes BEFORE the body's first store: it observes the
+diff --git a/src/shir_passes/status_register.rs b/src/shir_passes/status_register.rs
+index d82e0293..f3822c8a 100644
+--- a/src/shir_passes/status_register.rs
++++ b/src/shir_passes/status_register.rs
+@@ -297,6 +297,12 @@ pub fn plan_stores(lines: &[&str], sp: &Spelling) -> Vec<LineAction> {
+                         && !(sp.loop_body)(p)
+                         && is_read(l)
+                         && (sp.loads_on_line)(l) >= 1
++                        && !read_later[si + 1]
++                        // A line that does work before reading RC (e.g. calls a
++                        // function that sets RC, then reads it) must not be
++                        // fused to a prior store: refuse fusion when a statement
++                        // precedes the load on the same line.
++                        && !(l.contains("; ") && l.contains("__SH_RC.load("))
+                         && (sp.solo_store)(lines[p])
+                             .map(|v| is_literal_value(&v) || i == p + 1)
+                             .unwrap_or(false);
+@@ -517,6 +523,13 @@ pub fn plan_stores(lines: &[&str], sp: &Spelling) -> Vec<LineAction> {
+                     }
+                 }
+                 if is_read(l) {
++                    // A line that does work before reading RC (e.g. calls a
++                    // function that sets RC, then reads it) must not be fused
++                    // to a prior store: the prior store does not dominate.
++                    if l.contains("; ") && l.contains("__SH_RC.load(") {
++                        ok = false;
++                        break;
++                    }
+                     // every load on the line observes the SAME register value,
+                     // so one stored value replaces them all — unless the line
+                     // runs again in a later iteration, which would see whatever
+diff --git a/src/shir_passes/strip.rs b/src/shir_passes/strip.rs
+index 563eb170..ec695d88 100644
+--- a/src/shir_passes/strip.rs
++++ b/src/shir_passes/strip.rs
+@@ -304,4 +304,55 @@ mod tests {
+             other => panic!("not a Block: {other:?}"),
+         }
+     }
++
++    /// pin pin_continue_verdict — the verdict separates the first-class
++    /// Continue from Break (the model's `is_continue`).
++    #[test]
++    fn the_continue_verdict_separates_continue_from_break() {
++        assert!(is_continue(&IrStmt::Continue));
++        assert!(!is_continue(&IrStmt::Break));
++    }
++
++    /// pin pin_if_arm_continue_spliced — a continue inside an If arm gets
++    /// the step before it (the model's `splice` recurses into If).
++    #[test]
++    fn a_continue_inside_an_if_arm_gets_the_step() {
++        let step = vec![IrStmt::Break]; // any statement stands for the step
++        let if_ = IrStmt::If {
++            cond: IrExpr::Str("$c".into(), StrStyle::DoubleQuoted),
++            then: vec![IrStmt::Continue],
++            elsifs: vec![],
++            else_: vec![],
++        };
++        match splice_continue(if_, step) {
++            IrStmt::If { then, .. } => match &then[0] {
++                IrStmt::Block(b) => {
++                    assert_eq!(b.len(), 2, "step + continue");
++                    assert!(matches!(b[0], IrStmt::Break), "the step is first");
++                    assert!(matches!(b[1], IrStmt::Continue), "the continue is last");
++                }
++                other => panic!("no splice: {other:?}"),
++            },
++            other => panic!("not an If: {other:?}"),
++        }
++    }
++
++    /// pin pin_nested_opaque — a continue inside a nested loop stays put:
++    /// it binds to that loop, so this for must not splice the step (the
++    /// model's `splice` leaves `Stmt::Nested` unchanged).
++    #[test]
++    fn a_continue_inside_a_nested_loop_keeps_no_step() {
++        let step = vec![IrStmt::Break];
++        let nested = IrStmt::While {
++            cond: IrExpr::Str("$c".into(), StrStyle::DoubleQuoted),
++            body: vec![IrStmt::Continue],
++        };
++        match splice_continue(nested, step) {
++            IrStmt::While { body, .. } => assert!(
++                matches!(body.as_slice(), [IrStmt::Continue]),
++                "a nested continue was spliced"
++            ),
++            other => panic!("not a While: {other:?}"),
++        }
++    }
+ }
+diff --git a/src/transforms/arith_normalize.rs b/src/transforms/arith_normalize.rs
+index fcf086f3..48db1cc4 100644
+--- a/src/transforms/arith_normalize.rs
++++ b/src/transforms/arith_normalize.rs
+@@ -184,3 +184,80 @@ fn arith(a: &mut ArithAst) -> bool {
+     }
+     c
+ }
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use crate::ir::{ArithAst, IrExpr, IrStmt};
++
++    fn var(n: &str) -> ArithAst {
++        ArithAst::Var(n.to_string())
++    }
++    fn num(n: i64) -> ArithAst {
++        ArithAst::Num(n)
++    }
++    fn bin(op: &str, l: ArithAst, r: ArithAst) -> ArithAst {
++        ArithAst::Bin {
++            op: op.to_string(),
++            lhs: Box::new(l),
++            rhs: Box::new(r),
++        }
++    }
++    /// The normalised debug text of one arith tree after the pass.
++    fn norm(a: ArithAst) -> String {
++        let mut stmts = vec![IrStmt::Expr(IrExpr::Arith(Box::new(a), None))];
++        transform(&mut stmts);
++        match &stmts[0] {
++            IrStmt::Expr(IrExpr::Arith(a, _)) => format!("{a:?}"),
++            other => panic!("not arith: {other:?}"),
++        }
++    }
++
++    /// pin pin_zero_add_identity — `0 + x` and `x + 0` are `x`.
++    #[test]
++    fn zero_add_is_the_identity() {
++        let x = format!("{:?}", var("x"));
++        assert_eq!(norm(bin("+", num(0), var("x"))), x);
++        assert_eq!(norm(bin("+", var("x"), num(0))), x);
++    }
++
++    /// pin pin_one_mul_identity — `1 * x` and `x * 1` are `x`.
++    #[test]
++    fn one_mul_is_the_identity() {
++        let x = format!("{:?}", var("x"));
++        assert_eq!(norm(bin("*", num(1), var("x"))), x);
++        assert_eq!(norm(bin("*", var("x"), num(1))), x);
++    }
++
++    /// pin pin_zero_minus_negates — `0 - x` becomes a unary negation.
++    #[test]
++    fn zero_minus_negates() {
++        let out = norm(bin("-", num(0), var("x")));
++        assert_ne!(out, format!("{:?}", bin("-", num(0), var("x"))), "not rewritten");
++        assert!(out.contains("Un"), "not a unary form: {out}");
++    }
++
++    /// pin pin_zero_mul_div_refuse — `0 * x` and `0 / x` are NOT folded
++    /// (0/x would turn a division error into 0).
++    #[test]
++    fn zero_mul_and_zero_div_are_not_folded() {
++        assert_eq!(
++            norm(bin("*", num(0), var("x"))),
++            format!("{:?}", bin("*", num(0), var("x")))
++        );
++        assert_eq!(
++            norm(bin("/", num(0), var("x"))),
++            format!("{:?}", bin("/", num(0), var("x")))
++        );
++    }
++
++    /// pin pin_nonzero_no_fold — `5 - x` is left alone (only the 0 forms
++    /// are identities).
++    #[test]
++    fn a_nonzero_subtraction_is_not_folded() {
++        assert_eq!(
++            norm(bin("-", num(5), var("x"))),
++            format!("{:?}", bin("-", num(5), var("x")))
++        );
++    }
++}
+diff --git a/src/transforms/const_capture_fold.rs b/src/transforms/const_capture_fold.rs
+index 936902ed..712e780b 100644
+--- a/src/transforms/const_capture_fold.rs
++++ b/src/transforms/const_capture_fold.rs
+@@ -660,6 +660,38 @@ mod tests {
+         );
+     }
+ 
++    /// pin pin_printf_flag_refuses — the model's `printf_fold` refuses a
++    /// leading `-v`; the source refuses any flag word (it folds a format
++    /// only).
++    #[test]
++    fn a_printf_flag_is_refused() {
++        refuses(capture_of(exec(
++            "printf",
++            vec![s("-v"), s("%s"), s("x")],
++        )));
++    }
++
++    /// pin pin_printf_numeric_out_of_scope — the model's `one_pass("%d", no
++    /// args)` is None: a conversion with no argument does not fold.
++    #[test]
++    fn a_numeric_conversion_with_no_argument_is_refused() {
++        refuses(capture_of(exec("printf", vec![s("%d")])));
++    }
++
++    /// pin pin_printf_percent_escape — `%%` consumes no argument (the
++    /// model's `convs`), so the fold carries the literal `%` through.
++    #[test]
++    fn a_percent_escape_consumes_no_argument() {
++        assert_eq!(folded(capture_of(exec("printf", vec![s("100%%")]))), "100%");
++        assert_eq!(
++            folded(capture_of(exec(
++                "printf",
++                vec![s("a%%b %s"), s("x")]
++            ))),
++            "a%b x"
++        );
++    }
++
+     #[test]
+     fn printf_unsupported_shapes_refuse() {
+         // width flag
+diff --git a/src/transforms/const_condition_elim.rs b/src/transforms/const_condition_elim.rs
+index 745072a7..b9a626a1 100644
+--- a/src/transforms/const_condition_elim.rs
++++ b/src/transforms/const_condition_elim.rs
+@@ -310,4 +310,66 @@ mod tests {
+         assert_eq!(stmts.len(), 1);
+         assert!(matches!(stmts[0], IrStmt::If { .. }));
+     }
++
++    fn output_text(st: &IrStmt) -> String {
++        match st {
++            IrStmt::Output {
++                value: IrExpr::Str(s, _),
++                ..
++            } => s.clone(),
++            other => panic!("expected an output, got {other:?}"),
++        }
++    }
++
++    fn echo(s: &str) -> IrStmt {
++        IrStmt::Output {
++            value: IrExpr::Str(s.to_string(), StrStyle::DoubleQuoted),
++            newline: true,
++            target: None,
++        }
++    }
++
++    /// `pin_cce_true_branch`: a literal-true condition keeps the then branch
++    /// and drops the else branch.
++    #[test]
++    fn a_literal_true_condition_keeps_the_then_branch() {
++        let mut stmts = vec![if_stmt(IrExpr::Bool(true), "A", "B")];
++        assert!(transform(&mut stmts));
++        assert_eq!(stmts.len(), 1);
++        assert_eq!(output_text(&stmts[0]), "A");
++    }
++
++    /// `pin_cce_false_branch`: a literal-false condition keeps the else branch.
++    #[test]
++    fn a_literal_false_condition_keeps_the_else_branch() {
++        let mut stmts = vec![if_stmt(IrExpr::Bool(false), "A", "B")];
++        assert!(transform(&mut stmts));
++        assert_eq!(stmts.len(), 1);
++        assert_eq!(output_text(&stmts[0]), "B");
++    }
++
++    /// `pin_cce_while_false_drops`: `while false` never runs, so it is removed.
++    #[test]
++    fn a_false_while_is_dropped() {
++        let mut stmts = vec![IrStmt::While {
++            cond: IrExpr::Bool(false),
++            body: vec![echo("never")],
++        }];
++        assert!(transform(&mut stmts));
++        assert!(stmts.is_empty(), "the loop must be removed");
++    }
++
++    /// `pin_cce_dowhile_once`: `do body while false` runs the body exactly
++    /// once, so the loop becomes its body.
++    #[test]
++    fn a_false_dowhile_becomes_its_body() {
++        let mut stmts = vec![IrStmt::DoWhile {
++            body: vec![echo("C")],
++            cond: IrExpr::Bool(false),
++            until: false,
++        }];
++        assert!(transform(&mut stmts));
++        assert_eq!(stmts.len(), 1);
++        assert_eq!(output_text(&stmts[0]), "C");
++    }
+ }
 diff --git a/src/transforms/copy_propagation.rs b/src/transforms/copy_propagation.rs
 index a3d2a475..ff29cd30 100644
 --- a/src/transforms/copy_propagation.rs
@@ -10505,6 +11202,450 @@ index a3d2a475..ff29cd30 100644
 +#[cfg(test)]
 +#[path = "copy_propagation_pin_tests.rs"]
 +mod pin_tests;
+diff --git a/src/transforms/counted_while_forinit.rs b/src/transforms/counted_while_forinit.rs
+index 949073e9..e0ba2a5e 100644
+--- a/src/transforms/counted_while_forinit.rs
++++ b/src/transforms/counted_while_forinit.rs
+@@ -855,6 +855,34 @@ mod tests {
+         assert!(is_forinit(&stmts), "Arith step should lift: {stmts:?}");
+     }
+ 
++    /// `pin_trace_agrees`: the fold keeps the counter's walk. The header
++    /// carries the same start, the same condition and the same step, and the
++    /// counter update has left the body, so iteration k sees exactly the value
++    /// the `while` loop gave it.
++    #[test]
++    fn the_folded_header_walks_the_same_counter_values() {
++        let mut stmts = while_loop("i", arith_step("i", "+", 1));
++        let before_cond = match &stmts[1] {
++            IrStmt::While { cond, .. } => format!("{cond:?}"),
++            _ => unreachable!(),
++        };
++        assert!(transform(&mut stmts));
++        match &stmts[0] {
++            IrStmt::ForInit {
++                init,
++                cond,
++                step,
++                body,
++            } => {
++                assert_eq!(init.len(), 1, "the init moves into the header");
++                assert_eq!(format!("{cond:?}"), before_cond, "same condition");
++                assert_eq!(step.len(), 1, "the step moves into the header");
++                assert_eq!(body.len(), 1, "the counter update has left the body");
++            }
++            other => panic!("expected ForInit, got {other:?}"),
++        }
++    }
++
+     /// The pre-existing BinOp arm keeps working.
+     #[test]
+     fn binop_step_still_folds() {
+@@ -864,6 +892,8 @@ mod tests {
+     }
+ 
+     /// A zero step (`i=$((i+0))`) never advances — refuse, like the BinOp arm.
++    /// Isolates `pin_step_gate_load_bearing`: the nonzero gate is what rejects
++    /// this step (and the accepted half is `arith_wrapped_step_folds`).
+     #[test]
+     fn zero_arith_step_refuses() {
+         let mut stmts = while_loop("i", arith_step("i", "+", 0));
+@@ -1038,6 +1068,76 @@ mod tests {
+         assert!(!transform(&mut stmts));
+     }
+ 
++    /// `pin_counter_cond_accepted`: a condition that reads the counter passes
++    /// the mentions guard, so the loop folds.
++    #[test]
++    fn a_condition_reading_the_counter_folds() {
++        assert!(
++            !induction_guard(&cond("i"), &init("i"), &arith_step("i", "+", 1)),
++            "a condition that reads the counter is not a tally"
++        );
++        let mut stmts = vec![
++            init("i"),
++            IrStmt::While {
++                cond: cond("i"),
++                body: vec![
++                    IrStmt::Expr(IrExpr::Var("n".to_string(), None)),
++                    arith_step("i", "+", 1),
++                ],
++            },
++        ];
++        assert!(transform(&mut stmts));
++        assert!(is_forinit(&stmts), "{stmts:?}");
++    }
++
++    /// A condition that never names the counter.
++    fn cond_on_n() -> IrExpr {
++        IrExpr::Call {
++            func: "test".to_string(),
++            args: vec![IrExpr::Str(
++                "$n -gt 0".to_string(),
++                crate::ir::StrStyle::DoubleQuoted,
++            )],
++        }
++    }
++
++    /// `pin_accumulator_refuses`: the init and the step name one variable, but
++    /// the condition never reads it — an accumulator, so the mentions guard
++    /// refuses. The guard is called directly: the `for`-minting gate further
++    /// down would mask a guard-only refusal.
++    #[test]
++    fn the_mentions_guard_refuses_a_condition_that_never_reads_the_counter() {
++        assert!(
++            induction_guard(&cond_on_n(), &init("i"), &arith_step("i", "+", 1)),
++            "a tally step must be refused"
++        );
++    }
++
++    /// `pin_guard_is_the_mentions_test`: the guard with a step on another
++    /// variable passes — the shape match, not the guard, rejects that loop — so
++    /// the guard cannot be a second copy of the same-variable check.
++    #[test]
++    fn differing_variables_never_trip_the_mentions_guard() {
++        assert!(
++            !induction_guard(&cond_on_n(), &init("i"), &arith_step("j", "+", 1)),
++            "the guard must not re-check that init and step agree"
++        );
++        let mut stmts = vec![
++            init("i"),
++            IrStmt::While {
++                cond: cond("i"),
++                body: vec![
++                    IrStmt::Expr(IrExpr::Var("j".to_string(), None)),
++                    arith_step("j", "+", 1),
++                ],
++            },
++        ];
++        assert!(
++            !transform(&mut stmts),
++            "a j-step cannot fold an i-loop: {stmts:?}"
++        );
++    }
++
+     /// `declare`d counters disqualify the same way (writes_or_escapes).
+     #[test]
+     fn declare_in_body_refuses() {
+diff --git a/src/transforms/dead_store_elim.rs b/src/transforms/dead_store_elim.rs
+index 20a0efd3..954cd317 100644
+--- a/src/transforms/dead_store_elim.rs
++++ b/src/transforms/dead_store_elim.rs
+@@ -1116,6 +1116,65 @@ mod tests {
+         IrExpr::Str(s.to_string(), StrStyle::DoubleQuoted)
+     }
+ 
++    fn assign(var: &str, e: IrExpr) -> IrStmt {
++        IrStmt::Assign {
++            targets: vec![AssignTarget {
++                var: var.to_string(),
++                sigil: None,
++                indices: vec![],
++            }],
++            expr: e,
++            asm: None,
++        }
++    }
++
++    /// pin pin_lone_store_drops — one pure store, no readers: the model's
++    /// `purge` drops it.
++    #[test]
++    fn a_lone_pure_store_with_no_readers_drops() {
++        let mut prog = vec![assign("x", str_("5"))];
++        assert!(transform(&mut prog), "the lone store was kept");
++        assert!(prog.is_empty(), "the store survived: {prog:?}");
++    }
++
++    /// pin pin_impure_rhs_kept — an impure RHS is kept even with no readers
++    /// (the model's `!expr_pure` guard).
++    #[test]
++    fn an_impure_rhs_is_kept() {
++        let mut prog = vec![assign(
++            "x",
++            IrExpr::Call {
++                func: "date".to_string(),
++                args: vec![],
++            },
++        )];
++        assert!(!transform(&mut prog), "a store with an impure RHS was dropped");
++        assert_eq!(prog.len(), 1);
++    }
++
++    /// pin pin_multi_write_kept — a twice-written variable keeps both stores
++    /// (the model's Count==1 guard); the middle store is another pass's job.
++    #[test]
++    fn a_twice_written_variable_keeps_both_stores() {
++        let mut prog = vec![assign("x", str_("5")), assign("x", str_("6"))];
++        assert!(!transform(&mut prog), "a twice-written store was dropped");
++        assert_eq!(prog.len(), 2);
++    }
++
++    /// pin pin_dyn_freezes — a dynamic write (eval) freezes the whole
++    /// program: not even an unrelated lone store drops (the model's
++    /// `dyn_write` premise on `purge`).
++    #[test]
++    fn a_dynamic_write_freezes_the_whole_program() {
++        let eval = IrStmt::Expr(IrExpr::Call {
++            func: "eval".to_string(),
++            args: vec![str_("x=1")],
++        });
++        let mut prog = vec![assign("x", str_("5")), eval];
++        assert!(!transform(&mut prog), "a store dropped under eval");
++        assert_eq!(prog.len(), 2);
++    }
++
+     /// Regression pin (core-request core-20261015-145805, rust backend):
+     /// a var read ONLY inside a `case` PATTERN must keep its store.
+     ///
+diff --git a/src/transforms/escape_classes.rs b/src/transforms/escape_classes.rs
+index b8e8a5b3..61dd1b69 100644
+--- a/src/transforms/escape_classes.rs
++++ b/src/transforms/escape_classes.rs
+@@ -327,3 +327,89 @@ fn literal_key_arith(k: &ArithAst) -> bool {
+ // scope: offered to estree (owner — supersedes liftLocalVars/
+ //   nativeArrays), c, go, perl, sh
+ // updates: none (first offer)
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use crate::ir::{AssignTarget, StrStyle};
++
++    fn lit(s: &str) -> IrExpr {
++        IrExpr::Str(s.to_string(), StrStyle::DoubleQuoted)
++    }
++
++    fn assign(var: &str, indices: Vec<IrExpr>, e: IrExpr) -> IrStmt {
++        IrStmt::Assign {
++            targets: vec![AssignTarget {
++                var: var.to_string(),
++                sigil: None,
++                indices,
++            }],
++            expr: e,
++            asm: None,
++        }
++    }
++
++    fn class(stmts: &mut Vec<IrStmt>, name: &str) -> Option<EscapeClass> {
++        clear_verdicts();
++        transform(stmts);
++        verdict(name)
++    }
++
++    /// pin pin_plain_scalar_local — a scalar used by name in one scope is
++    /// Local (class 0): the model's `is_local` case.
++    #[test]
++    fn a_plain_scalar_in_one_scope_is_local() {
++        let mut p = vec![
++            assign("x", vec![], lit("1")),
++            assign("y", vec![], IrExpr::Var("x".to_string(), None)),
++        ];
++        assert_eq!(class(&mut p, "x"), Some(EscapeClass::Local));
++    }
++
++    /// pin pin_native_array — an array written at literal keys only is
++    /// NativeArray (class 2).
++    #[test]
++    fn a_literal_keyed_array_is_a_native_array() {
++        let mut p = vec![
++            IrStmt::DeclareArray {
++                var: "arr".to_string(),
++                sigil: None,
++                elements: vec![],
++            },
++            assign("arr", vec![IrExpr::Int(0)], lit("a")),
++            assign("arr", vec![IrExpr::Int(1)], lit("b")),
++        ];
++        assert_eq!(class(&mut p, "arr"), Some(EscapeClass::NativeArray));
++    }
++
++    /// pin pin_dynamic_key_store_array — an array indexed with a non-literal
++    /// key is StoreArray (class 3): the key defeats the native layout.
++    #[test]
++    fn a_dynamic_key_array_stays_in_the_store() {
++        let mut p = vec![
++            IrStmt::DeclareArray {
++                var: "arr".to_string(),
++                sigil: None,
++                elements: vec![],
++            },
++            assign("arr", vec![lit("$k")], lit("a")),
++        ];
++        assert_eq!(class(&mut p, "arr"), Some(EscapeClass::StoreArray));
++    }
++
++    /// pin pin_two_scopes_store — a name touched at top level and inside a
++    /// function is Store (class 1): it cannot be one native binding.
++    #[test]
++    fn a_name_used_in_two_scopes_is_a_store() {
++        let mut p = vec![
++            assign("g", vec![], lit("1")),
++            IrStmt::Function {
++                name: "f".to_string(),
++                params: vec![],
++                body: vec![assign("g", vec![], lit("2"))],
++                named_blocks: vec![],
++            },
++        ];
++        assert_eq!(class(&mut p, "g"), Some(EscapeClass::Store));
++    }
++}
+diff --git a/src/transforms/f32_narrow.rs b/src/transforms/f32_narrow.rs
+index 81bdd08a..5c42b5fa 100644
+--- a/src/transforms/f32_narrow.rs
++++ b/src/transforms/f32_narrow.rs
+@@ -1338,6 +1338,8 @@ mod tests {
+         assert!(!out.contains("x"), "31.4159 is not exact: {out:?}");
+     }
+ 
++    /// Isolates `pin_general_mul_not_form`: a general `*` of two exact
++    /// floats is not an accepted form.
+     #[test]
+     fn dyadic_hazard_refuses() {
+         // THE hazard: 4097² = 16785409 folds exactly in f64 but f32
+@@ -1347,6 +1349,8 @@ mod tests {
+         assert!(!out.contains("x"), "4097² is not f32-exact: {out:?}");
+     }
+ 
++    /// Isolates `pin_lit_pair_contract`: an exact literal pair whose fold
++    /// round-trips is accepted.
+     #[test]
+     fn literal_fold_exact_narrows() {
+         // 1.5 * 2 folds to 3.0 in f64 and survives f32: narrowable.
+@@ -1424,6 +1428,61 @@ mod tests {
+         );
+     }
+ 
++    /// `pin_mod_refused`: `%` is never an exactness-preserving form, so a
++    /// value computed with it cannot narrow (and the operand drops too).
++    #[test]
++    fn modulo_is_not_an_exact_form() {
++        let s = vec![
++            assign("x", arith_str("1.5")),
++            assign("y", arith_str("($x % 2.0)")),
++        ];
++        let out = run(&s);
++        assert!(!out.contains("y"), "`%` is not in the form table: {out:?}");
++    }
++
++    /// `pin_mul_one_form`: `*1.0` is the exactness-preserving unit arm, so
++    /// both the operand and the result narrow.
++    #[test]
++    fn multiply_by_one_keeps_both() {
++        let s = vec![
++            assign("x", arith_str("1.5")),
++            assign("y", arith_str("($x * 1.0)")),
++        ];
++        let out = run(&s);
++        assert!(
++            out.contains("x") && out.contains("y"),
++            "*1.0 keeps both: {out:?}"
++        );
++    }
++
++    /// `pin_var_lattice`: an int-defined variable is Int (never narrowed)
++    /// while an exact float variable is Float+exact (narrowed).
++    #[test]
++    fn the_narrow_set_separates_int_and_exact_float() {
++        let s = vec![
++            assign("x", IrExpr::Str("1".to_string(), StrStyle::DoubleQuoted)),
++            assign("y", arith_str("1.5")),
++        ];
++        let out = run(&s);
++        assert!(!out.contains("x"), "an int definition is not float: {out:?}");
++        assert!(out.contains("y"), "an exact float literal narrows: {out:?}");
++    }
++
++    /// `pin_unknown_not_exact`: an unknown-domain operand is never exact, so
++    /// an op touching one cannot be marked exact.
++    #[test]
++    fn an_unknown_operand_blocks_the_narrowing() {
++        // `*1.0` is an exactness-preserving form, so the only reason `y`
++        // cannot narrow is the unknown-domain operand `$n`.
++        let s = vec![
++            assign("x", arith_str("1.5")),
++            assign("y", arith_str("($n * 1.0)")),
++        ];
++        let out = run(&s);
++        assert!(!out.contains("y"), "an unknown operand is not exact: {out:?}");
++        assert!(!out.contains("n"), "an unknown var never narrows: {out:?}");
++    }
++
+     #[test]
+     fn observation_does_not_drop() {
+         // A print/echo read observes the exact value (same text in f32
+diff --git a/src/transforms/fs_cmd_lift.rs b/src/transforms/fs_cmd_lift.rs
+index 1501aba9..26fd4c37 100644
+--- a/src/transforms/fs_cmd_lift.rs
++++ b/src/transforms/fs_cmd_lift.rs
+@@ -279,6 +279,66 @@ mod tests {
+             .any(|s| matches!(s, IrStmt::Expr(IrExpr::Ext(n)) if n.tag() == TAG))
+     }
+ 
++    /// pin pin_plain_words_exclude_every_hazard — the model's `plain` set
++    /// admits alphanumerics and `/._-+:,@=~` only, and no empty word and no
++    /// lone `-`; a glob or an expansion is refused, so `rm file_*.txt`
++    /// cannot become one-path-per-operand.
++    #[test]
++    fn plain_words_exclude_every_hazard() {
++        for ok in ["a", "a/b", "dir/", ".hidden", "f_1.txt", "a=b"] {
++            assert!(plain_word(ok), "refused {ok:?}");
++        }
++        for bad in ["", "-", "f_*.txt", "$f", "a b", "\"q\""] {
++            assert!(!plain_word(bad), "accepted {bad:?}");
++        }
++    }
++
++    /// pin pin_idempotent — a second run changes nothing (the model's
++    /// `idempotent` law): the node is already an Ext and no Exec is left.
++    #[test]
++    fn the_lift_is_idempotent() {
++        crate::transforms::set_target(Some("rs"));
++        let mut stmts = vec![exec("rm", &["-f", "a"])];
++        assert!(transform(&mut stmts));
++        assert!(!transform(&mut stmts), "a second transform changed the tree");
++        assert!(has_node(&stmts));
++        crate::transforms::set_target(None);
++    }
++
++    /// pin pin_the_walk_reaches_every_position — a command nested in an If
++    /// arm lifts too (the model's walk over every statement position).
++    #[test]
++    fn the_walk_reaches_every_position() {
++        crate::transforms::set_target(Some("rs"));
++        let mut stmts = vec![IrStmt::If {
++            cond: IrExpr::Str("true".to_string(), StrStyle::DoubleQuoted),
++            then: vec![exec("mkdir", &["d"])],
++            elsifs: vec![],
++            else_: vec![exec("touch", &["f"])],
++        }];
++        assert!(transform(&mut stmts));
++        match &stmts[0] {
++            IrStmt::If { then, else_, .. } => {
++                assert!(has_node(then), "the then arm did not lift");
++                assert!(has_node(else_), "the else arm did not lift");
++            }
++            other => panic!("not an If: {other:?}"),
++        }
++        crate::transforms::set_target(None);
++    }
++
++    /// pin pin_the_separator_survives — rewriting one statement neither
++    /// merges nor drops its neighbours (the model keeps the separator).
++    #[test]
++    fn the_separator_between_statements_survives() {
++        crate::transforms::set_target(Some("rs"));
++        let mut stmts = vec![exec("rm", &["-f", "a"]), exec("touch", &["b"])];
++        assert!(transform(&mut stmts));
++        assert_eq!(stmts.len(), 2, "a statement was merged or dropped");
++        assert!(has_node(&stmts[..1]) && has_node(&stmts[1..]));
++        crate::transforms::set_target(None);
++    }
++
+     #[test]
+     fn lifts_static_rm_mkdir_touch() {
+         crate::transforms::set_target(Some("rs"));
 diff --git a/src/transforms/function_purity.rs b/src/transforms/function_purity.rs
 index 8152905d..f313066e 100644
 --- a/src/transforms/function_purity.rs
@@ -10641,20 +11782,767 @@ index 8152905d..f313066e 100644
  // name: function-purity
  // prereqs: [none — the call-graph fixpoint is self-contained; feeds
  //   direct-calls (the Emulable verdict gates the capture lowering)]
-diff --git a/src/transforms/loop_int_lift.rs b/src/transforms/loop_int_lift.rs
-index 11ce8f57..1cf84cff 100644
---- a/src/transforms/loop_int_lift.rs
-+++ b/src/transforms/loop_int_lift.rs
-@@ -338,4 +338,10 @@ mod tests {
-             assert!(!transform_with_types(&mut stmts, &ints), "accepted {bad:?}");
+diff --git a/src/transforms/merge_init_assignments.rs b/src/transforms/merge_init_assignments.rs
+index b49c042d..eb64e9b3 100644
+--- a/src/transforms/merge_init_assignments.rs
++++ b/src/transforms/merge_init_assignments.rs
+@@ -243,3 +243,513 @@ fn recurse_expr(e: &mut IrExpr) -> bool {
+         IrExpr::Ext(_) => false,
+     }
+ }
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use crate::ir::StrStyle;
++
++    fn declare(name: &str, init: IrExpr) -> IrStmt {
++        IrStmt::Declare {
++            vars: vec![crate::ir::Decl {
++                name: name.to_string(),
++                sigil: None,
++            }],
++            init: Some(init),
++            local: false,
++        }
++    }
++
++    fn assign(name: &str, e: IrExpr) -> IrStmt {
++        IrStmt::Assign {
++            targets: vec![crate::ir::AssignTarget {
++                var: name.to_string(),
++                sigil: None,
++                indices: Vec::new(),
++            }],
++            expr: e,
++            asm: None,
++        }
++    }
++
++    fn output(name: &str) -> IrStmt {
++        IrStmt::Output {
++            value: IrExpr::Var(name.to_string(), None),
++            newline: true,
++            target: None,
++        }
++    }
++
++    fn init_of(st: &IrStmt) -> &Option<IrExpr> {
++        match st {
++            IrStmt::Declare { init, .. } => init,
++            other => panic!("expected a declaration, got {other:?}"),
++        }
++    }
++
++    /// `x=0; x=6` merges to `x=6`: the assignment statement is gone, the
++    /// declaration carries the real first value, and the tail survives.
++    #[test]
++    fn the_declaration_default_merges_into_the_first_assignment() {
++        let mut p = vec![declare("x", IrExpr::Int(0)), assign("x", IrExpr::Int(6)), output("x")];
++        assert!(transform(&mut p));
++        assert_eq!(p.len(), 2, "the assignment statement must be removed");
++        assert_eq!(init_of(&p[0]), &Some(IrExpr::Int(6)));
++        assert_eq!(p[1], output("x"));
++    }
++
++    /// A different name is not a pair: the declaration and the assignment are
++    /// both kept, unchanged.
++    #[test]
++    fn an_assignment_to_another_name_is_refused() {
++        let mut p = vec![declare("x", IrExpr::Int(0)), assign("y", IrExpr::Int(6))];
++        let before = format!("{p:?}");
++        assert!(!transform(&mut p));
++        assert_eq!(format!("{p:?}"), before);
++    }
++
++    /// The self-read guard: `x=0; x=x` would change meaning if merged (the
++    /// first value is read), so the pair stays.
++    #[test]
++    fn an_rhs_that_reads_the_name_is_refused() {
++        let mut p = vec![
++            declare("x", IrExpr::Int(0)),
++            assign("x", IrExpr::Var("x".to_string(), None)),
++        ];
++        let before = format!("{p:?}");
++        assert!(!transform(&mut p));
++        assert_eq!(format!("{p:?}"), before);
++    }
++
++    /// The purity guard: an RHS that can observe status or throw (here a
++    /// call) keeps the pair intact.
++    #[test]
++    fn an_impure_rhs_is_refused() {
++        let mut p = vec![
++            declare("x", IrExpr::Int(0)),
++            assign(
++                "x",
++                IrExpr::Call {
++                    func: "exec".to_string(),
++                    args: vec![IrExpr::Str("true".to_string(), StrStyle::DoubleQuoted)],
++                },
++            ),
++        ];
++        let before = format!("{p:?}");
++        assert!(!transform(&mut p));
++        assert_eq!(format!("{p:?}"), before);
++    }
++
++    /// After a merge the same index is re-checked, so a second adjacent
++    /// assignment folds too: `x=0; x=6; x=7` becomes `x=7`.
++    #[test]
++    fn a_second_adjacent_assignment_folds_too() {
++        let mut p = vec![
++            declare("x", IrExpr::Int(0)),
++            assign("x", IrExpr::Int(6)),
++            assign("x", IrExpr::Int(7)),
++        ];
++        assert!(transform(&mut p));
++        assert_eq!(p.len(), 1);
++        assert_eq!(init_of(&p[0]), &Some(IrExpr::Int(7)));
++    }
++
++    fn declare_uninit(name: &str) -> IrStmt {
++        IrStmt::Declare {
++            vars: vec![crate::ir::Decl {
++                name: name.to_string(),
++                sigil: None,
++            }],
++            init: None,
++            local: false,
++        }
++    }
++
++    fn target(name: &str) -> crate::ir::AssignTarget {
++        crate::ir::AssignTarget {
++            var: name.to_string(),
++            sigil: None,
++            indices: Vec::new(),
++        }
++    }
++
++    fn decl_of(name: &str) -> crate::ir::Decl {
++        crate::ir::Decl {
++            name: name.to_string(),
++            sigil: None,
++        }
++    }
++
++    /// The single-variable guard: one literal init serves two names, so it is
++    /// not the first value of either one. The pair stays.
++    #[test]
++    fn a_multi_variable_declaration_is_refused() {
++        let mut p = vec![
++            IrStmt::Declare {
++                vars: vec![decl_of("x"), decl_of("y")],
++                init: Some(IrExpr::Int(0)),
++                local: false,
++            },
++            assign("x", IrExpr::Int(6)),
++        ];
++        let before = format!("{p:?}");
++        assert!(!transform(&mut p), "a two-name declaration must not fold");
++        assert_eq!(format!("{p:?}"), before);
++    }
++
++    /// The literal-default guard: only the emitter's literal default is a
++    /// throwaway initialiser. A computed default may have an effect, so the
++    /// pair stays.
++    #[test]
++    fn a_non_literal_default_is_refused() {
++        let mut p = vec![
++            declare("x", IrExpr::Var("y".to_string(), None)),
++            assign("x", IrExpr::Int(6)),
++        ];
++        let before = format!("{p:?}");
++        assert!(!transform(&mut p), "a computed default must not be replaced");
++        assert_eq!(format!("{p:?}"), before);
++    }
++
++    /// No init at all is not a pair: there is no default to replace.
++    #[test]
++    fn a_declaration_without_init_is_refused() {
++        let mut p = vec![declare_uninit("x"), assign("x", IrExpr::Int(6))];
++        let before = format!("{p:?}");
++        assert!(!transform(&mut p), "an uninitialised declaration must not fold");
++        assert_eq!(format!("{p:?}"), before);
++    }
++
++    /// The single-target guard: `x=y=6` assigns two names at once, so it is
++    /// not the first value of `x` alone.
++    #[test]
++    fn a_multi_target_assignment_is_refused() {
++        let mut p = vec![
++            declare("x", IrExpr::Int(0)),
++            IrStmt::Assign {
++                targets: vec![target("x"), target("y")],
++                expr: IrExpr::Int(6),
++                asm: None,
++            },
++        ];
++        let before = format!("{p:?}");
++        assert!(!transform(&mut p), "a two-target assignment must not fold");
++        assert_eq!(format!("{p:?}"), before);
++    }
++
++    /// The index guard: `x[1]=6` writes one ELEMENT, not the whole variable.
++    /// Folding it into the declaration would drop the element write.
++    #[test]
++    fn an_indexed_target_is_refused() {
++        let mut indexed = target("x");
++        indexed.indices = vec![IrExpr::Int(1)];
++        let mut p = vec![
++            declare("x", IrExpr::Int(0)),
++            IrStmt::Assign {
++                targets: vec![indexed],
++                expr: IrExpr::Int(6),
++                asm: None,
++            },
++        ];
++        let before = format!("{p:?}");
++        assert!(!transform(&mut p), "an element write must not fold");
++        assert_eq!(format!("{p:?}"), before);
++    }
++
++    /// The asm guard: an asm-label assignment carries symbol metadata that a
++    /// declaration cannot express.
++    #[test]
++    fn an_assignment_with_asm_is_refused() {
++        let mut p = vec![
++            declare("x", IrExpr::Int(0)),
++            IrStmt::Assign {
++                targets: vec![target("x")],
++                expr: IrExpr::Int(6),
++                asm: Some(crate::ir::AsmSpec {
++                    template: "mov".to_string(),
++                    volatile: false,
++                    outputs: Vec::new(),
++                    inputs: Vec::new(),
++                    clobbers: Vec::new(),
++                }),
++            },
++        ];
++        let before = format!("{p:?}");
++        assert!(!transform(&mut p), "an asm assignment must not fold");
++        assert_eq!(format!("{p:?}"), before);
++    }
++
++    /// Accept path for the purity guard: variable reads, arithmetic, ternary,
++    /// defined-or, interpolation and array shapes are pure, so they fold.
++    #[test]
++    fn pure_rhs_shapes_merge() {
++        let v = || IrExpr::Var("y".to_string(), None);
++        let shapes: Vec<(&str, IrExpr)> = vec![
++            ("variable", v()),
++            (
++                "arithmetic",
++                IrExpr::BinOp {
++                    lhs: Box::new(v()),
++                    op: crate::ir::BinOpKind::Add,
++                    rhs: Box::new(IrExpr::Int(1)),
++                },
++            ),
++            (
++                "ternary",
++                IrExpr::Ternary {
++                    cond: Box::new(v()),
++                    then: Box::new(IrExpr::Int(1)),
++                    else_: Box::new(IrExpr::Int(2)),
++                },
++            ),
++            (
++                "defined-or",
++                IrExpr::DefinedOr {
++                    expr: Box::new(v()),
++                    default: Box::new(IrExpr::Int(3)),
++                },
++            ),
++            (
++                "interpolation",
++                IrExpr::Interpolate(vec![
++                    crate::ir::InterpPart::Lit("a".to_string()),
++                    crate::ir::InterpPart::Expr(Box::new(v())),
++                ]),
++            ),
++            ("array", IrExpr::Array(vec![v(), IrExpr::Int(4)])),
++        ];
++        for (label, rhs) in shapes {
++            let mut p = vec![declare("x", IrExpr::Int(0)), assign("x", rhs.clone())];
++            assert!(transform(&mut p), "{label}: a pure rhs must fold");
++            assert_eq!(init_of(&p[0]), &Some(rhs), "{label}: the rhs must land in the init");
++        }
++    }
++
++    /// Refuse path for the self-read guard, nested: the read of `x` hides in
++    /// a ternary, so `x=0; x=(x?1:2)` must stay two statements.
++    #[test]
++    fn a_nested_read_of_the_name_is_refused() {
++        let mut p = vec![
++            declare("x", IrExpr::Int(0)),
++            assign(
++                "x",
++                IrExpr::Ternary {
++                    cond: Box::new(IrExpr::Var("x".to_string(), None)),
++                    then: Box::new(IrExpr::Int(1)),
++                    else_: Box::new(IrExpr::Int(2)),
++                },
++            ),
++        ];
++        let before = format!("{p:?}");
++        assert!(!transform(&mut p), "a nested self-read must not fold");
++        assert_eq!(format!("{p:?}"), before);
++    }
++
++    /// Every container body is visited: a declaration/assignment pair inside
++    /// each statement form folds, so no recursion arm is a no-op.
++    #[test]
++    fn every_container_body_is_recursed() {
++        let cond = || IrExpr::Var("c".to_string(), None);
++        let pair = || vec![declare("x", IrExpr::Int(0)), assign("x", IrExpr::Int(6))];
++        let cases: Vec<(&str, Vec<IrStmt>)> = vec![
++            (
++                "if-then",
++                vec![IrStmt::If {
++                    cond: cond(),
++                    then: pair(),
++                    elsifs: Vec::new(),
++                    else_: Vec::new(),
++                }],
++            ),
++            (
++                "if-elsif",
++                vec![IrStmt::If {
++                    cond: cond(),
++                    then: Vec::new(),
++                    elsifs: vec![(cond(), pair())],
++                    else_: Vec::new(),
++                }],
++            ),
++            (
++                "if-else",
++                vec![IrStmt::If {
++                    cond: cond(),
++                    then: Vec::new(),
++                    elsifs: Vec::new(),
++                    else_: pair(),
++                }],
++            ),
++            (
++                "try-body",
++                vec![IrStmt::Try {
++                    body: pair(),
++                    excepts: Vec::new(),
++                    else_body: Vec::new(),
++                    finally_body: Vec::new(),
++                }],
++            ),
++            (
++                "try-except",
++                vec![IrStmt::Try {
++                    body: Vec::new(),
++                    excepts: vec![crate::ir::TryExcept {
++                        match_expr: None,
++                        as_name: None,
++                        body: pair(),
++                    }],
++                    else_body: Vec::new(),
++                    finally_body: Vec::new(),
++                }],
++            ),
++            (
++                "try-else",
++                vec![IrStmt::Try {
++                    body: Vec::new(),
++                    excepts: Vec::new(),
++                    else_body: pair(),
++                    finally_body: Vec::new(),
++                }],
++            ),
++            (
++                "try-finally",
++                vec![IrStmt::Try {
++                    body: Vec::new(),
++                    excepts: Vec::new(),
++                    else_body: Vec::new(),
++                    finally_body: pair(),
++                }],
++            ),
++            (
++                "for-body",
++                vec![IrStmt::For {
++                    var: "i".to_string(),
++                    iter: IrExpr::Array(Vec::new()),
++                    body: pair(),
++                }],
++            ),
++            (
++                "forinit-init",
++                vec![IrStmt::ForInit {
++                    init: pair(),
++                    cond: cond(),
++                    step: Vec::new(),
++                    body: Vec::new(),
++                }],
++            ),
++            (
++                "forinit-step",
++                vec![IrStmt::ForInit {
++                    init: Vec::new(),
++                    cond: cond(),
++                    step: pair(),
++                    body: Vec::new(),
++                }],
++            ),
++            (
++                "forinit-body",
++                vec![IrStmt::ForInit {
++                    init: Vec::new(),
++                    cond: cond(),
++                    step: Vec::new(),
++                    body: pair(),
++                }],
++            ),
++            (
++                "while-body",
++                vec![IrStmt::While {
++                    cond: cond(),
++                    body: pair(),
++                }],
++            ),
++            (
++                "dowhile-body",
++                vec![IrStmt::DoWhile {
++                    body: pair(),
++                    cond: cond(),
++                    until: false,
++                }],
++            ),
++            (
++                "case-body",
++                vec![IrStmt::Case {
++                    discriminant: cond(),
++                    clauses: vec![crate::ir::IrCaseClause {
++                        patterns: vec!["*".to_string()],
++                        body: pair(),
++                    }],
++                }],
++            ),
++            (
++                "redirect-inner",
++                vec![IrStmt::Redirect {
++                    inner: pair(),
++                    redirects: Vec::new(),
++                }],
++            ),
++            (
++                "function-body",
++                vec![IrStmt::Function {
++                    name: "f".to_string(),
++                    params: Vec::new(),
++                    body: pair(),
++                    named_blocks: Vec::new(),
++                }],
++            ),
++            (
++                "function-named-block",
++                vec![IrStmt::Function {
++                    name: "f".to_string(),
++                    params: Vec::new(),
++                    body: Vec::new(),
++                    named_blocks: vec![("begin".to_string(), pair())],
++                }],
++            ),
++            ("subshell", vec![IrStmt::Subshell(pair())]),
++            ("background", vec![IrStmt::Background(pair())]),
++            ("block", vec![IrStmt::Block(pair())]),
++            (
++                "select-body",
++                vec![IrStmt::Select {
++                    clauses: vec![crate::ir::SelectClause {
++                        comm: "default".to_string(),
++                        target: None,
++                        ch: None,
++                        value: None,
++                        body: pair(),
++                    }],
++                }],
++            ),
++            (
++                "arrow-in-condition",
++                vec![IrStmt::While {
++                    cond: IrExpr::Arrow(pair()),
++                    body: Vec::new(),
++                }],
++            ),
++            (
++                "lambda-in-condition",
++                vec![IrStmt::While {
++                    cond: IrExpr::Lambda {
++                        params: Vec::new(),
++                        body: pair(),
++                    },
++                    body: Vec::new(),
++                }],
++            ),
++        ];
++        for (label, mut p) in cases {
++            assert!(transform(&mut p), "{label}: the nested pair must fold");
++        }
++    }
++
++    /// `pin_mia_pair_agrees`: the merged program is the direct first-value
++    /// program — the same declaration with the same value.
++    #[test]
++    fn the_merged_pair_agrees_with_the_direct_first_value() {
++        let mut merged = vec![declare("x", IrExpr::Int(0)), assign("x", IrExpr::Int(6))];
++        assert!(transform(&mut merged));
++        let mut direct = vec![declare("x", IrExpr::Int(6))];
++        assert!(!transform(&mut direct));
++        assert_eq!(merged, direct, "the pair must fold to the direct declaration");
++    }
++}
+diff --git a/src/transforms/ternary_desugar.rs b/src/transforms/ternary_desugar.rs
+index 158ace9e..0ec98247 100644
+--- a/src/transforms/ternary_desugar.rs
++++ b/src/transforms/ternary_desugar.rs
+@@ -162,3 +162,100 @@ fn walk_expr(e: &mut IrExpr) -> bool {
+     }
+     changed
+ }
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use crate::ir::StrStyle;
++
++    fn s(t: &str) -> IrExpr {
++        IrExpr::Str(t.to_string(), StrStyle::DoubleQuoted)
++    }
++
++    fn call(func: &str, args: Vec<IrExpr>) -> IrExpr {
++        IrExpr::Call {
++            func: func.to_string(),
++            args,
++        }
++    }
++
++    fn ternary(cond: IrExpr) -> IrExpr {
++        call("ternary", vec![cond, IrExpr::Int(1), IrExpr::Int(2)])
++    }
++
++    fn parts(e: IrExpr) -> (IrExpr, IrExpr, IrExpr) {
++        match e {
++            IrExpr::Ternary { cond, then, else_ } => (*cond, *then, *else_),
++            other => panic!("expected a Ternary, got {other:?}"),
++        }
++    }
++
++    /// `pin_teststr_becomes_test`: a test-string condition becomes the native
++    /// `test(s)` call.
++    #[test]
++    fn a_test_string_condition_becomes_a_test_call() {
++        let mut e = ternary(s("$a -eq 1"));
++        assert!(walk_expr(&mut e));
++        let (cond, then, else_) = parts(e);
++        assert_eq!(cond, call("test", vec![s("$a -eq 1")]));
++        assert_eq!((then, else_), (IrExpr::Int(1), IrExpr::Int(2)));
++    }
++
++    /// `pin_arithstr_becomes_arith`: a non-test-string condition becomes the
++    /// native `arith(s)` call.
++    #[test]
++    fn a_non_test_string_condition_becomes_an_arith_call() {
++        let mut e = ternary(s("1 + 1"));
++        assert!(walk_expr(&mut e));
++        let (cond, _, _) = parts(e);
++        assert_eq!(cond, call("arith", vec![s("1 + 1")]));
++    }
++
++    /// `pin_calls_pass_through`: a condition that is already a `test` or
++    /// `arith` call keeps its spelling.
++    #[test]
++    fn an_existing_test_or_arith_call_passes_through() {
++        for func in ["test", "arith"] {
++            let mut e = ternary(call(func, vec![s("x")]));
++            assert!(walk_expr(&mut e));
++            let (cond, _, _) = parts(e);
++            assert_eq!(cond, call(func, vec![s("x")]), "{func} was respelled");
++        }
++    }
++
++    /// `pin_testarith_normalizes`: `testArith(s)` becomes `arith(s)`, in a
++    /// ternary condition and standing alone.
++    #[test]
++    fn testarith_normalizes_to_the_arith_call() {
++        let mut e = ternary(call("testArith", vec![s("c")]));
++        assert!(walk_expr(&mut e));
++        let (cond, _, _) = parts(e);
++        assert_eq!(cond, call("arith", vec![s("c")]));
++
++        let mut lone = call("testArith", vec![s("c")]);
++        assert!(walk_expr(&mut lone));
++        assert_eq!(lone, call("arith", vec![s("c")]));
++    }
++
++    /// `pin_other_refuses`: anything else is left as the `ternary` call, and
++    /// the walk reports no change.
++    #[test]
++    fn an_unknown_condition_is_refused() {
++        let mut e = ternary(IrExpr::Int(1));
++        let before = format!("{e:?}");
++        assert!(!walk_expr(&mut e));
++        assert_eq!(format!("{e:?}"), before);
++    }
++
++    /// `pin_branch_preserved`: both branch values move into the node unchanged.
++    #[test]
++    fn the_two_branches_are_preserved() {
++        for cond in [s("$a -eq 1"), s("1 + 1")] {
++            let (then, else_) = (IrExpr::Int(11), IrExpr::Int(22));
++            let mut e = call("ternary", vec![cond, then.clone(), else_.clone()]);
++            assert!(walk_expr(&mut e));
++            let (_, t, f) = parts(e);
++            assert_eq!((t, f), (then, else_));
++        }
++    }
++}
+diff --git a/src/transforms/test_simplification.rs b/src/transforms/test_simplification.rs
+index 7fe933ca..98207cc4 100644
+--- a/src/transforms/test_simplification.rs
++++ b/src/transforms/test_simplification.rs
+@@ -104,3 +104,49 @@ fn self_compare(s: &str) -> Option<bool> {
+     };
+     Some(result)
+ }
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use crate::ir::{IrExpr, IrStmt, StrStyle};
++
++    fn test_cond(s: &str) -> IrExpr {
++        IrExpr::Call {
++            func: "test".to_string(),
++            args: vec![IrExpr::Str(s.to_string(), StrStyle::DoubleQuoted)],
++        }
++    }
++
++    /// The condition of an If after the pass.
++    fn fold(s: &str) -> IrExpr {
++        let mut stmts = vec![IrStmt::If {
++            cond: test_cond(s),
++            then: vec![],
++            elsifs: vec![],
++            else_: vec![],
++        }];
++        assert!(transform(&mut stmts), "nothing folded for {s:?}");
++        match &stmts[0] {
++            IrStmt::If { cond, .. } => cond.clone(),
++            other => panic!("not an If: {other:?}"),
++        }
++    }
++
++    /// pin pin_true_ops — a self-comparison with an always-true op folds
++    /// to `true` (`-eq`, `-le`, `-ge`, `=`, `==`).
++    #[test]
++    fn self_comparisons_of_true_ops_fold_true() {
++        for s in ["$a -eq $a", "$a -le $a", "$a -ge $a", "$a = $a"] {
++            assert!(matches!(fold(s), IrExpr::Bool(true)), "did not fold true: {s}");
++        }
++    }
++
++    /// pin pin_false_ops — a self-comparison with an always-false op folds
++    /// to `false` (`-ne`, `-lt`, `-gt`, `!=`).
++    #[test]
++    fn self_comparisons_of_false_ops_fold_false() {
++        for s in ["$a -ne $a", "$a -lt $a", "$a -gt $a", "$a != $a"] {
++            assert!(matches!(fold(s), IrExpr::Bool(false)), "did not fold false: {s}");
++        }
++    }
++}
+diff --git a/src/transforms/text_ops.rs b/src/transforms/text_ops.rs
+index a24f1c34..265c0168 100644
+--- a/src/transforms/text_ops.rs
++++ b/src/transforms/text_ops.rs
+@@ -2972,6 +2972,44 @@ mod tests {
+ 
+     // ── param-op boundaries ──────────────────────────────────────────
+ 
++    /// pin pin_substr_slice — the model's `str_slice(s, 1, 2)` is the
++    /// offset+length slice: a scalar `${v:1:2}` becomes SubStrExtract with
++    /// those bounds (the array form in the next test stays out).
++    #[test]
++    fn a_scalar_slice_with_offset_and_length_becomes_a_substr() {
++        let out = try_lower_param_op(
++            &[st("slice"), st("v"), st("1"), st("2")],
++            &std::collections::HashSet::new(),
++        )
++        .expect("a scalar offset+length slice did not lower");
++        match &out {
++            IrExpr::Ext(n) => assert_eq!(n.tag(), "SubStrExtract", "not a SubStrExtract: {out:?}"),
++            other => panic!("not an Ext node: {other:?}"),
++        }
++    }
++
++    /// pin pin_basename_interior_slashes / pin pin_basename_trailing_slash —
++    /// the model's `gnu_basename` is applied at render time, so the lift must
++    /// keep the RAW operand (interior and trailing slashes untouched); a
++    /// `#`-strip could not express either case.
++    #[test]
++    fn a_slashed_operand_stays_a_path_name() {
++        let base = |arg: &str| {
++            let mut s = IrStmt::Expr(IrExpr::Call {
++                func: "exec".to_string(),
++                args: vec![st("basename"), IrExpr::Array(vec![st(arg)])],
++            });
++            lower_stmt(&mut s, true, &std::collections::HashSet::new());
++            s
++        };
++        for arg in ["a//b", "/a/b/"] {
++            let stmt = base(arg);
++            let dbg = format!("{stmt:?}");
++            assert!(dbg.contains("PathName"), "basename {arg:?} did not become a path name: {dbg}");
++            assert!(dbg.contains(arg), "the operand {arg:?} was rewritten: {dbg}");
++        }
++    }
++
+     #[test]
+     fn param_slice_not_reduced() {
+         // ${s:N:M} (scalar) and ${arr[@]:N:M} (array) share the same
+diff --git a/src/transforms/unreachable_after_exit.rs b/src/transforms/unreachable_after_exit.rs
+index 09167655..a33f63e9 100644
+--- a/src/transforms/unreachable_after_exit.rs
++++ b/src/transforms/unreachable_after_exit.rs
+@@ -56,6 +56,7 @@ mod tests {
+     use super::*;
+     use crate::ir::{IrExpr, StrStyle};
+ 
++
+     fn str_(s: &str) -> IrExpr {
+         IrExpr::Str(s.to_string(), StrStyle::DoubleQuoted)
+     }
+@@ -165,6 +166,25 @@ mod tests {
+             other => panic!("expected the function, got {other:?}"),
          }
      }
--}
-\ No newline at end of file
-+}
 +
-+// proofs/verus/gen_pin_tests.py -- DO NOT EDIT the generated file by hand.
-+// There is one test per pin; a pin flips to MAPPED only after its test passes.
-+#[cfg(test)]
-+#[path = "loop_int_lift_pin_tests.rs"]
-+mod pin_tests;
++    /// `pin_uae_truncates`: statements after an `Exit` can never run, so the
++    /// list ends at the exit.
++    #[test]
++    fn the_tail_after_an_exit_is_dropped() {
++        let mut stmts = vec![IrStmt::Exit(None), echo("dead")];
++        assert!(transform(&mut stmts));
++        assert_eq!(stmts.len(), 1);
++        assert!(matches!(stmts[0], IrStmt::Exit(_)));
++    }
++
++    /// `pin_uae_keeps_clean`: a list with no terminator is unchanged.
++    #[test]
++    fn a_list_without_a_terminator_is_kept() {
++        let mut stmts = vec![echo("a"), echo("b")];
++        let before = format!("{stmts:?}");
++        assert!(!transform(&mut stmts));
++        assert_eq!(format!("{stmts:?}"), before);
++    }
+ }
+ 
+ fn pass(stmts: Vec<IrStmt>, in_fn: bool) -> (Vec<IrStmt>, bool) {

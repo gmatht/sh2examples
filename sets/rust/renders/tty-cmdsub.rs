@@ -1,6 +1,7 @@
 #![allow(non_upper_case_globals)]
 use std::sync::Mutex;
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
+
 
 static __SH_STDIN: Mutex<Option<Box<dyn std::io::Read + Send>>> = Mutex::new(None);
 static __SH_STDIN_PATH: Mutex<Option<std::path::PathBuf>> = Mutex::new(None);
@@ -8,6 +9,7 @@ static __SH_STDIN_PATH: Mutex<Option<std::path::PathBuf>> = Mutex::new(None);
 static __SH_RET: Mutex<String> = Mutex::new(String::new());
 
 thread_local! {
+static __SH_RC: Cell<i32> = Cell::new(0);
 static __SHV_TTY_DEV: RefCell<String> = const { RefCell::new(String::new()) };
 static __SHV_dev: RefCell<String> = const { RefCell::new(String::new()) };
 static __SHV_tmp_stderr: RefCell<String> = const { RefCell::new(String::new()) };
@@ -335,7 +337,7 @@ fn __sh_fn_capture(p0: String, __rest: &[String]) {
             } else {
             }
     println!("{}", "");
-    let __sh_value = ec.clone(); *__SH_RET.lock().unwrap() = __sh_value.clone(); let _ = (match (&__sh_value).trim().parse::<i64>() { Ok(n) => (n & 0xff) as i32, Err(_) => 255 });
+    let __sh_value = ec.clone(); *__SH_RET.lock().unwrap() = __sh_value.clone(); __SH_RC.set((match (&__sh_value).trim().parse::<i64>() { Ok(n) => (n & 0xff) as i32, Err(_) => 255 }));
     if let Some(__sh_loc) = __sh_loc_tmp_stderr.take() { shv!(__SHV_tmp_stderr, |v| *v.borrow_mut() = __sh_loc); }
     if let Some(__sh_loc) = __sh_loc_tmp_stdout.take() { shv!(__SHV_tmp_stdout, |v| *v.borrow_mut() = __sh_loc); }
     return;

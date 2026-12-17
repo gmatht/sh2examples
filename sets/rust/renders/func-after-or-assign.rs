@@ -1,5 +1,10 @@
 use std::sync::Mutex;
 
+use std::cell::Cell;
+thread_local! {
+static __SH_RC: Cell<i32> = Cell::new(0);
+}
+
 static __SH_RET: Mutex<String> = Mutex::new(String::new());
 
 thread_local! { #[allow(non_upper_case_globals)] static __SHV_VAR: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) }; }
@@ -22,6 +27,6 @@ fn main() -> std::process::ExitCode {
 
 #[allow(dead_code)]
 fn my_func() -> String {
-    let __sh_value = format!("hello {}", shv!(__SHV_VAR, |v| v.borrow().clone())); *__SH_RET.lock().unwrap() = __sh_value.clone(); let _ = __sh_ret_rc(&__sh_value);
+    let __sh_value = format!("hello {}", shv!(__SHV_VAR, |v| v.borrow().clone())); *__SH_RET.lock().unwrap() = __sh_value.clone(); __SH_RC.set(__sh_ret_rc(&__sh_value));
     return __sh_value;
 }

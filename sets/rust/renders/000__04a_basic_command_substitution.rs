@@ -2,8 +2,6 @@ use std::sync::{atomic::{AtomicBool, Ordering}, Mutex};
 
 static __SH_OUT: Mutex<Option<Vec<u8>>> = Mutex::new(None);
 
-static __SH_ARITH_WORD_FAIL: AtomicBool = AtomicBool::new(false);
-
 fn __sh_capture_rc_argv(argv: &[&str]) -> String {
     if argv.is_empty() { String::new()} else {
     let mut c = std::process::Command::new(argv[0]);
@@ -11,11 +9,9 @@ fn __sh_capture_rc_argv(argv: &[&str]) -> String {
     c.stdout(std::process::Stdio::piped());
     c.spawn().map_or(String::new(), |mut ch| ch.wait_with_output().map_or(String::new(), |o| String::from_utf8_lossy(&o.stdout).trim_end_matches('\n').to_string())) }
 }
-
 fn __sh_split_words(s: &str) -> Vec<String> {
     s.split(|c: char| c == ' ' || c == '\t' || c == '\n').filter(|w| !w.is_empty()).map(str::to_string).collect()
 }
-
 fn __sh_basename_args(argv: &[String]) -> Option<String> {
     if argv.is_empty() {
         eprintln!("basename: missing operand\nTry 'basename --help' for more information.");
@@ -41,15 +37,13 @@ fn __sh_basename_args(argv: &[String]) -> Option<String> {
     }
     Some(out)
 }
-
 fn __sh_sink(b: &[u8]) {
-    if let Some(o) = __SH_OUT.lock().unwrap().as_mut() { o.extend_from_slice(b); }
+    if let Some(o) = __SH_OUT.lock().unwrap().as_mut() { o.extend_from_slice(b); return; }
+    let _ = std::io::Write::write_all(&mut std::io::stdout(), b);
 }
 
-macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
-
-#[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
+    let __SH_ARITH_WORD_FAIL: AtomicBool = AtomicBool::new(false);
     print!("=== Basic Command Substitution ===\n");
     println!("Current date: {}", __sh_capture_rc_argv(&["date", "+%Y"]));
     println!("Current directory: {}", match __sh_basename_args(&vec![__sh_split_words(&{

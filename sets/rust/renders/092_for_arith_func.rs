@@ -1,5 +1,10 @@
 use std::sync::{atomic::{AtomicBool, Ordering}, Mutex};
 
+use std::cell::Cell;
+thread_local! {
+static __SH_RC: Cell<i32> = Cell::new(0);
+}
+
 static __SH_ARITH_ERR: AtomicBool = AtomicBool::new(false);
 
 static __SH_RET: Mutex<String> = Mutex::new(String::new());
@@ -37,7 +42,7 @@ fn factorial(p0: String) -> String {
         __sh_while_last9 = (if __sh_num11 != 0 { 0 } else { 1 });
     }
     if !__sh_while_ran8 {  } else {  }
-    let __sh_value = result.to_string(); *__SH_RET.lock().unwrap() = __sh_value.clone(); let _ = __sh_ret_rc(&__sh_value);
+    let __sh_value = result.to_string(); *__SH_RET.lock().unwrap() = __sh_value.clone(); __SH_RC.set(__sh_ret_rc(&__sh_value));
     if let Some(__sh_loc) = __sh_loc_n.take() { shv!(__SHV_n, |v| *v.borrow_mut() = __sh_loc); }
     return __sh_value;
 }

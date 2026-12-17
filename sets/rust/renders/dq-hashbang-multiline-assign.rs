@@ -3,8 +3,6 @@ use std::sync::{atomic::{AtomicBool, Ordering}, Mutex};
 static __SH_OUT: Mutex<Option<Vec<u8>>> = Mutex::new(None);
 thread_local! { static __SH_OUTFILE_TL: std::cell::RefCell<Option<std::fs::File>> = const { std::cell::RefCell::new(None) }; }
 
-static __SH_ARITH_WORD_FAIL: AtomicBool = AtomicBool::new(false);
-
 fn __sh_capture_rc_argv(argv: &[&str]) -> (String, i32) {
     if argv.is_empty() { (String::new(), 0)} else {
     let mut c = std::process::Command::new(argv[0]);
@@ -12,16 +10,14 @@ fn __sh_capture_rc_argv(argv: &[&str]) -> (String, i32) {
     c.stdout(std::process::Stdio::piped());
     c.spawn().map_or((String::new(), 1), |mut ch| ch.wait_with_output().map_or((String::new(), 1), |o| (String::from_utf8_lossy(&o.stdout).trim_end_matches('\n').to_string(), o.status.code().unwrap_or(1)))) }
 }
-
 fn __sh_sink(b: &[u8]) {
     if __SH_OUTFILE_TL.with(|v| v.borrow_mut().as_mut().is_some_and(|f| { let _ = std::io::Write::write_all(f, b); true })) { return; }
-    if let Some(o) = __SH_OUT.lock().unwrap().as_mut() { o.extend_from_slice(b); }
+    if let Some(o) = __SH_OUT.lock().unwrap().as_mut() { o.extend_from_slice(b); return; }
+    let _ = std::io::Write::write_all(&mut std::io::stdout(), b);
 }
 
-macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
-
-#[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
+    let __SH_ARITH_WORD_FAIL: AtomicBool = AtomicBool::new(false);
     let config = {
     let __cap_oldout = __SH_OUTFILE_TL.with(|v| v.borrow_mut().take());
     let __sh_savedout = __SH_OUT.lock().unwrap().replace(Vec::new());

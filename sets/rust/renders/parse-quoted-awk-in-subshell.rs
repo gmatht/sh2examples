@@ -22,7 +22,8 @@ fn __sh_split_words(s: &str) -> Vec<String> {
 }
 
 fn __sh_sink(b: &[u8]) {
-    if let Some(o) = __SH_OUT.lock().unwrap().as_mut() { o.extend_from_slice(b); }
+    if let Some(o) = __SH_OUT.lock().unwrap().as_mut() { o.extend_from_slice(b); return; }
+    let _ = std::io::Write::write_all(&mut std::io::stdout(), b);
 }
 
 macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }

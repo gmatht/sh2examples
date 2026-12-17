@@ -12,7 +12,7 @@ fn main() -> std::process::ExitCode {
         } == "target")) && { let __sh_res = 's:{let a=["dpkg","--compare-versions","--","1.0","le","2.0"];
         let mut c=std::process::Command::new(a[0]);
         c.args(&a[1..]);
-        let Ok(mut ch)=c.spawn()else{break 's 1
+        let Ok(mut ch)=c.spawn()else{break 's 127
         };
         ch.wait().map_or(1,|s|s.code().unwrap_or(1))
         }; __SH_RC.set(__sh_res); __sh_res == 0 } {

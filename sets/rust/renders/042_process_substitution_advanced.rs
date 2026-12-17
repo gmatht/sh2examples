@@ -86,7 +86,8 @@ fn main() -> std::process::ExitCode {
         let _ = __sh_spawn_argv(&["sort"],Some(&__sh_pbuf2)); 
         __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = __oldout);
     }
-    if (__sh_spawn_argv(&["diff", &*(shv!(__SHV___ps_tmp0, |v| v.borrow().clone())), &*(shv!(__SHV___ps_tmp1, |v| v.borrow().clone()))],None)) == 0 {
+    __SH_RC.set(__sh_spawn_argv(&["diff", &*(shv!(__SHV___ps_tmp0, |v| v.borrow().clone())), &*(shv!(__SHV___ps_tmp1, |v| v.borrow().clone()))],None));
+    if __SH_RC.get() == 0 {
         {
             let mut __sh_status: i32 = 0;
             let err_text = |__e: &std::io::Error| -> String { match __e.kind() {

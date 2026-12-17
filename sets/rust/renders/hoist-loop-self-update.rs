@@ -1,6 +1,3 @@
-macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
-
-#[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
     let mut i = 0;
     let mut __sh_while_ran0 = false;

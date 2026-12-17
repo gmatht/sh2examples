@@ -3,6 +3,7 @@ use std::sync::{atomic::{AtomicBool, Ordering}, Mutex};
 use std::cell::{Cell, RefCell};
 
 static __SH_OUT: Mutex<Option<Vec<u8>>> = Mutex::new(None);
+
 static __SH_STDIN: Mutex<Option<Box<dyn std::io::Read + Send>>> = Mutex::new(None);
 
 static __SH_ARITH_WORD_FAIL: AtomicBool = AtomicBool::new(false);

@@ -30,7 +30,7 @@ fn main() -> std::process::ExitCode {
         let _ = 's:{let a=["die","Could not cd"];
         let mut c=std::process::Command::new(a[0]);
         c.args(&a[1..]);
-        let Ok(mut ch)=c.spawn()else{break 's 1
+        let Ok(mut ch)=c.spawn()else{break 's 127
         };
         ch.wait().map_or(1,|s|s.code().unwrap_or(1))
         };

@@ -6,9 +6,6 @@ fn __sh_cutat_last(s: &str, d: &str, head: bool) -> String {
     match s.rfind(d) { Some(i) => if head { s[..i].to_string() } else { s[i + d.len()..].to_string() }, None => s.to_string() }
 }
 
-macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
-
-#[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
     let s = "abc:def:ghi".to_string();
     println!("short-prefix={}", __sh_cutat(&(s.clone()), ":", false));

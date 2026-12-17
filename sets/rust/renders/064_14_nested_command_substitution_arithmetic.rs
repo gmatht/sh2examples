@@ -2,23 +2,18 @@ use std::sync::{atomic::{AtomicBool, Ordering}, Mutex};
 
 static __SH_OUT: Mutex<Option<Vec<u8>>> = Mutex::new(None);
 
-static __SH_ARITH_WORD_FAIL: AtomicBool = AtomicBool::new(false);
-
 fn __sh_capture_rc(cmd: &str) -> String {
     let mut c = std::process::Command::new("bash");
     c.args(["-c", cmd]).stdout(std::process::Stdio::piped());
     c.spawn().map_or(String::new(), |mut ch| ch.wait_with_output().map_or(String::new(), |o| String::from_utf8_lossy(&o.stdout).trim_end_matches('\n').to_string()))
 }
-
 fn __sh_sink(b: &[u8]) {
     if let Some(o) = __SH_OUT.lock().unwrap().as_mut() { o.extend_from_slice(b); return; }
     let _ = std::io::Write::write_all(&mut std::io::stdout(), b);
 }
 
-macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
-
-#[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
+    let __SH_ARITH_WORD_FAIL: AtomicBool = AtomicBool::new(false);
     let result = {
     let __sh_savedout = __SH_OUT.lock().unwrap().replace(Vec::new());
     {if !__SH_ARITH_WORD_FAIL.swap(false, Ordering::Relaxed){__sh_sink((((__sh_capture_rc(&"(wc -l < /etc/passwd)").trim().parse::<i64>().unwrap_or(0) + __sh_capture_rc(&"(wc -l < /etc/group)").trim().parse::<i64>().unwrap_or(0))).to_string()).as_bytes());__sh_sink(b"\n");}};

@@ -2,9 +2,6 @@ fn __sh_cutat_last(s: &str, d: &str, head: bool) -> String {
     match s.rfind(d) { Some(i) => if head { s[..i].to_string() } else { s[i + d.len()..].to_string() }, None => s.to_string() }
 }
 
-macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
-
-#[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
     let filename = "my_file.txt".to_string();
     let basename = __sh_cutat_last(&(filename.clone()), ".", true);
