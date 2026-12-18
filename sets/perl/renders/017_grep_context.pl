@@ -6,7 +6,9 @@ use feature 'say';
 our $CHILD_ERROR = 0;
 
 sub __sh_glob {
+    use POSIX qw(setlocale LC_COLLATE);
     use locale;
+    setlocale(LC_COLLATE, "");
     my @__g = glob($_[0]);
     return @__g ? sort @__g : ($_[0]);
 }
@@ -102,7 +104,7 @@ __sh_uu_run('grep', '-r', 'pattern', '.', __sh_glob('--include=*.txt'));
 print "Result 2...\n";  # line 21
 $? = 0 << 8; $CHILD_ERROR = $? >> 8;
 do { my @__pl = split(/\n/, do { my $__capf = "/tmp/sh2_cap_0_$$"; { open(my $__capso, '>&', \*STDOUT) or die "capture: $!\n"; close(STDOUT); open(STDOUT, '>', $__capf) or die "capture: $!\n"; my $__capold = select(STDOUT); { __sh_uu_run('grep', '-l', 'pattern', __sh_glob('*.txt'));$? = ($__sh_uu_rc) << 8; 
- ; } select($__capold); open(STDOUT, '>&', $__capso) or die "capture: $!\n"; close($__capso); } my $__cap = ''; if (open(my $__capfh, '<', $__capf)) { $__cap = do { local $/; <$__capfh> } // ''; close $__capfh; } unlink $__capf; $__cap =~ s/\n+\z//; $__cap }); pop @__pl if @__pl && $__pl[$#__pl] eq ''; @__pl = sort { our ($a, $b); $a cmp $b } @__pl; say join("\n", @__pl);  };
+ ; } select($__capold); open(STDOUT, '>&', $__capso) or die "capture: $!\n"; close($__capso); } my $__cap = ''; if (open(my $__capfh, '<', $__capf)) { $__cap = do { local $/; <$__capfh> } // ''; close $__capfh; } unlink $__capf; $__cap =~ s/\n+\z//; $__cap }); pop @__pl if @__pl && $__pl[$#__pl] eq ''; @__pl = sort { use POSIX qw(setlocale LC_COLLATE); use locale; setlocale(LC_COLLATE, ""); our ($a, $b); $a cmp $b } @__pl; say join("\n", @__pl);  };
 print "Result 3...\n";  # line 25
 $? = 0 << 8; $CHILD_ERROR = $? >> 8;
 __sh_uu_run('grep', '-L', 'pattern', __sh_glob('*.txt'));

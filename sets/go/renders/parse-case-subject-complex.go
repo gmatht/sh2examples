@@ -5,27 +5,9 @@ import (
     "io"
     "os"
     "os/exec"
+    "path/filepath"
     "strings"
 )
-
-func s2s(x any) string {
-    if x == nil { return "" }
-    return fmt.Sprintf("%v", x)
-}
-
-func truthy(x any) bool {
-    switch v := x.(type) {
-    case string:
-        return v != ""
-    case bool:
-        return v
-    case int64:
-        return v != 0
-    case nil:
-        return false
-    }
-    return true
-}
 
 var fArgs []string
 
@@ -48,16 +30,19 @@ func capCmd(c *exec.Cmd) string {
     return strings.TrimRight(string(out), "\n")
 }
 
-func main() {
-    var __sh2_casesubj_0 any
+func globMatch(pattern, s string) bool {
+    ok, _ := filepath.Match(pattern, s)
+    return ok
+}
 
-    __sh2_casesubj_0 = fmt.Sprintf("%v-%v", paramAt(1), capCmd(exec.Command("uname", "-s")));
-    if (!(s2s(__sh2_casesubj_0) != "regex-Linux")) {
-        fmt.Println("Linux");
-    // TODO(unsupported): strHasPrefix
-    } else if truthy(0) {
-        fmt.Println(fmt.Sprintf("Other: %v", capCmd(exec.Command("uname", "-s"))));
+func main() {
+    switch { // line 3
+        case fmt.Sprintf("%v-%v", paramAt(1), capCmd(exec.Command("uname", "-s"))) == "regex-Linux":
+            fmt.Println("Linux");
+        case globMatch("regex-*", fmt.Sprintf("%v-%v", paramAt(1), capCmd(exec.Command("uname", "-s")))):
+            fmt.Println(fmt.Sprintf("Other: %v", capCmd(exec.Command("uname", "-s"))));
+        default:
+            _ = 0;
     }
     return;
 }
-// 1 construct(s) lowered to TODO markers

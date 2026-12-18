@@ -38,7 +38,7 @@ func main() {
     var st int64
 
     g = func() { // line 28
-        st = redirRun("( echo hi ) 2>/dev/null", []string{"f=" + s2s(f), "g=" + s2s(g)});
+        st = redirRun("( 'echo' 'hi' ) 2>/dev/null", []string{"f=" + s2s(f), "g=" + s2s(g)});
     }
     f = func() { // line 29
         fArgs = []string{}; g(); fArgs = nil;

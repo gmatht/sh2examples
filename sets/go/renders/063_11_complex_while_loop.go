@@ -48,7 +48,7 @@ func main() {
     input_file = s2s(capCmd(exec.Command("mktemp"))); // line 4
     max_lines = 3; // line 5
     counter = 0; // line 6
-    st = redirRun("( echo -n # comment\nhas $(sub) here\nplain line\n${param} line\n ) 1>${input_file}", []string{"__ps_tmp0=" + s2s(__ps_tmp0), "counter=" + s2s(counter), "input_file=" + s2s(input_file), "max_lines=" + s2s(max_lines)}); // line 7
+    st = redirRun("( 'printf' '# comment\\nhas $(sub) here\\nplain line\\n${param} line\\n' ) 1>${input_file}", []string{"__ps_tmp0=" + s2s(__ps_tmp0), "counter=" + s2s(counter), "input_file=" + s2s(input_file), "max_lines=" + s2s(max_lines)}); // line 7
     // TODO(unsupported): capture
     __ps_tmp0 = s2s(0);
     st = 0;

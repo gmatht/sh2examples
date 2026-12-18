@@ -21,11 +21,11 @@ func capCmd(c *exec.Cmd) string {
 }
 
 func main() {
-    var __sh2_casesubj_0 any
-
-    __sh2_casesubj_0 = capCmd(exec.Command("__docker_to_extglob", os.Getenv("subcommands")));
-    if (!(s2s(__sh2_casesubj_0) != "foo")) {
-        fmt.Println("bar");
+    switch { // line 2
+        case s2s(capCmd(exec.Command("__docker_to_extglob", os.Getenv("subcommands")))) == "foo":
+            fmt.Println("bar");
+        default:
+            _ = 0;
     }
     return;
 }

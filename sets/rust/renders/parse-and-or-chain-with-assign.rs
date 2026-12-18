@@ -3,7 +3,7 @@ use std::cell::Cell;
 fn main() -> std::process::ExitCode {
     let __SH_RC: Cell<i32> = Cell::new(0);
     let mut result = String::new();
-    { let __sh_buf = { let __sh_res = 's:{let a=["grep","-q","pattern","file.txt"];
+    { let __sh_buf = { let __sh_res = 's:{let a=&["grep","-q","pattern","file.txt"];
         let mut c=std::process::Command::new(a[0]);
         c.args(&a[1..]);
         let Ok(mut ch)=c.spawn()else{break 's 127

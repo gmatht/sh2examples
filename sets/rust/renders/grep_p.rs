@@ -2,7 +2,6 @@ use std::sync::{atomic::{AtomicI32, Ordering}, Mutex};
 use std::cell::RefCell;
 
 static __SH_OUT: Mutex<Option<Vec<u8>>> = Mutex::new(None);
-
 static __SH_BG: Mutex<Vec<(u32, std::process::Child)>> = Mutex::new(Vec::new());
 static __SH_BGTHREADS: Mutex<Vec<std::thread::JoinHandle<()>>> = Mutex::new(Vec::new());
 

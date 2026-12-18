@@ -17,11 +17,19 @@ func runCmd(c *exec.Cmd) int64 {
     return 0
 }
 
+func redirRun(script string, env []string) int64 {
+    c := exec.Command("bash", "-c", script)
+    c.Env = append(os.Environ(), env...)
+    c.Stdout = os.Stdout
+    c.Stderr = io.Discard
+    return runCmd(c)
+}
+
 func main() {
     var st int64
 
-    os.WriteFile("/tmp/paste_a.txt", []byte("a\n"), 0644); // line 3
-    os.WriteFile("/tmp/paste_b.txt", []byte("b\n"), 0644); // line 4
+    st = redirRun("( 'echo' 'a' ) 1>/tmp/paste_a.txt", []string{}); // line 3
+    st = redirRun("( 'echo' 'b' ) 1>/tmp/paste_b.txt", []string{}); // line 4
     st = runCmd(exec.Command("paste", "/tmp/paste_a.txt", "/tmp/paste_b.txt")); // line 5
     st = runCmd(exec.Command("rm", "-f", "/tmp/paste_a.txt", "/tmp/paste_b.txt")); // line 6
     fmt.Println(fmt.Sprintf("exit: %v", st)); // line 8

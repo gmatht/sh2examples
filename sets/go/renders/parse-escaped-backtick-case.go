@@ -20,8 +20,11 @@ func paramAt(i int) string {
 }
 
 func main() {
-    if (!(paramAt(1) != "on")) {
-        fmt.Println(fmt.Sprintf("Please rerun \\`%v on'", paramAt(0)));
+    switch { // line 2
+        case paramAt(1) == "on":
+            fmt.Println(fmt.Sprintf("Please rerun \\`%v on'", paramAt(0)));
+        default:
+            _ = 0;
     }
     return;
 }

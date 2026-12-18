@@ -6,7 +6,6 @@ use std::cell::{Cell, RefCell};
 static __SH_OUT: Mutex<Option<Vec<u8>>> = Mutex::new(None);
 
 static __SH_ARITH_WORD_FAIL: AtomicBool = AtomicBool::new(false);
-static __SH_RET: Mutex<String> = Mutex::new(String::new());
 
 thread_local! {
 static __SH_RC: Cell<i32> = Cell::new(0);
@@ -105,13 +104,14 @@ macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
 
 #[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
+    __SH_RC.set(0);
     try_("realpath (default, --physical) on a simple file".to_string(), &["realpath".to_string(), "/bin".to_string()]);
     try_("realpath on a two‑hop symlink chain: /usr/bin/vi → /etc/alternatives/vi → /usr/bin/vim.basic".to_string(), &["realpath".to_string(), "/usr/bin/vi".to_string()]);
     try_("realpath on a relative symlink: /usr/local/bin/pi".to_string(), &["realpath".to_string(), "/usr/local/bin/pi".to_string()]);
     try_("realpath on a regular file (no symlinks)".to_string(), &["realpath".to_string(), "/etc/hostname".to_string()]);
     try_("realpath on a directory with .. component".to_string(), &["realpath".to_string(), "/tmp/..".to_string()]);
     try_("--canonicalize-existing on an existing path".to_string(), &["realpath".to_string(), "--canonicalize-existing".to_string(), "/usr/bin/sh".to_string()]);
-    { let __sh_buf = { try_("--canonicalize-existing on a path with a missing last component (should fail)".to_string(), &["realpath".to_string(), "--canonicalize-existing".to_string(), "/tmp/no_such_file_xyzzy".to_string()]); __SH_RET.lock().unwrap().trim() == "0" }; __SH_RC.set(if __sh_buf { 0 } else { 1 }); if !__sh_buf {
+    { let __sh_buf = { try_("--canonicalize-existing on a path with a missing last component (should fail)".to_string(), &["realpath".to_string(), "--canonicalize-existing".to_string(), "/tmp/no_such_file_xyzzy".to_string()]); __SH_RC.get() == 0 }; __SH_RC.set(if __sh_buf { 0 } else { 1 }); if !__sh_buf {
     }
     }
     try_("--canonicalize-missing on a path with a non‑existent leaf".to_string(), &["realpath".to_string(), "--canonicalize-missing".to_string(), "/tmp/no_such_file_xyzzy".to_string()]);
@@ -137,10 +137,12 @@ fn main() -> std::process::ExitCode {
     let __sh_pbuf4: Vec<u8> = Vec::new();
     let _ = __sh_spawn(&format!("{}|{}", format!("{}|{}", "'realpath' '--zero' '/bin' '/usr/bin/sh'", "'od' '-A' 'n' '-t' 'x1z'"), "'head' '-3'"),Some(&__sh_pbuf4)); 
     print!("  exit code: {}\n\n", __sh_atoi(&rc_zero.clone()));
-    { let __sh_buf = { try_("--quiet suppresses error message for a truly invalid path".to_string(), &["realpath".to_string(), "--quiet".to_string(), "/nonexistent_dir_xyzzy/foo".to_string()]); __SH_RET.lock().unwrap().trim() == "0" }; __SH_RC.set(if __sh_buf { 0 } else { 1 }); if !__sh_buf {
+    __SH_RC.set(0);
+    { let __sh_buf = { try_("--quiet suppresses error message for a truly invalid path".to_string(), &["realpath".to_string(), "--quiet".to_string(), "/nonexistent_dir_xyzzy/foo".to_string()]); __SH_RC.get() == 0 }; __SH_RC.set(if __sh_buf { 0 } else { 1 }); if !__sh_buf {
+        __SH_RC.set(0);
     }
     }
-    { let __sh_buf = { try_("without --quiet for comparison (stderr appears)".to_string(), &["realpath".to_string(), "/nonexistent_dir_xyzzy/foo".to_string()]); __SH_RET.lock().unwrap().trim() == "0" }; __SH_RC.set(if __sh_buf { 0 } else { 1 }); if !__sh_buf {
+    { let __sh_buf = { try_("without --quiet for comparison (stderr appears)".to_string(), &["realpath".to_string(), "/nonexistent_dir_xyzzy/foo".to_string()]); __SH_RC.get() == 0 }; __SH_RC.set(if __sh_buf { 0 } else { 1 }); if !__sh_buf {
     }
     }
     print!("=== All tests completed ===\n");

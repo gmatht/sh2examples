@@ -1,5 +1,5 @@
 fn main() -> std::process::ExitCode {
-    println!("exit: {}", ('s:{let a=["/bin/echo","-e","hello world"];
+    println!("exit: {}", ('s:{let a=&["/bin/echo","-e","hello world"];
         let mut c=std::process::Command::new(a[0]);
         c.args(&a[1..]);
         let Ok(mut ch)=c.spawn()else{break 's 127

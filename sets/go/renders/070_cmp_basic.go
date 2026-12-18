@@ -22,6 +22,14 @@ func runCmd(c *exec.Cmd) int64 {
     return 0
 }
 
+func redirRun(script string, env []string) int64 {
+    c := exec.Command("bash", "-c", script)
+    c.Env = append(os.Environ(), env...)
+    c.Stdout = os.Stdout
+    c.Stderr = io.Discard
+    return runCmd(c)
+}
+
 func main() {
     var __ps_tmp0 string
     var __ps_tmp1 string
@@ -29,11 +37,11 @@ func main() {
     var __ps_tmp3 string
     var st int64
 
-    os.WriteFile("/tmp/cmp_a.txt", []byte("abcdefghij\n"), 0644);
-    os.WriteFile("/tmp/cmp_same.txt", []byte("abcdefghij\n"), 0644);
-    os.WriteFile("/tmp/cmp_diff.txt", []byte("abcdeZghij\n"), 0644);
-    os.WriteFile("/tmp/cmp_diff2.txt", []byte("xyzdefghij\n"), 0644);
-    os.WriteFile("/tmp/cmp_short.txt", []byte("abc\n"), 0644);
+    st = redirRun("( 'echo' 'abcdefghij' ) 1>/tmp/cmp_a.txt", []string{"__ps_tmp0=" + s2s(__ps_tmp0), "__ps_tmp1=" + s2s(__ps_tmp1), "__ps_tmp2=" + s2s(__ps_tmp2), "__ps_tmp3=" + s2s(__ps_tmp3)});
+    st = redirRun("( 'echo' 'abcdefghij' ) 1>/tmp/cmp_same.txt", []string{"__ps_tmp0=" + s2s(__ps_tmp0), "__ps_tmp1=" + s2s(__ps_tmp1), "__ps_tmp2=" + s2s(__ps_tmp2), "__ps_tmp3=" + s2s(__ps_tmp3)});
+    st = redirRun("( 'echo' 'abcdeZghij' ) 1>/tmp/cmp_diff.txt", []string{"__ps_tmp0=" + s2s(__ps_tmp0), "__ps_tmp1=" + s2s(__ps_tmp1), "__ps_tmp2=" + s2s(__ps_tmp2), "__ps_tmp3=" + s2s(__ps_tmp3)});
+    st = redirRun("( 'echo' 'xyzdefghij' ) 1>/tmp/cmp_diff2.txt", []string{"__ps_tmp0=" + s2s(__ps_tmp0), "__ps_tmp1=" + s2s(__ps_tmp1), "__ps_tmp2=" + s2s(__ps_tmp2), "__ps_tmp3=" + s2s(__ps_tmp3)});
+    st = redirRun("( 'echo' 'abc' ) 1>/tmp/cmp_short.txt", []string{"__ps_tmp0=" + s2s(__ps_tmp0), "__ps_tmp1=" + s2s(__ps_tmp1), "__ps_tmp2=" + s2s(__ps_tmp2), "__ps_tmp3=" + s2s(__ps_tmp3)});
     st = runCmd(exec.Command("touch", "/tmp/cmp_empty.txt")); // line 11
     st = runCmd(exec.Command("cmp", "/tmp/cmp_a.txt", "/tmp/cmp_same.txt")); // line 16
     fmt.Println(fmt.Sprintf("exit: %v", st)); // line 17
@@ -83,11 +91,11 @@ func main() {
     // TODO(unsupported): capture
     __ps_tmp0 = s2s(0);
     st = 0;
-    os.WriteFile(__ps_tmp0, []byte("a\n"), 0644);
+    // TODO(unsupported): Redirect
     // TODO(unsupported): capture
     __ps_tmp1 = s2s(0);
     st = 0;
-    os.WriteFile(__ps_tmp1, []byte("a\n"), 0644);
+    // TODO(unsupported): Redirect
     st = runCmd(exec.Command("cmp", "-s", __ps_tmp0, __ps_tmp1));
     // TODO(unsupported): stmt Exec { cmd: Str("rm", DoubleQuoted), args: [Str("-f", DoubleQuoted), Var("__ps_tmp0", None), Var("__ps_tmp1", None)], capture: None, redirects: [], env: [] }
     fmt.Println(fmt.Sprintf("aa -s exit: %v", st)); // line 74
@@ -95,11 +103,11 @@ func main() {
     // TODO(unsupported): capture
     __ps_tmp2 = s2s(0);
     st = 0;
-    os.WriteFile(__ps_tmp2, []byte("b\n"), 0644);
+    // TODO(unsupported): Redirect
     // TODO(unsupported): capture
     __ps_tmp3 = s2s(0);
     st = 0;
-    os.WriteFile(__ps_tmp3, []byte("c\n"), 0644);
+    // TODO(unsupported): Redirect
     st = runCmd(exec.Command("cmp", "-s", __ps_tmp2, __ps_tmp3));
     // TODO(unsupported): stmt Exec { cmd: Str("rm", DoubleQuoted), args: [Str("-f", DoubleQuoted), Var("__ps_tmp2", None), Var("__ps_tmp3", None)], capture: None, redirects: [], env: [] }
     fmt.Println(fmt.Sprintf("bc -s exit: %v", st)); // line 76
@@ -107,4 +115,4 @@ func main() {
     st = runCmd(exec.Command("rm", "-f", "/tmp/cmp_a.txt", "/tmp/cmp_same.txt", "/tmp/cmp_diff.txt", "/tmp/cmp_diff2.txt", "/tmp/cmp_short.txt", "/tmp/cmp_empty.txt")); // line 79
     return;
 }
-// 6 construct(s) lowered to TODO markers
+// 10 construct(s) lowered to TODO markers

@@ -1,10 +1,5 @@
 use std::sync::Mutex;
 
-use std::cell::Cell;
-thread_local! {
-static __SH_RC: Cell<i32> = Cell::new(0);
-}
-
 static __SH_RET: Mutex<String> = Mutex::new(String::new());
 
 fn __sh_ret_rc(v: &str) -> i32 {
@@ -18,6 +13,6 @@ fn main() -> std::process::ExitCode {
 
 #[allow(dead_code)]
 fn complex_function(__argv: &[String]) -> String {
-    let __sh_value = format!("fn args: {}", __argv.to_vec().join(" ")); *__SH_RET.lock().unwrap() = __sh_value.clone(); __SH_RC.set(__sh_ret_rc(&__sh_value));
+    let __sh_value = format!("fn args: {}", __argv.to_vec().join(" ")); *__SH_RET.lock().unwrap() = __sh_value.clone(); let _ = __sh_ret_rc(&__sh_value);
     return __sh_value;
 }

@@ -57,7 +57,7 @@ fn main() -> std::process::ExitCode {
             let __sh_res = if true { std::fs::create_dir_all(__sh_path) } else { std::fs::create_dir(__sh_path) };
             match __sh_res {
                 Ok(_) => {
-
+                    if false { println!("mkdir: created directory '{}'", __sh_path); }
                 }
                 Err(__sh_err) => {
                     // MEASURED shapes, which are NOT one format: this host's

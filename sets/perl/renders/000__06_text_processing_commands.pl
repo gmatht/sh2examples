@@ -114,7 +114,7 @@ say "Awk sum result: " . __sh_str(($awk_result));  # line 28
 $? = 0 << 8; $CHILD_ERROR = $? >> 8;
 $sort_result = do { my $__cap = ''; open my $__fh, '>', \$__cap or die; my $__old = select($__fh); do { my @__pl = split(/\n/, q{zebra
 apple
-banana}); pop @__pl if @__pl && $__pl[$#__pl] eq ''; @__pl = sort { our ($a, $b); $a cmp $b } @__pl; say join("\n", @__pl); $? = 0 << 8; $CHILD_ERROR = $? >> 8; }; close $__fh; select($__old); $__cap =~ s/\n+\z//; $__cap };
+banana}); pop @__pl if @__pl && $__pl[$#__pl] eq ''; @__pl = sort { use POSIX qw(setlocale LC_COLLATE); use locale; setlocale(LC_COLLATE, ""); our ($a, $b); $a cmp $b } @__pl; say join("\n", @__pl); $? = 0 << 8; $CHILD_ERROR = $? >> 8; }; close $__fh; select($__old); $__cap =~ s/\n+\z//; $__cap };
 print "Sorted words:\n";
 $? = 0 << 8; $CHILD_ERROR = $? >> 8;
 say $sort_result;  # line 34

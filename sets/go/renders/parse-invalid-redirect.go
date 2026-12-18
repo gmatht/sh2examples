@@ -29,7 +29,7 @@ func main() {
     var st int64
 
     st = redirRun("( 'exec' ) 3>&1", []string{}); // line 3
-    st = redirRun("( echo test ) 1>&3", []string{});
+    st = redirRun("( 'echo' 'test' ) 1>&3", []string{});
     fmt.Println(fmt.Sprintf("exit: %v", st)); // line 6
     st = 0;
     return;

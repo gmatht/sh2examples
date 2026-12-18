@@ -1,10 +1,10 @@
-set_id	20261217T191405Z-a02be51-goto-dev
+set_id	20261218T191404Z-12ffedd-goto-dev
 backend	goto-dev
-sh2perl_sha	a02be51109c21bcc00d6a3e67afd0b754cf359fc
-sh2perl_base_sha	b2f3da4c1f19d58658259d45755d03eb5926206e
-commits	5
+sh2perl_sha	12ffedd1725b3889b670e3ac56b16fab9a27427d
+sh2perl_base_sha	a02be51109c21bcc00d6a3e67afd0b754cf359fc
+commits	44
 renderer_kind	cli
-renderer_sha256	a0063528640d795994945310b8a16c5e3d1c48b403d3a0d09b8f627516ffd54e
+renderer_sha256	cbd4fd8cf112a91b9001618061cbd6f88bf30172bd6efafa0071a5bea5bd7ff4
 corpus_sha256	97ee54e48e019c6863942e39e326e8d3ed595e3549217d5311d6f2c56855a57c
 rendered	0
 refused	559
@@ -12,4 +12,4 @@ error	0
 oversize	0
 unstable	0
 render_fingerprint	0ce759688b4ce90f376c5780bee3afc2cdc4dcec6cd7d8b48b01b2fd3b103cfb
-created_utc	2026-12-17T19:20:34Z
+created_utc	2026-12-18T19:26:15Z

@@ -129,8 +129,8 @@ func bEsc(f string) string {
     return out.String()
 }
 func main() {
-    fmt.Print("hi 42\n");
-    fmt.Print("a\tb\n");
+    bprintf("%s %d\\n", "hi", "42");
+    bprintf("%b", "a\\tb\\n");
     bprintf("-v", "name", "%s-%s", "foo", "bar");
     fmt.Println(fmt.Sprintf("name=%v", os.Getenv("name"))); // line 6
     return;

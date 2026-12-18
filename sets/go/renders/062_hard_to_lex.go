@@ -95,6 +95,11 @@ func runPipe(stages [][]string) int64 {
     return 0
 }
 
+func globMatch(pattern, s string) bool {
+    ok, _ := filepath.Match(pattern, s)
+    return ok
+}
+
 func globRe(pat string, greedy bool) string {
     var b strings.Builder
     for i := 0; i < len(pat); i++ {
@@ -390,10 +395,13 @@ func main() {
     fmt.Println("Testing complex brace expansion...");
     fmt.Println("a1x a1y a1z a2x a2y a2z a3x a3y a3z b1x b1y b1z b2x b2y b2z b3x b3y b3z c1x c1y c1z c2x c2y c2z c3x c3y c3z"); // line 44
     fmt.Println("Testing simple case patterns...");
-    if (!(paramAt(1) != "test")) {
-        fmt.Println("Matched test");
-    } else {
-        fmt.Println("Default case");
+    switch { // line 48
+        case paramAt(1) == "test":
+            fmt.Println("Matched test");
+        case globMatch("*", paramAt(1)):
+            fmt.Println("Default case");
+        default:
+            _ = 0;
     }
     complex_function = func() {
         param1 = paramAt(1); vars["param1"] = param1;

@@ -5,7 +5,10 @@ import (
 )
 
 func main() {
+    var result int64
+
     fmt.Println("Testing mixed arithmetic...");
-    fmt.Println(fmt.Sprintf("Mixed base result: %v", 776));
+    result = 776;
+    fmt.Println(fmt.Sprintf("Mixed base result: %v", result)); // line 9
     return;
 }

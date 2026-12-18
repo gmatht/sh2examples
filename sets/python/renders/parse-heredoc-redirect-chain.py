@@ -7,11 +7,11 @@ try:
 except Exception:
     pass
 
-def __sh_cap_fd(argv, env, __err=None):
+def __sh_cap_fd(argv, env, __err=None, __err_append=False):
     global __sh_rc
     import subprocess
     argv = [str(_x) for _a in argv for _x in (_a if isinstance(_a, (list, tuple)) else [_a]) if str(_x) != ""]
-    __e = open(__err, 'w') if __err else None
+    __e = open(__err, 'a' if __err_append else 'w') if __err else None
     try:
         __r = subprocess.run(argv, env=env, stdout=subprocess.PIPE, stderr=__e)
     finally:

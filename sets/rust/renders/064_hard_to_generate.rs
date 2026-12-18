@@ -4,7 +4,6 @@ use std::cell::RefCell;
 use std::collections::BTreeMap;
 
 static __SH_OUT: Mutex<Option<Vec<u8>>> = Mutex::new(None);
-
 static __SH_STDIN: Mutex<Option<Box<dyn std::io::Read + Send>>> = Mutex::new(None);
 static __SH_STDIN_PATH: Mutex<Option<std::path::PathBuf>> = Mutex::new(None);
 
@@ -419,7 +418,7 @@ fn main() -> std::process::ExitCode {
             let __sh_res = if true { std::fs::create_dir_all(__sh_path) } else { std::fs::create_dir(__sh_path) };
             match __sh_res {
                 Ok(_) => {
-
+                    if false { println!("mkdir: created directory '{}'", __sh_path); }
                 }
                 Err(__sh_err) => {
                     // MEASURED shapes, which are NOT one format: this host's

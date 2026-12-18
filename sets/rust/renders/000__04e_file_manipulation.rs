@@ -87,6 +87,7 @@ __SH_RC.get() == 0
 (__sh_spawn(&format!("{} 2> {}", "'ls' 'test_file.txt' 'test_file_copy.txt' 'test_file_moved.txt'", __sh_q("/dev/null")))) == 0
 }; __SH_RC.set(if __sh_buf { 0 } else { 1 }); if !__sh_buf {
         print!("No test files found\n");
+        __SH_RC.set(0);
     }
     }
     let mv_result = {
@@ -101,16 +102,15 @@ __SH_RC.get() == 0
     } else {
         std::path::PathBuf::from(&__sh_dst)
     };
-    let __sh_mv_ok = match std::fs::rename(&__sh_src, &__sh_target) {
-        Ok(()) => true,
+    match std::fs::rename(&__sh_src, &__sh_target) {
+        Ok(()) => { __SH_RC.set(0); }
         Err(e) if e.kind() == std::io::ErrorKind::CrossesDevices => {
             // EXDEV (cross-filesystem): fall back to copy+delete like GNU mv.
             let __sh_st = std::process::Command::new("mv").arg(&__sh_src).arg(&__sh_target).status();
-            matches!(__sh_st, Ok(s) if s.success())
+            match __sh_st { Ok(s) if s.success() => __SH_RC.set(0), _ => __SH_RC.set(1) }
         }
-        Err(_) => false,
-    };
-    __SH_RC.set(if __sh_mv_ok { 0 } else { 1 });
+        Err(_) => { __SH_RC.set(1); }
+    }
 }
 __SH_RC.get() == 0
 }; __SH_RC.set(if __sh_buf { 0 } else { 1 }); if __sh_buf {
@@ -188,10 +188,10 @@ __SH_RC.get() == 0
 {
     let mut __sh_status: i32 = 0;
     for __sh_path in &vec!["test_dir".to_string()] {
-        let __sh_res = std::fs::create_dir(__sh_path);
+        let __sh_res = if false { std::fs::create_dir_all(__sh_path) } else { std::fs::create_dir(__sh_path) };
         match __sh_res {
             Ok(_) => {
-
+                if false { println!("mkdir: created directory '{}'", __sh_path); }
             }
             Err(__sh_err) => {
                 // MEASURED shapes, which are NOT one format: this host's

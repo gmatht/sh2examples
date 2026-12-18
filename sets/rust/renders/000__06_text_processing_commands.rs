@@ -105,7 +105,7 @@ fn main() -> std::process::ExitCode {
     __sh_str
 };
     println!("Awk sum result: {}", awk_result);
-    let sort_result = { let mut __sh_lines: Vec<String> = __sh_lines_of(&("zebra\napple\nbanana".to_string())); __sh_lines.sort();  __sh_lines.join("\n") };
+    let sort_result = { let mut __sh_lines: Vec<String> = __sh_lines_of(&("zebra\napple\nbanana".to_string())); extern "C" { fn setlocale(cat: i32, loc: *const u8) -> *mut u8; fn strcoll(s1: *const i8, s2: *const i8) -> i32; } unsafe { setlocale(6, b"\0".as_ptr()); } __sh_lines.sort_by(|a, b| unsafe { let ca = std::ffi::CString::new(a.as_bytes()).unwrap_or_default(); let cb = std::ffi::CString::new(b.as_bytes()).unwrap_or_default(); strcoll(ca.as_ptr(), cb.as_ptr()).cmp(&0) });  __sh_lines.join("\n") };
     print!("Sorted words:\n");
     println!("{}", sort_result);
     let uniq_result = { let mut __sh_lines: Vec<String> = __sh_lines_of(&("apple\napple\nbanana\nbanana\ncherry".to_string())); __sh_lines.dedup(); __sh_lines.join("\n") };
@@ -119,7 +119,7 @@ fn main() -> std::process::ExitCode {
     println!("First 3 numbers: {}", head_result);
     tail_result = __sh_firstn(&("1\n2\n3\n4\n5\n6\n7\n8\n9\n10".to_string()), 3, true);
     println!("Last 3 numbers: {}", tail_result);
-    cut_result = { let __sh_s: String = "apple:banana:cherry".to_string(); let __sh_d: &str = ":"; if !__sh_s.contains(__sh_d) { __sh_s } else { __sh_s.split(__sh_d).enumerate() .filter(|(i, _)| [1].contains(i)) .map(|(_, f)| f).collect::<Vec<&str>>().join(":") } };
+    cut_result = { let __sh_s: String = "apple:banana:cherry".to_string(); let __sh_d: &str = ":"; if !__sh_s.contains(__sh_d) { if false { String::new() } else { __sh_s } } else { __sh_s.split(__sh_d).enumerate() .filter(|(i, _)| [1].contains(i)) .map(|(_, f)| f).collect::<Vec<&str>>().join(":") } };
     println!("Second field: {}", cut_result);
     let _ = std::fs::write("temp1.txt", "1\n2\n3\n");
     let _ = std::fs::write("temp2.txt", "a\nb\nc\n");

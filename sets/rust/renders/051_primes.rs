@@ -10,7 +10,6 @@ static __SH_RET: Mutex<String> = Mutex::new(String::new());
 
 thread_local! {
 static __SH_RC: Cell<i32> = Cell::new(0);
-static __SHV_IFS: RefCell<String> = RefCell::new(" \t\n".to_string());
 static __SHV_n: RefCell<String> = const { RefCell::new(String::new()) };
 static __SHV_primes: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
 static __SHV_z: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
@@ -24,6 +23,14 @@ fn __sh_exec_child(mut c: std::process::Command, input: Option<&[u8]>) -> (Vec<u
     let Ok(mut ch) = c.spawn() else { return (Vec::new(), 1) };
     if let (Some(d), Some(mut si)) = (input, ch.stdin.take()) { let _ = si.write_all(d); }
     ch.wait_with_output().map_or((Vec::new(), 1), |o| (o.stdout, o.status.code().unwrap_or(1)))
+}
+
+fn __sh_spawn(cmd: &str, input: Option<&[u8]>) -> i32 {
+    let mut c = std::process::Command::new("bash");
+    c.args(["-c", cmd]);
+    let (out, rc) = __sh_exec_child(c, input);
+    __sh_sink(&out);
+    rc
 }
 
 fn __sh_split_words(s: &str) -> Vec<String> {
@@ -51,7 +58,7 @@ fn main() -> std::process::ExitCode {
     let __sh_arith_value4 = ({ let __sh_value = __sh_num_of(&y) + 2; y = ((__sh_num_of(&y) + 2)).to_string(); __sh_value }).to_string();
     { let __sh_value = __sh_arith_value4; let __sh_num = __sh_num_of(&__sh_value); let _ = if __sh_num != 0 { 0 } else { 1 }; __sh_value };
     shv!(__SHV_z, |v| { let mut b = v.borrow_mut(); for __sh_word in vec!["a".to_string(), "b".to_string()] { b.push(__sh_word); } });
-    let __sh_arith_value5 = ({ let __sh_value = __sh_num_of(&shv!(__SHV_z, |v| v.borrow().get(0 as usize).cloned().unwrap_or_default())) + __sh_num_of(&(shv!(__SHV_primes, |v| v.borrow().clone()).join(&{ let __sh_ifs = shv!(__SHV_IFS, |v| v.borrow().clone()); if __sh_ifs.is_empty() { String::new() } else { __sh_ifs.chars().next().unwrap().to_string() } }))); { let __sh_piece = ((__sh_num_of(&shv!(__SHV_z, |v| v.borrow().get(0 as usize).cloned().unwrap_or_default())) + __sh_num_of(&(shv!(__SHV_primes, |v| v.borrow().clone()).join(&{ let __sh_ifs = shv!(__SHV_IFS, |v| v.borrow().clone()); if __sh_ifs.is_empty() { String::new() } else { __sh_ifs.chars().next().unwrap().to_string() } }))))).to_string(); shv!(__SHV_z, |v| { let mut b = v.borrow_mut(); let i = 0 as usize; if b.len() <= i { b.resize(i + 1, String::new()); } b[i] = __sh_piece; }); } __sh_value }).to_string();
+    let __sh_arith_value5 = ({ let __sh_value = __sh_num_of(&shv!(__SHV_z, |v| v.borrow().get(0 as usize).cloned().unwrap_or_default())) + __sh_num_of(&(shv!(__SHV_primes, |v| v.borrow().clone()).join(" "))); { let __sh_piece = ((__sh_num_of(&shv!(__SHV_z, |v| v.borrow().get(0 as usize).cloned().unwrap_or_default())) + __sh_num_of(&(shv!(__SHV_primes, |v| v.borrow().clone()).join(" "))))).to_string(); shv!(__SHV_z, |v| { let mut b = v.borrow_mut(); let i = 0 as usize; if b.len() <= i { b.resize(i + 1, String::new()); } b[i] = __sh_piece; }); } __sh_value }).to_string();
     { let __sh_value = __sh_arith_value5; let __sh_num = __sh_num_of(&__sh_value); let _ = if __sh_num != 0 { 0 } else { 1 }; __sh_value };
     print!("=== Prime Number Generator (first 1000 primes) ===\n");
     print!("Finding first 100 prime numbers...\n");
@@ -59,8 +66,9 @@ fn main() -> std::process::ExitCode {
     shv!(__SHV_primes, |v| *v.borrow_mut() = vec!["2".to_string()]);
     let mut count = 1;
     let mut candidate = 3;
+    __SH_RC.set(0);
     while count < 100 {
-        if { let __sh_operand: Vec<String> = __sh_split_words(&candidate.to_string()); is_prime(__sh_operand.get(0).cloned().unwrap_or_default()); __SH_RET.lock().unwrap().trim() == "0" } {
+        if { let __sh_operand: Vec<String> = __sh_split_words(&candidate.to_string()); is_prime(__sh_operand.get(0).cloned().unwrap_or_default()); __SH_RC.get() == 0 } {
             shv!(__SHV_primes, |v| { let mut b = v.borrow_mut(); for __sh_word in __sh_split_words(&candidate.to_string()) { b.push(__sh_word); } });
             count = count + 1;
             if (count % 10) == 0 {
@@ -82,34 +90,39 @@ fn main() -> std::process::ExitCode {
 fn is_prime(p0: String) {
     let __sh_loc_n: std::cell::RefCell<Option<String>> = std::cell::RefCell::new(None);
     shv!(__SHV_n, |v| *v.borrow_mut() = format!("{}", p0.clone()));
-        if shv!(__SHV_n, |v| __sh_num_of(&v.borrow())) < 2 {
+    __SH_RC.set(0);
+    if shv!(__SHV_n, |v| __sh_num_of(&v.borrow())) < 2 {
         let __sh_value = "1".to_string(); *__SH_RET.lock().unwrap() = __sh_value.clone(); __SH_RC.set(__sh_ret_rc(&__sh_value));
         if let Some(__sh_loc) = __sh_loc_n.take() { shv!(__SHV_n, |v| *v.borrow_mut() = __sh_loc); }
         return;
     } else {
-            }
+        __SH_RC.set(0);
+    }
     if shv!(__SHV_n, |v| __sh_num_of(&v.borrow())) == 2 {
         let __sh_value = "0".to_string(); *__SH_RET.lock().unwrap() = __sh_value.clone(); __SH_RC.set(__sh_ret_rc(&__sh_value));
         if let Some(__sh_loc) = __sh_loc_n.take() { shv!(__SHV_n, |v| *v.borrow_mut() = __sh_loc); }
         return;
     } else {
-            }
+        __SH_RC.set(0);
+    }
     if (shv!(__SHV_n, |v| __sh_num_of(&v.borrow())) % 2i64) == 0 {
         let __sh_value = "1".to_string(); *__SH_RET.lock().unwrap() = __sh_value.clone(); __SH_RC.set(__sh_ret_rc(&__sh_value));
         if let Some(__sh_loc) = __sh_loc_n.take() { shv!(__SHV_n, |v| *v.borrow_mut() = __sh_loc); }
         return;
     } else {
-            }
+        __SH_RC.set(0);
+    }
     let sqrt_n = __sh_split_words(&{
     let __sh_savedout = __SH_OUT.lock().unwrap().replace(Vec::new());
     let mut __sh_pbuf8: Vec<u8> = Vec::new();
     {
     let __sh_savedout = __SH_OUT.lock().unwrap().replace(Vec::new());
     {if !__SH_ARITH_WORD_FAIL.swap(false, Ordering::Relaxed){__sh_sink((format!("sqrt({})", shv!(__SHV_n, |v| v.borrow().clone()))).as_bytes());__sh_sink(b"\n");}};
-        __sh_pbuf8 = __SH_OUT.lock().unwrap().take().unwrap();
+    __SH_RC.set(0);
+    __sh_pbuf8 = __SH_OUT.lock().unwrap().take().unwrap();
     *__SH_OUT.lock().unwrap() = __sh_savedout;
 }
-    let _ = {let mut c = std::process::Command::new("bash"); c.args(["-c", "'bc'"]); let (out, rc) = __sh_exec_child(c, Some(&__sh_pbuf8)); __sh_sink(&out); rc};
+    __SH_RC.set(__sh_spawn("'bc'",Some(&__sh_pbuf8)));
     let __sh_captured = __SH_OUT.lock().unwrap().take().unwrap();
     *__SH_OUT.lock().unwrap() = __sh_savedout;
     let mut __sh_str = String::from_utf8_lossy(&__sh_captured).to_string();
@@ -117,7 +130,8 @@ fn is_prime(p0: String) {
     __sh_str
 }).join(" ");
     let mut i = 3;
-        let mut __sh_while_ran10 = false;
+    __SH_RC.set(0);
+    let mut __sh_while_ran10 = false;
     let mut __sh_while_last11 = 0;
     while i <= __sh_num_of(&sqrt_n) {
         __sh_while_ran10 = true;
@@ -126,11 +140,12 @@ fn is_prime(p0: String) {
             if let Some(__sh_loc) = __sh_loc_n.take() { shv!(__SHV_n, |v| *v.borrow_mut() = __sh_loc); }
             return;
         } else {
-                    }
+            __SH_RC.set(0);
+        }
         i = i + 2;
         __sh_while_last11 = (0);
     }
-    if !__sh_while_ran10 {  } else {  }
+    if !__sh_while_ran10 { __SH_RC.set(0); } else { __SH_RC.set(__sh_while_last11); }
     let __sh_value = "0".to_string(); *__SH_RET.lock().unwrap() = __sh_value.clone(); __SH_RC.set(__sh_ret_rc(&__sh_value));
     if let Some(__sh_loc) = __sh_loc_n.take() { shv!(__SHV_n, |v| *v.borrow_mut() = __sh_loc); }
     return;

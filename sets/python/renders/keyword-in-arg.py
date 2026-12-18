@@ -7,11 +7,11 @@ try:
 except Exception:
     pass
 
-def __sh_cap_fd(argv, env, __err=None):
+def __sh_cap_fd(argv, env, __err=None, __err_append=False):
     global __sh_rc
     import subprocess
     argv = [str(_x) for _a in argv for _x in (_a if isinstance(_a, (list, tuple)) else [_a]) if str(_x) != ""]
-    __e = open(__err, 'w') if __err else None
+    __e = open(__err, 'a' if __err_append else 'w') if __err else None
     try:
         __r = subprocess.run(argv, env=env, stdout=subprocess.PIPE, stderr=__e)
     finally:
@@ -20,13 +20,25 @@ def __sh_cap_fd(argv, env, __err=None):
     __sh_rc = __r.returncode
     return __r.stdout.decode(errors='replace').rstrip(chr(10))
 
-def __sh_cap_file(argv, path):
+def __sh_cap_file(argv, path, __err=None, __err_append=False):
     import subprocess
     global __sh_rc
     argv = [str(_x) for _a in argv for _x in (_a if isinstance(_a, (list, tuple)) else [_a]) if str(_x) != ""]
+    __e = None
     try:
         with open(path, "rb") as _f:
-            __r = subprocess.run(argv, stdin=_f, stdout=subprocess.PIPE)
+            if __err is True:
+                __stderr = subprocess.STDOUT
+            elif isinstance(__err, str):
+                __e = open(__err, "a" if __err_append else "w")
+                __stderr = __e
+            else:
+                __stderr = None
+            try:
+                __r = subprocess.run(argv, stdin=_f, stdout=subprocess.PIPE, stderr=__stderr)
+            finally:
+                if __e:
+                    __e.close()
     except OSError:
         __sh_rc = 1
         return ""

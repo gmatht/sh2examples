@@ -30,15 +30,15 @@ func main() {
     // TODO(unsupported): capture
     __ps_tmp0 = s2s(0);
     st = 0;
-    os.WriteFile(__ps_tmp0, []byte("one\n"), 0644);
+    // TODO(unsupported): Redirect
     // TODO(unsupported): capture
     __ps_tmp1 = s2s(0);
     st = 0;
-    os.WriteFile(__ps_tmp1, []byte("two\n"), 0644);
+    // TODO(unsupported): Redirect
     st = runCmd(exec.Command("diff", __ps_tmp0, __ps_tmp1));
     // TODO(unsupported): stmt Exec { cmd: Str("rm", DoubleQuoted), args: [Str("-f", DoubleQuoted), Var("__ps_tmp0", None), Var("__ps_tmp1", None)], capture: None, redirects: [], env: [] }
     fmt.Println(fmt.Sprintf("exit: %v", st)); // line 5
     st = 0;
     return;
 }
-// 3 construct(s) lowered to TODO markers
+// 5 construct(s) lowered to TODO markers

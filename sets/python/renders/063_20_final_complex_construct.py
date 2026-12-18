@@ -62,12 +62,24 @@ def __sh_pipe_in(text, stages, __errs=None, __out=None, __ins=None):
         __out.close()
     return subprocess.CompletedProcess([], __rc, __cap)
 
-def __sh_cap_file(argv, path):
+def __sh_cap_file(argv, path, __err=None, __err_append=False):
     import subprocess
     argv = [str(_x) for _a in argv for _x in (_a if isinstance(_a, (list, tuple)) else [_a]) if str(_x) != ""]
+    __e = None
     try:
         with open(path, "rb") as _f:
-            __r = subprocess.run(argv, stdin=_f, stdout=subprocess.PIPE)
+            if __err is True:
+                __stderr = subprocess.STDOUT
+            elif isinstance(__err, str):
+                __e = open(__err, "a" if __err_append else "w")
+                __stderr = __e
+            else:
+                __stderr = None
+            try:
+                __r = subprocess.run(argv, stdin=_f, stdout=subprocess.PIPE, stderr=__stderr)
+            finally:
+                if __e:
+                    __e.close()
     except OSError:
         return ""
     return __r.stdout.decode(errors="replace").rstrip(chr(10))

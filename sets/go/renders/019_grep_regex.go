@@ -43,7 +43,7 @@ func main() {
     // TODO(unsupported): capture
     __ps_tmp0 = s2s(0);
     st = 0;
-    os.WriteFile(__ps_tmp0, []byte("error\nwarning\n"), 0644);
+    // TODO(unsupported): Redirect
     st = redirRun("'echo' '-e' 'error\\nwarning' | 'grep' '-f' \"$__ps_tmp0\"", []string{"__ps_tmp0=" + s2s(__ps_tmp0), "matched=" + s2s(matched)});
     // TODO(unsupported): stmt Exec { cmd: Str("rm", DoubleQuoted), args: [Str("-f", DoubleQuoted), Var("__ps_tmp0", None)], capture: None, redirects: [], env: [] }
     st = redirRun("'echo' 'file123.txt backup456.bak' | 'grep' '-E' '([a-z]+)([0-9]+)\\.([a-z]+)'", []string{"__ps_tmp0=" + s2s(__ps_tmp0), "matched=" + s2s(matched)});
@@ -54,6 +54,7 @@ func main() {
     st = 0;
     fmt.Println(fmt.Sprintf("  match_count: %v", matched)); // line 29
     st = 0;
+    _ = __ps_tmp0
     return;
 }
-// 3 construct(s) lowered to TODO markers
+// 4 construct(s) lowered to TODO markers
