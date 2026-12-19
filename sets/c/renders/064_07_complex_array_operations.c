@@ -4,6 +4,7 @@
 #include <string.h>
 #include <sys/wait.h>
 #include <unistd.h>
+#include <errno.h>
 #include <ctype.h>
 #include <sys/stat.h>
 #include <fnmatch.h>
@@ -1217,6 +1218,74 @@ static char *_sh_stripsuf(_sh_vbuf *d, const char *s, const char *pat, int greed
   return d->p;
 }
 
+/* native pipeline: argv stages (exec'd) + builtin thunks (forked) */
+typedef struct { char **argv; void (*fn)(void); } _sh_stage;
+static char *_sh_pipeline(_sh_stage *st, int n, _sh_vbuf *vb) {
+  int outfd[2]; pid_t pids[64]; int np = 0; int prev = -1;
+  _sh_vgrow(vb, 1); vb->p[0] = 0;
+  if (pipe(outfd) != 0) { _sh_rc = 127; return vb->p; }
+  for (int i = 0; i < n; i++) {
+    int pfd[2]; int last = (i == n - 1);
+    if (!last && pipe(pfd) != 0) break;
+    fflush(stdout); fflush(stderr);
+    pid_t pid = fork();
+    if (pid < 0) break;
+    if (pid == 0) {
+      if (last) { dup2(outfd[1], 1); }
+      close(outfd[0]); close(outfd[1]);
+      if (!last) { close(pfd[0]); dup2(pfd[1], 1); close(pfd[1]); }
+      if (prev >= 0) { dup2(prev, 0); close(prev); }
+      if (st[i].fn) { st[i].fn(); fflush(stdout); _exit(0); }
+      execvp(st[i].argv[0], st[i].argv);
+      _exit(127);
+    }
+    if (np < 64) pids[np++] = pid;
+    if (prev >= 0) close(prev);
+    if (!last) { close(pfd[1]); prev = pfd[0]; }
+  }
+  close(outfd[1]);
+  if (prev >= 0) close(prev);
+  size_t gn = 0;
+  for (;;) {
+    _sh_vgrow(vb, gn + 8192);
+    ssize_t r2 = read(outfd[0], vb->p + gn, vb->cap - gn - 1);
+    if (r2 < 0) { if (errno == EINTR) continue; break; }
+    if (r2 == 0) break;
+    gn += (size_t)r2;
+  }
+  vb->p[gn] = 0; close(outfd[0]);
+  int status = 0;
+  for (int i = 0; i < np; i++) waitpid(pids[i], &status, 0);
+  _sh_rc = (np == 0) ? 127 : (WIFEXITED(status) ? WEXITSTATUS(status) : 1);
+  while (gn > 0 && (vb->p[gn - 1] == '\n' || vb->p[gn - 1] == '\r')) vb->p[--gn] = 0;
+  return vb->p;
+}
+
+static inline void _sh_pipeline_out(_sh_stage *st, int n) {
+  pid_t pids[64]; int np = 0; int prev = -1;
+  for (int i = 0; i < n; i++) {
+    int pfd[2]; int last = (i == n - 1);
+    if (!last && pipe(pfd) != 0) break;
+    fflush(stdout); fflush(stderr);
+    pid_t pid = fork();
+    if (pid < 0) break;
+    if (pid == 0) {
+      if (!last) { close(pfd[0]); dup2(pfd[1], 1); close(pfd[1]); }
+      if (prev >= 0) { dup2(prev, 0); close(prev); }
+      if (st[i].fn) { st[i].fn(); fflush(stdout); _exit(_sh_rc); }
+      execvp(st[i].argv[0], st[i].argv);
+      _exit(127);
+    }
+    if (np < 64) pids[np++] = pid;
+    if (prev >= 0) close(prev);
+    if (!last) { close(pfd[1]); prev = pfd[0]; }
+  }
+  if (prev >= 0) close(prev);
+  int status = 0;
+  for (int i = 0; i < np; i++) waitpid(pids[i], &status, 0);
+  _sh_rc = (np == 0) ? 127 : (WIFEXITED(status) ? WEXITSTATUS(status) : 1);
+}
+
 static char *config_k[1024] = {0};
 static char *config_v[1024] = {0};
 static size_t config_n;
@@ -1224,25 +1293,14 @@ static char **sorted = NULL;
 static size_t sorted_len = 0, sorted_cap = 0;
 
 
-static char *_cap_0(void);
-
-static char *_cap_0(void) {
-  static _sh_vbuf buf = {0, 0};
-  static char *_c0_cmd = 0; static size_t _c0_cap = 0;
-  static char *_c0_wb = 0; static size_t _c0_wcap = 0;
-_sh_bres(&_c0_cmd, &_c0_cap);
-_sh_bword(&_c0_cmd, &_c0_cap, "sort");
-_sh_badd(&_c0_cmd, &_c0_cap, " <<<");
-static _sh_vbuf _v1 = {0, 0};
-_sh_join_arr_sep(&_v1, config_v, config_n, IFS[0]);
-_sh_bword(&_c0_cmd, &_c0_cap, _v1.p);
-_sh_capture(&buf, _c0_cmd);
-return buf.p;
+static inline void _stg1_0(void);
+static inline void _stg1_0(void) {
+static _sh_vbuf _v2 = {0, 0};
+_sh_join_arr(&_v2, config_v, config_n);
+  (_sh_rc = 0, printf("%s\n", _v2.p));
 }
 
 int main(void) {
-  freopen("/dev/null", "w", stderr);
-  setvbuf(stdout, 0, _IONBF, 0);
     _sh_rc = 0;
     _sh_assoc_set(config_k, config_v, &config_n, 1024, "user", "admin");
     _sh_assoc_set(config_k, config_v, &config_n, 1024, "host", "localhost");
@@ -1254,16 +1312,19 @@ int main(void) {
         size_t _ai0 = 0;
         for (size_t _fi = 0; _fi < sorted_len; _fi++) { free(sorted[_fi]); sorted[_fi] = 0; }
         sorted_len = 0;
-        static _sh_vbuf _sp2 = {0, 0}; static char **_sp2_w = 0; static size_t _sp2_wc = 0; _sh_vgrow(&_sp2, strlen(_cap_0()) + 1); strcpy(_sp2.p, _cap_0());
-        size_t _sn_sp2 = _sh_split(_sp2.p, &_sp2_w, &_sp2_wc);
-        while (_ai0 + _sn_sp2 > sorted_cap) _sh_grow_str(&sorted, &sorted_cap);
-        for (size_t _sk_sp2 = 0; _sk_sp2 < _sn_sp2; _sk_sp2++) sorted[_ai0 + _sk_sp2] = _sh_xstrdup(_sp2_w[_sk_sp2]);
-        sorted_len = _ai0 + _sn_sp2;
-        _ai0 += _sn_sp2;
+        char *_a1_1[] = {"sort", 0};
+        _sh_stage _sp1[] = {{0, _stg1_0}, {_a1_1, 0}};
+        static _sh_vbuf _pipe1 = {0, 0};
+        static _sh_vbuf _sp3 = {0, 0};  static char **_sp3_w = 0;  static size_t _sp3_wc = 0;  const char *_pp5 = _sh_pipeline(_sp1, 2, &_pipe1);  _sh_vgrow(&_sp3, strlen(_pp5) + 1); strcpy(_sp3.p, _pp5); ;
+        size_t _sn_sp3 = _sh_split(_sp3.p, &_sp3_w, &_sp3_wc);
+        while (_ai0 + _sn_sp3 > sorted_cap) _sh_grow_str(&sorted, &sorted_cap);
+        for (size_t _sk_sp3 = 0; _sk_sp3 < _sn_sp3; _sk_sp3++) sorted[_ai0 + _sk_sp3] = _sh_xstrdup(_sp3_w[_sk_sp3]);
+        sorted_len = _ai0 + _sn_sp3;
+        _ai0 += _sn_sp3;
     }
-    static _sh_vbuf _v3 = {0, 0};
-    _sh_join_arr(&_v3, sorted, sorted_len);
-    printf("Config: %s\n", ((char*)(_v3.p) ? (char*)(_v3.p) : "")), _sh_rc = 0;
+    static _sh_vbuf _v4 = {0, 0};
+    _sh_join_arr(&_v4, sorted, sorted_len);
+    printf("Config: %s\n", ((char*)(_v4.p) ? (char*)(_v4.p) : "")), _sh_rc = 0;
     for (size_t _fi = 0; _fi < sorted_len; _fi++) { free(sorted[_fi]); sorted[_fi] = 0; }
     free(sorted);
     return _sh_rc;

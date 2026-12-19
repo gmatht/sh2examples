@@ -106,7 +106,6 @@
 063_16_complex_test_expressions	-	0	refused
 063_17_nested_brace_expansion	-	0	refused
 063_18_complex_here_string	-	0	refused
-063_18_redirect_here_string	-	0	refused
 063_19_complex_function_call	-	0	refused
 063_20_final_complex_construct	-	0	refused
 063_hard_to_parse	-	0	refused
@@ -325,8 +324,6 @@ multiline-assign	-	0	refused
 multiline-dq-hashbang	-	0	refused
 multiline-dq-string	-	0	refused
 multiple-awk-in-dqs	-	0	refused
-n_walrus	-	0	refused
-native_capture	-	0	refused
 nested-case-esac	-	0	refused
 nested-heredoc-in-function	-	0	refused
 nested-subshell-paren	-	0	refused
@@ -538,7 +535,6 @@ test-string-arith-in-brackets	-	0	refused
 test_find	-	0	refused
 test_grep	-	0	refused
 test_perl_critic	-	0	refused
-test_redirect_here_string	-	0	refused
 test_simple_function	-	0	refused
 test_system_builtin	-	0	refused
 tsv-string-accumulate-loop	-	0	refused
