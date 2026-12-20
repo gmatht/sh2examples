@@ -12,13 +12,6 @@ static __SHV___ps_tmp0: RefCell<String> = const { RefCell::new(String::new()) };
 static __SHV___ps_tmp1: RefCell<String> = const { RefCell::new(String::new()) };
 }
 
-fn __sh_print_words(ws: &[Vec<String>], nl: bool) {
-    if __SH_ARITH_WORD_FAIL.swap(false, Ordering::Relaxed) { return; }
-    let mut s = ws.iter().flatten().map(String::as_str).collect::<Vec<_>>().join(" ");
-    if nl { s.push('\n'); }
-    __sh_sink(s.as_bytes());
-}
-
 fn __sh_mktemp() -> String {
     let t = format!("{}/tmp.XXXXXX", std::env::temp_dir().display());
     let b = t.trim_end_matches('X'); let n = t.len() - b.len();
@@ -47,14 +40,24 @@ fn main() -> std::process::ExitCode {
     {
         let __oldout = __SH_OUTFILE_TL.with(|v| v.borrow_mut().take());
         __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = Some(std::fs::File::create(&shv!(__SHV___ps_tmp0, |v| v.borrow().clone())).unwrap_or_else(|_| std::fs::File::open("/dev/null").unwrap())));
-        __sh_print_words(&[vec![{ let mut __sh_lines: Vec<String> = __sh_lines_of(&(std::fs::read_to_string("file1.txt").unwrap_or_default())); extern "C" { fn setlocale(cat: i32, loc: *const u8) -> *mut u8; fn strcoll(s1: *const i8, s2: *const i8) -> i32; } unsafe { setlocale(6, b"\0".as_ptr()); } __sh_lines.sort_by(|a, b| unsafe { let ca = std::ffi::CString::new(a.as_bytes()).unwrap_or_default(); let cb = std::ffi::CString::new(b.as_bytes()).unwrap_or_default(); strcoll(ca.as_ptr(), cb.as_ptr()).cmp(&0) });  __sh_lines.join("\n") }]], false);
+        {if !__SH_ARITH_WORD_FAIL.swap(false, Ordering::Relaxed){__sh_sink(({
+        let mut __sh_lines: Vec<String> = __sh_lines_of(&(std::fs::read_to_string("file1.txt").unwrap_or_default()));
+        __sh_lines.sort();
+        __sh_lines.join("\n") 
+        }).as_bytes());
+        }};
         __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = __oldout);
     }
     shv!(__SHV___ps_tmp1, |v| *v.borrow_mut() = { let __sh_ch = __sh_mktemp(); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch });
     {
         let __oldout = __SH_OUTFILE_TL.with(|v| v.borrow_mut().take());
         __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = Some(std::fs::File::create(&shv!(__SHV___ps_tmp1, |v| v.borrow().clone())).unwrap_or_else(|_| std::fs::File::open("/dev/null").unwrap())));
-        __sh_print_words(&[vec![{ let mut __sh_lines: Vec<String> = __sh_lines_of(&(std::fs::read_to_string("file2.txt").unwrap_or_default())); extern "C" { fn setlocale(cat: i32, loc: *const u8) -> *mut u8; fn strcoll(s1: *const i8, s2: *const i8) -> i32; } unsafe { setlocale(6, b"\0".as_ptr()); } __sh_lines.sort_by(|a, b| unsafe { let ca = std::ffi::CString::new(a.as_bytes()).unwrap_or_default(); let cb = std::ffi::CString::new(b.as_bytes()).unwrap_or_default(); strcoll(ca.as_ptr(), cb.as_ptr()).cmp(&0) });  __sh_lines.join("\n") }]], false);
+        {if !__SH_ARITH_WORD_FAIL.swap(false, Ordering::Relaxed){__sh_sink(({
+        let mut __sh_lines: Vec<String> = __sh_lines_of(&(std::fs::read_to_string("file2.txt").unwrap_or_default()));
+        __sh_lines.sort();
+        __sh_lines.join("\n") 
+        }).as_bytes());
+        }};
         __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = __oldout);
     }
     __SH_RC.set('__b:{let a=["diff", &*(shv!(__SHV___ps_tmp0, |v| v.borrow().clone())), &*(shv!(__SHV___ps_tmp1, |v| v.borrow().clone()))];

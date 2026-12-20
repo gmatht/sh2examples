@@ -21,8 +21,7 @@ fn __sh_spawn_argv(argv: &[&str], input: Option<&[u8]>) -> i32 {
     rc
 }
 fn __sh_sink(b: &[u8]) {
-    if let Some(o) = __SH_OUT.lock().unwrap().as_mut() { o.extend_from_slice(b); return; }
-    let _ = std::io::Write::write_all(&mut std::io::stdout(), b);
+    if let Some(o) = __SH_OUT.lock().unwrap().as_mut() { o.extend_from_slice(b); }
 }
 
 fn main() -> std::process::ExitCode {

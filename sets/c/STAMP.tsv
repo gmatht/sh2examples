@@ -1,10 +1,10 @@
-set_id	20261219T191404Z-5154b53-c
+set_id	20261220T191404Z-5154b53-c
 backend	c
 sh2perl_sha	5154b531a70f9e15f2a962acaeaddf5b8c164b7d
-sh2perl_base_sha	12ffedd1725b3889b670e3ac56b16fab9a27427d
-commits	2
+sh2perl_base_sha	5154b531a70f9e15f2a962acaeaddf5b8c164b7d
+commits	0
 renderer_kind	cli
-renderer_sha256	cbd4fd8cf112a91b9001618061cbd6f88bf30172bd6efafa0071a5bea5bd7ff4
+renderer_sha256	da179c73ce99cd712bb4aa52a4c9a142cbe6a4377d1b7c5a8c81f04d55b156ff
 corpus_sha256	ce4a63164333479abfe51adec4e1084cc24472525759e316d342b066cb242d31
 rendered	552
 refused	0
@@ -12,4 +12,4 @@ error	0
 oversize	0
 unstable	0
 render_fingerprint	c9fcc6d4af4f44863f613c8092e2f014e3aa10e057c357d089b93ca8ac4079d5
-created_utc	2026-12-19T19:15:34Z
+created_utc	2026-12-20T19:15:12Z

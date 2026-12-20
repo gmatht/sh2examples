@@ -468,14 +468,14 @@ __SH_RC.get() == 0
     {
         let __oldout = __SH_OUTFILE_TL.with(|v| v.borrow_mut().take());
         __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = Some(std::fs::File::create(&shv!(__SHV___ps_tmp1, |v| v.borrow().clone())).unwrap_or_else(|_| std::fs::File::open("/dev/null").unwrap())));
-        __sh_print_words(&[vec![{ let mut __sh_lines: Vec<String> = __sh_lines_of(&(std::fs::read_to_string("file1.txt").unwrap_or_default())); extern "C" { fn setlocale(cat: i32, loc: *const u8) -> *mut u8; fn strcoll(s1: *const i8, s2: *const i8) -> i32; } unsafe { setlocale(6, b"\0".as_ptr()); } __sh_lines.sort_by(|a, b| unsafe { let ca = std::ffi::CString::new(a.as_bytes()).unwrap_or_default(); let cb = std::ffi::CString::new(b.as_bytes()).unwrap_or_default(); strcoll(ca.as_ptr(), cb.as_ptr()).cmp(&0) });  __sh_lines.join("\n") }]], false);
+        __sh_print_words(&[vec![{ let mut __sh_lines: Vec<String> = __sh_lines_of(&(std::fs::read_to_string("file1.txt").unwrap_or_default())); __sh_lines.sort();  __sh_lines.join("\n") }]], false);
         __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = __oldout);
     }
     shv!(__SHV___ps_tmp2, |v| *v.borrow_mut() = { let __sh_ch = __sh_mktemp(); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch });
     {
         let __oldout = __SH_OUTFILE_TL.with(|v| v.borrow_mut().take());
         __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = Some(std::fs::File::create(&shv!(__SHV___ps_tmp2, |v| v.borrow().clone())).unwrap_or_else(|_| std::fs::File::open("/dev/null").unwrap())));
-        __sh_print_words(&[vec![{ let mut __sh_lines: Vec<String> = __sh_lines_of(&(std::fs::read_to_string("file2.txt").unwrap_or_default())); extern "C" { fn setlocale(cat: i32, loc: *const u8) -> *mut u8; fn strcoll(s1: *const i8, s2: *const i8) -> i32; } unsafe { setlocale(6, b"\0".as_ptr()); } __sh_lines.sort_by(|a, b| unsafe { let ca = std::ffi::CString::new(a.as_bytes()).unwrap_or_default(); let cb = std::ffi::CString::new(b.as_bytes()).unwrap_or_default(); strcoll(ca.as_ptr(), cb.as_ptr()).cmp(&0) });  __sh_lines.join("\n") }]], false);
+        __sh_print_words(&[vec![{ let mut __sh_lines: Vec<String> = __sh_lines_of(&(std::fs::read_to_string("file2.txt").unwrap_or_default())); __sh_lines.sort();  __sh_lines.join("\n") }]], false);
         __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = __oldout);
     }
     let __ps_saved_rc = (__sh_spawn(&format!("{} 2>&{}", format!("{} > {}", __sh_wq(&["diff", &*(shv!(__SHV___ps_tmp1, |v| v.borrow().clone())), &*(shv!(__SHV___ps_tmp2, |v| v.borrow().clone()))]), __sh_q("comparison.txt")), 1),None));
