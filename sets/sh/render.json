@@ -4,12 +4,12 @@
   "target": "sh",
   "renderer": {"kind": "cli", "path": "/home/john/src/sh2loop/otranspilerl/target/debug/otranspilerl-cli", "sha256": "da179c73ce99cd712bb4aa52a4c9a142cbe6a4377d1b7c5a8c81f04d55b156ff", "mtime": "2026-12-21 00:41:00"},
   "workspace": {"path": "/home/john/src/sh2loop"},
-  "workspace_sha": "bf7be4bf17476128854e3c9fb9c607abf1743147",
+  "workspace_sha": "71b6a4142fc9a7b24899cfa00a0e3f15a7f5db89",
   "workspace_branch": "feat/js-backends-slice",
   "workspace_base": "",
   "workspace_ahead": "0",
   "workspace_behind": "0",
-  "workspace_dirty": "17",
+  "workspace_dirty": "18",
   "sh2perl_worktree_sha": "536512fa5a42404377a6d5d0ee1a9d848e159011",
   "sh2perl_worktree_branch": "backend/sh",
   "sh2perl_worktree_base": "main",
@@ -19,6 +19,6 @@
   "corpus": {"dir": "/home/john/src/sh2loop/sh2perl/backends/sh/examples", "glob": "*.sh", "sha256": "ffc6c7d3c03612ccdbb2431e81a2d0eb654620587e42cf529f1438b6ea593871", "tree": "d7a74dfb2a7387b4b1eb952642a4331b15627045"},
   "counts": {"rendered": 490, "refused": 65, "error": 0, "oversize": 0},
   "unstable": 0,
-  "created_utc": "2026-12-21T19:27:21Z",
+  "created_utc": "2026-12-22T19:27:29Z",
   "host": "john-aero17xb"
 }
