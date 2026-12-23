@@ -384,34 +384,6 @@ func pExpStr(inner string) string {
     return pVal(inner)
 }
 
-func eEsc(s string) string {
-    var out strings.Builder
-    for i := 0; i < len(s); i++ {
-        c := s[i]
-        if c != '\\' || i+1 >= len(s) { out.WriteByte(c); continue }
-        i++
-        switch s[i] {
-        case 'n': out.WriteByte('\n')
-        case 't': out.WriteByte('\t')
-        case 'r': out.WriteByte('\r')
-        case 'a': out.WriteByte('\a')
-        case 'b': out.WriteByte('\b')
-        case 'f': out.WriteByte('\f')
-        case 'v': out.WriteByte('\v')
-        case '\\': out.WriteByte('\\')
-        case '0', '1', '2', '3', '4', '5', '6', '7': {
-            v := int(s[i] - '0')
-            for k := 0; k < 2 && i+1 < len(s) && s[i+1] >= '0' && s[i+1] <= '7'; k++ {
-                i++; v = v*8 + int(s[i]-'0')
-            }
-            out.WriteByte(byte(v))
-        }
-        default: out.WriteByte('\\'); out.WriteByte(s[i])
-        }
-    }
-    return out.String()
-}
-
 func bprintf(f string, a ...string) {
     fmt.Print(bprintfStr(f, a...))
 }
@@ -638,7 +610,7 @@ func main() {
         st = 0;
     }
     // TODO(unsupported): Redirect // line 68
-    st = redirRun("( 'echo' 'both' ) 2>/tmp/gnu_both.txt", []string{"ax=" + s2s(ax), "el=" + s2s(el), "k=" + s2s(k), "ly=" + s2s(ly), "y=" + s2s(y), "z=" + s2s(z)});
+    st = redirRun("( echo both ) 2>/tmp/gnu_both.txt", []string{"ax=" + s2s(ax), "el=" + s2s(el), "k=" + s2s(k), "ly=" + s2s(ly), "y=" + s2s(y), "z=" + s2s(z)});
     _ff0, _err0 := os.Open("/tmp/gnu_both.txt")
     if _err0 != nil { st = 1 } else {
         _sc0 := bufio.NewScanner(_ff0)
@@ -649,7 +621,7 @@ func main() {
             st = 0;
         }
     }
-    st = redirRun("( 'echo' 'err-to-stderr' ) 1>&2", []string{"__cat_line1=" + s2s(__cat_line1), "ax=" + s2s(ax), "el=" + s2s(el), "k=" + s2s(k), "ly=" + s2s(ly), "y=" + s2s(y), "z=" + s2s(z)});
+    st = redirRun("( echo err-to-stderr ) 1>&2", []string{"__cat_line1=" + s2s(__cat_line1), "ax=" + s2s(ax), "el=" + s2s(el), "k=" + s2s(k), "ly=" + s2s(ly), "y=" + s2s(y), "z=" + s2s(z)});
     ax = 8; vars["ax"] = ax;
     st = 0;
     fmt.Println(fmt.Sprintf("arith=%v", ax)); // line 79
@@ -671,7 +643,7 @@ func main() {
     st = 0;
     fmt.Println(".");
     st = 0;
-    fmt.Println(fmt.Sprintf("%v", eEsc("tab\\there")));
+    fmt.Println("tab\there");
     st = 0;
     bprintf("-v", "pv", "value-%d", "42");
     st = 0;
@@ -687,8 +659,8 @@ func main() {
     st = redirRun("( 'readlink' '-m' '/no/such/path' ) 1>/dev/null", []string{"__cat_line1=" + s2s(__cat_line1), "ax=" + s2s(ax), "el=" + s2s(el), "k=" + s2s(k), "ly=" + s2s(ly), "y=" + s2s(y), "z=" + s2s(z)}); // line 103
     fmt.Println(fmt.Sprintf("readlink-m rc=%v", st)); // line 103
     st = 0;
-    st = redirRun("( 'printf' 'abc\\n' ) 1>/tmp/gnu_a.txt", []string{"__cat_line1=" + s2s(__cat_line1), "ax=" + s2s(ax), "el=" + s2s(el), "k=" + s2s(k), "ly=" + s2s(ly), "y=" + s2s(y), "z=" + s2s(z)}); // line 105
-    st = redirRun("( 'printf' 'abd\\n' ) 1>/tmp/gnu_b.txt", []string{"__cat_line1=" + s2s(__cat_line1), "ax=" + s2s(ax), "el=" + s2s(el), "k=" + s2s(k), "ly=" + s2s(ly), "y=" + s2s(y), "z=" + s2s(z)}); // line 106
+    os.WriteFile("/tmp/gnu_a.txt", []byte("abc\n"), 0644); // line 105
+    os.WriteFile("/tmp/gnu_b.txt", []byte("abd\n"), 0644); // line 106
     st = runCmd(exec.Command("cmp", "-b", "/tmp/gnu_a.txt", "/tmp/gnu_b.txt")); // line 107
     fmt.Println(fmt.Sprintf("cmp-b rc=%v", st)); // line 107
     st = 0;
@@ -698,18 +670,18 @@ func main() {
     st = runCmd(exec.Command("cmp", "-i", "2", "/tmp/gnu_a.txt", "/tmp/gnu_b.txt")); // line 109
     fmt.Println(fmt.Sprintf("cmp-i rc=%v", st)); // line 109
     st = 0;
-    st = redirRun("'printf' 'foo\\nbar123\\n' | ( 'grep' '-E' '[0-9]+' ) >/dev/null", []string{"__cat_line1=" + s2s(__cat_line1), "ax=" + s2s(ax), "el=" + s2s(el), "k=" + s2s(k), "ly=" + s2s(ly), "y=" + s2s(y), "z=" + s2s(z)});
+    st = redirRun("echo -n foo\nbar123\n | ( 'grep' '-E' '[0-9]+' ) >/dev/null", []string{"__cat_line1=" + s2s(__cat_line1), "ax=" + s2s(ax), "el=" + s2s(el), "k=" + s2s(k), "ly=" + s2s(ly), "y=" + s2s(y), "z=" + s2s(z)});
     fmt.Println(fmt.Sprintf("grep-P rc=%v", st)); // line 111
     st = 0;
     st = redirRun("'echo' 'a1b2c3' | 'sed' '-r' 's/[0-9]+/N/g'", []string{"__cat_line1=" + s2s(__cat_line1), "ax=" + s2s(ax), "el=" + s2s(el), "k=" + s2s(k), "ly=" + s2s(ly), "y=" + s2s(y), "z=" + s2s(z)});
     st = redirRun("'echo' 'AbCdEf' | 'tr' '[:lower:]' '[:upper:]'", []string{"__cat_line1=" + s2s(__cat_line1), "ax=" + s2s(ax), "el=" + s2s(el), "k=" + s2s(k), "ly=" + s2s(ly), "y=" + s2s(y), "z=" + s2s(z)});
     st = redirRun("'echo' '  spaced  ' | 'tr' '-s' ' '", []string{"__cat_line1=" + s2s(__cat_line1), "ax=" + s2s(ax), "el=" + s2s(el), "k=" + s2s(k), "ly=" + s2s(ly), "y=" + s2s(y), "z=" + s2s(z)});
-    st = redirRun("'printf' '10K\\n2M\\n500\\n' | 'sort' '-h'", []string{"__cat_line1=" + s2s(__cat_line1), "ax=" + s2s(ax), "el=" + s2s(el), "k=" + s2s(k), "ly=" + s2s(ly), "y=" + s2s(y), "z=" + s2s(z)}); // line 115
-    st = redirRun("'printf' 'short\\nvery-long-line-here\\n' | 'wc' '-L'", []string{"__cat_line1=" + s2s(__cat_line1), "ax=" + s2s(ax), "el=" + s2s(el), "k=" + s2s(k), "ly=" + s2s(ly), "y=" + s2s(y), "z=" + s2s(z)});
-    st = redirRun("'printf' 'abcdef' | 'head' '-c' '3'", []string{"__cat_line1=" + s2s(__cat_line1), "ax=" + s2s(ax), "el=" + s2s(el), "k=" + s2s(k), "ly=" + s2s(ly), "y=" + s2s(y), "z=" + s2s(z)}); // line 117
+    st = redirRun("echo -n 10K\n2M\n500\n | 'sort' '-h'", []string{"__cat_line1=" + s2s(__cat_line1), "ax=" + s2s(ax), "el=" + s2s(el), "k=" + s2s(k), "ly=" + s2s(ly), "y=" + s2s(y), "z=" + s2s(z)}); // line 115
+    st = redirRun("echo -n short\nvery-long-line-here\n | 'wc' '-L'", []string{"__cat_line1=" + s2s(__cat_line1), "ax=" + s2s(ax), "el=" + s2s(el), "k=" + s2s(k), "ly=" + s2s(ly), "y=" + s2s(y), "z=" + s2s(z)});
+    st = redirRun("echo -n abcdef | 'head' '-c' '3'", []string{"__cat_line1=" + s2s(__cat_line1), "ax=" + s2s(ax), "el=" + s2s(el), "k=" + s2s(k), "ly=" + s2s(ly), "y=" + s2s(y), "z=" + s2s(z)}); // line 117
     fmt.Println(""); // line 117
     st = 0;
-    st = redirRun("'printf' 'abcdef' | 'tail' '-c' '2'", []string{"__cat_line1=" + s2s(__cat_line1), "ax=" + s2s(ax), "el=" + s2s(el), "k=" + s2s(k), "ly=" + s2s(ly), "y=" + s2s(y), "z=" + s2s(z)});
+    st = redirRun("echo -n abcdef | 'tail' '-c' '2'", []string{"__cat_line1=" + s2s(__cat_line1), "ax=" + s2s(ax), "el=" + s2s(el), "k=" + s2s(k), "ly=" + s2s(ly), "y=" + s2s(y), "z=" + s2s(z)});
     fmt.Println(""); // line 118
     st = 0;
     st = b2i(!(strings.EqualFold(s2s("ABC"), s2s("abc"))));

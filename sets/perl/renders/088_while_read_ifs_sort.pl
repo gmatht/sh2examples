@@ -44,7 +44,7 @@ while (do { my $__rd = <STDIN>; if (defined $__rd) { chomp $__rd; ($name, $num) 
 }
 $? = ($__sh_loop_rc0) << 8;
  } open(STDOUT, '>&', $__wo) or die "capture: $!\n"; close($__wo); $__cap };
-my @__wr = split(/\n/, $__wr_buf); @__wr = sort { use POSIX qw(setlocale LC_COLLATE); use locale; setlocale(LC_COLLATE, ""); our ($a, $b); __sh_num($a) <=> __sh_num($b) } @__wr; print "$_\n" for @__wr; $? = 0 << 8;
+my @__wr = split(/\n/, $__wr_buf); @__wr = sort { our ($a, $b); __sh_num($a) <=> __sh_num($b) } @__wr; print "$_\n" for @__wr; $? = 0 << 8;
 do { unlink('/tmp/088_data.txt'); $? = 0 << 8; };  # line 10
 
 exit $? >> 8;

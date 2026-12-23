@@ -76,7 +76,9 @@ func main() {
 
     var_ = "set"; // line 5
     file = s2s(capCmd(exec.Command("mktemp"))); // line 6
-    fmt.Println("var is set");
+    if true {
+        fmt.Println("var is set");
+    }
     st = b2i(!(fileTest("f", s2s(file))));
     if st == 0 {
         st = runCmd(exec.Command("echo", "file exists"));

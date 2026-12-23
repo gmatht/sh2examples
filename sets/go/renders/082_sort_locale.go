@@ -28,7 +28,7 @@ func redirRun(script string, env []string) int64 {
 func main() {
     var st int64
 
-    st = redirRun("'printf' 'c\\na\\nb\\n' | 'sort'", []string{});
+    st = redirRun("echo -n c\na\nb\n | 'sort'", []string{});
     fmt.Println(fmt.Sprintf("exit: %v", st)); // line 6
     st = 0;
     return;

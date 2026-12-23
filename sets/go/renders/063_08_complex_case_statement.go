@@ -245,17 +245,17 @@ func pExpStr(inner string) string {
 }
 
 func main() {
-    switch { // line 4
-        case globMatch("*[0-9]*", s2s(capRun("'echo' \"$var\" | 'tr' '[:upper:]' '[:lower:]'", []string{}))):
-            switch {
-                case globMatch("*pattern*", s2s(pExp(",,", "var"))):
-                    fmt.Println("Double nested pattern");
-                case globMatch("*", s2s(pExp(",,", "var"))):
-                    fmt.Println("Single nested pattern");
-                default:
-                    _ = 0;
+    var __sh2_casesubj_0 any
+
+    switch {
+        case globMatch("*[0-9]*", s2s(capRun("'echo' \"$var\" | 'tr' '[:upper:]' '[:lower:]'", []string{"__sh2_casesubj_0=" + s2s(__sh2_casesubj_0)}))):
+            __sh2_casesubj_0 = fmt.Sprintf("%v", pExp(",,", "var")); vars["__sh2_casesubj_0"] = __sh2_casesubj_0;
+            if strings.Contains(s2s(__sh2_casesubj_0), "pattern") {
+                fmt.Println("Double nested pattern");
+            } else {
+                fmt.Println("Single nested pattern");
             }
-        case globMatch("*", s2s(capRun("'echo' \"$var\" | 'tr' '[:upper:]' '[:lower:]'", []string{}))):
+        case globMatch("*", s2s(capRun("'echo' \"$var\" | 'tr' '[:upper:]' '[:lower:]'", []string{"__sh2_casesubj_0=" + s2s(__sh2_casesubj_0)}))):
             fmt.Println("No numbers");
         default:
             _ = 0;

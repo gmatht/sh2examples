@@ -1,10 +1,10 @@
-set_id	20261222T191404Z-49d9c8e-zsh-sh-go
+set_id	20261223T191404Z-49d9c8e-zsh-sh-go
 backend	zsh-sh-go
 sh2perl_sha	49d9c8e340f338d62b0fa8b64360c93c26380e2e
 sh2perl_base_sha	49d9c8e340f338d62b0fa8b64360c93c26380e2e
 commits	0
 renderer_kind	cli
-renderer_sha256	da179c73ce99cd712bb4aa52a4c9a142cbe6a4377d1b7c5a8c81f04d55b156ff
+renderer_sha256	966f56f2640ecd456513eb8a39553e59d2035d1b8699a66e44596f03b637e035
 corpus_sha256	eff2b0b671f1ee143c5842e8c91c5b6cb4127d4c3e862240cc993869ae2865fa
 rendered	0
 refused	555
@@ -12,4 +12,4 @@ error	0
 oversize	0
 unstable	0
 render_fingerprint	46bbb6261fb29dbec422773483acfc30add42b6553013c4f53b5759efd7d288a
-created_utc	2026-12-22T19:28:45Z
+created_utc	2026-12-23T19:41:14Z

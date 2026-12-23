@@ -30,14 +30,6 @@ func capCmd(c *exec.Cmd) string {
     return strings.TrimRight(string(out), "\n")
 }
 
-func redirRun(script string, env []string) int64 {
-    c := exec.Command("bash", "-c", script)
-    c.Env = append(os.Environ(), env...)
-    c.Stdout = os.Stdout
-    c.Stderr = io.Discard
-    return runCmd(c)
-}
-
 func runPipe(stages [][]string) int64 {
     var cmds []*exec.Cmd
     for _, st := range stages {
@@ -73,9 +65,9 @@ func main() {
     if st != 0 {
         st = runCmd(exec.Command("exit", "1"));
     }
-    st = redirRun("( 'printf' 'alpha\\n' ) 1>alpha", []string{"d=" + s2s(d)}); // line 6
-    st = redirRun("( 'printf' 'beta\\n' ) 1>beta", []string{"d=" + s2s(d)}); // line 7
-    st = redirRun("( 'printf' 'gamma\\n' ) 1>gamma", []string{"d=" + s2s(d)}); // line 8
+    os.WriteFile("alpha", []byte("alpha\n"), 0644); // line 6
+    os.WriteFile("beta", []byte("beta\n"), 0644); // line 7
+    os.WriteFile("gamma", []byte("gamma\n"), 0644); // line 8
     fmt.Println("File list:");
     st = 0;
     st = runPipe([][]string{[]string{"ls", "-1"}, []string{"head", "-3"}}); // line 10

@@ -366,12 +366,11 @@ func main() {
     fmt.Println("== readarray/mapfile ==");
     // TODO(unsupported): capture
     __ps_tmp0 = s2s(0); vars["__ps_tmp0"] = __ps_tmp0;
-    // TODO(unsupported): Redirect
+    os.WriteFile(__ps_tmp0, []byte("x\ny\n"), 0644);
     // TODO(unsupported): Redirect
     // TODO(unsupported): stmt Exec { cmd: Str("rm", DoubleQuoted), args: [Str("-f", DoubleQuoted), Var("__ps_tmp0", None)], capture: None, redirects: [], env: [] }
     bprintf("%s ", s2s(pExp("slice", "lines[@]", ""))); // line 8
     fmt.Println(""); // line 8
-    _ = __ps_tmp0
     return;
 }
-// 4 construct(s) lowered to TODO markers
+// 3 construct(s) lowered to TODO markers

@@ -20,18 +20,12 @@ func paramAt(i int) string {
 }
 
 func main() {
-    switch { // line 3
-        case paramAt(1) == "a":
-            switch {
-                case paramAt(2) == "x":
-                    fmt.Println("x");
-                default:
-                    _ = 0;
-            }
-        case paramAt(1) == "b":
-            fmt.Println("b");
-        default:
-            _ = 0;
+    if (!(paramAt(1) != "a")) {
+        if (!(paramAt(2) != "x")) {
+            fmt.Println("x");
+        }
+    } else if (!(paramAt(1) != "b")) {
+        fmt.Println("b");
     }
     return;
 }

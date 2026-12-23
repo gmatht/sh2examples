@@ -65,7 +65,7 @@ func main() {
     }
     fmt.Println(""); // line 13
     st = 0;
-    st = redirRun("( 'echo' 'test content' ) 1>test_file.txt", []string{"cp_result=" + s2s(cp_result), "d=" + s2s(d), "mkdir_result=" + s2s(mkdir_result), "mv_result=" + s2s(mv_result), "rm_result=" + s2s(rm_result), "touch_result=" + s2s(touch_result)});
+    os.WriteFile("test_file.txt", []byte("test content\n"), 0644);
     cp_result = s2s(capRun("'cp' 'test_file.txt' 'test_file_copy.txt' && 'echo' 'Copy successful'", []string{"cp_result=" + s2s(cp_result), "d=" + s2s(d), "mkdir_result=" + s2s(mkdir_result), "mv_result=" + s2s(mv_result), "rm_result=" + s2s(rm_result), "touch_result=" + s2s(touch_result)}));
     st = 0;
     fmt.Println(fmt.Sprintf("Copy result: %v", cp_result)); // line 16

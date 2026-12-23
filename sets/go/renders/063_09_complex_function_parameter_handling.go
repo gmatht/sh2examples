@@ -23,6 +23,20 @@ func s2i(x any) int64 {
     return 0
 }
 
+func truthy(x any) bool {
+    switch v := x.(type) {
+    case string:
+        return v != ""
+    case bool:
+        return v
+    case int64:
+        return v != 0
+    case nil:
+        return false
+    }
+    return true
+}
+
 func cmpN(a, b int64, op string) int64 {
     switch op {
     case "==": if a == b { return 1 }
@@ -53,11 +67,6 @@ func capRun(script string, env []string) string {
     out, err := c.Output()
     if err != nil { return "" }
     return strings.TrimRight(string(out), "\n")
-}
-
-func globMatch(pattern, s string) bool {
-    ok, _ := filepath.Match(pattern, s)
-    return ok
 }
 
 func globRe(pat string, greedy bool) string {
@@ -265,6 +274,7 @@ func pExpStr(inner string) string {
 }
 
 func main() {
+    var __sh2_casesubj_0 any
     var args []any
     var complex_function func()
     var flags any
@@ -278,31 +288,33 @@ func main() {
     complex_function = func() {
         i = "0"; vars["i"] = i;
         for (cmpN(s2i(i),arrLen(args),"<") != 0) {
-            switch {
-                case globMatch("--*", s2s(pExp("", "args[i]"))):
-                    key = s2s(pExp("#", "args[i]", "--")); vars["key"] = key;
-                    value = s2s(pExp(":-", "args[i+1]", "true")); vars["value"] = value;
-                    options___key__ = value; vars["options[\"$key\"]"] = options___key__;
-                    i += 2; vars["i"] = i;
-                case globMatch("-*", s2s(pExp("", "args[i]"))):
-                    flags = s2s(pExp("#", "args[i]", "-")); vars["flags"] = flags;
-                    j = "0"; vars["j"] = j;
-                    for (cmpN(s2i(j),runeLen(s2i(flags)),"<") != 0) {
-                        options____flags_j_1___ = "true"; vars["options[\"${flags:j:1}\"]"] = options____flags_j_1___;
-                        j = j + 1; vars["j"] = j;
-                    }
-                    i = i + 1; vars["i"] = i;
-                case globMatch("*", s2s(pExp("", "args[i]"))):
-                    break;
-                default:
-                    _ = 0;
+            __sh2_casesubj_0 = fmt.Sprintf("%v", pExp("", "args[i]")); vars["__sh2_casesubj_0"] = __sh2_casesubj_0;
+            // TODO(unsupported): strHasPrefix
+            if truthy(0) {
+                key = s2s(pExp("#", "args[i]", "--")); vars["key"] = key;
+                value = s2s(pExp(":-", "args[i+1]", "true")); vars["value"] = value;
+                options___key__ = value; vars["options[\"$key\"]"] = options___key__;
+                i += 2; vars["i"] = i;
+            // TODO(unsupported): strHasPrefix
+            } else if truthy(0) {
+                flags = s2s(pExp("#", "args[i]", "-")); vars["flags"] = flags;
+                j = "0"; vars["j"] = j;
+                for (cmpN(s2i(j),runeLen(s2i(flags)),"<") != 0) {
+                    options____flags_j_1___ = "true"; vars["options[\"${flags:j:1}\"]"] = options____flags_j_1___;
+                    j = j + 1; vars["j"] = j;
+                }
+                i = i + 1; vars["i"] = i;
+            } else {
+                break;
             }
         }
         return;
     }
     fmt.Println(fmt.Sprintf("%v", complex_function(&[_]string{ "--flag1", "--option1=value1", "-abc" })));
+    _ = __sh2_casesubj_0
     _ = key
     _ = options___key__
     _ = options____flags_j_1___
     return;
 }
+// 2 construct(s) lowered to TODO markers

@@ -28,7 +28,7 @@ func redirRun(script string, env []string) int64 {
 func main() {
     var st int64
 
-    for (!(redirRun("( ( ( ':' ) 1>>/tmp/parse_error_block_test ) ) 2>/dev/null", []string{}) == 0)) {
+    for (!(redirRun("( ( printf '%s'  >> /tmp/parse_error_block_test ) ) 2>/dev/null", []string{}) == 0)) {
         fmt.Println("waiting");
         st = 0;
     }

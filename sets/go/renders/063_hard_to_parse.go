@@ -24,6 +24,20 @@ func s2i(x any) int64 {
     return 0
 }
 
+func truthy(x any) bool {
+    switch v := x.(type) {
+    case string:
+        return v != ""
+    case bool:
+        return v
+    case int64:
+        return v != 0
+    case nil:
+        return false
+    }
+    return true
+}
+
 func cmpN(a, b int64, op string) int64 {
     switch op {
     case "==": if a == b { return 1 }
@@ -372,6 +386,8 @@ func main() {
     var __ps_tmp0 string
     var __ps_tmp1 string
     var __ps_tmp2 string
+    var __sh2_casesubj_0 any
+    var __sh2_casesubj_2 any
     var a any
     var args []any
     var array []any
@@ -421,30 +437,29 @@ func main() {
     fmt.Println(fmt.Sprintf("%v", pExp(":-", "var", "${default:-${fallback:-computed}}")));
     fmt.Println(fmt.Sprintf("%v", pExp(":-", "array[${index}]", "${default[@]:0:2}"))); // line 21
     fmt.Println(fmt.Sprintf("%v", strings.Join(pList("slice", "!prefix*", "0", "3"), " "))); // line 22
-    st = redirRun("( 'cat' ) 0<<'EOF'\n# This is a comment\n$(echo \"Command substitution\")\n${var:-default}\n$(( 1 + 2 * 3 ))\n\nEOF | 'grep' '-v' '^#' | 'sed' 's/^/  /'", []string{"__ps_tmp0=" + s2s(__ps_tmp0), "__ps_tmp1=" + s2s(__ps_tmp1), "__ps_tmp2=" + s2s(__ps_tmp2), "a=" + s2s(a), "b=" + s2s(b), "c=" + s2s(c), "complex_function=" + s2s(complex_function), "counter=" + s2s(counter), "d=" + s2s(d), "e=" + s2s(e), "f=" + s2s(f), "g=" + s2s(g), "h=" + s2s(h), "i=" + s2s(i), "j=" + s2s(j), "k=" + s2s(k), "l=" + s2s(l), "m=" + s2s(m), "n=" + s2s(n), "output=" + s2s(output), "result=" + s2s(result), "x=" + s2s(x), "y=" + s2s(y), "z=" + s2s(z)});
+    st = redirRun("( 'cat' ) 0<<'EOF'\n# This is a comment\n$(echo \"Command substitution\")\n${var:-default}\n$(( 1 + 2 * 3 ))\n\nEOF | 'grep' '-v' '^#' | 'sed' 's/^/  /'", []string{"__ps_tmp0=" + s2s(__ps_tmp0), "__ps_tmp1=" + s2s(__ps_tmp1), "__ps_tmp2=" + s2s(__ps_tmp2), "__sh2_casesubj_0=" + s2s(__sh2_casesubj_0), "__sh2_casesubj_2=" + s2s(__sh2_casesubj_2), "a=" + s2s(a), "b=" + s2s(b), "c=" + s2s(c), "complex_function=" + s2s(complex_function), "counter=" + s2s(counter), "d=" + s2s(d), "e=" + s2s(e), "f=" + s2s(f), "g=" + s2s(g), "h=" + s2s(h), "i=" + s2s(i), "j=" + s2s(j), "k=" + s2s(k), "l=" + s2s(l), "m=" + s2s(m), "n=" + s2s(n), "output=" + s2s(output), "result=" + s2s(result), "x=" + s2s(x), "y=" + s2s(y), "z=" + s2s(z)});
     fmt.Println("All done");
     st = 0;
     if ((reMatch(s2s("^[0-9]+$"), s2s(os.Getenv("var"))) && (cmpN(s2i(os.Getenv("var")),0,">") != 0)) && fileTest("f", s2s(os.Getenv("file")))) {
         if (reMatch(s2s("value"), s2s(pExp("", "array[@]"))) || (cmpN(arrLen(array),5,">") != 0)) {
-            if (s2s(capRun("echo \"$var\" | grep -q \"pattern\"", []string{"__ps_tmp0=" + s2s(__ps_tmp0), "__ps_tmp1=" + s2s(__ps_tmp1), "__ps_tmp2=" + s2s(__ps_tmp2), "a=" + s2s(a), "b=" + s2s(b), "c=" + s2s(c), "complex_function=" + s2s(complex_function), "counter=" + s2s(counter), "d=" + s2s(d), "e=" + s2s(e), "f=" + s2s(f), "g=" + s2s(g), "h=" + s2s(h), "i=" + s2s(i), "j=" + s2s(j), "k=" + s2s(k), "l=" + s2s(l), "m=" + s2s(m), "n=" + s2s(n), "output=" + s2s(output), "result=" + s2s(result), "x=" + s2s(x), "y=" + s2s(y), "z=" + s2s(z)})) != "") {
+            if (s2s(capRun("echo \"$var\" | grep -q \"pattern\"", []string{"__ps_tmp0=" + s2s(__ps_tmp0), "__ps_tmp1=" + s2s(__ps_tmp1), "__ps_tmp2=" + s2s(__ps_tmp2), "__sh2_casesubj_0=" + s2s(__sh2_casesubj_0), "__sh2_casesubj_2=" + s2s(__sh2_casesubj_2), "a=" + s2s(a), "b=" + s2s(b), "c=" + s2s(c), "complex_function=" + s2s(complex_function), "counter=" + s2s(counter), "d=" + s2s(d), "e=" + s2s(e), "f=" + s2s(f), "g=" + s2s(g), "h=" + s2s(h), "i=" + s2s(i), "j=" + s2s(j), "k=" + s2s(k), "l=" + s2s(l), "m=" + s2s(m), "n=" + s2s(n), "output=" + s2s(output), "result=" + s2s(result), "x=" + s2s(x), "y=" + s2s(y), "z=" + s2s(z)})) != "") {
                 fmt.Println("Deeply nested condition met");
                 st = 0;
             }
         }
     }
-    switch { // line 48
-        case globMatch("*[0-9]*", s2s(capRun("'echo' \"$var\" | 'tr' '[:upper:]' '[:lower:]'", []string{"__ps_tmp0=" + s2s(__ps_tmp0), "__ps_tmp1=" + s2s(__ps_tmp1), "__ps_tmp2=" + s2s(__ps_tmp2), "a=" + s2s(a), "b=" + s2s(b), "c=" + s2s(c), "complex_function=" + s2s(complex_function), "counter=" + s2s(counter), "d=" + s2s(d), "e=" + s2s(e), "f=" + s2s(f), "g=" + s2s(g), "h=" + s2s(h), "i=" + s2s(i), "j=" + s2s(j), "k=" + s2s(k), "l=" + s2s(l), "m=" + s2s(m), "n=" + s2s(n), "output=" + s2s(output), "result=" + s2s(result), "x=" + s2s(x), "y=" + s2s(y), "z=" + s2s(z)}))):
-            switch {
-                case globMatch("*pattern*", s2s(pExp(",,", "var"))):
-                    fmt.Println("Double nested pattern");
-                    st = 0;
-                case globMatch("*", s2s(pExp(",,", "var"))):
-                    fmt.Println("Single nested pattern");
-                    st = 0;
-                default:
-                    _ = 0;
+    switch {
+        case globMatch("*[0-9]*", s2s(capRun("'echo' \"$var\" | 'tr' '[:upper:]' '[:lower:]'", []string{"__ps_tmp0=" + s2s(__ps_tmp0), "__ps_tmp1=" + s2s(__ps_tmp1), "__ps_tmp2=" + s2s(__ps_tmp2), "__sh2_casesubj_0=" + s2s(__sh2_casesubj_0), "__sh2_casesubj_2=" + s2s(__sh2_casesubj_2), "a=" + s2s(a), "b=" + s2s(b), "c=" + s2s(c), "complex_function=" + s2s(complex_function), "counter=" + s2s(counter), "d=" + s2s(d), "e=" + s2s(e), "f=" + s2s(f), "g=" + s2s(g), "h=" + s2s(h), "i=" + s2s(i), "j=" + s2s(j), "k=" + s2s(k), "l=" + s2s(l), "m=" + s2s(m), "n=" + s2s(n), "output=" + s2s(output), "result=" + s2s(result), "x=" + s2s(x), "y=" + s2s(y), "z=" + s2s(z)}))):
+            __sh2_casesubj_0 = fmt.Sprintf("%v", pExp(",,", "var")); vars["__sh2_casesubj_0"] = __sh2_casesubj_0;
+            st = 0;
+            if strings.Contains(s2s(__sh2_casesubj_0), "pattern") {
+                fmt.Println("Double nested pattern");
+                st = 0;
+            } else {
+                fmt.Println("Single nested pattern");
+                st = 0;
             }
-        case globMatch("*", s2s(capRun("'echo' \"$var\" | 'tr' '[:upper:]' '[:lower:]'", []string{"__ps_tmp0=" + s2s(__ps_tmp0), "__ps_tmp1=" + s2s(__ps_tmp1), "__ps_tmp2=" + s2s(__ps_tmp2), "a=" + s2s(a), "b=" + s2s(b), "c=" + s2s(c), "complex_function=" + s2s(complex_function), "counter=" + s2s(counter), "d=" + s2s(d), "e=" + s2s(e), "f=" + s2s(f), "g=" + s2s(g), "h=" + s2s(h), "i=" + s2s(i), "j=" + s2s(j), "k=" + s2s(k), "l=" + s2s(l), "m=" + s2s(m), "n=" + s2s(n), "output=" + s2s(output), "result=" + s2s(result), "x=" + s2s(x), "y=" + s2s(y), "z=" + s2s(z)}))):
+        case globMatch("*", s2s(capRun("'echo' \"$var\" | 'tr' '[:upper:]' '[:lower:]'", []string{"__ps_tmp0=" + s2s(__ps_tmp0), "__ps_tmp1=" + s2s(__ps_tmp1), "__ps_tmp2=" + s2s(__ps_tmp2), "__sh2_casesubj_0=" + s2s(__sh2_casesubj_0), "__sh2_casesubj_2=" + s2s(__sh2_casesubj_2), "a=" + s2s(a), "b=" + s2s(b), "c=" + s2s(c), "complex_function=" + s2s(complex_function), "counter=" + s2s(counter), "d=" + s2s(d), "e=" + s2s(e), "f=" + s2s(f), "g=" + s2s(g), "h=" + s2s(h), "i=" + s2s(i), "j=" + s2s(j), "k=" + s2s(k), "l=" + s2s(l), "m=" + s2s(m), "n=" + s2s(n), "output=" + s2s(output), "result=" + s2s(result), "x=" + s2s(x), "y=" + s2s(y), "z=" + s2s(z)}))):
             fmt.Println("No numbers");
             st = 0;
         default:
@@ -454,33 +469,34 @@ func main() {
         i = "0"; vars["i"] = i;
         st = 0;
         for (cmpN(s2i(i),arrLen(args),"<") != 0) {
-            switch {
-                case globMatch("--*", s2s(pExp("", "args[i]"))):
-                    key = s2s(pExp("#", "args[i]", "--")); vars["key"] = key;
+            __sh2_casesubj_2 = fmt.Sprintf("%v", pExp("", "args[i]")); vars["__sh2_casesubj_2"] = __sh2_casesubj_2;
+            st = 0;
+            // TODO(unsupported): strHasPrefix
+            if truthy(0) {
+                key = s2s(pExp("#", "args[i]", "--")); vars["key"] = key;
+                st = 0;
+                value = s2s(pExp(":-", "args[i+1]", "true")); vars["value"] = value;
+                st = 0;
+                options___key__ = value; vars["options[\"$key\"]"] = options___key__;
+                st = 0;
+                i += 2; vars["i"] = i;
+                st = 0;
+            // TODO(unsupported): strHasPrefix
+            } else if truthy(0) {
+                flags = s2s(pExp("#", "args[i]", "-")); vars["flags"] = flags;
+                st = 0;
+                j = "0"; vars["j"] = j;
+                st = 0;
+                for (cmpN(s2i(j),runeLen(s2i(flags)),"<") != 0) {
+                    options____flags_j_1___ = "true"; vars["options[\"${flags:j:1}\"]"] = options____flags_j_1___;
                     st = 0;
-                    value = s2s(pExp(":-", "args[i+1]", "true")); vars["value"] = value;
+                    j = j + 1; vars["j"] = j;
                     st = 0;
-                    options___key__ = value; vars["options[\"$key\"]"] = options___key__;
-                    st = 0;
-                    i += 2; vars["i"] = i;
-                    st = 0;
-                case globMatch("-*", s2s(pExp("", "args[i]"))):
-                    flags = s2s(pExp("#", "args[i]", "-")); vars["flags"] = flags;
-                    st = 0;
-                    j = "0"; vars["j"] = j;
-                    st = 0;
-                    for (cmpN(s2i(j),runeLen(s2i(flags)),"<") != 0) {
-                        options____flags_j_1___ = "true"; vars["options[\"${flags:j:1}\"]"] = options____flags_j_1___;
-                        st = 0;
-                        j = j + 1; vars["j"] = j;
-                        st = 0;
-                    }
-                    i = i + 1; vars["i"] = i;
-                    st = 0;
-                case globMatch("*", s2s(pExp("", "args[i]"))):
-                    break;
-                default:
-                    _ = 0;
+                }
+                i = i + 1; vars["i"] = i;
+                st = 0;
+            } else {
+                break;
             }
         }
         return;
@@ -509,8 +525,8 @@ func main() {
     // TODO(unsupported): Redirect
     // TODO(unsupported): Redirect
     // TODO(unsupported): stmt Exec { cmd: Str("rm", DoubleQuoted), args: [Str("-f", DoubleQuoted), Var("__ps_tmp0", None)], capture: None, redirects: [], env: [] }
-    st = redirRun("result=$(( ${var:-0} + ${array[${index:-0}]:-0} ))", []string{"__ps_tmp0=" + s2s(__ps_tmp0), "__ps_tmp1=" + s2s(__ps_tmp1), "__ps_tmp2=" + s2s(__ps_tmp2), "a=" + s2s(a), "b=" + s2s(b), "c=" + s2s(c), "complex_function=" + s2s(complex_function), "counter=" + s2s(counter), "d=" + s2s(d), "e=" + s2s(e), "f=" + s2s(f), "flags=" + s2s(flags), "g=" + s2s(g), "h=" + s2s(h), "i=" + s2s(i), "j=" + s2s(j), "k=" + s2s(k), "key=" + s2s(key), "l=" + s2s(l), "m=" + s2s(m), "n=" + s2s(n), "output=" + s2s(output), "result=" + s2s(result), "value=" + s2s(value), "x=" + s2s(x), "y=" + s2s(y), "z=" + s2s(z)});
-    st = redirRun("( ( ( 'echo' \"Level 3\"; ( 'echo' \"Level 4\"; 'echo' \"Still level 4\" ) ) | 'grep' \"Level\" ) | 'sed' 's/Level/Depth/' ) | 'wc' '-l'", []string{"__ps_tmp0=" + s2s(__ps_tmp0), "__ps_tmp1=" + s2s(__ps_tmp1), "__ps_tmp2=" + s2s(__ps_tmp2), "a=" + s2s(a), "b=" + s2s(b), "c=" + s2s(c), "complex_function=" + s2s(complex_function), "counter=" + s2s(counter), "d=" + s2s(d), "e=" + s2s(e), "f=" + s2s(f), "flags=" + s2s(flags), "g=" + s2s(g), "h=" + s2s(h), "i=" + s2s(i), "j=" + s2s(j), "k=" + s2s(k), "key=" + s2s(key), "l=" + s2s(l), "m=" + s2s(m), "n=" + s2s(n), "output=" + s2s(output), "result=" + s2s(result), "value=" + s2s(value), "x=" + s2s(x), "y=" + s2s(y), "z=" + s2s(z)}); // line 130
+    st = redirRun("result=$(( ${var:-0} + ${array[${index:-0}]:-0} ))", []string{"__ps_tmp0=" + s2s(__ps_tmp0), "__ps_tmp1=" + s2s(__ps_tmp1), "__ps_tmp2=" + s2s(__ps_tmp2), "__sh2_casesubj_0=" + s2s(__sh2_casesubj_0), "__sh2_casesubj_2=" + s2s(__sh2_casesubj_2), "a=" + s2s(a), "b=" + s2s(b), "c=" + s2s(c), "complex_function=" + s2s(complex_function), "counter=" + s2s(counter), "d=" + s2s(d), "e=" + s2s(e), "f=" + s2s(f), "flags=" + s2s(flags), "g=" + s2s(g), "h=" + s2s(h), "i=" + s2s(i), "j=" + s2s(j), "k=" + s2s(k), "key=" + s2s(key), "l=" + s2s(l), "m=" + s2s(m), "n=" + s2s(n), "output=" + s2s(output), "result=" + s2s(result), "value=" + s2s(value), "x=" + s2s(x), "y=" + s2s(y), "z=" + s2s(z)});
+    st = redirRun("( ( ( 'echo' \"Level 3\"; ( 'echo' \"Level 4\"; 'echo' \"Still level 4\" ) ) | 'grep' \"Level\" ) | 'sed' 's/Level/Depth/' ) | 'wc' '-l'", []string{"__ps_tmp0=" + s2s(__ps_tmp0), "__ps_tmp1=" + s2s(__ps_tmp1), "__ps_tmp2=" + s2s(__ps_tmp2), "__sh2_casesubj_0=" + s2s(__sh2_casesubj_0), "__sh2_casesubj_2=" + s2s(__sh2_casesubj_2), "a=" + s2s(a), "b=" + s2s(b), "c=" + s2s(c), "complex_function=" + s2s(complex_function), "counter=" + s2s(counter), "d=" + s2s(d), "e=" + s2s(e), "f=" + s2s(f), "flags=" + s2s(flags), "g=" + s2s(g), "h=" + s2s(h), "i=" + s2s(i), "j=" + s2s(j), "k=" + s2s(k), "key=" + s2s(key), "l=" + s2s(l), "m=" + s2s(m), "n=" + s2s(n), "output=" + s2s(output), "result=" + s2s(result), "value=" + s2s(value), "x=" + s2s(x), "y=" + s2s(y), "z=" + s2s(z)}); // line 130
     // TODO(unsupported): capture
     __ps_tmp1 = s2s(0); vars["__ps_tmp1"] = __ps_tmp1;
     st = 0;
@@ -519,22 +535,23 @@ func main() {
     __ps_tmp2 = s2s(0); vars["__ps_tmp2"] = __ps_tmp2;
     st = 0;
     // TODO(unsupported): Redirect
-    st = redirRun("( 'diff' \"$__ps_tmp1\" \"$__ps_tmp2\" ) 1>comparison.txt 2>&1", []string{"__ps_tmp0=" + s2s(__ps_tmp0), "__ps_tmp1=" + s2s(__ps_tmp1), "__ps_tmp2=" + s2s(__ps_tmp2), "a=" + s2s(a), "b=" + s2s(b), "c=" + s2s(c), "complex_function=" + s2s(complex_function), "counter=" + s2s(counter), "d=" + s2s(d), "e=" + s2s(e), "f=" + s2s(f), "flags=" + s2s(flags), "g=" + s2s(g), "h=" + s2s(h), "i=" + s2s(i), "j=" + s2s(j), "k=" + s2s(k), "key=" + s2s(key), "l=" + s2s(l), "m=" + s2s(m), "n=" + s2s(n), "output=" + s2s(output), "result=" + s2s(result), "value=" + s2s(value), "x=" + s2s(x), "y=" + s2s(y), "z=" + s2s(z)});
+    st = redirRun("( 'diff' \"$__ps_tmp1\" \"$__ps_tmp2\" ) 1>comparison.txt 2>&1", []string{"__ps_tmp0=" + s2s(__ps_tmp0), "__ps_tmp1=" + s2s(__ps_tmp1), "__ps_tmp2=" + s2s(__ps_tmp2), "__sh2_casesubj_0=" + s2s(__sh2_casesubj_0), "__sh2_casesubj_2=" + s2s(__sh2_casesubj_2), "a=" + s2s(a), "b=" + s2s(b), "c=" + s2s(c), "complex_function=" + s2s(complex_function), "counter=" + s2s(counter), "d=" + s2s(d), "e=" + s2s(e), "f=" + s2s(f), "flags=" + s2s(flags), "g=" + s2s(g), "h=" + s2s(h), "i=" + s2s(i), "j=" + s2s(j), "k=" + s2s(k), "key=" + s2s(key), "l=" + s2s(l), "m=" + s2s(m), "n=" + s2s(n), "output=" + s2s(output), "result=" + s2s(result), "value=" + s2s(value), "x=" + s2s(x), "y=" + s2s(y), "z=" + s2s(z)});
     // TODO(unsupported): stmt Exec { cmd: Str("rm", DoubleQuoted), args: [Str("-f", DoubleQuoted), Var("__ps_tmp1", None), Var("__ps_tmp2", None)], capture: None, redirects: [], env: [] }
-    if ((((s2s(os.Getenv("var")) != "") && fileTest("f", s2s(os.Getenv("file")))) || fileTest("d", s2s(os.Getenv("dir")))) && (s2i(capRun("wc -l < \"$file\"", []string{"__ps_tmp0=" + s2s(__ps_tmp0), "__ps_tmp1=" + s2s(__ps_tmp1), "__ps_tmp2=" + s2s(__ps_tmp2), "a=" + s2s(a), "b=" + s2s(b), "c=" + s2s(c), "complex_function=" + s2s(complex_function), "counter=" + s2s(counter), "d=" + s2s(d), "e=" + s2s(e), "f=" + s2s(f), "flags=" + s2s(flags), "g=" + s2s(g), "h=" + s2s(h), "i=" + s2s(i), "j=" + s2s(j), "k=" + s2s(k), "key=" + s2s(key), "l=" + s2s(l), "m=" + s2s(m), "n=" + s2s(n), "output=" + s2s(output), "result=" + s2s(result), "value=" + s2s(value), "x=" + s2s(x), "y=" + s2s(y), "z=" + s2s(z)})) > 10)) {
+    if ((((s2s(os.Getenv("var")) != "") && fileTest("f", s2s(os.Getenv("file")))) || fileTest("d", s2s(os.Getenv("dir")))) && (s2i(capRun("wc -l < \"$file\"", []string{"__ps_tmp0=" + s2s(__ps_tmp0), "__ps_tmp1=" + s2s(__ps_tmp1), "__ps_tmp2=" + s2s(__ps_tmp2), "__sh2_casesubj_0=" + s2s(__sh2_casesubj_0), "__sh2_casesubj_2=" + s2s(__sh2_casesubj_2), "a=" + s2s(a), "b=" + s2s(b), "c=" + s2s(c), "complex_function=" + s2s(complex_function), "counter=" + s2s(counter), "d=" + s2s(d), "e=" + s2s(e), "f=" + s2s(f), "flags=" + s2s(flags), "g=" + s2s(g), "h=" + s2s(h), "i=" + s2s(i), "j=" + s2s(j), "k=" + s2s(k), "key=" + s2s(key), "l=" + s2s(l), "m=" + s2s(m), "n=" + s2s(n), "output=" + s2s(output), "result=" + s2s(result), "value=" + s2s(value), "x=" + s2s(x), "y=" + s2s(y), "z=" + s2s(z)})) > 10)) {
         fmt.Println("Complex test passed");
         st = 0;
     }
     fmt.Println("a1x a1y a1z a2x a2y a2z a3x a3y a3z b1x b1y b1z b2x b2y b2z b3x b3y b3z c1x c1y c1z c2x c2y c2z c3x c3y c3z"); // line 158
     st = 0;
     // TODO(unsupported): Redirect // line 161
-    fmt.Println(fmt.Sprintf("%v", complex_function(&[_]string{ "--long-option=value with spaces", "--array-option", "item1", "item2", "item3", "--flag", "positional argument", s2s(pExp(":-", "var", "default")), s2s(capRun("'echo' 'computed'", []string{"__ps_tmp0=" + s2s(__ps_tmp0), "__ps_tmp1=" + s2s(__ps_tmp1), "__ps_tmp2=" + s2s(__ps_tmp2), "a=" + s2s(a), "b=" + s2s(b), "c=" + s2s(c), "complex_function=" + s2s(complex_function), "counter=" + s2s(counter), "d=" + s2s(d), "e=" + s2s(e), "f=" + s2s(f), "flags=" + s2s(flags), "g=" + s2s(g), "h=" + s2s(h), "i=" + s2s(i), "j=" + s2s(j), "k=" + s2s(k), "key=" + s2s(key), "l=" + s2s(l), "m=" + s2s(m), "n=" + s2s(n), "output=" + s2s(output), "result=" + s2s(result), "value=" + s2s(value), "x=" + s2s(x), "y=" + s2s(y), "z=" + s2s(z)})) })));
+    fmt.Println(fmt.Sprintf("%v", complex_function(&[_]string{ "--long-option=value with spaces", "--array-option", "item1", "item2", "item3", "--flag", "positional argument", s2s(pExp(":-", "var", "default")), "computed" })));
     st = 0;
     // TODO(unsupported): pipeline // line 173
     st = 0;
     _ = __ps_tmp0
     _ = __ps_tmp1
     _ = __ps_tmp2
+    _ = __sh2_casesubj_2
     _ = counter
     _ = key
     _ = matrix
@@ -551,4 +568,4 @@ func main() {
     _ = st
     return;
 }
-// 14 construct(s) lowered to TODO markers
+// 16 construct(s) lowered to TODO markers

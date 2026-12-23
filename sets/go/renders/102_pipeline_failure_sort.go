@@ -29,10 +29,10 @@ func main() {
     var st int64
 
     fmt.Println("Sort test:");
-    st = redirRun("'printf' 'c\\nb\\na\\n' | 'sort'", []string{});
+    st = redirRun("echo -n c\nb\na\n | 'sort'", []string{});
     fmt.Println("---");
     st = 0;
-    st = redirRun("'printf' '3\\n1\\n2\\n' | 'sort' '-n'", []string{});
+    st = redirRun("echo -n 3\n1\n2\n | 'sort' '-n'", []string{});
     fmt.Println("done");
     st = 0;
     _ = st

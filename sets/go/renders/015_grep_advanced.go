@@ -62,7 +62,7 @@ func main() {
 
     st = redirRun("'echo' '-e' 'match1\\nmatch2\\nmatch3\\nmatch4' | 'grep' '-m' '2' 'match'", []string{"matched=" + s2s(matched)});
     st = redirRun("'echo' 'text with pattern in it' | 'grep' '-b' 'pattern'", []string{"matched=" + s2s(matched)});
-    st = redirRun("( 'echo' 'content' ) 1>temp_file.txt", []string{"matched=" + s2s(matched)});
+    os.WriteFile("temp_file.txt", []byte("content\n"), 0644);
     st = runCmd(exec.Command("grep", "-h", "content", "temp_file.txt"));
     st = runCmd(exec.Command("grep", "-H", "content", "temp_file.txt"));
     st = runPipe([][]string{[]string{"grep", "-Z", "-l", "pattern", "temp_file.txt"}, []string{"tr", "\\0", "\\n"}});

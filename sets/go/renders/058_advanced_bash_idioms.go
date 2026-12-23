@@ -95,11 +95,6 @@ func capRun(script string, env []string) string {
     return strings.TrimRight(string(out), "\n")
 }
 
-func globMatch(pattern, s string) bool {
-    ok, _ := filepath.Match(pattern, s)
-    return ok
-}
-
 func reMatch(pattern, s string) bool {
     ok, _ := regexp.MatchString(pattern, s)
     return ok
@@ -332,6 +327,7 @@ func pExpStr(inner string) string {
 }
 
 func main() {
+    var __sh2_casesubj_0 any
     var a int64
     var b int64
     var c int64
@@ -385,42 +381,37 @@ func main() {
     process_data = func() {
         data_type = paramAt(1); vars["data_type"] = data_type;
         value = paramAt(2); vars["value"] = value;
-        switch {
-            case s2s(data_type) == "string":
-                switch {
-                    case s2s(pExp(",,", "value")) == "hello" || s2s(pExp(",,", "value")) == "hi":
-                        return;
-                    case s2s(pExp(",,", "value")) == "bye" || s2s(pExp(",,", "value")) == "goodbye":
-                        return;
-                    case globMatch("*", s2s(pExp(",,", "value"))):
-                        return;
-                    default:
-                        _ = 0;
-                }
-            case s2s(data_type) == "number":
-                if reMatch(s2s("^[0-9]+$"), s2s(value)) {
-                    if (cmpN((s2i(value) % 2),0,"==") != 0) {
-                        return;
-                    } else {
-                        return;
-                    }
+        if (!(s2s(data_type) != "string")) {
+            __sh2_casesubj_0 = fmt.Sprintf("%v", pExp(",,", "value")); vars["__sh2_casesubj_0"] = __sh2_casesubj_0;
+            if ((!(s2s(__sh2_casesubj_0) != "hello")) || (!(s2s(__sh2_casesubj_0) != "hi"))) {
+                fmt.Println(fmt.Sprintf("  Greeting detected: %v", value));
+            } else if ((!(s2s(__sh2_casesubj_0) != "bye")) || (!(s2s(__sh2_casesubj_0) != "goodbye"))) {
+                fmt.Println(fmt.Sprintf("  Farewell detected: %v", value));
+            } else {
+                fmt.Println(fmt.Sprintf("  Unknown string: %v", value));
+            }
+        } else if (!(s2s(data_type) != "number")) {
+            if reMatch(s2s("^[0-9]+$"), s2s(value)) {
+                if (cmpN((s2i(value) % 2),0,"==") != 0) {
+                    fmt.Println(fmt.Sprintf("  Even number: %v", value));
                 } else {
-                    return;
+                    fmt.Println(fmt.Sprintf("  Odd number: %v", value));
                 }
-            case globMatch("*", s2s(data_type)):
-                return;
-            default:
-                _ = 0;
+            } else {
+                fmt.Println(fmt.Sprintf("  Invalid number: %v", value));
+            }
+        } else {
+            fmt.Println(fmt.Sprintf("  Unknown data type: %v", data_type));
         }
     }
-    fmt.Println(fmt.Sprintf("%v", process_data(&[_]string{ "string", "Hello" })));
-    fmt.Println(fmt.Sprintf("%v", process_data(&[_]string{ "string", "Bye" })));
-    fmt.Println(fmt.Sprintf("%v", process_data(&[_]string{ "number", "42" })));
-    fmt.Println(fmt.Sprintf("%v", process_data(&[_]string{ "number", "17" })));
+    fArgs = []string{"string", "Hello"}; process_data(); fArgs = nil;
+    fArgs = []string{"string", "Bye"}; process_data(); fArgs = nil;
+    fArgs = []string{"number", "42"}; process_data(); fArgs = nil;
+    fArgs = []string{"number", "17"}; process_data(); fArgs = nil;
     fmt.Println(""); // line 63
     fmt.Println("3. Complex conditional with command substitution and arithmetic:");
-    file_count = s2s(capRun("'find' '.' '-maxdepth' '1' '-type' 'f' | 'wc' '-l'", []string{"a=" + s2s(a), "b=" + s2s(b), "c=" + s2s(c), "data_type=" + s2s(data_type), "dir_count=" + s2s(dir_count), "file_count=" + s2s(file_count), "file_info=" + s2s(file_info), "host=" + s2s(host), "i=" + s2s(i), "j=" + s2s(j), "letter=" + s2s(letter), "num=" + s2s(num), "port=" + s2s(port), "process_data=" + s2s(process_data), "result=" + s2s(result), "user=" + s2s(user), "value=" + s2s(value)})); vars["file_count"] = file_count; // line 67
-    dir_count = s2s(capRun("'find' '.' '-maxdepth' '1' '-type' 'd' | 'wc' '-l'", []string{"a=" + s2s(a), "b=" + s2s(b), "c=" + s2s(c), "data_type=" + s2s(data_type), "dir_count=" + s2s(dir_count), "file_count=" + s2s(file_count), "file_info=" + s2s(file_info), "host=" + s2s(host), "i=" + s2s(i), "j=" + s2s(j), "letter=" + s2s(letter), "num=" + s2s(num), "port=" + s2s(port), "process_data=" + s2s(process_data), "result=" + s2s(result), "user=" + s2s(user), "value=" + s2s(value)})); vars["dir_count"] = dir_count; // line 68
+    file_count = s2s(capRun("'find' '.' '-maxdepth' '1' '-type' 'f' | 'wc' '-l'", []string{"__sh2_casesubj_0=" + s2s(__sh2_casesubj_0), "a=" + s2s(a), "b=" + s2s(b), "c=" + s2s(c), "data_type=" + s2s(data_type), "dir_count=" + s2s(dir_count), "file_count=" + s2s(file_count), "file_info=" + s2s(file_info), "host=" + s2s(host), "i=" + s2s(i), "j=" + s2s(j), "letter=" + s2s(letter), "num=" + s2s(num), "port=" + s2s(port), "process_data=" + s2s(process_data), "result=" + s2s(result), "user=" + s2s(user), "value=" + s2s(value)})); vars["file_count"] = file_count; // line 67
+    dir_count = s2s(capRun("'find' '.' '-maxdepth' '1' '-type' 'd' | 'wc' '-l'", []string{"__sh2_casesubj_0=" + s2s(__sh2_casesubj_0), "a=" + s2s(a), "b=" + s2s(b), "c=" + s2s(c), "data_type=" + s2s(data_type), "dir_count=" + s2s(dir_count), "file_count=" + s2s(file_count), "file_info=" + s2s(file_info), "host=" + s2s(host), "i=" + s2s(i), "j=" + s2s(j), "letter=" + s2s(letter), "num=" + s2s(num), "port=" + s2s(port), "process_data=" + s2s(process_data), "result=" + s2s(result), "user=" + s2s(user), "value=" + s2s(value)})); vars["dir_count"] = dir_count; // line 68
     if ((s2i(file_count) > 0) && (s2i(dir_count) > 1)) {
         if (cmpN(s2i(file_count),s2i(dir_count),">") != 0) {
             fmt.Println(fmt.Sprintf("  More files (%v) than directories (%v)", file_count, dir_count));
@@ -491,7 +482,7 @@ func main() {
     fmt.Println(fmt.Sprintf("  Current directory: %v", capCmd(exec.Command("pwd"))));
     fmt.Println(fmt.Sprintf("  Parent directory: %v", capCmd(exec.Command("dirname", s2s(capCmd(exec.Command("pwd")))))));
     fmt.Println(fmt.Sprintf("  Home directory: %v", capCmd(exec.Command("dirname", s2s(capCmd(exec.Command("dirname", s2s(capCmd(exec.Command("pwd"))))))))));
-    file_info = s2s(capRun("( 'stat' '-c' '%s %y' 'nonexistent_file' ) 2>/dev/null || 'echo' 'File not found'", []string{"a=" + s2s(a), "b=" + s2s(b), "c=" + s2s(c), "data_type=" + s2s(data_type), "dir_count=" + s2s(dir_count), "file_count=" + s2s(file_count), "file_info=" + s2s(file_info), "host=" + s2s(host), "i=" + s2s(i), "j=" + s2s(j), "letter=" + s2s(letter), "num=" + s2s(num), "port=" + s2s(port), "process_data=" + s2s(process_data), "result=" + s2s(result), "user=" + s2s(user), "value=" + s2s(value)})); vars["file_info"] = file_info;
+    file_info = s2s(capRun("( 'stat' '-c' '%s %y' 'nonexistent_file' ) 2>/dev/null || 'echo' 'File not found'", []string{"__sh2_casesubj_0=" + s2s(__sh2_casesubj_0), "a=" + s2s(a), "b=" + s2s(b), "c=" + s2s(c), "data_type=" + s2s(data_type), "dir_count=" + s2s(dir_count), "file_count=" + s2s(file_count), "file_info=" + s2s(file_info), "host=" + s2s(host), "i=" + s2s(i), "j=" + s2s(j), "letter=" + s2s(letter), "num=" + s2s(num), "port=" + s2s(port), "process_data=" + s2s(process_data), "result=" + s2s(result), "user=" + s2s(user), "value=" + s2s(value)})); vars["file_info"] = file_info;
     fmt.Println(fmt.Sprintf("  File info: %v", file_info));
     fmt.Println("");
     fmt.Println("=== Advanced Bash Idioms Examples Complete ===");

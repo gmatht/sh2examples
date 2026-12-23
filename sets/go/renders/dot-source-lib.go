@@ -28,7 +28,7 @@ func redirRun(script string, env []string) int64 {
 func main() {
     var st int64
 
-    st = redirRun("( 'echo' 'shared_val=secret' ) 1>lib_tmp.sh", []string{}); // line 3
+    os.WriteFile("lib_tmp.sh", []byte("shared_val=secret\n"), 0644); // line 3
     st = redirRun("source './lib_tmp.sh'", []string{}); // line 4
     fmt.Println(fmt.Sprintf("shared=%v", os.Getenv("shared_val"))); // line 5
     st = 0;

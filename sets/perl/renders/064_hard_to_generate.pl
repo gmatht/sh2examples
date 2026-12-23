@@ -8,9 +8,7 @@ use English qw(-no_match_vars $ERRNO $EVAL_ERROR $INPUT_RECORD_SEPARATOR $OS_ERR
 
 
 sub __sh_glob {
-    use POSIX qw(setlocale LC_COLLATE);
     use locale;
-    setlocale(LC_COLLATE, "");
     my @__g = glob($_[0]);
     return @__g ? sort @__g : ($_[0]);
 }

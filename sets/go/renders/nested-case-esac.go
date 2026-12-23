@@ -20,31 +20,22 @@ func paramAt(i int) string {
 }
 
 func main() {
-    switch { // line 4
-        case paramAt(1) == "start":
-            fmt.Println("Starting...");
-            switch {
-                case paramAt(2) == "fast":
-                    fmt.Println("Fast start");
-                case paramAt(2) == "slow":
-                    fmt.Println("Slow start");
-                default:
-                    _ = 0;
-            }
-        case paramAt(1) == "stop":
-            fmt.Println("Stopping...");
-        case paramAt(1) == "restart":
-            fmt.Println("Restarting...");
-            switch {
-                case paramAt(2) == "soft":
-                    fmt.Println("Soft restart");
-                case paramAt(2) == "hard":
-                    fmt.Println("Hard restart");
-                default:
-                    _ = 0;
-            }
-        default:
-            _ = 0;
+    if (!(paramAt(1) != "start")) {
+        fmt.Println("Starting...");
+        if (!(paramAt(2) != "fast")) {
+            fmt.Println("Fast start");
+        } else if (!(paramAt(2) != "slow")) {
+            fmt.Println("Slow start");
+        }
+    } else if (!(paramAt(1) != "stop")) {
+        fmt.Println("Stopping...");
+    } else if (!(paramAt(1) != "restart")) {
+        fmt.Println("Restarting...");
+        if (!(paramAt(2) != "soft")) {
+            fmt.Println("Soft restart");
+        } else if (!(paramAt(2) != "hard")) {
+            fmt.Println("Hard restart");
+        }
     }
     return;
 }

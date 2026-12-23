@@ -27,9 +27,9 @@ func redirRun(script string, env []string) int64 {
 func main() {
     var st int64
 
-    st = redirRun("( 'echo' 'a' ) 1>/tmp/while_test.txt", []string{}); // line 3
-    st = redirRun("( 'echo' 'b' ) 1>>/tmp/while_test.txt", []string{}); // line 4
-    st = redirRun("( while 'read' '-r' 'line'; do 'echo' \"Line: $line\"; done ) 0</tmp/while_test.txt", []string{}); // line 5
+    os.WriteFile("/tmp/while_test.txt", []byte("a\n"), 0644); // line 3
+    t1, _ := os.OpenFile("/tmp/while_test.txt", os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644); t1.Write([]byte("b\n")); t1.Close(); // line 4
+    st = redirRun("( while 'read' '-r' 'line'; do echo Line: $line; done ) 0</tmp/while_test.txt", []string{}); // line 5
     st = runCmd(exec.Command("rm", "-f", "/tmp/while_test.txt")); // line 8
     _ = st
     return;

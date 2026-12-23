@@ -1,10 +1,10 @@
-set_id	20261222T191404Z-dc1b7d0-fish
+set_id	20261223T191404Z-dc1b7d0-fish
 backend	fish
 sh2perl_sha	dc1b7d0870f548f60a300cfd81db151a081f2d96
 sh2perl_base_sha	dc1b7d0870f548f60a300cfd81db151a081f2d96
 commits	0
 renderer_kind	cli
-renderer_sha256	da179c73ce99cd712bb4aa52a4c9a142cbe6a4377d1b7c5a8c81f04d55b156ff
+renderer_sha256	966f56f2640ecd456513eb8a39553e59d2035d1b8699a66e44596f03b637e035
 corpus_sha256	ffc6c7d3c03612ccdbb2431e81a2d0eb654620587e42cf529f1438b6ea593871
 rendered	546
 refused	9
@@ -12,4 +12,4 @@ error	0
 oversize	0
 unstable	0
 render_fingerprint	9b5e7597f7b825e3c6f1c30c63d729de5bf021bfc02555163ca63d299adee03f
-created_utc	2026-12-22T19:16:58Z
+created_utc	2026-12-23T19:20:07Z

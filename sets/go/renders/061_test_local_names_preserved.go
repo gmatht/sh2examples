@@ -3,7 +3,6 @@ package main
 import (
     "fmt"
     "os"
-    "path/filepath"
 )
 
 func s2s(x any) string {
@@ -25,11 +24,6 @@ func paramAt(i int) string {
     return ""
 }
 
-func globMatch(pattern, s string) bool {
-    ok, _ := filepath.Match(pattern, s)
-    return ok
-}
-
 func main() {
     var array_name any
     var first_number any
@@ -48,49 +42,40 @@ func main() {
         first_number = paramAt(1);
         second_number = paramAt(2);
         operation = paramAt(3);
-        switch {
-            case s2s(operation) == "add":
-                return;
-            case s2s(operation) == "subtract":
-                return;
-            case s2s(operation) == "multiply":
-                return;
-            case globMatch("*", s2s(operation)):
-                return;
-            default:
-                _ = 0;
+        if (!(s2s(operation) != "add")) {
+            return;
+        } else if (!(s2s(operation) != "subtract")) {
+            return;
+        } else if (!(s2s(operation) != "multiply")) {
+            return;
+        } else {
+            return;
         }
     }
     test_strings = func() {
         input_string = paramAt(1);
         search_pattern = paramAt(2);
         replacement = paramAt(3);
-        switch {
-            case s2s(search_pattern) == "start":
-                return;
-            case s2s(search_pattern) == "end":
-                return;
-            case s2s(search_pattern) == "middle":
-                return;
-            case globMatch("*", s2s(search_pattern)):
-                return;
-            default:
-                _ = 0;
+        if (!(s2s(search_pattern) != "start")) {
+            return;
+        } else if (!(s2s(search_pattern) != "end")) {
+            return;
+        } else if (!(s2s(search_pattern) != "middle")) {
+            return;
+        } else {
+            return;
         }
     }
     test_arrays = func() {
         array_name = paramAt(1);
         index = paramAt(2);
         new_value = paramAt(3);
-        switch {
-            case s2s(index) == "first":
-                return;
-            case s2s(index) == "last":
-                return;
-            case globMatch("*", s2s(index)):
-                return;
-            default:
-                _ = 0;
+        if (!(s2s(index) != "first")) {
+            return;
+        } else if (!(s2s(index) != "last")) {
+            return;
+        } else {
+            return;
         }
     }
     fmt.Println(fmt.Sprintf("%v", test_math(&[_]string{ "10", "5", "add" })));

@@ -35,7 +35,7 @@ func main() {
     var uid any
     var st int64
 
-    st = redirRun("( while 'read' '-r' 'user' 'pass' 'uid' 'gid' 'info' 'home' 'shell'; do if $(($(($uid)) > $((1000)))) && $(($shell != /bin/false)); then if [ \"$home\"=~^/home/ ]; then 'echo' \"User: $user (UID: $uid) - $home\"; fi; fi; done ) 0</etc/passwd", []string{"shell=" + s2s(shell), "uid=" + s2s(uid)});
+    st = redirRun("( while 'read' '-r' 'user' 'pass' 'uid' 'gid' 'info' 'home' 'shell'; do if $(($(($uid)) > $((1000)))) && $(($shell != /bin/false)); then if [ \"$home\"=~^/home/ ]; then echo User: $user (UID: $uid) - $home; fi; fi; done ) 0</etc/passwd", []string{"shell=" + s2s(shell), "uid=" + s2s(uid)});
     _ = shell
     _ = uid
     _ = st

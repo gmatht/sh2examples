@@ -1,10 +1,10 @@
-set_id	20261222T191404Z-de3e47b-zig
+set_id	20261223T191404Z-de3e47b-zig
 backend	zig
 sh2perl_sha	de3e47b4b4d93243032d67bc3df7cda0195877cc
 sh2perl_base_sha	de3e47b4b4d93243032d67bc3df7cda0195877cc
 commits	0
 renderer_kind	cli
-renderer_sha256	da179c73ce99cd712bb4aa52a4c9a142cbe6a4377d1b7c5a8c81f04d55b156ff
+renderer_sha256	966f56f2640ecd456513eb8a39553e59d2035d1b8699a66e44596f03b637e035
 corpus_sha256	ffc6c7d3c03612ccdbb2431e81a2d0eb654620587e42cf529f1438b6ea593871
 rendered	555
 refused	0
@@ -12,4 +12,4 @@ error	0
 oversize	0
 unstable	0
 render_fingerprint	06c8dacb144eb75c1d05e84eabfa05b1518e8ea241c0bb05b0125d09fd9df641
-created_utc	2026-12-22T19:27:58Z
+created_utc	2026-12-23T19:39:39Z

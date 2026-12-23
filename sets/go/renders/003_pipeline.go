@@ -31,14 +31,6 @@ func capCmd(c *exec.Cmd) string {
     return strings.TrimRight(string(out), "\n")
 }
 
-func redirRun(script string, env []string) int64 {
-    c := exec.Command("bash", "-c", script)
-    c.Env = append(os.Environ(), env...)
-    c.Stdout = os.Stdout
-    c.Stderr = io.Discard
-    return runCmd(c)
-}
-
 func runPipe(stages [][]string) int64 {
     var cmds []*exec.Cmd
     for _, st := range stages {
@@ -80,9 +72,9 @@ func main() {
     if st != 0 {
         st = runCmd(exec.Command("exit", "1"));
     }
-    st = redirRun("( 'printf' 'apple\\napple\\n' ) 1>file.txt", []string{"d=" + s2s(d)}); // line 6
-    st = redirRun("( 'printf' 'hello.txt\\n' ) 1>note.txt", []string{"d=" + s2s(d)}); // line 7
-    st = redirRun("( 'printf' 'function f() { echo hi; }\\n' ) 1>s.sh", []string{"d=" + s2s(d)}); // line 8
+    os.WriteFile("file.txt", []byte("apple\napple\n"), 0644); // line 6
+    os.WriteFile("note.txt", []byte("hello.txt\n"), 0644); // line 7
+    os.WriteFile("s.sh", []byte("function f() { echo hi; }\n"), 0644); // line 8
     st = runPipe([][]string{[]string{"ls"}, []string{"grep", "\\.txt$"}, []string{"wc", "-l"}});
     fmt.Println(""); // line 10
     st = 0;

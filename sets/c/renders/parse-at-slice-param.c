@@ -1040,6 +1040,7 @@ static inline void _sh_export(const char *name, const char *val) {
     if (_xn >= 64) { setenv(name, v, 1); return; }
     k = _xn++; _xe[k].n = _sh_xstrdup(name); _xe[k].blk = 0; _xe[k].cap = 0;
   }
+  unsetenv(name);
   if (lv + ln + 2 > _xe[k].cap) {
     _xe[k].cap = lv + ln + 2;
     _xe[k].blk = (char*)realloc(_xe[k].blk, _xe[k].cap);
@@ -1048,7 +1049,6 @@ static inline void _sh_export(const char *name, const char *val) {
   memcpy(_xe[k].blk, name, ln);
   _xe[k].blk[ln] = '=';
   memcpy(_xe[k].blk + ln + 1, v, lv + 1);
-  unsetenv(name);
   putenv(_xe[k].blk);
 }
 static const char *_sh_env(const char *name) {

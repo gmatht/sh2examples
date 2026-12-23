@@ -1,10 +1,10 @@
-set_id	20261222T191404Z-6aa1d03-java
+set_id	20261223T191404Z-6aa1d03-java
 backend	java
 sh2perl_sha	6aa1d0355cc492776b7b0b77dfa93a2ec929ee32
 sh2perl_base_sha	6aa1d0355cc492776b7b0b77dfa93a2ec929ee32
 commits	0
 renderer_kind	cli
-renderer_sha256	da179c73ce99cd712bb4aa52a4c9a142cbe6a4377d1b7c5a8c81f04d55b156ff
+renderer_sha256	966f56f2640ecd456513eb8a39553e59d2035d1b8699a66e44596f03b637e035
 corpus_sha256	ffc6c7d3c03612ccdbb2431e81a2d0eb654620587e42cf529f1438b6ea593871
 rendered	494
 refused	61
@@ -12,4 +12,4 @@ error	0
 oversize	0
 unstable	0
 render_fingerprint	ee558b4e29b8d49b843e0eb2968adbd29363de2120816f72211f9c1b6c431494
-created_utc	2026-12-22T19:18:28Z
+created_utc	2026-12-23T19:22:54Z

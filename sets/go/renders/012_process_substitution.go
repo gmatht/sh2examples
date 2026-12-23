@@ -389,10 +389,10 @@ func main() {
     fmt.Println("== Process substitution with comm ==");
     // TODO(unsupported): capture
     __ps_tmp0 = s2s(0); vars["__ps_tmp0"] = __ps_tmp0;
-    // TODO(unsupported): Redirect
+    os.WriteFile(__ps_tmp0, []byte("a\nb\n"), 0644);
     // TODO(unsupported): capture
     __ps_tmp1 = s2s(0); vars["__ps_tmp1"] = __ps_tmp1;
-    // TODO(unsupported): Redirect
+    os.WriteFile(__ps_tmp1, []byte("b\nc\n"), 0644);
     st = runCmd(exec.Command("comm", "-12", __ps_tmp0, __ps_tmp1));
     // TODO(unsupported): stmt Exec { cmd: Str("rm", DoubleQuoted), args: [Str("-f", DoubleQuoted), Var("__ps_tmp0", None), Var("__ps_tmp1", None)], capture: None, redirects: [], env: [] }
     fmt.Println("== readarray/mapfile ==");
@@ -400,7 +400,7 @@ func main() {
     // TODO(unsupported): capture
     __ps_tmp2 = s2s(0); vars["__ps_tmp2"] = __ps_tmp2;
     st = 0;
-    // TODO(unsupported): Redirect
+    os.WriteFile(__ps_tmp2, []byte("x\ny\n"), 0644);
     // TODO(unsupported): Redirect
     // TODO(unsupported): stmt Exec { cmd: Str("rm", DoubleQuoted), args: [Str("-f", DoubleQuoted), Var("__ps_tmp2", None)], capture: None, redirects: [], env: [] }
     bprintf("%s ", s2s(pExp("slice", "lines[@]", ""))); // line 16
@@ -415,15 +415,14 @@ func main() {
     // TODO(unsupported): capture
     __ps_tmp5 = s2s(0); vars["__ps_tmp5"] = __ps_tmp5;
     st = 0;
-    // TODO(unsupported): Redirect
+    os.WriteFile(__ps_tmp5, []byte("name1\nname2\n"), 0644);
     // TODO(unsupported): capture
     __ps_tmp6 = s2s(0); vars["__ps_tmp6"] = __ps_tmp6;
     st = 0;
-    // TODO(unsupported): Redirect
+    os.WriteFile(__ps_tmp6, []byte("value1\nvalue2\n"), 0644);
     st = runCmd(exec.Command("paste", __ps_tmp5, __ps_tmp6));
     // TODO(unsupported): stmt Exec { cmd: Str("rm", DoubleQuoted), args: [Str("-f", DoubleQuoted), Var("__ps_tmp5", None), Var("__ps_tmp6", None)], capture: None, redirects: [], env: [] }
-    _ = __ps_tmp2
     _ = st
     return;
 }
-// 17 construct(s) lowered to TODO markers
+// 12 construct(s) lowered to TODO markers

@@ -46,6 +46,6 @@ for my $__k ((sort keys %map)) {
 }
 $? = ($__sh_loop_rc0) << 8;
  open(STDOUT, '>&', $__fo) or die "capture: $!\n"; close($__fo); $__cap };
-my @__fs = split(/\n/, $__fs_buf); @__fs = sort { use POSIX qw(setlocale LC_COLLATE); use locale; setlocale(LC_COLLATE, ""); our ($a, $b); $a cmp $b } @__fs; print "$_\n" for @__fs; $? = 0 << 8;
+my @__fs = split(/\n/, $__fs_buf); @__fs = sort { our ($a, $b); $a cmp $b } @__fs; print "$_\n" for @__fs; $? = 0 << 8;
 
 exit $? >> 8;
