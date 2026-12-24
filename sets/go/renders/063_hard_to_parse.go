@@ -544,7 +544,7 @@ func main() {
     fmt.Println("a1x a1y a1z a2x a2y a2z a3x a3y a3z b1x b1y b1z b2x b2y b2z b3x b3y b3z c1x c1y c1z c2x c2y c2z c3x c3y c3z"); // line 158
     st = 0;
     // TODO(unsupported): Redirect // line 161
-    fmt.Println(fmt.Sprintf("%v", complex_function(&[_]string{ "--long-option=value with spaces", "--array-option", "item1", "item2", "item3", "--flag", "positional argument", s2s(pExp(":-", "var", "default")), "computed" })));
+    fmt.Println(fmt.Sprintf("%v", complex_function(&[_]string{ "--long-option=value with spaces", "--array-option", "item1", "item2", "item3", "--flag", "positional argument", s2s(pExp(":-", "var", "default")), s2s(capRun("'echo' 'computed'", []string{"__ps_tmp0=" + s2s(__ps_tmp0), "__ps_tmp1=" + s2s(__ps_tmp1), "__ps_tmp2=" + s2s(__ps_tmp2), "__sh2_casesubj_0=" + s2s(__sh2_casesubj_0), "__sh2_casesubj_2=" + s2s(__sh2_casesubj_2), "a=" + s2s(a), "b=" + s2s(b), "c=" + s2s(c), "complex_function=" + s2s(complex_function), "counter=" + s2s(counter), "d=" + s2s(d), "e=" + s2s(e), "f=" + s2s(f), "flags=" + s2s(flags), "g=" + s2s(g), "h=" + s2s(h), "i=" + s2s(i), "j=" + s2s(j), "k=" + s2s(k), "key=" + s2s(key), "l=" + s2s(l), "m=" + s2s(m), "n=" + s2s(n), "output=" + s2s(output), "result=" + s2s(result), "value=" + s2s(value), "x=" + s2s(x), "y=" + s2s(y), "z=" + s2s(z)})) })));
     st = 0;
     // TODO(unsupported): pipeline // line 173
     st = 0;

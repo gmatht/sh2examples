@@ -316,7 +316,7 @@ $? = 0 << 8; $CHILD_ERROR = $? >> 8;
 $a = ("10" // '');
 $b = ("5" // '');
 $c = ("3" // '');
-$result = (int((__sh_num((__sh_num((__sh_num(__sh_num($a)) + __sh_num(__sh_num($b)))) * __sh_num(__sh_num($c)))) - __sh_num((do { my $__d = __sh_num(__sh_num($c)); eval { int((__sh_num((do { my $__d = __sh_num(__sh_num($b)); eval { int((__sh_num(__sh_num($a)))) % ($__d) } // '' }))) / ($__d)) } // '' })))) // '');
+$result = (int((__sh_num((__sh_num((__sh_num(__sh_num($a)) + __sh_num(__sh_num($b)))) * __sh_num(__sh_num($c)))) - __sh_num((do { my $__d = __sh_num(__sh_num($c)); eval { int((__sh_num((do { my $__d = __sh_num(__sh_num($b)); eval { my $__a = int((__sh_num(__sh_num($a)))); my $__m = $__a % ($__d); $__m -= $__d if $__m != 0 && (($__m < 0) != ($__a < 0)); $__m } // '' }))) / ($__d)) } // '' })))) // '');
 print "  Expression: (a + b) * c - (a % b) / c\n";
 $? = 0 << 8; $CHILD_ERROR = $? >> 8;
 say "  Values: a=" . __sh_str(($a)) . ", b=" . __sh_str(($b)) . ", c=" . __sh_str(($c));

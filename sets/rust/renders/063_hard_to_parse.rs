@@ -530,7 +530,19 @@ __SH_RC.get() == 0
     while __sh_str.ends_with('\n') { __sh_str.pop(); }
     __sh_str
 }), "ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz")]], true);
-    println!("{}", { let __sh_operand: Vec<String> = vec!["--long-option=value with spaces".to_string(), "--array-option".to_string(), "item1".to_string(), "item2".to_string(), "item3".to_string(), "--flag".to_string(), "positional argument".to_string(), { let __sh_value = std::env::var("var").unwrap_or_default(); if __sh_value.is_empty() { "default".to_string() } else { __sh_value.to_string() } }, "computed".to_string()]; complex_function(&__sh_operand) });
+    println!("{}", { let __sh_operand: Vec<String> = vec!["--long-option=value with spaces".to_string(), "--array-option".to_string(), "item1".to_string(), "item2".to_string(), "item3".to_string(), "--flag".to_string(), "positional argument".to_string(), { let __sh_value = std::env::var("var").unwrap_or_default(); if __sh_value.is_empty() { "default".to_string() } else { __sh_value.to_string() } }, {
+    let __cap_oldout = __SH_OUTFILE_TL.with(|v| v.borrow_mut().take());
+    let __sh_savedout = __SH_OUT.lock().unwrap().replace(Vec::new());
+    let __cap_oldin = __SH_STDIN.lock().unwrap().take();
+    __sh_sink("computed\n".as_bytes());
+    *__SH_STDIN.lock().unwrap() = __cap_oldin;
+    let __sh_captured = __SH_OUT.lock().unwrap().take().unwrap();
+    *__SH_OUT.lock().unwrap() = __sh_savedout;
+    __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = __cap_oldout);
+    let mut __sh_str = String::from_utf8_lossy(&__sh_captured).to_string();
+    while __sh_str.ends_with('\n') { __sh_str.pop(); }
+    __sh_str
+}]; complex_function(&__sh_operand) });
     let mut __sh_pbuf35: Vec<u8> = Vec::new();
     {
     let __sh_oldout36 = __SH_OUTFILE_TL.with(|v| v.borrow_mut().take());

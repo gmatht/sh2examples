@@ -368,7 +368,7 @@ pub fn main(init: std.process.Init) !void {
     _ = sh2Run(&[_][]const u8{"tr", "[:upper:]", "[:lower:]"}); // line 161
     // TODO(unsupported): param → sh2.param
     // TODO(unsupported): param → sh2.param
-    try stdout.print("{s}\n", .{complex_function(init, &[_][]const u8{ "--long-option=value with spaces", "--array-option", "item1", "item2", "item3", "--flag", "positional argument", sh2Param(), "computed" })});
+    try stdout.print("{s}\n", .{complex_function(init, &[_][]const u8{ "--long-option=value with spaces", "--array-option", "item1", "item2", "item3", "--flag", "positional argument", sh2Param(), sh2Capture() })});
     try stdout.flush();
     // TODO(unsupported): pipeline → sh2.pipeline // line 173
     // TODO(unsupported): pipeline → sh2.pipeline

@@ -1183,5 +1183,6 @@ int main(void) {
     { const char *_a2_0 = ((x ? x : "")); size_t _l2_0 = strlen(_a2_0); _sh_vgrow(&_v1, 1 + 2 + _l2_0 + 2 + 1); char *_w2 = _v1.p; memcpy(_w2, "x", 1); _w2 += 1; memcpy(_w2, "=[", 2); _w2 += 2; memcpy(_w2, _a2_0, _l2_0); _w2 += _l2_0; memcpy(_w2, "]\n", 2); _w2 += 2; _w2[0] = 0; }
     fputs((char*)(_v1.p), stdout);
     _sh_rc = 0;
+    free(r);
     return _sh_rc;
 }

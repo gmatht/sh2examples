@@ -321,7 +321,7 @@ $? = 0 << 8; $CHILD_ERROR = $? >> 8;
 (($ax++));
 say "postfix=" . __sh_str(($ax));  # line 83
 $? = 0 << 8; $CHILD_ERROR = $? >> 8;
-say "pow=" . (int((2 ** 10)));  # line 84
+say "pow=" . (int(((2) ** (10))));  # line 84
 @PIPESTATUS = (1, 0); $? = (__sh_pipe_run(q{'false' | 'true'}, "pipefail")) << 8; $CHILD_ERROR = $? >> 8;
 say "ps=" . __sh_str(($PIPESTATUS[0])) . "," . __sh_str(($PIPESTATUS[1]));  # line 88
 print("no-nl");

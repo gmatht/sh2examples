@@ -131,5 +131,5 @@ if [ -n "$var" -a -f "$file" -o -d "$dir" ] && [ "$(wc -l < "$file")" -gt 10 ]; 
 fi
 print -r -- 'a1x a1y a1z a2x a2y a2z a3x a3y a3z b1x b1y b1z b2x b2y b2z b3x b3y b3z c1x c1y c1z c2x c2y c2z c3x c3y c3z'
 printf '%s\n' "$(print -r -- "UPPER: $(printf '%s' "$var" | tr a-z A-Z)")" | tr '[:upper:]' '[:lower:]'
-echo $(complex_function '--long-option=value with spaces' --array-option item1 item2 item3 --flag 'positional argument' "${var:-default}" computed)
+echo $(complex_function '--long-option=value with spaces' --array-option item1 item2 item3 --flag 'positional argument' "${var:-default}" "$(echo computed)")
 ( { __sh2_tc0="$(print -r -- "$var" | tr '[:upper:]' '[:lower:]')"; if printf '%s\n' ""${__sh2_tc0}"" | grep -Eq '^[a-z]+$'; then { i=$((i = 0)); while [ "$((i<${#array[@]}))" -ne 0 ]; do if [ "$((array[i] > threshold))" -ne 0 ] && [ -f "${files[i]}" ]; then result[i]=$(false); fi; ((((i = i + 1) - 1))); done; }; fi; } ) | sort -n | tail -n 5 >final_result.txt

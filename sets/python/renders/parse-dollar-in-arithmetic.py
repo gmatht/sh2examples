@@ -8,28 +8,20 @@ except Exception:
     pass
 
 
-def __sh_bash(text, pos=(), env=None):
-    import subprocess, shlex, sys, os
-    sys.stdout.flush()
-    e = dict(env or {})
-    e.setdefault("__SH2_PID", str(os.getpid()))
-    pre = ""
-    for _k in list(e.keys()):
-        if _k.startswith("__SH_ARR_"):
-            _n = _k[9:]
-            pre += 'IFS=' + '$' + "'" + '\\' + 'x1f' + "'" + ' read -ra ' + _n + ' <<< ' + '"' + '$' + _k + '"' + '; unset ' + _k + '; '
-    e = {k: v for k, v in e.items() if not k.startswith("__SH_ARR_")}
-    full = text if not pos else "set -- " + " ".join(shlex.quote(str(a)) for a in pos) + "; " + text
-    full = pre + full
-    return subprocess.run(["bash", "-c", full], env=e, stdout=subprocess.PIPE)
-def __sh_arith_dollar(text, argv=()):
+def __sh_num(s):
+    t = str(s).strip()
+    if t == "":
+        raise ValueError("empty arith operand")
     try:
-        _r = __sh_bash('printf %s ' + '"' + '$(( ' + text + ' ))' + '"' + ' 2>/dev/null', tuple(argv))
-    except OSError:
-        return ""
-    if _r.returncode != 0:
-        raise __ShExpandError()
-    return _r.stdout.decode()
+        return int(t, 10)
+    except ValueError:
+        pass
+    try:
+        if t[:2].lower() == "0x":
+            return int(t, 16)
+        return float(t)
+    except ValueError:
+        return 0
 
 class __ShExpandError(Exception):
     pass
@@ -42,7 +34,7 @@ def __sh_strict(fn):
 n = ""
 
 try:
-    print(__sh_arith_dollar("$1 * 100 + $2", list(sys.argv[1:])))
+    print(__sh_strict(lambda: ((__sh_num((sys.argv[1] if len(sys.argv) > 1 else "")) * 100) + __sh_num((sys.argv[2] if len(sys.argv) > 2 else "")))))
 except __ShExpandError:
     pass
 print(f"n=[{os.environ.get("n", "")}]\n", end="")

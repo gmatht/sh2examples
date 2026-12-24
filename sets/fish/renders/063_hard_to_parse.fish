@@ -156,7 +156,9 @@ printf '%s\n' 'a1x a1y a1z a2x a2y a2z a3x a3y a3z b1x b1y b1z b2x b2y b2z b3x b
 printf '%s\n' (begin
 printf '%s\n' (string join '' -- "UPPER: " (string upper -- "$var"))
 end) | tr '[:upper:]' '[:lower:]'
-echo (complex_function '--long-option=value with spaces' --array-option item1 item2 item3 --flag 'positional argument' (test -n "$var"; and printf '%s' "$var"; or printf '%s' "default") computed)
+echo (complex_function '--long-option=value with spaces' --array-option item1 item2 item3 --flag 'positional argument' (test -n "$var"; and printf '%s' "$var"; or printf '%s' "default") (begin
+echo computed
+end))
 begin; begin; begin; set __sh2_tc0 (begin
 printf '%s\n' "$var" | tr '[:upper:]' '[:lower:]'
 end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc

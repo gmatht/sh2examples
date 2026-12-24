@@ -1122,5 +1122,6 @@ int main(void) {
     ((_sh_site_0() && ({ char *_av = (char*)(_v0.p); _sh_sset(&result, _av); _av; })) || ({ char *_av = (char*)(_v2.p); _sh_sset(&result, _av); _av; }));
     printf("%s\n", (char*)((result ? result : "")));
     _sh_rc = 0;
+    free(result);
     return _sh_rc;
 }

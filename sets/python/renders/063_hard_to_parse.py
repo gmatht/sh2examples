@@ -681,7 +681,7 @@ else:
     pass
 print("a1x a1y a1z a2x a2y a2z a3x a3y a3z b1x b1y b1z b2x b2y b2z b3x b3y b3z c1x c1y c1z c2x c2y c2z c3x c3y c3z")
 __sh_here(["tr", "[:upper:]", "[:lower:]"], ((__sh_cap(["echo", f"UPPER: {os.environ.get("var", "").upper()}"], __sh_env())) + chr(10)))
-print(complex_function("--long-option=value with spaces", "--array-option", "item1", "item2", "item3", "--flag", "positional argument", __sh_param_or(os.environ.get("var", ""), "default"), "computed"))
+print(complex_function("--long-option=value with spaces", "--array-option", "item1", "item2", "item3", "--flag", "positional argument", __sh_param_or(os.environ.get("var", ""), "default"), __sh_cap(["echo", "computed"], __sh_env())))
 __sh_rc = 0
 __sh_cb6 = _io.StringIO()
 with _ctl.redirect_stdout(__sh_cb6):

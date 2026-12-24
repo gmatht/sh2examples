@@ -22,7 +22,7 @@ sub __sh_num {
 my $x;
 my $n;
 
-$x = ((do { my $__d = __sh_num(3); eval { int((__sh_num((__sh_num(__sh_num(($n // ''))) + __sh_num(1))))) % ($__d) } // '' }) // '');  # line 2
+$x = ((do { my $__d = __sh_num(3); eval { my $__a = int((__sh_num((__sh_num(__sh_num(($n // ''))) + __sh_num(1))))); my $__m = $__a % ($__d); $__m -= $__d if $__m != 0 && (($__m < 0) != ($__a < 0)); $__m } // '' }) // '');  # line 2
 print("x" . "=[" . __sh_str(($x)) . "]\n");
 $? = 0 << 8;
 

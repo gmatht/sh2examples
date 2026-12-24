@@ -112,7 +112,7 @@ sub is_prime {
         $? = 0 << 8; $CHILD_ERROR = $? >> 8;
         return 0;
     }
-    if ((do { my $__a = (do { my $__d = __sh_num(2); eval { int((__sh_num(__sh_num(($n // ''))))) % ($__d) } // '' }); (defined($__a) && length($__a)) ? int($__a) : undef }) == int(0)) {
+    if ((do { my $__a = (do { my $__d = __sh_num(2); eval { my $__a = int((__sh_num(__sh_num(($n // ''))))); my $__m = $__a % ($__d); $__m -= $__d if $__m != 0 && (($__m < 0) != ($__a < 0)); $__m } // '' }); (defined($__a) && length($__a)) ? int($__a) : undef }) == int(0)) {
         $? = 1 << 8; $CHILD_ERROR = $? >> 8;
         return 1;
     }
@@ -120,7 +120,7 @@ sub is_prime {
         my $i = ("3" // '');
     my $__sh_loop_rc0 = 0;
     while (int(__sh_num($i)) <=int(__sh_num(($sqrt_n // '')))) {
-        if ((0+(do { my $__d = __sh_num(__sh_num($i)); eval { int((__sh_num(__sh_num(($n // ''))))) % ($__d) } // '' })) == (0+'0')) {
+        if ((0+(do { my $__d = __sh_num(__sh_num($i)); eval { my $__a = int((__sh_num(__sh_num(($n // ''))))); my $__m = $__a % ($__d); $__m -= $__d if $__m != 0 && (($__m < 0) != ($__a < 0)); $__m } // '' })) == (0+'0')) {
             $? = 1 << 8; $CHILD_ERROR = $? >> 8;
             return 1;
         } else {
@@ -144,7 +144,7 @@ while (int(__sh_num($count)) < int(100)) {
     if (__sh_fn_status("is_prime", ($candidate))) {
         push @primes, (split(/\s+/, __sh_str($candidate)));
         $count = (int((__sh_num(__sh_num($count)) + __sh_num(1))) // '');
-        if ((do { my $__a = (do { my $__d = __sh_num(10); eval { int((__sh_num(__sh_num($count)))) % ($__d) } // '' }); (defined($__a) && length($__a)) ? int($__a) : undef }) == int(0)) {
+        if ((do { my $__a = (do { my $__d = __sh_num(10); eval { my $__a = int((__sh_num(__sh_num($count)))); my $__m = $__a % ($__d); $__m -= $__d if $__m != 0 && (($__m < 0) != ($__a < 0)); $__m } // '' }); (defined($__a) && length($__a)) ? int($__a) : undef }) == int(0)) {
             print "Found " . __sh_str(($count)) . " primes so far...\n";
             $? = 0 << 8; $CHILD_ERROR = $? >> 8;
         }

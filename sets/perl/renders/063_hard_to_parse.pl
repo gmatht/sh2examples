@@ -261,7 +261,7 @@ sub __sh_pipe_capture {
 }
 # __SH_RUN_EXT_END
 
-$result = (int(((0+(__sh_num((__sh_num((do { my $__d = __sh_num((do { my $__d = __sh_num(__sh_num(($f // ''))); eval { int((__sh_num(__sh_num(($e // ''))))) % ($__d) } // '' })); eval { int((__sh_num((__sh_num((__sh_num(__sh_num(($a // ''))) + __sh_num(__sh_num(($b // ''))))) * __sh_num((__sh_num(__sh_num(($c // ''))) - __sh_num(__sh_num(($d // '')))))))) / ($__d)) } // '' })) + __sh_num((__sh_num(($g // '')) ** __sh_num(($h // '')))))) - __sh_num(((0+__sh_num($i)) << (0+__sh_num($j)))))) | (0+((0+((0+__sh_num(($k // ''))) & (0+__sh_num(($l // ''))))) ^ (0+((0+__sh_num(($m // ''))) | (0+__sh_num(($n // ''))))))))) // '');  # line 7
+$result = (int(((0+(__sh_num((__sh_num((do { my $__d = __sh_num((do { my $__d = __sh_num(__sh_num(($f // ''))); eval { my $__a = int((__sh_num(__sh_num(($e // ''))))); my $__m = $__a % ($__d); $__m -= $__d if $__m != 0 && (($__m < 0) != ($__a < 0)); $__m } // '' })); eval { int((__sh_num((__sh_num((__sh_num(__sh_num(($a // ''))) + __sh_num(__sh_num(($b // ''))))) * __sh_num((__sh_num(__sh_num(($c // ''))) - __sh_num(__sh_num(($d // '')))))))) / ($__d)) } // '' })) + __sh_num(((__sh_num(($g // ''))) ** (__sh_num(($h // ''))))))) - __sh_num(((0+__sh_num($i)) << (0+__sh_num($j)))))) | (0+((0+((0+__sh_num(($k // ''))) & (0+__sh_num(($l // ''))))) ^ (0+((0+__sh_num(($m // ''))) | (0+__sh_num(($n // ''))))))))) // '');  # line 7
 %matrix = ();  # line 10
 $matrix{'0,0'} = (int((__sh_num((__sh_num(__sh_num(($x // ''))) + __sh_num(__sh_num(($y // ''))))) * __sh_num(__sh_num(($z // ''))))) // '');  # line 11
 $matrix{'1,1'} = ($array[__sh_num(($index // ''))] // '');  # line 12
@@ -419,7 +419,10 @@ print "a1x a1y a1z a2x a2y a2z a3x a3y a3z b1x b1y b1z b2x b2y b2z b3x b3y b3z c
 $? = 0 << 8; $CHILD_ERROR = $? >> 8;
 if (defined $var) { $ENV{'var'} = $var; } else { delete $ENV{'var'}; }  # line 161
 system('bash', '-c', q|'tr' '[:upper:]' '[:lower:]' <<< $('echo' "UPPER: ${var^^}")|);
-say complex_function("--long-option=value with spaces", "--array-option", "item1", "item2", "item3", "--flag", "positional argument", ((defined($var) && length($var)) ? $var : "default"), "computed");
+say complex_function("--long-option=value with spaces", "--array-option", "item1", "item2", "item3", "--flag", "positional argument", ((defined($var) && length($var)) ? $var : "default"), do { my $__cap = ''; { local *STDOUT; open(STDOUT, '>', \$__cap) or die "capture: $!\n";     print "computed\n";
+    $? = 0 << 8; $CHILD_ERROR = $? >> 8;
+    $? = 0 << 8; $CHILD_ERROR = $? >> 8;
+;; } $__cap =~ s/\n+\z//; $__cap });
 {  # line 173
     my $__sh2_pcap = '';
     { local *STDOUT; open(STDOUT, '>', \$__sh2_pcap) or die "capture: $!\n";

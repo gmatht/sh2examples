@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <limits.h>
+#include <stdint.h>
 #include <string.h>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -1123,7 +1124,7 @@ static char *_sh_stripsuf(_sh_vbuf *d, const char *s, const char *pat, int greed
 
 int main(void) {
   _bigint_init();
-    long long count = 3;
+    int8_t count = 3;
     { int _went = 0;
     int _sh_lrc0 = 0;
     while ((!(_sh_rc = ((count == 0)) ? 1 : 0))) {

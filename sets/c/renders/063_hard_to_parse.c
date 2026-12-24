@@ -1382,8 +1382,9 @@ static char *_cap_15(void);
 static char *_cap_17(void);
 static char *_cap_19(void);
 static char *_cap_24(void);
-static char *_cap_26(void);
+static char *_cap_25(void);
 static char *_cap_27(void);
+static char *_cap_28(void);
 static int _sh_site_4(void);
 static int _sh_site_5(void);
 static int _sh_site_7(void);
@@ -1396,7 +1397,7 @@ static int _sh_site_20(void);
 static int _sh_site_21(void);
 static int _sh_site_22(void);
 static int _sh_site_23(void);
-static int _sh_site_25(void);
+static int _sh_site_26(void);
 
 static char *_cap_3(void) {
   static _sh_vbuf buf = {0, 0};
@@ -1563,19 +1564,14 @@ _sh_capture(&buf, _c24_cmd);
 return buf.p;
 }
 
-static char *_cap_26(void) {
+static char *_cap_25(void) {
   static _sh_vbuf buf = {0, 0};
-  static char *_c26_cmd = 0; static size_t _c26_cap = 0;
-  static char *_c26_wb = 0; static size_t _c26_wcap = 0;
-_sh_bres(&_c26_cmd, &_c26_cap);
-_sh_badd(&_c26_cmd, &_c26_cap, "echo");
-_sh_export("var", _sh_env("var"));
-_sh_badd(&_c26_cmd, &_c26_cap, " \"$var\"");
-_sh_badd(&_c26_cmd, &_c26_cap, " |");
-_sh_bword(&_c26_cmd, &_c26_cap, "tr");
-_sh_bword(&_c26_cmd, &_c26_cap, "[:upper:]");
-_sh_bword(&_c26_cmd, &_c26_cap, "[:lower:]");
-_sh_capture(&buf, _c26_cmd);
+  static char *_c25_cmd = 0; static size_t _c25_cap = 0;
+  static char *_c25_wb = 0; static size_t _c25_wcap = 0;
+_sh_bres(&_c25_cmd, &_c25_cap);
+_sh_bword(&_c25_cmd, &_c25_cap, "echo");
+_sh_bword(&_c25_cmd, &_c25_cap, "computed");
+_sh_capture(&buf, _c25_cmd);
 return buf.p;
 }
 
@@ -1583,10 +1579,26 @@ static char *_cap_27(void) {
   static _sh_vbuf buf = {0, 0};
   static char *_c27_cmd = 0; static size_t _c27_cap = 0;
   static char *_c27_wb = 0; static size_t _c27_wcap = 0;
-_sh_export("l", (l ? l : ""));
 _sh_bres(&_c27_cmd, &_c27_cap);
-_sh_badd(&_c27_cmd, &_c27_cap, "echo \"$(( result[i] + $(wc -l < \"${files[i]}\") ))\"");
+_sh_badd(&_c27_cmd, &_c27_cap, "echo");
+_sh_export("var", _sh_env("var"));
+_sh_badd(&_c27_cmd, &_c27_cap, " \"$var\"");
+_sh_badd(&_c27_cmd, &_c27_cap, " |");
+_sh_bword(&_c27_cmd, &_c27_cap, "tr");
+_sh_bword(&_c27_cmd, &_c27_cap, "[:upper:]");
+_sh_bword(&_c27_cmd, &_c27_cap, "[:lower:]");
 _sh_capture(&buf, _c27_cmd);
+return buf.p;
+}
+
+static char *_cap_28(void) {
+  static _sh_vbuf buf = {0, 0};
+  static char *_c28_cmd = 0; static size_t _c28_cap = 0;
+  static char *_c28_wb = 0; static size_t _c28_wcap = 0;
+_sh_export("l", (l ? l : ""));
+_sh_bres(&_c28_cmd, &_c28_cap);
+_sh_badd(&_c28_cmd, &_c28_cap, "echo \"$(( result[i] + $(wc -l < \"${files[i]}\") ))\"");
+_sh_capture(&buf, _c28_cmd);
 return buf.p;
 }
 
@@ -1765,12 +1777,12 @@ _sh_word(_cap_24());
   return !_sh_system_rc();
 }
 
-static int _sh_site_25(void) {
+static int _sh_site_26(void) {
 _sh_reset();
 _sh_addraw("(");
 _sh_addraw("{");
 _sh_addraw("__sh2_tc0=");
-_sh_word(_cap_26());
+_sh_word(_cap_27());
 _sh_addraw(";");
 _sh_addraw("if");
 _sh_export("a", (a ? a : ""));
@@ -1793,7 +1805,7 @@ _sh_export("f", (f ? f : ""));
 _sh_addraw("[ -f \"${files[i]}\" ]");
 _sh_addraw("; then");
 _sh_addraw("result[i]=");
-_sh_add(_cap_27());
+_sh_add(_cap_28());
 _sh_addraw("; fi");
 _sh_addraw(";");
 _sh_addraw("i=");
@@ -2084,12 +2096,12 @@ int main(void) {
     char *_sv46_i = i;
     char *_sv46_j = j;
     const char *_d47 = (_sh_env("var"));
-    static _sh_vbuf _cf_xfcd0_xacce_item1_item2_item3___flag_xc6d8_x27f2_computed_vb = {0, 0};
-    char *_cf_xfcd0_xacce_item1_item2_item3___flag_xc6d8_x27f2_computed = _sh_call_fn(complex_function, (char *[]){"complex_function", "--long-option=value with spaces", "--array-option", "item1", "item2", "item3", "--flag", "positional argument", (((_d47) && (_d47)[0]) ? (_d47) : ("default")), "computed", 0}, 10, &_cf_xfcd0_xacce_item1_item2_item3___flag_xc6d8_x27f2_computed_vb);
+    static _sh_vbuf _cf_xfcd0_xacce_item1_item2_item3___flag_xc6d8_x27f2_x7019_vb = {0, 0};
+    char *_cf_xfcd0_xacce_item1_item2_item3___flag_xc6d8_x27f2_x7019 = _sh_call_fn(complex_function, (char *[]){"complex_function", "--long-option=value with spaces", "--array-option", "item1", "item2", "item3", "--flag", "positional argument", (((_d47) && (_d47)[0]) ? (_d47) : ("default")), _cap_25(), 0}, 10, &_cf_xfcd0_xacce_item1_item2_item3___flag_xc6d8_x27f2_x7019_vb);
     i = _sv46_i;
     j = _sv46_j;
-    printf("%s\n", ((char*)(_cf_xfcd0_xacce_item1_item2_item3___flag_xc6d8_x27f2_computed) ? (char*)(_cf_xfcd0_xacce_item1_item2_item3___flag_xc6d8_x27f2_computed) : "")), _sh_rc = 0;
-    _sh_site_25();
+    printf("%s\n", ((char*)(_cf_xfcd0_xacce_item1_item2_item3___flag_xc6d8_x27f2_x7019) ? (char*)(_cf_xfcd0_xacce_item1_item2_item3___flag_xc6d8_x27f2_x7019) : "")), _sh_rc = 0;
+    _sh_site_26();
     free(__ps_tmp0);
     free(__ps_tmp1);
     free(__ps_tmp2);

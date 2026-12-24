@@ -42,7 +42,7 @@ sub factorize {
     $? = 0 << 8;
     my $__sh_loop_rc0 = 0;
     while (int(__sh_num($n)) > int(1)) {
-        while ((do { my $__a = (do { my $__d = __sh_num(__sh_num($divisor)); eval { int((__sh_num(__sh_num($n)))) % ($__d) } // '' }); (defined($__a) && length($__a)) ? int($__a) : undef }) == int(0)) {
+        while ((do { my $__a = (do { my $__d = __sh_num(__sh_num($divisor)); eval { my $__a = int((__sh_num(__sh_num($n)))); my $__m = $__a % ($__d); $__m -= $__d if $__m != 0 && (($__m < 0) != ($__a < 0)); $__m } // '' }); (defined($__a) && length($__a)) ? int($__a) : undef }) == int(0)) {
             if (!($factors ne "")) {
                 $factors = ($divisor // '');
             } else {

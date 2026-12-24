@@ -51,7 +51,7 @@ $k = ("6" // '');
 $l = ("3" // '');
 $m = ("5" // '');
 $n = ("2" // '');
-$result = (int(((0+(__sh_num((__sh_num((do { my $__d = __sh_num((do { my $__d = __sh_num(__sh_num($f)); eval { int((__sh_num(__sh_num($e)))) % ($__d) } // '' })); eval { int((__sh_num((__sh_num((__sh_num(__sh_num($a)) + __sh_num(__sh_num($b)))) * __sh_num((__sh_num(__sh_num($c)) - __sh_num(__sh_num($d))))))) / ($__d)) } // '' })) + __sh_num((__sh_num($g) ** __sh_num($h))))) - __sh_num(((0+__sh_num($i)) << (0+__sh_num($j)))))) | (0+((0+((0+__sh_num($k)) & (0+__sh_num($l)))) ^ (0+((0+__sh_num($m)) | (0+__sh_num($n)))))))) // '');  # line 5
+$result = (int(((0+(__sh_num((__sh_num((do { my $__d = __sh_num((do { my $__d = __sh_num(__sh_num($f)); eval { my $__a = int((__sh_num(__sh_num($e)))); my $__m = $__a % ($__d); $__m -= $__d if $__m != 0 && (($__m < 0) != ($__a < 0)); $__m } // '' })); eval { int((__sh_num((__sh_num((__sh_num(__sh_num($a)) + __sh_num(__sh_num($b)))) * __sh_num((__sh_num(__sh_num($c)) - __sh_num(__sh_num($d))))))) / ($__d)) } // '' })) + __sh_num(((__sh_num($g)) ** (__sh_num($h)))))) - __sh_num(((0+__sh_num($i)) << (0+__sh_num($j)))))) | (0+((0+((0+__sh_num($k)) & (0+__sh_num($l)))) ^ (0+((0+__sh_num($m)) | (0+__sh_num($n)))))))) // '');  # line 5
 say "Deeply nested arithmetic result: " . __sh_str(($result));  # line 6
 $? = 0 << 8;
 

@@ -93,6 +93,7 @@ __SH_RC.get() == 0
     }
     println!();
     print!("=== mv command ===\n");
+    __SH_RC.set(0);
     let mv_result = {
     let __sh_savedout = __SH_OUT.lock().unwrap().replace(Vec::new());
     { let __sh_buf = {
@@ -106,7 +107,7 @@ __SH_RC.get() == 0
         std::path::PathBuf::from(&__sh_dst)
     };
     match std::fs::rename(&__sh_src, &__sh_target) {
-        Ok(()) => { }
+        Ok(()) => { __SH_RC.set(0); }
         Err(e) if e.kind() == std::io::ErrorKind::CrossesDevices => {
             // EXDEV (cross-filesystem): fall back to copy+delete like GNU mv.
             let __sh_st = std::process::Command::new("mv").arg(&__sh_src).arg(&__sh_target).status();

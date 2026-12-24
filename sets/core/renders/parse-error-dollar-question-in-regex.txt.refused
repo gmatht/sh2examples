@@ -1,1 +1,1 @@
-DEBUG: String interpolation parsed command 'grep -E "^Exec(\[[^]=]*])?=" "$file"' as 1 commands
+otranspiler: target "core" not wired (known: js, pl, c, go, py, sh, java, rs, zig, glsl, glslv, fish, zsh, shir)
