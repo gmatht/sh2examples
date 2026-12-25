@@ -1,10 +1,10 @@
-set_id	20261224T191405Z-38be3e0-zsh
+set_id	20261225T191404Z-38be3e0-zsh
 backend	zsh
 sh2perl_sha	38be3e0fae56e749d7e9e3d0dc5195e0b25826f6
-sh2perl_base_sha	1c18546c34a1f14551155f6df14ce4a7a09b787a
-commits	2
+sh2perl_base_sha	38be3e0fae56e749d7e9e3d0dc5195e0b25826f6
+commits	0
 renderer_kind	cli
-renderer_sha256	a1e246e3ea0ab52ae23920a8146530cf49d815ce0cf387003e2e4c4ab4b2a794
+renderer_sha256	402865d6ea84f70a5f0968260dcb9fcd7de9f5f65b951d8144ae2c2c4bb46b4a
 corpus_sha256	ffc6c7d3c03612ccdbb2431e81a2d0eb654620587e42cf529f1438b6ea593871
 rendered	542
 refused	13
@@ -12,4 +12,4 @@ error	0
 oversize	0
 unstable	0
 render_fingerprint	b0a5b7e82e1d4ad5516289d689be0685bfaa8d49f4aff637ee0ac4a3ca64b0d4
-created_utc	2026-12-24T19:33:30Z
+created_utc	2026-12-25T19:42:44Z

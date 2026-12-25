@@ -1,27 +1,20 @@
-#![allow(non_upper_case_globals)]
 use std::sync::{atomic::{AtomicBool, Ordering}, Mutex};
 use std::cell::{Cell, RefCell};
 
-
 static __SH_OUT: Mutex<Option<Vec<u8>>> = Mutex::new(None);
-
 static __SH_ARITH_WORD_FAIL: AtomicBool = AtomicBool::new(false);
-
 thread_local! {
-static __SH_RC: Cell<i32> = Cell::new(0);
 static __SH_OUTFILE_TL: RefCell<Option<std::fs::File>> = const { RefCell::new(None) };
 static __SHV_longline: RefCell<String> = const { RefCell::new(String::new()) };
 }
 
 fn __sh_q(s: &str) -> String { format!("'{}'", s.replace('\'', "'\\''")) }
-
 fn __sh_print_words(ws: &[Vec<String>], nl: bool) {
     if __SH_ARITH_WORD_FAIL.swap(false, Ordering::Relaxed) { return; }
     let mut s = ws.iter().flatten().map(String::as_str).collect::<Vec<_>>().join(" ");
     if nl { s.push('\n'); }
     __sh_sink(s.as_bytes());
 }
-
 fn __sh_exec_child(mut c: std::process::Command, input: Option<&[u8]>) -> (Vec<u8>, i32) {
     use std::io::Write;
     use std::process::Stdio;
@@ -31,14 +24,12 @@ fn __sh_exec_child(mut c: std::process::Command, input: Option<&[u8]>) -> (Vec<u
     if let (Some(d), Some(mut si)) = (input, ch.stdin.take()) { let _ = si.write_all(d); }
     ch.wait_with_output().map_or((Vec::new(), 1), |o| (o.stdout, o.status.code().unwrap_or(1)))
 }
-
 fn __sh_capture_rc(cmd: &str) -> String {
     let mut c = std::process::Command::new("bash");
     c.args(["-c", cmd]).stdout(std::process::Stdio::piped());
     let (out, _) = __sh_exec_child(c, None);
     String::from_utf8_lossy(&out).trim_end_matches('\n').to_string()
 }
-
 fn __sh_spawn(cmd: &str, input: Option<&[u8]>) -> i32 {
     let mut c = std::process::Command::new("bash");
     c.args(["-c", cmd]);
@@ -46,7 +37,6 @@ fn __sh_spawn(cmd: &str, input: Option<&[u8]>) -> i32 {
     __sh_sink(&out);
     rc
 }
-
 fn __sh_spawn_argv(argv: &[&str], input: Option<&[u8]>) -> i32 {
     if argv.is_empty() { return 0; }
     let mut c = std::process::Command::new(argv[0]);
@@ -55,7 +45,6 @@ fn __sh_spawn_argv(argv: &[&str], input: Option<&[u8]>) -> i32 {
     __sh_sink(&out);
     rc
 }
-
 fn __sh_sink(b: &[u8]) {
     if __SH_OUTFILE_TL.with(|v| v.borrow_mut().as_mut().is_some_and(|f| { let _ = std::io::Write::write_all(f, b); true })) { return; }
     if let Some(o) = __SH_OUT.lock().unwrap().as_mut() { o.extend_from_slice(b); return; }
@@ -64,8 +53,8 @@ fn __sh_sink(b: &[u8]) {
 
 macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
 
-#[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
+    let __SH_RC: Cell<i32> = Cell::new(0);
     print!("== Basic grep parameters ==\n");
     { let __sh_buf = {
 let mut __sh_pbuf0: Vec<u8> = Vec::new();

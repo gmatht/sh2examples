@@ -1,17 +1,9 @@
-#![allow(non_upper_case_globals)]
 use std::sync::{atomic::{AtomicBool, Ordering}, Mutex};
 use std::cell::{Cell, RefCell};
 
-
 static __SH_OUT: Mutex<Option<Vec<u8>>> = Mutex::new(None);
-static __SH_STDIN: Mutex<Option<Box<dyn std::io::Read + Send>>> = Mutex::new(None);
-
-static __SH_ARITH_WORD_FAIL: AtomicBool = AtomicBool::new(false);
-
 thread_local! {
-static __SH_RC: Cell<i32> = Cell::new(0);
 static __SH_OUTFILE_TL: RefCell<Option<std::fs::File>> = const { RefCell::new(None) };
-static __SHV_tmpf: RefCell<String> = const { RefCell::new(String::new()) };
 }
 
 fn __sh_mktemp(tmpl: &str) -> String {
@@ -21,23 +13,23 @@ fn __sh_mktemp(tmpl: &str) -> String {
         if (std::fs::File::create_new(&s).map(|_| ())).is_ok() { return s; } }
     String::new()
 }
-
 fn __sh_sink(b: &[u8]) {
     if __SH_OUTFILE_TL.with(|v| v.borrow_mut().as_mut().is_some_and(|f| { let _ = std::io::Write::write_all(f, b); true })) { return; }
     if let Some(o) = __SH_OUT.lock().unwrap().as_mut() { o.extend_from_slice(b); return; }
     let _ = std::io::Write::write_all(&mut std::io::stdout(), b);
 }
 
-macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
-
-#[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
-    shv!(__SHV_tmpf, |v| *v.borrow_mut() = { let __sh_ch = __sh_mktemp("/tmp/heredoc_redirect_same_line.XXXXXX"); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch });
+    let __SH_STDIN: Mutex<Option<Box<dyn std::io::Read + Send>>> = Mutex::new(None);
+    let __SH_ARITH_WORD_FAIL: AtomicBool = AtomicBool::new(false);
+    let __SH_RC: Cell<i32> = Cell::new(0);
+    let __SHV_tmpf: RefCell<String> = RefCell::new(String::new());
+    *__SHV_tmpf.borrow_mut() = { let __sh_ch = __sh_mktemp("/tmp/heredoc_redirect_same_line.XXXXXX"); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch };
     {
         let __oldin = __SH_STDIN.lock().unwrap().take();
         *__SH_STDIN.lock().unwrap() = Some(Box::new(std::io::Cursor::new("body\n".to_string().into_bytes())));
         let __oldout = __SH_OUTFILE_TL.with(|v| v.borrow_mut().take());
-        __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = Some(std::fs::File::create(&shv!(__SHV_tmpf, |v| v.borrow().clone())).unwrap_or_else(|_| std::fs::File::open("/dev/null").unwrap())));
+        __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = Some(std::fs::File::create(&__SHV_tmpf.borrow().clone()).unwrap_or_else(|_| std::fs::File::open("/dev/null").unwrap())));
         {if !__SH_ARITH_WORD_FAIL.swap(false, Ordering::Relaxed){__sh_sink(("hello").as_bytes());}};
         *__SH_STDIN.lock().unwrap() = __oldin;
         __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = __oldout);
@@ -47,8 +39,8 @@ fn main() -> std::process::ExitCode {
     let __sh_savedout = __SH_OUT.lock().unwrap().replace(Vec::new());
     let __cap_oldin = __SH_STDIN.lock().unwrap().take();
     { let __sh_buf = {
-__SH_RC.set('__b:{let mut c=std::process::Command::new(["cat", &*(shv!(__SHV_tmpf, |v| v.borrow().clone()))][0]);
-        c.args(&["cat", &*(shv!(__SHV_tmpf, |v| v.borrow().clone()))][1..]);
+__SH_RC.set('__b:{let mut c=std::process::Command::new(["cat", &*(__SHV_tmpf.borrow().clone())][0]);
+        c.args(&["cat", &*(__SHV_tmpf.borrow().clone())][1..]);
         match std::fs::File::create("/dev/null"){Ok(f)=>{c.stderr(std::process::Stdio::from(f));
         },Err(_)=>{break '__b 1
         }}c.stdout(std::process::Stdio::piped());
@@ -80,7 +72,7 @@ __SH_RC.get() == 0
             std::io::ErrorKind::IsADirectory => "Is a directory".into(),
             std::io::ErrorKind::NotADirectory => "Not a directory".into(),
             _ => __e.to_string() } };
-        for __sh_path in &vec![shv!(__SHV_tmpf, |v| v.borrow().clone())] {
+        for __sh_path in &vec![__SHV_tmpf.borrow().clone()] {
             match std::fs::symlink_metadata(__sh_path) {
                 Ok(__sh_mapped) => {
             if __sh_mapped.is_dir() {

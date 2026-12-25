@@ -1,30 +1,13 @@
-#![allow(non_upper_case_globals)]
 use std::sync::{atomic::{AtomicBool, Ordering}, Mutex};
 use std::cell::{Cell, RefCell};
 
-
 static __SH_OUT: Mutex<Option<Vec<u8>>> = Mutex::new(None);
-static __SH_STDIN: Mutex<Option<Box<dyn std::io::Read + Send>>> = Mutex::new(None);
-static __SH_STDIN_PATH: Mutex<Option<std::path::PathBuf>> = Mutex::new(None);
-
-static __SH_ARITH_WORD_FAIL: AtomicBool = AtomicBool::new(false);
-
-thread_local! {
-static __SH_RC: Cell<i32> = Cell::new(0);
-static __SHV_name: RefCell<String> = const { RefCell::new(String::new()) };
-static __SHV_num: RefCell<String> = const { RefCell::new(String::new()) };
-}
 
 fn __sh_read_fields(line: &str, ifs: &str, n: usize) -> Vec<String> { let ch: Vec<char> = line.chars().collect(); let sep = |c: char| ifs.contains(c); let ws = ifs.chars().all(|c| c == ' ' || c == '\t' || c == '\n'); if n <= 1 || ifs.is_empty() { return vec![line.to_string()]; } let mut fields: Vec<String> = Vec::new(); let mut i = 0; while i < ch.len() && sep(ch[i]) { i += 1; } while fields.len() < n - 1 && i < ch.len() { let start = i; while i < ch.len() && !sep(ch[i]) { i += 1; } fields.push(ch[start..i].iter().collect()); if i >= ch.len() { break; } i += 1; if ws { while i < ch.len() && sep(ch[i]) { i += 1; } } } fields.push(ch[i.min(ch.len())..].iter().collect()); fields }
-
 fn __sh_sink(b: &[u8]) {
     if let Some(o) = __SH_OUT.lock().unwrap().as_mut() { o.extend_from_slice(b); return; }
     let _ = std::io::Write::write_all(&mut std::io::stdout(), b);
 }
-
-macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
-
-#[allow(non_upper_case_globals)]
 fn __sh_native_sort(neg: bool, input: Option<&[u8]>, file: &str) -> (Vec<u8>, i32) {
     let data: Vec<u8> = match input { Some(b) => b.to_vec(), None => match std::fs::read(file) { Ok(b) => b, Err(e) => { let es = e.to_string(); eprint!("sort: cannot read: {}: {}\n", file, es.split(" (os error").next().unwrap_or(&es)); return (Vec::new(), 2); } } };
     let mut lines: Vec<&[u8]> = data.split(|&b| b == b'\n').collect();
@@ -37,6 +20,12 @@ fn __sh_native_sort(neg: bool, input: Option<&[u8]>, file: &str) -> (Vec<u8>, i3
 }
 
 fn main() -> std::process::ExitCode {
+    let __SH_STDIN: Mutex<Option<Box<dyn std::io::Read + Send>>> = Mutex::new(None);
+    let __SH_STDIN_PATH: Mutex<Option<std::path::PathBuf>> = Mutex::new(None);
+    let __SH_ARITH_WORD_FAIL: AtomicBool = AtomicBool::new(false);
+    let __SH_RC: Cell<i32> = Cell::new(0);
+    let __SHV_name: RefCell<String> = RefCell::new(String::new());
+    let __SHV_num: RefCell<String> = RefCell::new(String::new());
     let _ = std::fs::write("/tmp/088_data.txt", "b:2\n");
     { let mut __sh_field = std::fs::OpenOptions::new().append(true).create(true).open("/tmp/088_data.txt").unwrap_or_else(|_| { let f = std::fs::File::open("/dev/null").unwrap(); f }); use std::io::Write; let _ = __sh_field.write_all("a:1\n".as_bytes()); }
     { let mut __sh_field = std::fs::OpenOptions::new().append(true).create(true).open("/tmp/088_data.txt").unwrap_or_else(|_| { let f = std::fs::File::open("/dev/null").unwrap(); f }); use std::io::Write; let _ = __sh_field.write_all("c:3\n".as_bytes()); }
@@ -60,13 +49,13 @@ let n = br.read_until(b'\n', &mut b).unwrap_or(0);
 if b.last() == Some(&b'\n') { b.pop();
 } (String::from_utf8_lossy(&b).to_string(), n > 0)};
 let __sh_field: Vec<String> = __sh_read_fields(&__sh_line, ":", 2usize);
-shv!(__SHV_name, |v| *v.borrow_mut() = __sh_field.get(0).cloned().unwrap_or_default());
-shv!(__SHV_num, |v| *v.borrow_mut() = __sh_field.get(1).cloned().unwrap_or_default());
+*__SHV_name.borrow_mut() = __sh_field.get(0).cloned().unwrap_or_default();
+*__SHV_num.borrow_mut() = __sh_field.get(1).cloned().unwrap_or_default();
 __SH_RC.set(if __sh_gotline { 0 } else { 1 });
 __sh_gotline
 } {
     __sh_while_ran2 = true;
-    {if !__SH_ARITH_WORD_FAIL.swap(false, Ordering::Relaxed){__sh_sink((format!("{} {}", shv!(__SHV_num, |v| v.borrow().clone()), shv!(__SHV_name, |v| v.borrow().clone()))).as_bytes());
+    {if !__SH_ARITH_WORD_FAIL.swap(false, Ordering::Relaxed){__sh_sink((format!("{} {}", __SHV_num.borrow().clone(), __SHV_name.borrow().clone())).as_bytes());
         __sh_sink(b"\n");
         }};
     __sh_while_last3 = (0);

@@ -1,25 +1,18 @@
-#![allow(non_upper_case_globals)]
 use std::sync::Mutex;
 use std::cell::RefCell;
 
 static __SH_STDIN: Mutex<Option<Box<dyn std::io::Read + Send>>> = Mutex::new(None);
 static __SH_STDIN_PATH: Mutex<Option<std::path::PathBuf>> = Mutex::new(None);
-
 static __SH_RET: Mutex<String> = Mutex::new(String::new());
-
 thread_local! {
-static __SHV_TTY_DEV: RefCell<String> = const { RefCell::new(String::new()) };
-static __SHV_dev: RefCell<String> = const { RefCell::new(String::new()) };
 static __SHV_tmp_stderr: RefCell<String> = const { RefCell::new(String::new()) };
 static __SHV_tmp_stdout: RefCell<String> = const { RefCell::new(String::new()) };
 }
 
 fn __sh_q(s: &str) -> String { format!("'{}'", s.replace('\'', "'\\''")) }
-
 fn __sh_wq(ws: &[&str]) -> String {
     ws.iter().map(|w| __sh_q(w)).collect::<Vec<_>>().join(" ")
 }
-
 fn __sh_exec_child(mut c: std::process::Command, input: Option<&[u8]>) -> i32 {
     use std::io::{Read, Write};
     use std::process::Stdio;
@@ -35,24 +28,20 @@ fn __sh_exec_child(mut c: std::process::Command, input: Option<&[u8]>) -> i32 {
     if let (Some(d), Some(mut si)) = (&data, ch.stdin.take()) { let _ = si.write_all(d); }
     ch.wait().map_or(1, |s| s.code().unwrap_or(1))
 }
-
 fn __sh_spawn(cmd: &str, input: Option<&[u8]>) -> i32 {
     let mut c = std::process::Command::new("bash");
     c.args(["-c", cmd]);
     __sh_exec_child(c, input)
 }
-
 fn __sh_split_words(s: &str) -> Vec<String> {
     s.split(|c: char| c == ' ' || c == '\t' || c == '\n').filter(|w| !w.is_empty()).map(str::to_string).collect()
 }
-
 fn __sh_glob(pat: &str) -> Vec<String> {
     fn gm(p: &[u8], t: &[u8]) -> bool { if p.is_empty() { return t.is_empty(); } match p[0] { b'*' => (0..=t.len()).any(|i| gm(&p[1..], &t[i..])), b'?' => !t.is_empty() && gm(&p[1..], &t[1..]), c => !t.is_empty() && t[0] == c && gm(&p[1..], &t[1..]) } }
     let (d, b) = match pat.rfind('/') { Some(i) => (&pat[..=i], &pat[i + 1..]), None => ("", pat) };
     let mut h: Vec<String> = std::fs::read_dir(if d.is_empty() { "." } else { d }).map(|r| r.flatten().filter_map(|e| { let n = e.file_name().to_string_lossy().into_owned(); ((!n.starts_with('.') || b.starts_with('.')) && gm(b.as_bytes(), n.as_bytes())).then(|| format!("{}{}", d, n)) }).collect()).unwrap_or_default();
     if h.is_empty() { return vec![pat.to_string()]; } h.sort(); h.dedup(); h
 }
-
 fn __sh_access(p: &str, want: u32) -> bool { let __sh_gid = std::fs::read_to_string("/proc/self/status").ok().and_then(|s| s.lines().find(|l| l.starts_with("Gid:"))
     .and_then(|l| l.split_whitespace().nth(1)).and_then(|v| v.parse().ok())).unwrap_or(0); let __sh_uid = std::fs::read_to_string("/proc/self/status").ok().and_then(|s| s.lines().find(|l| l.starts_with("Uid:"))
     .and_then(|l| l.split_whitespace().nth(1)).and_then(|v| v.parse().ok())).unwrap_or(0);
@@ -71,7 +60,6 @@ fn __sh_access(p: &str, want: u32) -> bool { let __sh_gid = std::fs::read_to_str
     };
     bits & want != 0
 }
-
 fn __sh_catf(argv: &[String]) -> Option<String> {
     let mut out = String::new();
     for p in argv {
@@ -83,7 +71,6 @@ fn __sh_catf(argv: &[String]) -> Option<String> {
     while out.ends_with('\n') { out.pop(); }
     Some(out)
 }
-
 fn __sh_mktemp(tmpl: &str) -> String {
     let t = if tmpl.is_empty() { format!("{}/tmp.XXXXXX", std::env::temp_dir().display()) } else { tmpl.into() };
     let b = t.trim_end_matches('X'); let n = t.len() - b.len();
@@ -94,25 +81,26 @@ fn __sh_mktemp(tmpl: &str) -> String {
 
 macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
 
-#[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
-    shv!(__SHV_TTY_DEV, |v| *v.borrow_mut() = "".to_string());
+    let __SHV_TTY_DEV: RefCell<String> = RefCell::new(String::new());
+    let __SHV_dev: RefCell<String> = RefCell::new(String::new());
+    *__SHV_TTY_DEV.borrow_mut() = "".to_string();
     for dev in ["/dev/pts/2", "/dev/pts/3", "/dev/pts/4"] {
-        shv!(__SHV_dev, |v| *v.borrow_mut() = dev.to_string());
+        *__SHV_dev.borrow_mut() = dev.to_string();
         if __sh_access(&dev, 4) {
-            shv!(__SHV_TTY_DEV, |v| *v.borrow_mut() = dev.to_string());
+            *__SHV_TTY_DEV.borrow_mut() = dev.to_string();
             break;
         } else {
         }
     }
-    if shv!(__SHV_TTY_DEV, |v| v.borrow().clone()) == "" {
+    if __SHV_TTY_DEV.borrow().clone() == "" {
         let __sh_items1 = __sh_glob("/dev/pts/*");
         let mut __sh_index2: usize = 0;
         loop {
         if !(__sh_index2 < __sh_items1.len()) { break; }
-            shv!(__SHV_dev, |v| *v.borrow_mut() = __sh_items1[__sh_index2].clone());
-            if __sh_access(&shv!(__SHV_dev, |v| v.borrow().clone()), 4) {
-                shv!(__SHV_TTY_DEV, |v| *v.borrow_mut() = shv!(__SHV_dev, |v| v.borrow().clone()));
+            *__SHV_dev.borrow_mut() = __sh_items1[__sh_index2].clone();
+            if __sh_access(&__SHV_dev.borrow().clone(), 4) {
+                *__SHV_TTY_DEV.borrow_mut() = __SHV_dev.borrow().clone();
                 break;
             } else {
             }
@@ -120,17 +108,17 @@ fn main() -> std::process::ExitCode {
         }
     } else {
     }
-    println!("Using terminal device: {}", { let __sh_value = shv!(__SHV_TTY_DEV, |v| v.borrow().clone()); if __sh_value.is_empty() { "NONE".to_string() } else { __sh_value.to_string() } });
+    println!("Using terminal device: {}", { let __sh_value = __SHV_TTY_DEV.borrow().clone(); if __sh_value.is_empty() { "NONE".to_string() } else { __sh_value.to_string() } });
     println!();
     print!("============================================================\n");
     print!(" SECTION 1: tty (default) — with a real terminal\n");
     print!("============================================================\n");
-    if shv!(__SHV_TTY_DEV, |v| v.borrow().clone()) != "" {
+    if __SHV_TTY_DEV.borrow().clone() != "" {
         {
             let __oldin = __SH_STDIN.lock().unwrap().take();
             let __oldinp = __SH_STDIN_PATH.lock().unwrap().take();
-            *__SH_STDIN.lock().unwrap() = Some(Box::new(std::fs::File::open(&shv!(__SHV_TTY_DEV, |v| v.borrow().clone())).unwrap_or_else(|_| { let f = std::fs::File::open("/dev/null").unwrap(); f })));
-            *__SH_STDIN_PATH.lock().unwrap() = Some(std::path::PathBuf::from(&shv!(__SHV_TTY_DEV, |v| v.borrow().clone())));
+            *__SH_STDIN.lock().unwrap() = Some(Box::new(std::fs::File::open(&__SHV_TTY_DEV.borrow().clone()).unwrap_or_else(|_| { let f = std::fs::File::open("/dev/null").unwrap(); f })));
+            *__SH_STDIN_PATH.lock().unwrap() = Some(std::path::PathBuf::from(&__SHV_TTY_DEV.borrow().clone()));
             __sh_fn_capture("01-default-terminal".to_string(), &["tty".to_string()]);
             *__SH_STDIN.lock().unwrap() = __oldin;
             *__SH_STDIN_PATH.lock().unwrap() = __oldinp;
@@ -158,12 +146,12 @@ fn main() -> std::process::ExitCode {
     print!("============================================================\n");
     print!(" SECTION 4: tty -s — with a real terminal (silent)\n");
     print!("============================================================\n");
-    if shv!(__SHV_TTY_DEV, |v| v.borrow().clone()) != "" {
+    if __SHV_TTY_DEV.borrow().clone() != "" {
         {
             let __oldin = __SH_STDIN.lock().unwrap().take();
             let __oldinp = __SH_STDIN_PATH.lock().unwrap().take();
-            *__SH_STDIN.lock().unwrap() = Some(Box::new(std::fs::File::open(&shv!(__SHV_TTY_DEV, |v| v.borrow().clone())).unwrap_or_else(|_| { let f = std::fs::File::open("/dev/null").unwrap(); f })));
-            *__SH_STDIN_PATH.lock().unwrap() = Some(std::path::PathBuf::from(&shv!(__SHV_TTY_DEV, |v| v.borrow().clone())));
+            *__SH_STDIN.lock().unwrap() = Some(Box::new(std::fs::File::open(&__SHV_TTY_DEV.borrow().clone()).unwrap_or_else(|_| { let f = std::fs::File::open("/dev/null").unwrap(); f })));
+            *__SH_STDIN_PATH.lock().unwrap() = Some(std::path::PathBuf::from(&__SHV_TTY_DEV.borrow().clone()));
             __sh_fn_capture("04-silent-terminal".to_string(), &["tty".to_string(), "-s".to_string()]);
             *__SH_STDIN.lock().unwrap() = __oldin;
             *__SH_STDIN_PATH.lock().unwrap() = __oldinp;
@@ -191,12 +179,12 @@ fn main() -> std::process::ExitCode {
     print!("============================================================\n");
     print!(" SECTION 7: tty --silent — long form, with a real terminal\n");
     print!("============================================================\n");
-    if shv!(__SHV_TTY_DEV, |v| v.borrow().clone()) != "" {
+    if __SHV_TTY_DEV.borrow().clone() != "" {
         {
             let __oldin = __SH_STDIN.lock().unwrap().take();
             let __oldinp = __SH_STDIN_PATH.lock().unwrap().take();
-            *__SH_STDIN.lock().unwrap() = Some(Box::new(std::fs::File::open(&shv!(__SHV_TTY_DEV, |v| v.borrow().clone())).unwrap_or_else(|_| { let f = std::fs::File::open("/dev/null").unwrap(); f })));
-            *__SH_STDIN_PATH.lock().unwrap() = Some(std::path::PathBuf::from(&shv!(__SHV_TTY_DEV, |v| v.borrow().clone())));
+            *__SH_STDIN.lock().unwrap() = Some(Box::new(std::fs::File::open(&__SHV_TTY_DEV.borrow().clone()).unwrap_or_else(|_| { let f = std::fs::File::open("/dev/null").unwrap(); f })));
+            *__SH_STDIN_PATH.lock().unwrap() = Some(std::path::PathBuf::from(&__SHV_TTY_DEV.borrow().clone()));
             __sh_fn_capture("07-long-silent".to_string(), &["tty".to_string(), "--silent".to_string()]);
             *__SH_STDIN.lock().unwrap() = __oldin;
             *__SH_STDIN_PATH.lock().unwrap() = __oldinp;
@@ -208,12 +196,12 @@ fn main() -> std::process::ExitCode {
     print!("============================================================\n");
     print!(" SECTION 8: tty --quiet — long form, with a real terminal\n");
     print!("============================================================\n");
-    if shv!(__SHV_TTY_DEV, |v| v.borrow().clone()) != "" {
+    if __SHV_TTY_DEV.borrow().clone() != "" {
         {
             let __oldin = __SH_STDIN.lock().unwrap().take();
             let __oldinp = __SH_STDIN_PATH.lock().unwrap().take();
-            *__SH_STDIN.lock().unwrap() = Some(Box::new(std::fs::File::open(&shv!(__SHV_TTY_DEV, |v| v.borrow().clone())).unwrap_or_else(|_| { let f = std::fs::File::open("/dev/null").unwrap(); f })));
-            *__SH_STDIN_PATH.lock().unwrap() = Some(std::path::PathBuf::from(&shv!(__SHV_TTY_DEV, |v| v.borrow().clone())));
+            *__SH_STDIN.lock().unwrap() = Some(Box::new(std::fs::File::open(&__SHV_TTY_DEV.borrow().clone()).unwrap_or_else(|_| { let f = std::fs::File::open("/dev/null").unwrap(); f })));
+            *__SH_STDIN_PATH.lock().unwrap() = Some(std::path::PathBuf::from(&__SHV_TTY_DEV.borrow().clone()));
             __sh_fn_capture("08-long-quiet".to_string(), &["tty".to_string(), "--quiet".to_string()]);
             *__SH_STDIN.lock().unwrap() = __oldin;
             *__SH_STDIN_PATH.lock().unwrap() = __oldinp;
@@ -257,12 +245,12 @@ fn main() -> std::process::ExitCode {
     print!("============================================================\n");
     print!(" SECTION 13: tty -s -s — repeated silent flag\n");
     print!("============================================================\n");
-    if shv!(__SHV_TTY_DEV, |v| v.borrow().clone()) != "" {
+    if __SHV_TTY_DEV.borrow().clone() != "" {
         {
             let __oldin = __SH_STDIN.lock().unwrap().take();
             let __oldinp = __SH_STDIN_PATH.lock().unwrap().take();
-            *__SH_STDIN.lock().unwrap() = Some(Box::new(std::fs::File::open(&shv!(__SHV_TTY_DEV, |v| v.borrow().clone())).unwrap_or_else(|_| { let f = std::fs::File::open("/dev/null").unwrap(); f })));
-            *__SH_STDIN_PATH.lock().unwrap() = Some(std::path::PathBuf::from(&shv!(__SHV_TTY_DEV, |v| v.borrow().clone())));
+            *__SH_STDIN.lock().unwrap() = Some(Box::new(std::fs::File::open(&__SHV_TTY_DEV.borrow().clone()).unwrap_or_else(|_| { let f = std::fs::File::open("/dev/null").unwrap(); f })));
+            *__SH_STDIN_PATH.lock().unwrap() = Some(std::path::PathBuf::from(&__SHV_TTY_DEV.borrow().clone()));
             __sh_fn_capture("13-double-silent".to_string(), &["tty".to_string(), "-s".to_string(), "-s".to_string()]);
             *__SH_STDIN.lock().unwrap() = __oldin;
             *__SH_STDIN_PATH.lock().unwrap() = __oldinp;

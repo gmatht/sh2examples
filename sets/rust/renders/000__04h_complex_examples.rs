@@ -1,34 +1,23 @@
-#![allow(non_upper_case_globals)]
 use std::sync::{atomic::{AtomicBool, Ordering}, Mutex};
 use std::cell::{Cell, RefCell};
 
-
 static __SH_OUT: Mutex<Option<Vec<u8>>> = Mutex::new(None);
-
 static __SH_ARITH_WORD_FAIL: AtomicBool = AtomicBool::new(false);
-
 thread_local! {
 static __SH_RC: Cell<i32> = Cell::new(0);
-static __SHV___ps_tmp0: RefCell<String> = const { RefCell::new(String::new()) };
-static __SHV___ps_tmp1: RefCell<String> = const { RefCell::new(String::new()) };
-static __SHV_d: RefCell<String> = const { RefCell::new(String::new()) };
 static __SHV_file: RefCell<String> = const { RefCell::new(String::new()) };
-static __SHV_files: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
 }
 
 fn __sh_q(s: &str) -> String { format!("'{}'", s.replace('\'', "'\\''")) }
-
 fn __sh_wq(ws: &[&str]) -> String {
     ws.iter().map(|w| __sh_q(w)).collect::<Vec<_>>().join(" ")
 }
-
 fn __sh_print_words(ws: &[Vec<String>], nl: bool) {
     if __SH_ARITH_WORD_FAIL.swap(false, Ordering::Relaxed) { return; }
     let mut s = ws.iter().flatten().map(String::as_str).collect::<Vec<_>>().join(" ");
     if nl { s.push('\n'); }
     __sh_sink(s.as_bytes());
 }
-
 fn __sh_exec_child(mut c: std::process::Command, input: Option<&[u8]>) -> (Vec<u8>, i32) {
     use std::io::Write;
     use std::process::Stdio;
@@ -38,14 +27,12 @@ fn __sh_exec_child(mut c: std::process::Command, input: Option<&[u8]>) -> (Vec<u
     if let (Some(d), Some(mut si)) = (input, ch.stdin.take()) { let _ = si.write_all(d); }
     ch.wait_with_output().map_or((Vec::new(), 1), |o| (o.stdout, o.status.code().unwrap_or(1)))
 }
-
 fn __sh_capture_rc(cmd: &str) -> String {
     let mut c = std::process::Command::new("bash");
     c.args(["-c", cmd]).stdout(std::process::Stdio::piped());
     let (out, _) = __sh_exec_child(c, None);
     String::from_utf8_lossy(&out).trim_end_matches('\n').to_string()
 }
-
 fn __sh_spawn(cmd: &str, input: Option<&[u8]>) -> i32 {
     let mut c = std::process::Command::new("bash");
     c.args(["-c", cmd]);
@@ -53,18 +40,15 @@ fn __sh_spawn(cmd: &str, input: Option<&[u8]>) -> i32 {
     __sh_sink(&out);
     rc
 }
-
 fn __sh_split_words(s: &str) -> Vec<String> {
     s.split(|c: char| c == ' ' || c == '\t' || c == '\n').filter(|w| !w.is_empty()).map(str::to_string).collect()
 }
-
 fn __sh_glob(pat: &str) -> Vec<String> {
     fn gm(p: &[u8], t: &[u8]) -> bool { if p.is_empty() { return t.is_empty(); } match p[0] { b'*' => (0..=t.len()).any(|i| gm(&p[1..], &t[i..])), b'?' => !t.is_empty() && gm(&p[1..], &t[1..]), c => !t.is_empty() && t[0] == c && gm(&p[1..], &t[1..]) } }
     let (d, b) = match pat.rfind('/') { Some(i) => (&pat[..=i], &pat[i + 1..]), None => ("", pat) };
     let mut h: Vec<String> = std::fs::read_dir(if d.is_empty() { "." } else { d }).map(|r| r.flatten().filter_map(|e| { let n = e.file_name().to_string_lossy().into_owned(); ((!n.starts_with('.') || b.starts_with('.')) && gm(b.as_bytes(), n.as_bytes())).then(|| format!("{}{}", d, n)) }).collect()).unwrap_or_default();
     if h.is_empty() { return vec![pat.to_string()]; } h.sort(); h.dedup(); h
 }
-
 fn __sh_mktemp(dir: bool) -> String {
     let t = format!("{}/tmp.XXXXXX", std::env::temp_dir().display());
     let b = t.trim_end_matches('X'); let n = t.len() - b.len();
@@ -72,7 +56,6 @@ fn __sh_mktemp(dir: bool) -> String {
         if (if dir { std::fs::create_dir(&s) } else { std::fs::File::create_new(&s).map(|_| ()) }).is_ok() { return s; } }
     String::new()
 }
-
 fn __sh_sink(b: &[u8]) {
     if let Some(o) = __SH_OUT.lock().unwrap().as_mut() { o.extend_from_slice(b); return; }
     let _ = std::io::Write::write_all(&mut std::io::stdout(), b);
@@ -80,10 +63,13 @@ fn __sh_sink(b: &[u8]) {
 
 macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
 
-#[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
-    shv!(__SHV_d, |v| *v.borrow_mut() = { let __sh_ch = __sh_mktemp(true); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch });
-    { let __sh_buf = { let __sh_res = std::env::set_current_dir(shv!(__SHV_d, |v| v.borrow().clone())); __sh_res.is_ok() }; __SH_RC.set(if __sh_buf { 0 } else { 1 }); if !__sh_buf {
+    let __SHV___ps_tmp0: RefCell<String> = RefCell::new(String::new());
+    let __SHV___ps_tmp1: RefCell<String> = RefCell::new(String::new());
+    let __SHV_d: RefCell<String> = RefCell::new(String::new());
+    let __SHV_files: RefCell<Vec<String>> = RefCell::new(Vec::new());
+    *__SHV_d.borrow_mut() = { let __sh_ch = __sh_mktemp(true); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch };
+    { let __sh_buf = { let __sh_res = std::env::set_current_dir(__SHV_d.borrow().clone()); __sh_res.is_ok() }; __SH_RC.set(if __sh_buf { 0 } else { 1 }); if !__sh_buf {
         {}
         std::process::exit(1);
     }
@@ -117,9 +103,9 @@ fn main() -> std::process::ExitCode {
     }
     print!("Running on macOS\n");
     get_file_size("000__01_file_directory_operations.sh".to_string());
-    shv!(__SHV_files, |v| *v.borrow_mut() = __sh_split_words(&__sh_capture_rc(&format!("{} 2> {}", __sh_wq(&[vec!["ls".to_string()], vec!["-1".to_string()], __sh_glob("*.sh"), __sh_glob("examples/*.sh")].concat().iter().map(String::as_str).collect::<Vec<_>>()), __sh_q("/dev/null")))));
-    println!("Shell scripts found: {}", (shv!(__SHV_files, |v| v.borrow().len() as i64)).to_string());
-    let __sh_items1 = shv!(__SHV_files, |v| v.borrow().clone());
+    *__SHV_files.borrow_mut() = __sh_split_words(&__sh_capture_rc(&format!("{} 2> {}", __sh_wq(&[vec!["ls".to_string()], vec!["-1".to_string()], __sh_glob("*.sh"), __sh_glob("examples/*.sh")].concat().iter().map(String::as_str).collect::<Vec<_>>()), __sh_q("/dev/null"))));
+    println!("Shell scripts found: {}", (__SHV_files.borrow().len() as i64).to_string());
+    let __sh_items1 = __SHV_files.borrow().clone();
     let mut __sh_index2: usize = 0;
     loop {
     if !(__sh_index2 < __sh_items1.len()) { break; }
@@ -133,11 +119,11 @@ fn main() -> std::process::ExitCode {
     let process_result = {
     let __sh_savedout = __SH_OUT.lock().unwrap().replace(Vec::new());
     {
-        shv!(__SHV___ps_tmp0, |v| *v.borrow_mut() = { let __sh_ch = __sh_mktemp(false); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch });
-        let _ = __sh_spawn(&format!("{} > {}", "'sort' 'file1.txt'", __sh_q(&shv!(__SHV___ps_tmp0, |v| v.borrow().clone()))),None); 
-        shv!(__SHV___ps_tmp1, |v| *v.borrow_mut() = { let __sh_ch = __sh_mktemp(false); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch });
-        let _ = __sh_spawn(&format!("{} > {}", "'sort' 'file2.txt'", __sh_q(&shv!(__SHV___ps_tmp1, |v| v.borrow().clone()))),None); 
-        __SH_RC.set(__sh_spawn(&__sh_wq(&["comm", "-23", &*(shv!(__SHV___ps_tmp0, |v| v.borrow().clone())), &*(shv!(__SHV___ps_tmp1, |v| v.borrow().clone()))]),None));
+        *__SHV___ps_tmp0.borrow_mut() = { let __sh_ch = __sh_mktemp(false); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch };
+        let _ = __sh_spawn(&format!("{} > {}", "'sort' 'file1.txt'", __sh_q(&__SHV___ps_tmp0.borrow().clone())),None); 
+        *__SHV___ps_tmp1.borrow_mut() = { let __sh_ch = __sh_mktemp(false); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch };
+        let _ = __sh_spawn(&format!("{} > {}", "'sort' 'file2.txt'", __sh_q(&__SHV___ps_tmp1.borrow().clone())),None); 
+        __SH_RC.set(__sh_spawn(&__sh_wq(&["comm", "-23", &*(__SHV___ps_tmp0.borrow().clone()), &*(__SHV___ps_tmp1.borrow().clone())]),None));
         if __SH_RC.get() == 0 {
             {
                 let mut __sh_status: i32 = 0;
@@ -148,7 +134,7 @@ fn main() -> std::process::ExitCode {
                     std::io::ErrorKind::IsADirectory => "Is a directory".into(),
                     std::io::ErrorKind::NotADirectory => "Not a directory".into(),
                     _ => __e.to_string() } };
-                for __sh_path in &vec![shv!(__SHV___ps_tmp0, |v| v.borrow().clone()), shv!(__SHV___ps_tmp1, |v| v.borrow().clone())] {
+                for __sh_path in &vec![__SHV___ps_tmp0.borrow().clone(), __SHV___ps_tmp1.borrow().clone()] {
                     match std::fs::symlink_metadata(__sh_path) {
                         Ok(__sh_mapped) => {
                     if __sh_mapped.is_dir() {
@@ -240,7 +226,7 @@ fn main() -> std::process::ExitCode {
             std::io::ErrorKind::IsADirectory => "Is a directory".into(),
             std::io::ErrorKind::NotADirectory => "Not a directory".into(),
             _ => __e.to_string() } };
-        for __sh_path in &vec![shv!(__SHV_d, |v| v.borrow().clone())] {
+        for __sh_path in &vec![__SHV_d.borrow().clone()] {
             match std::fs::symlink_metadata(__sh_path) {
                 Ok(__sh_mapped) => {
             let __sh_res = if __sh_mapped.is_dir() {

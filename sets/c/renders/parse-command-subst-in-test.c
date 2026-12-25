@@ -1,15 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <gmp.h>
-#define _SH_MPZ_INIT(name) static mpz_t name; static int name##_i = 0; if (!name##_i) { mpz_init(name); name##_i = 1; }
-mpz_t _bigint_0;
-static inline void _bigint_init(void) {
-  mpz_init_set_str(_bigint_0, "0", 10);
-}
-
 #include <assert.h>
-#include <gmp.h>
 /* fast atoll: same text -> same value as strtoll (leading
  * whitespace, optional sign, digits, stop at the first other
  * byte, 0 when there are none); 19+ digits go to atoll so the
@@ -35,7 +27,6 @@ char IFS[256] = " \t\n"; /* bash's startup IFS */
 char __sh2_tc0[4] = "";
 
 int main(void) {
-  _bigint_init();
     assert(strlen(__sh2_tc0) <= 3);
 
     {
@@ -44,6 +35,5 @@ int main(void) {
             printf("%s\n", (char*)("bar"));
         }
     }
-      mpz_clear(_bigint_0);
     return 0;
 }

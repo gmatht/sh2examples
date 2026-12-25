@@ -1,12 +1,7 @@
-#![allow(non_upper_case_globals)]
 use std::sync::Mutex;
 use std::cell::RefCell;
 
 static __SH_OUT: Mutex<Option<Vec<u8>>> = Mutex::new(None);
-
-thread_local! {
-static __SHV_d: RefCell<String> = const { RefCell::new(String::new()) };
-}
 
 fn __sh_mktemp() -> String {
     let t = format!("{}/tmp.XXXXXX", std::env::temp_dir().display());
@@ -15,23 +10,20 @@ fn __sh_mktemp() -> String {
         if (std::fs::create_dir(&s)).is_ok() { return s; } }
     String::new()
 }
-
 fn __sh_sink(b: &[u8]) {
     if let Some(o) = __SH_OUT.lock().unwrap().as_mut() { o.extend_from_slice(b); return; }
     let _ = std::io::Write::write_all(&mut std::io::stdout(), b);
 }
 
-macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
-
-#[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
+    let __SHV_d: RefCell<String> = RefCell::new(String::new());
     let mut count = String::new();
-    shv!(__SHV_d, |v| *v.borrow_mut() = { let __sh_ch = __sh_mktemp(); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch });
+    *__SHV_d.borrow_mut() = { let __sh_ch = __sh_mktemp(); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch };
     let files = {
     let __sh_savedout = __SH_OUT.lock().unwrap().replace(Vec::new());
     let mut __sh_pbuf0: Vec<u8> = Vec::new();
     let _ = '__b:{use std::process::Stdio as S;
-        let a0=["ls", &*(shv!(__SHV_d, |v| v.borrow().clone()))];
+        let a0=["ls", &*(__SHV_d.borrow().clone())];
         let mut c0=std::process::Command::new(a0[0]);
         c0.args(&a0[1..]);
         let mut c1=std::process::Command::new(["wc", "-l"][0]);
@@ -72,7 +64,7 @@ fn main() -> std::process::ExitCode {
             std::io::ErrorKind::IsADirectory => "Is a directory".into(),
             std::io::ErrorKind::NotADirectory => "Not a directory".into(),
             _ => __e.to_string() } };
-        for __sh_path in &vec![shv!(__SHV_d, |v| v.borrow().clone())] {
+        for __sh_path in &vec![__SHV_d.borrow().clone()] {
             match std::fs::symlink_metadata(__sh_path) {
                 Ok(__sh_mapped) => {
             let __sh_res = if __sh_mapped.is_dir() {

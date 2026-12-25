@@ -1,10 +1,10 @@
-set_id	20261224T191405Z-78ac05e-go
+set_id	20261225T191404Z-78ac05e-go
 backend	go
 sh2perl_sha	78ac05e0c6a191566c7e6a63300c099d9ed33ddc
-sh2perl_base_sha	18beaa3a3e7ce040e619add05fb71f9865730b29
+sh2perl_base_sha	78ac05e0c6a191566c7e6a63300c099d9ed33ddc
 commits	0
 renderer_kind	cli
-renderer_sha256	586a94bb9e18a869759bef4835835c1df3ec867bea90c946cced6016657dc4af
+renderer_sha256	402865d6ea84f70a5f0968260dcb9fcd7de9f5f65b951d8144ae2c2c4bb46b4a
 corpus_sha256	97ee54e48e019c6863942e39e326e8d3ed595e3549217d5311d6f2c56855a57c
 rendered	554
 refused	5
@@ -12,4 +12,4 @@ error	0
 oversize	0
 unstable	0
 render_fingerprint	51ffe40d4f7f4a96c7965b550104e14a61ebdc5deca26fafb225d1dcd3800d2d
-created_utc	2026-12-24T19:17:35Z
+created_utc	2026-12-25T19:21:20Z

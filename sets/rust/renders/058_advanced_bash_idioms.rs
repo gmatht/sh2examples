@@ -1,19 +1,11 @@
-#![allow(non_upper_case_globals)]
 use std::sync::{atomic::{AtomicBool, Ordering}, Mutex};
 use std::cell::{Cell, RefCell};
 use std::collections::BTreeMap;
 
 static __SH_OUT: Mutex<Option<Vec<u8>>> = Mutex::new(None);
-
 static __SH_ARITH_ERR: AtomicBool = AtomicBool::new(false);
 static __SH_ARITH_WORD_FAIL: AtomicBool = AtomicBool::new(false);
-
 thread_local! {
-static __SHV_i: Cell<i64> = const { Cell::new(0) };
-static __SHV_j: Cell<i64> = const { Cell::new(0) };
-static __SHV_letters: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
-static __SHV_matrix: RefCell<BTreeMap<String, String>> = const { RefCell::new(BTreeMap::new()) };
-static __SHV_numbers: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
 static __SHV_value: RefCell<String> = const { RefCell::new(String::new()) };
 }
 
@@ -23,7 +15,6 @@ fn __sh_print_words(ws: &[Vec<String>], nl: bool) {
     if nl { s.push('\n'); }
     __sh_sink(s.as_bytes());
 }
-
 fn __sh_exec_child(mut c: std::process::Command, input: Option<&[u8]>) -> (Vec<u8>, i32) {
     use std::io::Write;
     use std::process::Stdio;
@@ -33,7 +24,6 @@ fn __sh_exec_child(mut c: std::process::Command, input: Option<&[u8]>) -> (Vec<u
     if let (Some(d), Some(mut si)) = (input, ch.stdin.take()) { let _ = si.write_all(d); }
     ch.wait_with_output().map_or((Vec::new(), 1), |o| (o.stdout, o.status.code().unwrap_or(1)))
 }
-
 fn __sh_spawn(cmd: &str, input: Option<&[u8]>) -> i32 {
     let mut c = std::process::Command::new("bash");
     c.args(["-c", cmd]);
@@ -41,7 +31,6 @@ fn __sh_spawn(cmd: &str, input: Option<&[u8]>) -> i32 {
     __sh_sink(&out);
     rc
 }
-
 fn __sh_regex(text: &str, pat: &str, flags: &str) -> Option<bool> {
     let pat = if flags.contains('i') { format!("(?i){pat}") } else { pat.to_string() };
     match regex::Regex::new(&pat) {
@@ -49,15 +38,12 @@ fn __sh_regex(text: &str, pat: &str, flags: &str) -> Option<bool> {
         Err(_) => None,
     }
 }
-
 fn __sh_div(a: i64, b: i64) -> i64 {
     if b == 0 { __SH_ARITH_ERR.store(true, Ordering::Relaxed); 0 } else { a / b }
 }
-
 fn __sh_mod(a: i64, b: i64) -> i64 {
     if b == 0 { __SH_ARITH_ERR.store(true, Ordering::Relaxed); 0 } else { a % b }
 }
-
 fn __sh_dirname_args(argv: &[String]) -> Option<String> {
     if argv.is_empty() {
         eprintln!("dirname: missing operand\nTry 'dirname --help' for more information.");
@@ -84,32 +70,31 @@ fn __sh_dirname_args(argv: &[String]) -> Option<String> {
     }
     Some(out.join("\n"))
 }
-
 fn __sh_sink(b: &[u8]) {
     if let Some(o) = __SH_OUT.lock().unwrap().as_mut() { o.extend_from_slice(b); return; }
     let _ = std::io::Write::write_all(&mut std::io::stdout(), b);
 }
-
 fn __sh_cutat(s: &str, d: &str, head: bool) -> String {
     match s.find(d) { Some(i) => if head { s[..i].to_string() } else { s[i + d.len()..].to_string() }, None => s.to_string() }
 }
-
 fn __sh_cutat_last(s: &str, d: &str, head: bool) -> String {
     match s.rfind(d) { Some(i) => if head { s[..i].to_string() } else { s[i + d.len()..].to_string() }, None => s.to_string() }
 }
-
 fn __sh_num_of(s: &str) -> i64 {
     s.trim().parse::<i64>().unwrap_or(0)
 }
-
-macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
-
-#[allow(non_upper_case_globals)]
 fn __sh_arith_str_norc(v: String) -> String {
     if __SH_ARITH_ERR.swap(false, Ordering::Relaxed) { String::new() } else { v }
 }
 
+macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
+
 fn main() -> std::process::ExitCode {
+    let __SHV_i: Cell<i64> = Cell::new(0);
+    let __SHV_j: Cell<i64> = Cell::new(0);
+    let __SHV_letters: RefCell<Vec<String>> = RefCell::new(Vec::new());
+    let __SHV_matrix: RefCell<BTreeMap<String, String>> = RefCell::new(BTreeMap::new());
+    let __SHV_numbers: RefCell<Vec<String>> = RefCell::new(Vec::new());
     let mut a = 0i64;
     let mut b = 0i64;
     let mut c = 0i64;
@@ -118,8 +103,8 @@ fn main() -> std::process::ExitCode {
     print!("=== Advanced Bash Idioms Examples ===\n");
     println!();
     print!("1. Nested loops with conditional logic and array manipulation:\n");
-    shv!(__SHV_numbers, |v| *v.borrow_mut() = vec!["1".to_string(), "2".to_string(), "3".to_string(), "4".to_string(), "5".to_string()]);
-    shv!(__SHV_letters, |v| *v.borrow_mut() = vec!["a".to_string(), "b".to_string(), "c".to_string(), "d".to_string(), "e".to_string()]);
+    *__SHV_numbers.borrow_mut() = vec!["1".to_string(), "2".to_string(), "3".to_string(), "4".to_string(), "5".to_string()];
+    *__SHV_letters.borrow_mut() = vec!["a".to_string(), "b".to_string(), "c".to_string(), "d".to_string(), "e".to_string()];
     for num in ["1", "2", "3", "4", "5"] {
         for letter in ["a", "b", "c", "d", "e"] {
             if (__sh_num_of(num) > 3) && (letter != "c") {
@@ -176,20 +161,20 @@ fn main() -> std::process::ExitCode {
     print!("    SSH Configuration:\n    $(cat <<'INNER'\n        User: $user\n        Host: $host\n        Port: $port\n        Status: $(ping -c 1 $host >/dev/null 2>&1 && echo \"Online\" || echo \"Offline\")\nINNER\n    )\n");
     println!();
     print!("5. Array processing with nested loops and conditional logic:\n");
-    shv!(__SHV_matrix, |v| { v.borrow_mut().insert("0,0".to_string(), "1".to_string()); });
-    shv!(__SHV_matrix, |v| { v.borrow_mut().insert("0,1".to_string(), "2".to_string()); });
-    shv!(__SHV_matrix, |v| { v.borrow_mut().insert("0,2".to_string(), "3".to_string()); });
-    shv!(__SHV_matrix, |v| { v.borrow_mut().insert("1,0".to_string(), "4".to_string()); });
-    shv!(__SHV_matrix, |v| { v.borrow_mut().insert("1,1".to_string(), "5".to_string()); });
-    shv!(__SHV_matrix, |v| { v.borrow_mut().insert("1,2".to_string(), "6".to_string()); });
-    shv!(__SHV_matrix, |v| { v.borrow_mut().insert("2,0".to_string(), "7".to_string()); });
-    shv!(__SHV_matrix, |v| { v.borrow_mut().insert("2,1".to_string(), "8".to_string()); });
-    shv!(__SHV_matrix, |v| { v.borrow_mut().insert("2,2".to_string(), "9".to_string()); });
+    { __SHV_matrix.borrow_mut().insert("0,0".to_string(), "1".to_string()); };
+    { __SHV_matrix.borrow_mut().insert("0,1".to_string(), "2".to_string()); };
+    { __SHV_matrix.borrow_mut().insert("0,2".to_string(), "3".to_string()); };
+    { __SHV_matrix.borrow_mut().insert("1,0".to_string(), "4".to_string()); };
+    { __SHV_matrix.borrow_mut().insert("1,1".to_string(), "5".to_string()); };
+    { __SHV_matrix.borrow_mut().insert("1,2".to_string(), "6".to_string()); };
+    { __SHV_matrix.borrow_mut().insert("2,0".to_string(), "7".to_string()); };
+    { __SHV_matrix.borrow_mut().insert("2,1".to_string(), "8".to_string()); };
+    { __SHV_matrix.borrow_mut().insert("2,2".to_string(), "9".to_string()); };
     for __sh_w4 in [0, 1, 2] {
-        shv!(__SHV_i, |v| v.set(__sh_w4));
+        __SHV_i.set(__sh_w4);
         for __sh_w5 in [0, 1, 2] {
-            shv!(__SHV_j, |v| v.set(__sh_w5));
-            shv!(__SHV_value, |v| *v.borrow_mut() = shv!(__SHV_matrix, |v| v.borrow().get(&format!("{},{}", shv!(__SHV_i, |v| v.get()).to_string(), shv!(__SHV_j, |v| v.get()).to_string())).cloned().unwrap_or_default()));
+            __SHV_j.set(__sh_w5);
+            shv!(__SHV_value, |v| *v.borrow_mut() = __SHV_matrix.borrow().get(&format!("{},{}", __SHV_i.get().to_string(), __SHV_j.get().to_string())).cloned().unwrap_or_default());
                         if shv!(__SHV_value, |v| __sh_num_of(&v.borrow())) > 5 {
                 print!("  [{}] ", shv!(__SHV_value, |v| v.borrow().clone()));
                             } else {

@@ -1,35 +1,28 @@
-#![allow(non_upper_case_globals)]
 use std::sync::Mutex;
 use std::cell::RefCell;
 
 static __SH_OUT: Mutex<Option<Vec<u8>>> = Mutex::new(None);
-
-thread_local! {
-static __SHV_conffile: RefCell<String> = const { RefCell::new(String::new()) };
-static __SHV_pkg: RefCell<String> = const { RefCell::new(String::new()) };
-}
 
 fn __sh_sink(b: &[u8]) {
     if let Some(o) = __SH_OUT.lock().unwrap().as_mut() { o.extend_from_slice(b); return; }
     let _ = std::io::Write::write_all(&mut std::io::stdout(), b);
 }
 
-macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
-
-#[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
-    shv!(__SHV_pkg, |v| *v.borrow_mut() = "dummy".to_string());
-    shv!(__SHV_conffile, |v| *v.borrow_mut() = "test".to_string());
+    let __SHV_conffile: RefCell<String> = RefCell::new(String::new());
+    let __SHV_pkg: RefCell<String> = RefCell::new(String::new());
+    *__SHV_pkg.borrow_mut() = "dummy".to_string();
+    *__SHV_conffile.borrow_mut() = "test".to_string();
     let x = {
     let __sh_savedout = __SH_OUT.lock().unwrap().replace(Vec::new());
     let mut __sh_pbuf0: Vec<u8> = Vec::new();
     let _ = '__b:{let mut a=std::process::Command::new("dpkg-query");
-        a.args(["-W","-f=${Conffiles}",&*(shv!(__SHV_pkg, |v| v.borrow().clone()))]);
+        a.args(["-W","-f=${Conffiles}",&*(__SHV_pkg.borrow().clone())]);
         a.stdout(std::process::Stdio::piped()).stdin(std::process::Stdio::piped());
         let Ok(mut a)=a.spawn()else{break '__b 127
         };
         let mut b=std::process::Command::new("sed");
-        b.args(["-n","-e",&*(format!("\\' {} ' {{ s/ obsolete$//; s/.* //; p }}", shv!(__SHV_conffile, |v| v.borrow().clone())))]);
+        b.args(["-n","-e",&*(format!("\\' {} ' {{ s/ obsolete$//; s/.* //; p }}", __SHV_conffile.borrow().clone()))]);
         b.stdin(a.stdout.take().unwrap());
         b.stdout(std::process::Stdio::piped());
         let Ok(mut b)=b.spawn()else{let _=a.wait();

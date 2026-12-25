@@ -1,0 +1,14 @@
+diff --git a/src/shir.rs b/src/shir.rs
+index fbb3e850..853811ff 100644
+--- a/src/shir.rs
++++ b/src/shir.rs
+@@ -14757,8 +14757,7 @@ pub fn analyze_big_i53(prog: &IrProgram) -> HashSet<String> {
+             // and stays plain Number instead of leaking BigInt into
+             // mixed arithmetic.
+             (*lo < -SAFE_NUMBER || *hi > SAFE_NUMBER)
+-                && *lo != INT_DOMAIN.0
+-                && *hi != INT_DOMAIN.1
++                && !(*lo == INT_DOMAIN.0 && *hi == INT_DOMAIN.1)
+         })
+         .map(|(n, _)| n.clone())
+         .collect();

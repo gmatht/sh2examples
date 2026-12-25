@@ -8,13 +8,6 @@
 #include <ctype.h>
 #include <sys/stat.h>
 static const char *_sh_sc(const char *x) { return x ? x : ""; }
-#include <gmp.h>
-#define _SH_MPZ_INIT(name) static mpz_t name; static int name##_i = 0; if (!name##_i) { mpz_init(name); name##_i = 1; }
-mpz_t _bigint_1000;
-static inline void _bigint_init(void) {
-  mpz_init_set_str(_bigint_1000, "1000", 10);
-}
-
 #include <fnmatch.h>
 #include <regex.h>
 /* [[ s =~ re ]] — POSIX ERE match */
@@ -26,7 +19,6 @@ static int _sh_regex_match(const char *s, const char *re) {
   return rc == 0;
 }
 
-#include <gmp.h>
 /* checked strdup (P1 OOM policy): fail-stop, never NULL-on-OOM */
 static char *_sh_xstrdup(const char *s) {
   char *p = strdup(s);
@@ -259,16 +251,6 @@ static char *_sh_sorted_join(_sh_vbuf *d, char **a, size_t n) {
   _sh_vgrow(d, dn + 1); d->p[dn] = 0;
   return d->p;
 }
-static char *_sh_mpz_str(_sh_vbuf *d, const mpz_t v) {
-  char *s = mpz_get_str(0, 10, v);
-  if (!s) { char *dp = _sh_vgrow(d, 1); dp[0] = 0; return dp; }
-  size_t n = strlen(s);
-  _sh_vgrow(d, n + 1);
-  memcpy(d->p, s, n + 1);
-  free(s);
-  return d->p;
-}
-
 /* append s as ONE shell word (single-quoted, so no re-expansion) */
 static inline void _sh_word(const char *s) {
   _sh_add(" '");
@@ -1248,10 +1230,8 @@ return 0; /* loop rc: last body status tracked via _sh_rc */
 }
 
 int main(void) {
-  _bigint_init();
   freopen("/dev/null", "w", stderr);
   setvbuf(stdout, 0, _IONBF, 0);
     _sh_site_0();
-      mpz_clear(_bigint_1000);
     return _sh_rc;
 }

@@ -1,11 +1,5 @@
-#![allow(non_upper_case_globals)]
 use std::cell::{Cell, RefCell};
 
-
-thread_local! {
-static __SH_RC: Cell<i32> = Cell::new(0);
-static __SHV_d: RefCell<String> = const { RefCell::new(String::new()) };
-}
 
 fn __sh_exec_child(mut c: std::process::Command, input: Option<&[u8]>) -> i32 {
     use std::io::Write;
@@ -16,13 +10,11 @@ fn __sh_exec_child(mut c: std::process::Command, input: Option<&[u8]>) -> i32 {
     if let (Some(d), Some(mut si)) = (input, ch.stdin.take()) { let _ = si.write_all(d); }
     ch.wait().map_or(1, |s| s.code().unwrap_or(1))
 }
-
 fn __sh_spawn(cmd: &str, input: Option<&[u8]>) -> i32 {
     let mut c = std::process::Command::new("bash");
     c.args(["-c", cmd]);
     __sh_exec_child(c, input)
 }
-
 fn __sh_mktemp() -> String {
     let t = format!("{}/tmp.XXXXXX", std::env::temp_dir().display());
     let b = t.trim_end_matches('X'); let n = t.len() - b.len();
@@ -31,15 +23,14 @@ fn __sh_mktemp() -> String {
     String::new()
 }
 
-macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
-
-#[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
+    let __SH_RC: Cell<i32> = Cell::new(0);
+    let __SHV_d: RefCell<String> = RefCell::new(String::new());
     print!("Testing simple pipeline...\n");
-    shv!(__SHV_d, |v| *v.borrow_mut() = { let __sh_ch = __sh_mktemp(); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch });
+    *__SHV_d.borrow_mut() = { let __sh_ch = __sh_mktemp(); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch };
     {
         let mut __sh_status: i32 = 0;
-        for __sh_path in &vec![format!("{}/dir1", shv!(__SHV_d, |v| v.borrow().clone())), format!("{}/dir2", shv!(__SHV_d, |v| v.borrow().clone())), format!("{}/dir3", shv!(__SHV_d, |v| v.borrow().clone()))] {
+        for __sh_path in &vec![format!("{}/dir1", __SHV_d.borrow().clone()), format!("{}/dir2", __SHV_d.borrow().clone()), format!("{}/dir3", __SHV_d.borrow().clone())] {
             let __sh_res = if true { std::fs::create_dir_all(__sh_path) } else { std::fs::create_dir(__sh_path) };
             match __sh_res {
                 Ok(_) => {
@@ -69,7 +60,7 @@ fn main() -> std::process::ExitCode {
             std::io::ErrorKind::IsADirectory => "Is a directory".into(),
             std::io::ErrorKind::NotADirectory => "Not a directory".into(),
             _ => __e.to_string() } };
-        for __sh_path in &vec![format!("{}/file1", shv!(__SHV_d, |v| v.borrow().clone())), format!("{}/file2", shv!(__SHV_d, |v| v.borrow().clone()))] {
+        for __sh_path in &vec![format!("{}/file1", __SHV_d.borrow().clone()), format!("{}/file2", __SHV_d.borrow().clone())] {
             match std::fs::OpenOptions::new().create(true).append(true).open(__sh_path) {
                 Ok(__sh_field) => { let _ = __sh_field.set_modified(std::time::SystemTime::now()); }
                 // `touch DIR` is a legal time update: append-open refuses a
@@ -92,7 +83,7 @@ fn main() -> std::process::ExitCode {
             }
         }
     }
-    { let __sh_res = std::env::set_current_dir(shv!(__SHV_d, |v| v.borrow().clone())); let _ = if __sh_res.is_ok() { 0 } else { 1 }; };
+    { let __sh_res = std::env::set_current_dir(__SHV_d.borrow().clone()); let _ = if __sh_res.is_ok() { 0 } else { 1 }; };
     let __sh_pbuf0: Vec<u8> = Vec::new();
     println!("exit: {}", (__sh_spawn(&format!("{}|{}", format!("{}|{}", "'ls' '-l'", "'grep' '^d'"), "'head' '-5'"),Some(&__sh_pbuf0))));
     { let __sh_res = std::env::set_current_dir("/"); let _ = if __sh_res.is_ok() { 0 } else { 1 }; };
@@ -105,7 +96,7 @@ fn main() -> std::process::ExitCode {
             std::io::ErrorKind::IsADirectory => "Is a directory".into(),
             std::io::ErrorKind::NotADirectory => "Not a directory".into(),
             _ => __e.to_string() } };
-        for __sh_path in &vec![shv!(__SHV_d, |v| v.borrow().clone())] {
+        for __sh_path in &vec![__SHV_d.borrow().clone()] {
             match std::fs::symlink_metadata(__sh_path) {
                 Ok(__sh_mapped) => {
             let __sh_res = if __sh_mapped.is_dir() {

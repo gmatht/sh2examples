@@ -1,10 +1,5 @@
-#![allow(non_upper_case_globals)]
 use std::cell::RefCell;
 
-thread_local! {
-static __SHV___ps_tmp0: RefCell<String> = const { RefCell::new(String::new()) };
-static __SHV___ps_tmp1: RefCell<String> = const { RefCell::new(String::new()) };
-}
 
 fn __sh_mktemp() -> String {
     let t = format!("{}/tmp.XXXXXX", std::env::temp_dir().display());
@@ -13,10 +8,6 @@ fn __sh_mktemp() -> String {
         if (std::fs::File::create_new(&s).map(|_| ())).is_ok() { return s; } }
     String::new()
 }
-
-macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
-
-#[allow(non_upper_case_globals)]
 fn __sh_spawn_argv(argv: &[&str]) -> i32 {
     if argv.is_empty() { return 0; }
     let mut c = std::process::Command::new(argv[0]);
@@ -25,12 +16,14 @@ fn __sh_spawn_argv(argv: &[&str]) -> i32 {
 }
 
 fn main() -> std::process::ExitCode {
+    let __SHV___ps_tmp0: RefCell<String> = RefCell::new(String::new());
+    let __SHV___ps_tmp1: RefCell<String> = RefCell::new(String::new());
     print!("== Process substitution with comm ==\n");
-    shv!(__SHV___ps_tmp0, |v| *v.borrow_mut() = { let __sh_ch = __sh_mktemp(); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch });
-    let _ = std::fs::write(shv!(__SHV___ps_tmp0, |v| v.borrow().clone()), "a\nb\n");
-    shv!(__SHV___ps_tmp1, |v| *v.borrow_mut() = { let __sh_ch = __sh_mktemp(); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch });
-    let _ = std::fs::write(shv!(__SHV___ps_tmp1, |v| v.borrow().clone()), "b\nc\n");
-    let __ps_saved_rc = (__sh_spawn_argv(&["comm", "-12", &*(shv!(__SHV___ps_tmp0, |v| v.borrow().clone())), &*(shv!(__SHV___ps_tmp1, |v| v.borrow().clone()))]));
+    *__SHV___ps_tmp0.borrow_mut() = { let __sh_ch = __sh_mktemp(); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch };
+    let _ = std::fs::write(__SHV___ps_tmp0.borrow().clone(), "a\nb\n");
+    *__SHV___ps_tmp1.borrow_mut() = { let __sh_ch = __sh_mktemp(); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch };
+    let _ = std::fs::write(__SHV___ps_tmp1.borrow().clone(), "b\nc\n");
+    let __ps_saved_rc = (__sh_spawn_argv(&["comm", "-12", &*(__SHV___ps_tmp0.borrow().clone()), &*(__SHV___ps_tmp1.borrow().clone())]));
     {
         let mut __sh_status: i32 = 0;
         let err_text = |__e: &std::io::Error| -> String { match __e.kind() {
@@ -40,7 +33,7 @@ fn main() -> std::process::ExitCode {
             std::io::ErrorKind::IsADirectory => "Is a directory".into(),
             std::io::ErrorKind::NotADirectory => "Not a directory".into(),
             _ => __e.to_string() } };
-        for __sh_path in &vec![shv!(__SHV___ps_tmp0, |v| v.borrow().clone()), shv!(__SHV___ps_tmp1, |v| v.borrow().clone())] {
+        for __sh_path in &vec![__SHV___ps_tmp0.borrow().clone(), __SHV___ps_tmp1.borrow().clone()] {
             match std::fs::symlink_metadata(__sh_path) {
                 Ok(__sh_mapped) => {
             if __sh_mapped.is_dir() {

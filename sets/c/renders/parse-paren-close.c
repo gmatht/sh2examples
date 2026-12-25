@@ -7,15 +7,7 @@
 #include <unistd.h>
 #include <ctype.h>
 #include <sys/stat.h>
-#include <gmp.h>
-#define _SH_MPZ_INIT(name) static mpz_t name; static int name##_i = 0; if (!name##_i) { mpz_init(name); name##_i = 1; }
-mpz_t _bigint_13;
-static inline void _bigint_init(void) {
-  mpz_init_set_str(_bigint_13, "13", 10);
-}
-
 #include <fnmatch.h>
-#include <gmp.h>
 /* fast atoll: same text -> same value as strtoll (leading
  * whitespace, optional sign, digits, stop at the first other
  * byte, 0 when there are none); 19+ digits go to atoll so the
@@ -253,16 +245,6 @@ static char *_sh_sorted_join(_sh_vbuf *d, char **a, size_t n) {
   _sh_vgrow(d, dn + 1); d->p[dn] = 0;
   return d->p;
 }
-static char *_sh_mpz_str(_sh_vbuf *d, const mpz_t v) {
-  char *s = mpz_get_str(0, 10, v);
-  if (!s) { char *dp = _sh_vgrow(d, 1); dp[0] = 0; return dp; }
-  size_t n = strlen(s);
-  _sh_vgrow(d, n + 1);
-  memcpy(d->p, s, n + 1);
-  free(s);
-  return d->p;
-}
-
 /* append s as ONE shell word (single-quoted, so no re-expansion) */
 static inline void _sh_word(const char *s) {
   _sh_add(" '");
@@ -1125,7 +1107,6 @@ const uint8_t a = 9;
 const uint8_t b = 4;
 
 int main(void) {
-  _bigint_init();
     uint8_t c = 13;
     static char _s0[32];
     _sh_ll2s(_s0, (long long)(9));
@@ -1149,6 +1130,5 @@ int main(void) {
     _sh_ll2s(_s9, (long long)((13 + c)));
     printf("%s\n", (char*)(_s9));
     _sh_rc = 0;
-      mpz_clear(_bigint_13);
     return _sh_rc;
 }

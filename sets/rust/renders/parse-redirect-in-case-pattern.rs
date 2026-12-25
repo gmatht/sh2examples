@@ -1,13 +1,7 @@
-#![allow(non_upper_case_globals)]
 use std::sync::Mutex;
 use std::cell::RefCell;
 
 static __SH_RET: Mutex<String> = Mutex::new(String::new());
-
-thread_local! {
-static __SHV___sh2_casepat_0_: RefCell<String> = const { RefCell::new(String::new()) };
-static __SHV_words: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
-}
 
 fn __sh_fnmatch(pat: &str, s: &str) -> bool {
     let pat = pat.split('\0').next().unwrap_or(pat);
@@ -146,14 +140,13 @@ fn __sh_fnmatch(pat: &str, s: &str) -> bool {
     m(&p, &t)
 }
 
-macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
-
-#[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
+    let __SHV___sh2_casepat_0_: RefCell<String> = RefCell::new(String::new());
+    let __SHV_words: RefCell<Vec<String>> = RefCell::new(Vec::new());
     let counter = 0i64;
-    shv!(__SHV___sh2_casepat_0_, |v| *v.borrow_mut() = _docker_to_extglob(std::env::var("subcommands").unwrap_or_default()));
-    let __sh_case0 = { let __sh_idx = counter; let __sh_num = shv!(__SHV_words, |v| v.borrow().len()) as i64; let __sh_pos = if __sh_idx < 0 { __sh_num + __sh_idx } else { __sh_idx }; if __sh_pos >= 0 && __sh_pos < __sh_num { shv!(__SHV_words, |v| v.borrow()[__sh_pos as usize].clone()) } else { String::new() } };
-    if __sh_fnmatch(&(shv!(__SHV___sh2_casepat_0_, |v| v.borrow().clone())), &__sh_case0) {
+    *__SHV___sh2_casepat_0_.borrow_mut() = _docker_to_extglob(std::env::var("subcommands").unwrap_or_default());
+    let __sh_case0 = { let __sh_idx = counter; let __sh_num = __SHV_words.borrow().len() as i64; let __sh_pos = if __sh_idx < 0 { __sh_num + __sh_idx } else { __sh_idx }; if __sh_pos >= 0 && __sh_pos < __sh_num { __SHV_words.borrow()[__sh_pos as usize].clone() } else { String::new() } };
+    if __sh_fnmatch(&(__SHV___sh2_casepat_0_.borrow().clone()), &__sh_case0) {
         print!("match\n");
     } else {
     }

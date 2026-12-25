@@ -4,26 +4,21 @@ use std::cell::Cell;
 thread_local! {
 static __SH_RC: Cell<i32> = Cell::new(0);
 }
-
 static __SH_RET: Mutex<String> = Mutex::new(String::new());
-
-thread_local! { #[allow(non_upper_case_globals)] static __SHV_i: Cell<i64> = const { Cell::new(0) }; }
 
 fn __sh_split_words(s: &str) -> Vec<String> {
     s.split(|c: char| c == ' ' || c == '\t' || c == '\n').filter(|w| !w.is_empty()).map(str::to_string).collect()
 }
 
-macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
-
-#[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
-    shv!(__SHV_i, |v| v.set(0));
+    let __SHV_i: Cell<i64> = Cell::new(0);
+    __SHV_i.set(0);
     let mut __sh_while_ran0 = false;
     let mut __sh_while_last1 = 0;
-    while shv!(__SHV_i, |v| v.get()) < 5 {
+    while __SHV_i.get() < 5 {
         __sh_while_ran0 = true;
-        println!("{}", f((__sh_split_words(&shv!(__SHV_i, |v| v.get()).to_string())).join(" ").trim().parse::<i64>().unwrap_or(0)));
-        shv!(__SHV_i, |v| v.set(shv!(__SHV_i, |v| v.get()) + 1));
+        println!("{}", f((__sh_split_words(&__SHV_i.get().to_string())).join(" ").trim().parse::<i64>().unwrap_or(0)));
+        __SHV_i.set(__SHV_i.get() + 1);
         __sh_while_last1 = (0);
     }
     if !__sh_while_ran0 { __SH_RC.set(0); } else { __SH_RC.set(__sh_while_last1); }

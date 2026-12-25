@@ -1,14 +1,8 @@
-#![allow(non_upper_case_globals)]
 use std::sync::{atomic::{AtomicBool, Ordering}, Mutex};
 use std::cell::{Cell, RefCell};
 
-
-static __SH_ARITH_WORD_FAIL: AtomicBool = AtomicBool::new(false);
-
 thread_local! {
-static __SH_RC: Cell<i32> = Cell::new(0);
 static __SH_OUTFILE_TL: RefCell<Option<std::fs::File>> = const { RefCell::new(None) };
-static __SHV_tmpf: RefCell<String> = const { RefCell::new(String::new()) };
 }
 
 fn __sh_sink(b: &[u8]) {
@@ -16,18 +10,18 @@ fn __sh_sink(b: &[u8]) {
     let _ = std::io::Write::write_all(&mut std::io::stdout(), b);
 }
 
-macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
-
-#[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
-    shv!(__SHV_tmpf, |v| *v.borrow_mut() = format!("/tmp/{}.txt", std::process::id() as i64));
+    let __SH_ARITH_WORD_FAIL: AtomicBool = AtomicBool::new(false);
+    let __SH_RC: Cell<i32> = Cell::new(0);
+    let __SHV_tmpf: RefCell<String> = RefCell::new(String::new());
+    *__SHV_tmpf.borrow_mut() = format!("/tmp/{}.txt", std::process::id() as i64);
     {
         let __oldout = __SH_OUTFILE_TL.with(|v| v.borrow_mut().take());
-        __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = Some(std::fs::File::create(&shv!(__SHV_tmpf, |v| v.borrow().clone())).unwrap_or_else(|_| std::fs::File::open("/dev/null").unwrap())));
+        __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = Some(std::fs::File::create(&__SHV_tmpf.borrow().clone()).unwrap_or_else(|_| std::fs::File::open("/dev/null").unwrap())));
         {if !__SH_ARITH_WORD_FAIL.swap(false, Ordering::Relaxed){__sh_sink(("hello").as_bytes());__sh_sink(b"\n");}};
         __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = __oldout);
     }
-    { { let p = shv!(__SHV_tmpf, |v| v.borrow().clone()); match std::fs::read(&p) {
+    { { let p = __SHV_tmpf.borrow().clone(); match std::fs::read(&p) {
         Ok(d) => __sh_sink(&d),
         Err(e) => {
             let m = match e.kind() {
@@ -48,7 +42,7 @@ fn main() -> std::process::ExitCode {
             std::io::ErrorKind::IsADirectory => "Is a directory".into(),
             std::io::ErrorKind::NotADirectory => "Not a directory".into(),
             _ => __e.to_string() } };
-        for __sh_path in &vec![shv!(__SHV_tmpf, |v| v.borrow().clone())] {
+        for __sh_path in &vec![__SHV_tmpf.borrow().clone()] {
             match std::fs::symlink_metadata(__sh_path) {
                 Ok(__sh_mapped) => {
             if __sh_mapped.is_dir() {

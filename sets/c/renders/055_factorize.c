@@ -7,16 +7,7 @@
 #include <ctype.h>
 #include <sys/stat.h>
 static const char *_sh_sc(const char *x) { return x ? x : ""; }
-#include <gmp.h>
-#define _SH_MPZ_INIT(name) static mpz_t name; static int name##_i = 0; if (!name##_i) { mpz_init(name); name##_i = 1; }
-mpz_t _bigint_0, _bigint_1;
-static inline void _bigint_init(void) {
-  mpz_init_set_str(_bigint_0, "0", 10);
-  mpz_init_set_str(_bigint_1, "1", 10);
-}
-
 #include <fnmatch.h>
-#include <gmp.h>
 /* checked strdup (P1 OOM policy): fail-stop, never NULL-on-OOM */
 static char *_sh_xstrdup(const char *s) {
   char *p = strdup(s);
@@ -298,16 +289,6 @@ static char *_sh_sorted_join(_sh_vbuf *d, char **a, size_t n) {
   _sh_vgrow(d, dn + 1); d->p[dn] = 0;
   return d->p;
 }
-static char *_sh_mpz_str(_sh_vbuf *d, const mpz_t v) {
-  char *s = mpz_get_str(0, 10, v);
-  if (!s) { char *dp = _sh_vgrow(d, 1); dp[0] = 0; return dp; }
-  size_t n = strlen(s);
-  _sh_vgrow(d, n + 1);
-  memcpy(d->p, s, n + 1);
-  free(s);
-  return d->p;
-}
-
 /* append s as ONE shell word (single-quoted, so no re-expansion) */
 static inline void _sh_word(const char *s) {
   _sh_add(" '");
@@ -1334,7 +1315,6 @@ static inline void factorize(void) {
 
 int main(int argc, char **argv) {
   _sh_argc = argc; _sh_argv = argv;
-  _bigint_init();
     printf("%s\n", (char*)("=== Number Factorization Examples ==="));
     _sh_rc = 0;
     char *_sh_av0[2];
@@ -1363,7 +1343,5 @@ int main(int argc, char **argv) {
     (_sh_noecho++, factorize(), _sh_noecho--, _sh_argv = _sh_sv10, _sh_argc = _sh_sc11);
     printf("%s\n", (char*)("Factorization complete!"));
     _sh_rc = 0;
-      mpz_clear(_bigint_0);
-      mpz_clear(_bigint_1);
     return _sh_rc;
 }

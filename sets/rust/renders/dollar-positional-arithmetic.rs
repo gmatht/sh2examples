@@ -1,12 +1,7 @@
 use std::sync::Mutex;
-
 use std::cell::Cell;
-thread_local! {
-static __SH_RC: Cell<i32> = Cell::new(0);
-}
-static __SH_ARGV: Mutex<Vec<String>> = Mutex::new(Vec::new());
 
-thread_local! { #[allow(non_upper_case_globals)] static __SHV_n: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) }; }
+static __SH_ARGV: Mutex<Vec<String>> = Mutex::new(Vec::new());
 
 fn __sh_fnmatch(pat: &str, s: &str) -> bool {
     let pat = pat.split('\0').next().unwrap_or(pat);
@@ -144,7 +139,6 @@ fn __sh_fnmatch(pat: &str, s: &str) -> bool {
     }
     m(&p, &t)
 }
-
 fn __sh_glob_like(s: &str) -> bool {
     let ch: Vec<char> = s.chars().collect();
     for i in 0..ch.len() {
@@ -155,26 +149,24 @@ fn __sh_glob_like(s: &str) -> bool {
     }
     false
 }
-
 fn __sh_arg(i: usize) -> String {
     __SH_ARGV.lock().unwrap().get(i).cloned().unwrap_or_default()
 }
 
-macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
-
-#[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
+    let __SH_RC: Cell<i32> = Cell::new(0);
+    let __SHV_n: std::cell::RefCell<String> = std::cell::RefCell::new(String::new());
     *__SH_ARGV.lock().unwrap() = std::env::args().skip(1).collect();
     { let __sh_buf = {
 {
-    { let __sh_value = (__sh_arg(0).trim().parse::<i64>().unwrap_or(0) + 0).to_string(); shv!(__SHV_n, |v| *v.borrow_mut() = (__sh_arg(0).trim().parse::<i64>().unwrap_or(0) + 0).to_string()); __sh_value };
+    { let __sh_value = (__sh_arg(0).trim().parse::<i64>().unwrap_or(0) + 0).to_string(); *__SHV_n.borrow_mut() = (__sh_arg(0).trim().parse::<i64>().unwrap_or(0) + 0).to_string(); __sh_value };
     __SH_RC.set(0);
 }
 __SH_RC.get() == 0
 }; __SH_RC.set(if __sh_buf { 0 } else { 1 }); if __sh_buf {
-        { let __sh_buf = { let __sh_res = __sh_arg(0); let __sh_pattern = shv!(__SHV_n, |v| v.borrow().clone()); if __sh_glob_like(&__sh_res) { __sh_fnmatch(&__sh_res, &__sh_pattern) } else { __sh_pattern == __sh_res } }; let _ = if __sh_buf { 0 } else { 1 }; __sh_buf };
+        { let __sh_buf = { let __sh_res = __sh_arg(0); let __sh_pattern = __SHV_n.borrow().clone(); if __sh_glob_like(&__sh_res) { __sh_fnmatch(&__sh_res, &__sh_pattern) } else { __sh_pattern == __sh_res } }; let _ = if __sh_buf { 0 } else { 1 }; __sh_buf };
     }
     }
-    print!("n=[{}]\n", shv!(__SHV_n, |v| v.borrow().clone()));
+    print!("n=[{}]\n", &*__SHV_n.borrow());
     std::process::ExitCode::SUCCESS
 }

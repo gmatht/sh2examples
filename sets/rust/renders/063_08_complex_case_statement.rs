@@ -1,10 +1,5 @@
-#![allow(non_upper_case_globals)]
 use std::cell::RefCell;
 
-thread_local! {
-static __SHV___sh2_casesubj_0_: RefCell<String> = const { RefCell::new(String::new()) };
-static __SHV___sh2_casesubj_1_: RefCell<String> = const { RefCell::new(String::new()) };
-}
 
 fn __sh_match_class(pat: &str, s: &str) -> bool {
     let pat = pat.split('\0').next().unwrap_or(pat);
@@ -40,14 +35,13 @@ fn __sh_match_class(pat: &str, s: &str) -> bool {
     pi == p.len()
 }
 
-macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
-
-#[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
-    shv!(__SHV___sh2_casesubj_1_, |v| *v.borrow_mut() = format!("{}", std::env::var("var").unwrap_or_default().chars().map(|__sh_ch| match "ABCDEFGHIJKLMNOPQRSTUVWXYZ".chars().position(|__sh_from_ch| __sh_from_ch == __sh_ch) { Some(i) => "abcdefghijklmnopqrstuvwxyz".chars().nth(i.min(25)).unwrap_or(__sh_ch), None => __sh_ch }).collect::<String>()));
-    if __sh_match_class("*[0-9]*", &shv!(__SHV___sh2_casesubj_1_, |v| v.borrow().clone())) {
-        shv!(__SHV___sh2_casesubj_0_, |v| *v.borrow_mut() = format!("{}", std::env::var("var").unwrap_or_default().to_lowercase()));
-        if shv!(__SHV___sh2_casesubj_0_, |v| v.borrow().clone()).contains("pattern") {
+    let __SHV___sh2_casesubj_0_: RefCell<String> = RefCell::new(String::new());
+    let __SHV___sh2_casesubj_1_: RefCell<String> = RefCell::new(String::new());
+    *__SHV___sh2_casesubj_1_.borrow_mut() = format!("{}", std::env::var("var").unwrap_or_default().chars().map(|__sh_ch| match "ABCDEFGHIJKLMNOPQRSTUVWXYZ".chars().position(|__sh_from_ch| __sh_from_ch == __sh_ch) { Some(i) => "abcdefghijklmnopqrstuvwxyz".chars().nth(i.min(25)).unwrap_or(__sh_ch), None => __sh_ch }).collect::<String>());
+    if __sh_match_class("*[0-9]*", &__SHV___sh2_casesubj_1_.borrow().clone()) {
+        *__SHV___sh2_casesubj_0_.borrow_mut() = format!("{}", std::env::var("var").unwrap_or_default().to_lowercase());
+        if __SHV___sh2_casesubj_0_.borrow().clone().contains("pattern") {
             print!("Double nested pattern\n");
         } else {
             print!("Single nested pattern\n");

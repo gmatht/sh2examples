@@ -8,13 +8,6 @@
 #include <unistd.h>
 #include <ctype.h>
 #include <sys/stat.h>
-#include <gmp.h>
-#define _SH_MPZ_INIT(name) static mpz_t name; static int name##_i = 0; if (!name##_i) { mpz_init(name); name##_i = 1; }
-mpz_t _bigint_8;
-static inline void _bigint_init(void) {
-  mpz_init_set_str(_bigint_8, "8", 10);
-}
-
 #include <sys/stat.h>
 #include <fnmatch.h>
 #include <regex.h>
@@ -28,7 +21,6 @@ static int _sh_regex_match(const char *s, const char *re) {
 }
 
 #include <assert.h>
-#include <gmp.h>
 /* checked strdup (P1 OOM policy): fail-stop, never NULL-on-OOM */
 static char *_sh_xstrdup(const char *s) {
   char *p = strdup(s);
@@ -289,16 +281,6 @@ static char *_sh_sorted_join(_sh_vbuf *d, char **a, size_t n) {
   _sh_vgrow(d, dn + 1); d->p[dn] = 0;
   return d->p;
 }
-static char *_sh_mpz_str(_sh_vbuf *d, const mpz_t v) {
-  char *s = mpz_get_str(0, 10, v);
-  if (!s) { char *dp = _sh_vgrow(d, 1); dp[0] = 0; return dp; }
-  size_t n = strlen(s);
-  _sh_vgrow(d, n + 1);
-  memcpy(d->p, s, n + 1);
-  free(s);
-  return d->p;
-}
-
 /* append s as ONE shell word (single-quoted, so no re-expansion) */
 static inline void _sh_word(const char *s) {
   _sh_add(" '");
@@ -1600,7 +1582,6 @@ _sh_addraw(" ; __shps_raw=(${PIPESTATUS[@]}) ; __shps_rc=$? ; __shps_j=\"$(IFS=,
 }
 
 int main(void) {
-  _bigint_init();
   freopen("/dev/null", "w", stderr);
   setvbuf(stdout, 0, _IONBF, 0);
     assert(strlen(z) <= 10);
@@ -1807,6 +1788,5 @@ int main(void) {
     ({ unlink("/tmp/gnu_both.txt"); unlink("/tmp/gnu_link"); unlink("/tmp/gnu_a.txt"); unlink("/tmp/gnu_b.txt"); _sh_rc = 0; (_sh_rc == 0); });
     free(__cat_line1);
     free(pv);
-      mpz_clear(_bigint_8);
     return _sh_rc;
 }

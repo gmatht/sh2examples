@@ -1,32 +1,19 @@
-#![allow(non_upper_case_globals)]
 use std::sync::{atomic::{AtomicBool, Ordering}, Mutex};
 use std::cell::{Cell, RefCell};
 use std::collections::BTreeMap;
 
-
 static __SH_OUT: Mutex<Option<Vec<u8>>> = Mutex::new(None);
 static __SH_STDIN: Mutex<Option<Box<dyn std::io::Read + Send>>> = Mutex::new(None);
-
-static __SH_PIPESTATUS: Mutex<Vec<i32>> = Mutex::new(Vec::new());
-
-static __SH_ARITH_ERR: AtomicBool = AtomicBool::new(false);
 static __SH_ARITH_WORD_FAIL: AtomicBool = AtomicBool::new(false);
-
 thread_local! {
-static __SH_RC: Cell<i32> = Cell::new(0);
 static __SH_OUTFILE_TL: RefCell<Option<std::fs::File>> = const { RefCell::new(None) };
-static __SHV_aa: RefCell<BTreeMap<String, String>> = const { RefCell::new(BTreeMap::new()) };
-static __SHV_arr: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
-static __SHV_k: RefCell<String> = const { RefCell::new(String::new()) };
 }
 
 fn __sh_q(s: &str) -> String { format!("'{}'", s.replace('\'', "'\\''")) }
-
 fn __sh_pow(a: i64, b: i64) -> i64 {
     if b < 0 { eprintln!("sh2: {} ** {}: exponent less than 0", a, b); std::process::exit(1); }
     a.wrapping_pow(b.clamp(0, u32::MAX as i64) as u32)
 }
-
 fn __sh_atoi(s: &str) -> i64 {
     let t = s.trim();
     if let Some(h) = t.strip_prefix("0x").or_else(|| t.strip_prefix("0X")) {
@@ -34,14 +21,12 @@ fn __sh_atoi(s: &str) -> i64 {
     }
     t.parse::<i64>().unwrap_or(0)
 }
-
 fn __sh_print_words(ws: &[Vec<String>], nl: bool) {
     if __SH_ARITH_WORD_FAIL.swap(false, Ordering::Relaxed) { return; }
     let mut s = ws.iter().flatten().map(String::as_str).collect::<Vec<_>>().join(" ");
     if nl { s.push('\n'); }
     __sh_sink(s.as_bytes());
 }
-
 fn __sh_exec_child(mut c: std::process::Command, input: Option<&[u8]>) -> (Vec<u8>, i32) {
     use std::io::{Read, Write};
     use std::process::Stdio;
@@ -55,7 +40,6 @@ fn __sh_exec_child(mut c: std::process::Command, input: Option<&[u8]>) -> (Vec<u
     if let (Some(d), Some(mut si)) = (&data, ch.stdin.take()) { let _ = si.write_all(d); }
     ch.wait_with_output().map_or((Vec::new(), 1), |o| (o.stdout, o.status.code().unwrap_or(1)))
 }
-
 fn __sh_capture_rc_argv(argv: &[&str]) -> String {
     if argv.is_empty() { String::new()} else {
     let mut c = std::process::Command::new(argv[0]);
@@ -64,7 +48,6 @@ fn __sh_capture_rc_argv(argv: &[&str]) -> String {
     let (out, _) = __sh_exec_child(c, None);
     String::from_utf8_lossy(&out).trim_end_matches('\n').to_string() }
 }
-
 fn __sh_spawn(cmd: &str, input: Option<&[u8]>) -> i32 {
     let mut c = std::process::Command::new("bash");
     c.args(["-c", cmd]);
@@ -72,7 +55,6 @@ fn __sh_spawn(cmd: &str, input: Option<&[u8]>) -> i32 {
     __sh_sink(&out);
     rc
 }
-
 fn __sh_spawn_argv(argv: &[&str], input: Option<&[u8]>) -> i32 {
     if argv.is_empty() { return 0; }
     let mut c = std::process::Command::new(argv[0]);
@@ -81,11 +63,9 @@ fn __sh_spawn_argv(argv: &[&str], input: Option<&[u8]>) -> i32 {
     __sh_sink(&out);
     rc
 }
-
 fn __sh_split_words(s: &str) -> Vec<String> {
     s.split(|c: char| c == ' ' || c == '\t' || c == '\n').filter(|w| !w.is_empty()).map(str::to_string).collect()
 }
-
 fn __sh_regex(text: &str, pat: &str, flags: &str) -> Option<bool> {
     let pat = if flags.contains('i') { format!("(?i){pat}") } else { pat.to_string() };
     match regex::Regex::new(&pat) {
@@ -93,17 +73,19 @@ fn __sh_regex(text: &str, pat: &str, flags: &str) -> Option<bool> {
         Err(_) => None,
     }
 }
-
 fn __sh_sink(b: &[u8]) {
     if __SH_OUTFILE_TL.with(|v| v.borrow_mut().as_mut().is_some_and(|f| { let _ = std::io::Write::write_all(f, b); true })) { return; }
     if let Some(o) = __SH_OUT.lock().unwrap().as_mut() { o.extend_from_slice(b); return; }
     let _ = std::io::Write::write_all(&mut std::io::stdout(), b);
 }
 
-macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
-
-#[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
+    let __SH_PIPESTATUS: Mutex<Vec<i32>> = Mutex::new(Vec::new());
+    let __SH_ARITH_ERR: AtomicBool = AtomicBool::new(false);
+    let __SH_RC: Cell<i32> = Cell::new(0);
+    let __SHV_aa: RefCell<BTreeMap<String, String>> = RefCell::new(BTreeMap::new());
+    let __SHV_arr: RefCell<Vec<String>> = RefCell::new(Vec::new());
+    let __SHV_k: RefCell<String> = RefCell::new(String::new());
     let mut ly = 0i64;
     let pv: String;
     { let __sh_res = std::env::set_current_dir("/tmp"); let _ = if __sh_res.is_ok() { 0 } else { 1 }; };
@@ -141,17 +123,17 @@ fn main() -> std::process::ExitCode {
     println!("tail={}", z.chars().skip(5).collect::<String>());
     println!("neg={}", { let __sh_rev: Vec<char> = z.clone().chars().collect(); __sh_rev.iter().rev().take(3).rev().collect::<String>() });
     println!("len={}", (z.clone().len() as i64).to_string());
-    shv!(__SHV_arr, |v| *v.borrow_mut() = vec!["alpha".to_string(), "beta".to_string(), "gamma".to_string()]);
-    println!("idx={}", { let __sh_idx = 1; let __sh_num = shv!(__SHV_arr, |v| v.borrow().len()) as i64; let __sh_pos = if __sh_idx < 0 { __sh_num + __sh_idx } else { __sh_idx }; if __sh_pos >= 0 && __sh_pos < __sh_num { shv!(__SHV_arr, |v| v.borrow()[__sh_pos as usize].clone()) } else { String::new() } });
-    println!("count={}", (shv!(__SHV_arr, |v| v.borrow().len() as i64)).to_string());
-    println!("all={}", shv!(__SHV_arr, |v| v.borrow().clone()).join(" "));
+    *__SHV_arr.borrow_mut() = vec!["alpha".to_string(), "beta".to_string(), "gamma".to_string()];
+    println!("idx={}", { let __sh_idx = 1; let __sh_num = __SHV_arr.borrow().len() as i64; let __sh_pos = if __sh_idx < 0 { __sh_num + __sh_idx } else { __sh_idx }; if __sh_pos >= 0 && __sh_pos < __sh_num { __SHV_arr.borrow()[__sh_pos as usize].clone() } else { String::new() } });
+    println!("count={}", (__SHV_arr.borrow().len() as i64).to_string());
+    println!("all={}", &*__SHV_arr.borrow().join(" "));
     for el in ["alpha", "beta", "gamma"] {
         println!("el={}", el);
     }
-    shv!(__SHV_aa, |v| { v.borrow_mut().insert("one".to_string(), "1".to_string()); });
-    shv!(__SHV_aa, |v| { v.borrow_mut().insert("two".to_string(), "2".to_string()); });
-    shv!(__SHV_aa, |v| { v.borrow_mut().insert("three".to_string(), "3".to_string()); });
-    println!("aa-one={}", shv!(__SHV_aa, |v| v.borrow().get("one").cloned().unwrap_or_default()));
+    { __SHV_aa.borrow_mut().insert("one".to_string(), "1".to_string()); };
+    { __SHV_aa.borrow_mut().insert("two".to_string(), "2".to_string()); };
+    { __SHV_aa.borrow_mut().insert("three".to_string(), "3".to_string()); };
+    println!("aa-one={}", __SHV_aa.borrow().get("one").cloned().unwrap_or_default());
     let __sh_items3 = __sh_split_words(&{
     let __cap_oldout = __SH_OUTFILE_TL.with(|v| v.borrow_mut().take());
     let __sh_savedout = __SH_OUT.lock().unwrap().replace(Vec::new());
@@ -161,7 +143,7 @@ fn main() -> std::process::ExitCode {
     {
     let __sh_oldout2 = __SH_OUTFILE_TL.with(|v| v.borrow_mut().take());
     let __sh_savedout = __SH_OUT.lock().unwrap().replace(Vec::new());
-    __sh_print_words(&[shv!(__SHV_aa, |v| v.borrow().keys().cloned().collect::<Vec<String>>())], true);
+    __sh_print_words(&[__SHV_aa.borrow().keys().cloned().collect::<Vec<String>>()], true);
     __sh_pbuf1 = __SH_OUT.lock().unwrap().take().unwrap();
     *__SH_OUT.lock().unwrap() = __sh_savedout;
     __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = __sh_oldout2);
@@ -179,8 +161,8 @@ fn main() -> std::process::ExitCode {
     let mut __sh_index4: usize = 0;
     loop {
     if !(__sh_index4 < __sh_items3.len()) { break; }
-        shv!(__SHV_k, |v| *v.borrow_mut() = __sh_items3[__sh_index4].clone());
-        println!("aa[{}]={}", shv!(__SHV_k, |v| v.borrow().clone()), shv!(__SHV_aa, |v| v.borrow().get(&shv!(__SHV_k, |v| v.borrow().clone())).cloned().unwrap_or_default()));
+        *__SHV_k.borrow_mut() = __sh_items3[__sh_index4].clone();
+        println!("aa[{}]={}", __SHV_k.borrow().clone(), __SHV_aa.borrow().get(&__SHV_k.borrow().clone()).cloned().unwrap_or_default());
     __sh_index4 += 1;
     }
     { let __sh_c = format!("{}\n", "hello herestring"); __sh_sink(__sh_c.as_bytes()); }

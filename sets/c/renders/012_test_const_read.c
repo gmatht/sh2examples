@@ -2,14 +2,6 @@
 #include <limits.h>
 #include <stdint.h>
 #include <string.h>
-#include <gmp.h>
-#define _SH_MPZ_INIT(name) static mpz_t name; static int name##_i = 0; if (!name##_i) { mpz_init(name); name##_i = 1; }
-mpz_t _bigint_10;
-static inline void _bigint_init(void) {
-  mpz_init_set_str(_bigint_10, "10", 10);
-}
-
-#include <gmp.h>
 /* fast long long -> decimal: byte-for-byte what snprintf("%lld")
  * writes for every long long (incl. LLONG_MIN) — no format parse,
  * no locale machinery (SH2_NO_ITOA=1 restores snprintf). */
@@ -42,7 +34,6 @@ static inline void _sh_ll2s(char *d, long long v) {
 char IFS[256] = " \t\n"; /* bash's startup IFS */
 
 int main(void) {
-  _bigint_init();
     uint8_t i = 0;
     while ((i < 10)) {
         static char _s1[32];
@@ -51,6 +42,5 @@ int main(void) {
         i++;
     }
     printf("%s\n", (char*)(""));
-      mpz_clear(_bigint_10);
     return 0;
 }

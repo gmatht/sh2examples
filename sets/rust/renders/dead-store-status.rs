@@ -1,10 +1,5 @@
-
 use std::cell::Cell;
-thread_local! {
-static __SH_RC: Cell<i32> = Cell::new(0);
-}
 
-thread_local! { #[allow(non_upper_case_globals)] static __SHV_dead: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) }; }
 
 fn __sh_capture_rc_argv(argv: &[&str]) -> String {
     if argv.is_empty() { String::new()} else {
@@ -14,10 +9,9 @@ fn __sh_capture_rc_argv(argv: &[&str]) -> String {
     c.spawn().map_or(String::new(), |mut ch| ch.wait_with_output().map_or(String::new(), |o| String::from_utf8_lossy(&o.stdout).trim_end_matches('\n').to_string())) }
 }
 
-macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
-
-#[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
+    let __SH_RC: Cell<i32> = Cell::new(0);
+    let __SHV_dead: std::cell::RefCell<String> = std::cell::RefCell::new(String::new());
     {
         let mut __sh_status: i32 = 0;
         let err_text = |__e: &std::io::Error| -> String { match __e.kind() {
@@ -52,7 +46,7 @@ fn main() -> std::process::ExitCode {
             }
         }
     }
-    shv!(__SHV_dead, |v| *v.borrow_mut() = __sh_capture_rc_argv(&["python3", "-c", "open(\"/tmp/dead-store-elim-probe\", \"w\").write(\"side-effect\\\\n\")"]));
+    *__SHV_dead.borrow_mut() = __sh_capture_rc_argv(&["python3", "-c", "open(\"/tmp/dead-store-elim-probe\", \"w\").write(\"side-effect\\\\n\")"]);
     if std::path::Path::new("/tmp/dead-store-elim-probe").exists() {
         print!("side-effect\n");
     }

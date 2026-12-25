@@ -6,11 +6,7 @@ fn __sh_print_words(ws: &[Vec<String>], nl: bool) {
     if __SH_ARITH_WORD_FAIL.swap(false, Ordering::Relaxed) { return; }
     let mut s = ws.iter().flatten().map(String::as_str).collect::<Vec<_>>().join(" ");
     if nl { s.push('\n'); }
-    __sh_sink(s.as_bytes());
-}
-
-fn __sh_sink(b: &[u8]) {
-    let _ = std::io::Write::write_all(&mut std::io::stdout(), b);
+    let _ = std::io::Write::write_all(&mut std::io::stdout(), s.as_bytes());
 }
 
 fn main() -> std::process::ExitCode {

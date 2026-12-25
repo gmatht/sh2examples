@@ -1,14 +1,7 @@
-#![allow(non_upper_case_globals)]
 use std::sync::Mutex;
 use std::cell::{Cell, RefCell};
 
-
 static __SH_OUT: Mutex<Option<Vec<u8>>> = Mutex::new(None);
-
-thread_local! {
-static __SH_RC: Cell<i32> = Cell::new(0);
-static __SHV_tmpf: RefCell<String> = const { RefCell::new(String::new()) };
-}
 
 fn __sh_mktemp(tmpl: &str) -> String {
     let t = if tmpl.is_empty() { format!("{}/tmp.XXXXXX", std::env::temp_dir().display()) } else { tmpl.into() };
@@ -17,22 +10,20 @@ fn __sh_mktemp(tmpl: &str) -> String {
         if (std::fs::File::create_new(&s).map(|_| ())).is_ok() { return s; } }
     String::new()
 }
-
 fn __sh_sink(b: &[u8]) {
     if let Some(o) = __SH_OUT.lock().unwrap().as_mut() { o.extend_from_slice(b); return; }
     let _ = std::io::Write::write_all(&mut std::io::stdout(), b);
 }
 
-macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
-
-#[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
-    shv!(__SHV_tmpf, |v| *v.borrow_mut() = { let __sh_ch = __sh_mktemp("/tmp/clobber_test.XXXXXX"); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch });
+    let __SH_RC: Cell<i32> = Cell::new(0);
+    let __SHV_tmpf: RefCell<String> = RefCell::new(String::new());
+    *__SHV_tmpf.borrow_mut() = { let __sh_ch = __sh_mktemp("/tmp/clobber_test.XXXXXX"); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch };
     {
     }
     print!("clobber file exists={}\n", {
     let __sh_savedout = __SH_OUT.lock().unwrap().replace(Vec::new());
-    { let __sh_buf = std::path::Path::new(&shv!(__SHV_tmpf, |v| v.borrow().clone())).is_file() && {
+    { let __sh_buf = std::path::Path::new(&__SHV_tmpf.borrow().clone()).is_file() && {
 __sh_sink("yes\n".as_bytes());
 (0) == 0
 }; __SH_RC.set(if __sh_buf { 0 } else { 1 }); if !__sh_buf {
@@ -54,7 +45,7 @@ __sh_sink("yes\n".as_bytes());
             std::io::ErrorKind::IsADirectory => "Is a directory".into(),
             std::io::ErrorKind::NotADirectory => "Not a directory".into(),
             _ => __e.to_string() } };
-        for __sh_path in &vec![shv!(__SHV_tmpf, |v| v.borrow().clone())] {
+        for __sh_path in &vec![__SHV_tmpf.borrow().clone()] {
             match std::fs::symlink_metadata(__sh_path) {
                 Ok(__sh_mapped) => {
             if __sh_mapped.is_dir() {

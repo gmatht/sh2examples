@@ -1,10 +1,10 @@
-set_id	20261224T191405Z-dff1190-zig
+set_id	20261225T191404Z-dff1190-zig
 backend	zig
 sh2perl_sha	dff1190d32993233c2fe1f89fc1f6146985e6ba4
-sh2perl_base_sha	de3e47b4b4d93243032d67bc3df7cda0195877cc
-commits	2
+sh2perl_base_sha	dff1190d32993233c2fe1f89fc1f6146985e6ba4
+commits	0
 renderer_kind	cli
-renderer_sha256	a1e246e3ea0ab52ae23920a8146530cf49d815ce0cf387003e2e4c4ab4b2a794
+renderer_sha256	402865d6ea84f70a5f0968260dcb9fcd7de9f5f65b951d8144ae2c2c4bb46b4a
 corpus_sha256	ffc6c7d3c03612ccdbb2431e81a2d0eb654620587e42cf529f1438b6ea593871
 rendered	550
 refused	5
@@ -12,4 +12,4 @@ error	0
 oversize	0
 unstable	0
 render_fingerprint	bd2cba7a5ff7cdf10325cea681f6979b4249a7112e9029368f2bf8354c0ac0b0
-created_utc	2026-12-24T19:32:45Z
+created_utc	2026-12-25T19:41:34Z

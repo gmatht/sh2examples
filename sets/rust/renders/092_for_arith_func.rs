@@ -6,10 +6,6 @@ static __SH_RET: Mutex<String> = Mutex::new(String::new());
 
 thread_local! { #[allow(non_upper_case_globals)] static __SHV_n: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) }; }
 
-fn __sh_ret_rc(v: &str) -> i32 {
-    match v.trim().parse::<i64>() { Ok(n) => (n & 0xff) as i32, Err(_) => 255 }
-}
-
 macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
 
 #[allow(non_upper_case_globals)]
@@ -37,7 +33,7 @@ fn factorial(p0: String) -> String {
         __sh_while_last9 = (if __sh_num11 != 0 { 0 } else { 1 });
     }
     if !__sh_while_ran8 {  } else {  }
-    let __sh_value = result.to_string(); *__SH_RET.lock().unwrap() = __sh_value.clone(); let _ = __sh_ret_rc(&__sh_value);
+    let __sh_value = result.to_string(); *__SH_RET.lock().unwrap() = __sh_value.clone(); let _ = (match (&__sh_value).trim().parse::<i64>() { Ok(n) => (n & 0xff) as i32, Err(_) => 255 });
     if let Some(__sh_loc) = __sh_loc_n.take() { shv!(__SHV_n, |v| *v.borrow_mut() = __sh_loc); }
     return __sh_value;
 }

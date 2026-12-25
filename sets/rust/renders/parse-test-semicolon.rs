@@ -1,12 +1,5 @@
-#![allow(non_upper_case_globals)]
 use std::cell::{Cell, RefCell};
 
-
-thread_local! {
-static __SH_RC: Cell<i32> = Cell::new(0);
-static __SHV_file: RefCell<String> = const { RefCell::new(String::new()) };
-static __SHV_var: RefCell<String> = const { RefCell::new(String::new()) };
-}
 
 fn __sh_mktemp() -> String {
     let t = format!("{}/tmp.XXXXXX", std::env::temp_dir().display());
@@ -16,14 +9,14 @@ fn __sh_mktemp() -> String {
     String::new()
 }
 
-macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
-
-#[allow(non_upper_case_globals)]
 fn main() -> std::process::ExitCode {
-    shv!(__SHV_var, |v| *v.borrow_mut() = "set".to_string());
-    shv!(__SHV_file, |v| *v.borrow_mut() = { let __sh_ch = __sh_mktemp(); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch });
+    let __SH_RC: Cell<i32> = Cell::new(0);
+    let __SHV_file: RefCell<String> = RefCell::new(String::new());
+    let __SHV_var: RefCell<String> = RefCell::new(String::new());
+    *__SHV_var.borrow_mut() = "set".to_string();
+    *__SHV_file.borrow_mut() = { let __sh_ch = __sh_mktemp(); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch };
     print!("var is set\n");
-    { let __sh_buf = std::path::Path::new(&shv!(__SHV_file, |v| v.borrow().clone())).is_file(); __SH_RC.set(if __sh_buf { 0 } else { 1 }); if __sh_buf {
+    { let __sh_buf = std::path::Path::new(&__SHV_file.borrow().clone()).is_file(); __SH_RC.set(if __sh_buf { 0 } else { 1 }); if __sh_buf {
         print!("file exists\n");
     }
     }
@@ -36,7 +29,7 @@ fn main() -> std::process::ExitCode {
             std::io::ErrorKind::IsADirectory => "Is a directory".into(),
             std::io::ErrorKind::NotADirectory => "Not a directory".into(),
             _ => __e.to_string() } };
-        for __sh_path in &vec![shv!(__SHV_file, |v| v.borrow().clone())] {
+        for __sh_path in &vec![__SHV_file.borrow().clone()] {
             match std::fs::symlink_metadata(__sh_path) {
                 Ok(__sh_mapped) => {
             if __sh_mapped.is_dir() {
