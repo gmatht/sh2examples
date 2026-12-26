@@ -1,39 +1,61 @@
-use std::sync::Mutex;
+use std::sync::atomic::Ordering;
 
-static __SH_OUT: Mutex<Option<Vec<u8>>> = Mutex::new(None);
+static __SH_RC: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
 
-fn __sh_sink(b: &[u8]) {
-    if let Some(o) = __SH_OUT.lock().unwrap().as_mut() { o.extend_from_slice(b); return; }
-    let _ = std::io::Write::write_all(&mut std::io::stdout(), b);
+static __SH_OUT: std::sync::Mutex<Option<Vec<u8>>> = std::sync::Mutex::new(None);
+thread_local! { static __SH_OUTFILE_TL: std::cell::RefCell<Option<std::fs::File>> = const { std::cell::RefCell::new(None) }; }
+
+static __SH_PIPESTATUS: std::sync::Mutex<Vec<i32>> = std::sync::Mutex::new(Vec::new());
+
+fn __sh_puts(s: &str) {
+    // constant-echo path for a program that DOES use a redirect/capture
+    // sink: the caller has already joined the words and applied -n/-e,
+    // so this only routes to the active sink before stdout. (A
+    // runtime-free program emits a bare print! instead and never calls
+    // this.)
+    let mut used = false;
+    __SH_OUTFILE_TL.with(|v| { if let Some(f) = v.borrow_mut().as_mut() { let _ = std::io::Write::write_all(f, s.as_bytes()); used = true; } });
+    if used { return; }
+    if let Some(b) = __SH_OUT.lock().unwrap().as_mut() {
+        b.extend_from_slice(s.as_bytes());
+        return;
+    }
+    print!("{}", s);
 }
 
-fn __sh_native_grep0(fl:u32,pat:&str,file:&str,input:Option<&[u8]>)->(Vec<u8>,i32){
-let d=match input{Some(b)=>b.to_vec(),None=>match std::fs::read(file){Ok(b)=>b,Err(e)=>{let s=e.to_string();eprint!("grep: {file}: {}\n",s.split(" (").next().unwrap());return(Vec::new(),2);}}};
-let(o,p)=(fl&8192!=0,pat.as_bytes());let mut ls:Vec<&[u8]>=d.split(|&b|b==10).collect();if ls.last().is_some_and(|x|x.is_empty()){ls.pop();}
-let(mut r,mut hit)=(Vec::new(),false);for l in &ls{if p.is_empty(){hit=true;if o{r.push(10);}else{r.extend_from_slice(l);r.push(10);}continue;}let mut j=0;while j+p.len()<=l.len(){if &l[j..j+p.len()]==p{hit=true;if o{r.extend_from_slice(p);r.push(10);j+=p.len();}else{r.extend_from_slice(l);r.push(10);break;}}else{j+=1;}}}
-if d.contains(&0)&&hit{eprint!("grep: {}: binary file matches\n",if file.is_empty(){"(standard input)"}else{file});return(Vec::new(),0);}
-(r,!hit as i32)
-}
-
-fn main() -> std::process::ExitCode {
-    print!("Grep test:\n");
+fn main() {
+    println!("{}", "Grep test:".to_string());
     let mut __sh_pbuf0: Vec<u8> = Vec::new();
+    __SH_PIPESTATUS.lock().unwrap().clear();
     {
-    let __sh_savedout = __SH_OUT.lock().unwrap().replace(Vec::new());
-    __sh_sink("alpha beta gamma\n".as_bytes());
+    let __sh_oldout1 = __SH_OUTFILE_TL.with(|v| v.borrow_mut().take());
+    let __old = __SH_OUT.lock().unwrap().take();
+    *__SH_OUT.lock().unwrap() = Some(Vec::new());
+    __sh_puts("alpha beta gamma\n");
+    __SH_RC.store(0, Ordering::SeqCst);
     __sh_pbuf0 = __SH_OUT.lock().unwrap().take().unwrap();
-    *__SH_OUT.lock().unwrap() = __sh_savedout;
+    *__SH_OUT.lock().unwrap() = __old;
+    __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = __sh_oldout1);
+    __SH_PIPESTATUS.lock().unwrap().push(__SH_RC.load(Ordering::SeqCst));
 }
-    let _ = { let __sh_nb = __sh_native_grep0(0, "beta", "", Some(&__sh_pbuf0)); __sh_sink(&__sh_nb.0); __sh_nb.1 }; 
-    print!("---\n");
+    __SH_RC.store({ let _ = std::io::Write::flush(&mut std::io::stdout()); match std::process::Command::new("grep").arg("beta").stdin(std::process::Stdio::piped()).spawn() { Ok(mut __cc) => { if let Some(mut __ci) = __cc.stdin.take() { let _ = std::io::Write::write_all(&mut __ci, &__sh_pbuf0); } __cc.wait().map(|s| s.code().unwrap_or(1)).unwrap_or(1) }, Err(e) => if e.kind() == std::io::ErrorKind::NotFound { 127 } else { 126 } } }, Ordering::SeqCst);
+    __SH_PIPESTATUS.lock().unwrap().push(__SH_RC.load(Ordering::SeqCst));
+    println!("{}", "---".to_string());
     let mut __sh_pbuf2: Vec<u8> = Vec::new();
+    __SH_PIPESTATUS.lock().unwrap().clear();
     {
-    let __sh_savedout = __SH_OUT.lock().unwrap().replace(Vec::new());
-    __sh_sink("alpha beta gamma\n".as_bytes());
+    let __sh_oldout3 = __SH_OUTFILE_TL.with(|v| v.borrow_mut().take());
+    let __old = __SH_OUT.lock().unwrap().take();
+    *__SH_OUT.lock().unwrap() = Some(Vec::new());
+    __sh_puts("alpha beta gamma\n");
+    __SH_RC.store(0, Ordering::SeqCst);
     __sh_pbuf2 = __SH_OUT.lock().unwrap().take().unwrap();
-    *__SH_OUT.lock().unwrap() = __sh_savedout;
+    *__SH_OUT.lock().unwrap() = __old;
+    __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = __sh_oldout3);
+    __SH_PIPESTATUS.lock().unwrap().push(__SH_RC.load(Ordering::SeqCst));
 }
-    let _ = { let __sh_nb = __sh_native_grep0(8192, "beta", "", Some(&__sh_pbuf2)); __sh_sink(&__sh_nb.0); __sh_nb.1 }; 
-    print!("done\n");
-    std::process::ExitCode::SUCCESS
+    __SH_RC.store({ let _ = std::io::Write::flush(&mut std::io::stdout()); match std::process::Command::new("grep").arg("-o").arg("beta").stdin(std::process::Stdio::piped()).spawn() { Ok(mut __cc) => { if let Some(mut __ci) = __cc.stdin.take() { let _ = std::io::Write::write_all(&mut __ci, &__sh_pbuf2); } __cc.wait().map(|s| s.code().unwrap_or(1)).unwrap_or(1) }, Err(e) => if e.kind() == std::io::ErrorKind::NotFound { 127 } else { 126 } } }, Ordering::SeqCst);
+    __SH_PIPESTATUS.lock().unwrap().push(__SH_RC.load(Ordering::SeqCst));
+    println!("{}", "done".to_string());
+    __SH_RC.store(0, Ordering::SeqCst);
 }

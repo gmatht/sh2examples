@@ -6,9 +6,9 @@
 # - '(( ))' arithmetic: required for integer comparison in conditions
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
-printf '%s\n' '== Argument count =='
+echo '== Argument count =='
 printf '%s\n' "$#"
-printf '%s\n' '== Arguments =='
+echo '== Arguments =='
 for a in "$@"; do
     printf '%s\n' "Arg: $a"
 done

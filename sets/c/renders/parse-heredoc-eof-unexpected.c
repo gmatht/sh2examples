@@ -7,13 +7,6 @@
 #include <ctype.h>
 #include <sys/stat.h>
 #include <fnmatch.h>
-/* checked strdup (P1 OOM policy): fail-stop, never NULL-on-OOM */
-static char *_sh_xstrdup(const char *s) {
-  char *p = strdup(s);
-  if (s && !p) { fprintf(stderr, "sh2c: out of memory\n"); exit(127); }
-  return p;
-}
-
 /* fast atoll: same text -> same value as strtoll (leading
  * whitespace, optional sign, digits, stop at the first other
  * byte, 0 when there are none); 19+ digits go to atoll so the
@@ -48,22 +41,6 @@ static inline char *_sh_vgrow(_sh_vbuf *b, size_t need) {
 }
 /* sh2 runtime: exit-status register + shell-out helpers */
 static int _sh_rc;
-#define SH2_ARENA_CAP (256 * 1024)
-typedef struct { char buf[SH2_ARENA_CAP]; size_t used; } _sh_arena;
-static char *_sh_adup(_sh_arena *a, const char *s) {
-  size_t n = strlen(s) + 1;
-  if (a->used + n > SH2_ARENA_CAP) return _sh_xstrdup(s);
-  char *r = a->buf + a->used; memcpy(r, s, n); a->used += n; return r;
-}
-static inline void _sh_arena_reset(_sh_arena *a) { a->used = 0; }
-typedef struct { char *p; } _sh_mstr;
-static inline void _sh_mstr_set(_sh_mstr *v, const char *val) {
-  free(v->p);
-  v->p = val ? _sh_xstrdup(val) : NULL;
-}
-static const char *_sh_mstr_get(const _sh_mstr *v) {
-  return (v->p) ? v->p : "";
-}
 static char *_sh_cmd = 0; static size_t _sh_cap = 0;
 static char *_sh_wb = 0; static size_t _sh_wcap = 0;
 static char *_sh_wrap = 0; static size_t _sh_wrapcap = 0;
@@ -317,42 +294,6 @@ static inline void _sh_assoc_init(char **b, size_t *cap, const char *name, char 
   }
   _sh_badd(b, cap, ")");
 }
-static inline void _sh_arr_set(char **a, size_t *len, size_t cap, long long i, const char *v) {
-  if (i < 0 || !v) return;
-  if (i >= (long long)cap) { fprintf(stderr, "sh2c: capacity exceeded\n"); exit(127); }
-  { char *_nv = (char*)_sh_xstrdup(v); free(a[i]); a[i] = _nv; }
-  if ((size_t)(i + 1) > *len) *len = (size_t)(i + 1);
-}
-static char *_sh_trash[64];
-static int _sh_trashn;
-static inline void _sh_defer_free(char *p) {
-  if (!p) return;
-  if (_sh_trashn < 64) { _sh_trash[_sh_trashn++] = p; return; }
-  free(p);
-}
-static inline void _sh_flush_trash(void) {
-  while (_sh_trashn > 0) free(_sh_trash[--_sh_trashn]);
-}
-static inline void _sh_arr_take(char **a, size_t *len, size_t cap, long long i, const char *v) {
-  if (i < 0 || !v) return;
-  if (i >= (long long)cap) { fprintf(stderr, "sh2c: capacity exceeded\n"); exit(127); }
-  { char *_nv = (char*)_sh_xstrdup(v); _sh_defer_free(a[i]); a[i] = _nv; }
-  if ((size_t)(i + 1) > *len) *len = (size_t)(i + 1);
-}
-static inline void _sh_assoc_set(char **k, char **v, size_t *n, size_t cap, const char *key, const char *val) {
-  if (!key) return;
-  for (size_t i = 0; i < *n; i++)
-    if (k[i] && strcmp(k[i], key) == 0) { char *_nv = (char*)_sh_xstrdup(val ? val : ""); free(v[i]); v[i] = _nv; return; }
-  if (*n < cap) { k[*n] = (char*)_sh_xstrdup(key); v[*n] = (char*)_sh_xstrdup(val ? val : ""); (*n)++; }
-  else { fprintf(stderr, "sh2c: capacity exceeded\n"); exit(127); }
-}
-static inline void _sh_assoc_take(char **k, char **v, size_t *n, size_t cap, const char *key, const char *val) {
-  if (!key) return;
-  for (size_t i = 0; i < *n; i++)
-    if (k[i] && strcmp(k[i], key) == 0) { char *_nv = (char*)_sh_xstrdup(val ? val : ""); _sh_defer_free(v[i]); v[i] = _nv; return; }
-  if (*n < cap) { k[*n] = (char*)_sh_xstrdup(key); v[*n] = (char*)_sh_xstrdup(val ? val : ""); (*n)++; }
-  else { fprintf(stderr, "sh2c: capacity exceeded\n"); exit(127); }
-}
 static inline void _sh_join_arr(_sh_vbuf *d, char **a, size_t n) {
   size_t dn = 0; int _f = 1;
   for (size_t i = 0; i < n; i++) {
@@ -496,11 +437,18 @@ static inline void _sh_sorted_inti64_join(_sh_vbuf *d, long long *a, size_t n) {
   }
   _sh_vgrow(d, dn + 1); d->p[dn] = 0;
 }
-/* wrap the built command as `bash -c '<cmd>'` (single-quote escaped) */
+/* wrap the built command as `bash -c '<cmd>'` (single-quote escaped).
+   Seed the child's `$?` from `_sh_rc`: a fresh `bash -c` starts at 0,
+   but the logical shell's status is the parent's, so a shell-out
+   after `false` must see 1 (`(exit N);` sets `$?` for the child's
+   first command, as in the same shell) */
 static inline void _sh_wrap_cmd(const char *cmd) {
-  size_t n = strlen(cmd), need = n * 2 + 16;
+  char _rcpre[32];
+  snprintf(_rcpre, sizeof _rcpre, "(exit %d); ", _sh_rc);
+  size_t n = strlen(cmd), pn = strlen(_rcpre), need = (n + pn) * 2 + 16;
   _sh_grow(&_sh_wrap, &_sh_wrapcap, need);
   char *p = _sh_wrap; strcpy(p, "bash -c '"); p += 9;
+  memcpy(p, _rcpre, pn); p += pn;
   for (const char *c = cmd; *c; c++) {
     if (*c == '\'') { memcpy(p, "'\"'\"'", 5); p += 5; }
     else *p++ = *c;
@@ -910,17 +858,6 @@ static char *_sh_call_fn(void (*fn)(void), char **av, int n, _sh_vbuf *vb) {
 }
 /* string-var ++/-- — function-call boundaries are sequence
    points, so two mutations in one expression stay ordered */
-static long long _sh_postinc(char **v, int d) {
-  long long r = atoll(*v ? *v : "");
-  char b[32]; snprintf(b, sizeof b, "%lld", (long long)(r + d));
-  free(*v); *v = _sh_xstrdup(b); return r;
-}
-static long long _sh_preinc(char **v, int d) {
-  long long r = atoll(*v ? *v : "") + d;
-  char b[32]; snprintf(b, sizeof b, "%lld", r);
-  free(*v); *v = _sh_xstrdup(b); return r;
-}
-/* fixed-buffer forms: write in place (bound asserted elsewhere) */
 static inline void _sh_import_env(const char *path) {
   FILE *p = fopen(path, "rb");
   if (!p) return;
@@ -967,29 +904,6 @@ static int _sh_state_run(void) {
    disables splitting. The pre-fix helper hard-coded space/tab/
    newline and never read IFS, so `IFS=:; for w in $v` gave 2 fields
    where bash gives 4 (`a::b: c` -> a, '', b, ' c').  */
-static inline void _sh_export(const char *name, const char *val) {
-  struct _sh_xe { char *n; char *blk; size_t cap; };
-  static struct _sh_xe _xe[64];
-  static int _xn;
-  const char *v = val ? val : "";
-  size_t ln = strlen(name), lv = strlen(v);
-  int k = -1;
-  for (int i = 0; i < _xn; i++) if (strcmp(_xe[i].n, name) == 0) { k = i; break; }
-  if (k < 0) {
-    if (_xn >= 64) { setenv(name, v, 1); return; }
-    k = _xn++; _xe[k].n = _sh_xstrdup(name); _xe[k].blk = 0; _xe[k].cap = 0;
-  }
-  unsetenv(name);
-  if (lv + ln + 2 > _xe[k].cap) {
-    _xe[k].cap = lv + ln + 2;
-    _xe[k].blk = (char*)realloc(_xe[k].blk, _xe[k].cap);
-    if (!_xe[k].blk) { fprintf(stderr, "sh2c: out of memory\n"); exit(127); }
-  }
-  memcpy(_xe[k].blk, name, ln);
-  _xe[k].blk[ln] = '=';
-  memcpy(_xe[k].blk + ln + 1, v, lv + 1);
-  putenv(_xe[k].blk);
-}
 static char *_sh_readline(void) {
   static _sh_vbuf _sh_rd = {0, 0};
   size_t n = 0;
@@ -1132,17 +1046,6 @@ static char *_sh_replace_first(_sh_vbuf *d, const char *s, const char *pat, cons
   return d->p;
 }
 /* $PIPESTATUS[i] — comma-joined stage statuses imported from the pipeline child */
-static inline void _sh_mstr_set_from(char **slot, const char *val) {
-  /* Heap ownership like the scalar COPY path: decls are
-     NULL-init'd and every write here strdups, so freeing
-     the old value is safe — and required, else every
-     loop iteration leaks the previous line. Always
-     strdup (never store a "" literal) so the slot never
-     aliases static storage a later free would fault on. */
-  free(*slot);
-  *slot = _sh_xstrdup(val ? val : "");
-}
-/* ${s#pat}/${s##pat} prefix strip (glob-aware, greedy = longest) */
 static char *_sh_strippre(_sh_vbuf *d, const char *s, const char *pat, int greedy) {
   static _sh_vbuf sc = {0, 0};
   size_t n = strlen(s);
@@ -1186,11 +1089,9 @@ static int _sh_site_0(void);
 static int _sh_site_0(void) {
 _sh_reset();
 _sh_word("cat");
-_sh_export("VAR", VAR);
-_sh_export("VAR2", VAR2);
-_sh_addraw("<<_SH2EOF_\n");
-_sh_add("${VAR} more ${VAR2} text\n");
-{ size_t _hl = strlen("${VAR} more ${VAR2} text\n"); if (_hl == 0 || "${VAR} more ${VAR2} text\n"[_hl - 1] != '\n') _sh_add("\n"); }
+_sh_addraw("<<'_SH2EOF_'\n");
+_sh_add("hello more world text\n");
+{ size_t _hl = strlen("hello more world text\n"); if (_hl == 0 || "hello more world text\n"[_hl - 1] != '\n') _sh_add("\n"); }
 _sh_add("_SH2EOF_");
   return !_sh_system_rc();
 }

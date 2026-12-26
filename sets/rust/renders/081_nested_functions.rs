@@ -1,27 +1,21 @@
+use std::sync::atomic::Ordering;
 
-use std::cell::Cell;
+static __SH_RC: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
 
 thread_local! { #[allow(non_upper_case_globals)] static __SHV_msg: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) }; }
 
-macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
-
-#[allow(non_upper_case_globals)]
-fn main() -> std::process::ExitCode {
+fn main() {
     outer();
-    std::process::ExitCode::from(0 as u8)
+    std::process::exit(__SH_RC.load(Ordering::SeqCst));
 }
 
-#[allow(dead_code)]
 fn outer() {
-    let __sh_loc_msg: std::cell::RefCell<Option<String>> = std::cell::RefCell::new(None);
-    shv!(__SHV_msg, |v| *v.borrow_mut() = "hello".to_string());
-    
+    __SHV_msg.with(|v| *v.borrow_mut() = "hello".to_string());
+    __SH_RC.store(0, Ordering::SeqCst);
     inner();
-    if let Some(__sh_loc) = __sh_loc_msg.take() { shv!(__SHV_msg, |v| *v.borrow_mut() = __sh_loc); }
 }
 
-#[allow(dead_code)]
 fn inner() {
-    println!("{}", shv!(__SHV_msg, |v| v.borrow().clone()));
-    
+    println!("{}", __SHV_msg.with(|v| v.borrow().clone()));
+    __SH_RC.store(0, Ordering::SeqCst);
 }

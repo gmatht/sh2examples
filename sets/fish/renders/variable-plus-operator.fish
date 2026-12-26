@@ -7,5 +7,5 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 if test -n "$(set -q MYVAR; and printf '%s' set; or printf '%s' '')"
-    printf '%s\n' 'MYVAR is set'
+    echo 'MYVAR is set'
 end

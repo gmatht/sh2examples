@@ -6,7 +6,7 @@
 # - '(( ))' arithmetic: required for integer comparison in conditions
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
-while ! { printf '%s' '' >> /tmp/parse_error_block_test; } 2>/dev/null; do
-    printf '%s\n' waiting
+while ! { : >>/tmp/parse_error_block_test; } 2>/dev/null; do
+    echo waiting
 done
 printf '%s\n' "exit: $?"

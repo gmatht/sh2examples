@@ -1,4 +1,3 @@
-fn main() -> std::process::ExitCode {
+fn main() {
     print!("/tmp/test_deterministic_dir\n");
-    std::process::ExitCode::SUCCESS
 }

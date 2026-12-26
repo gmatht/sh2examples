@@ -1,39 +1,38 @@
-use std::sync::{atomic::{AtomicBool, Ordering}, Mutex};
+use std::sync::atomic::Ordering;
 
-static __SH_ARITH_ERR: AtomicBool = AtomicBool::new(false);
+static __SH_RC: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
 
-static __SH_RET: Mutex<String> = Mutex::new(String::new());
+static __SH_ARITH_ERR: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
+static __SH_RET: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
+
+thread_local! { #[allow(non_upper_case_globals)] static __SHV_i: std::cell::Cell<i64> = const { std::cell::Cell::new(0) }; }
 thread_local! { #[allow(non_upper_case_globals)] static __SHV_n: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) }; }
+thread_local! { #[allow(non_upper_case_globals)] static __SHV_result: std::cell::Cell<i64> = const { std::cell::Cell::new(0) }; }
 
-macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
-
-#[allow(non_upper_case_globals)]
-fn main() -> std::process::ExitCode {
-    println!("{}", factorial("5".to_string()));
-    println!("{}", factorial("6".to_string()));
-    std::process::ExitCode::SUCCESS
+fn main() {
+    println!("{}", factorial("5".to_string().to_string()));
+    println!("{}", factorial("6".to_string().to_string()));
 }
 
-#[allow(dead_code)]
 fn factorial(p0: String) -> String {
-    let mut i = 0i64;
-    let __sh_loc_n: std::cell::RefCell<Option<String>> = std::cell::RefCell::new(None);
-    shv!(__SHV_n, |v| *v.borrow_mut() = format!("{}", p0.clone()));
-    let mut result = 1;
-    let __sh_arith_value6 = { let __sh_value = 2; i = __sh_value; __sh_value };
-    let __sh_num7 = if __SH_ARITH_ERR.swap(false, Ordering::Relaxed) { 0 } else { __sh_arith_value6 };
-        let mut __sh_while_ran8 = false;
+    __SHV_n.with(|v| *v.borrow_mut() = format!("{}", p0.clone()));
+    __SHV_result.with(|v| v.set(1));
+    __SH_RC.store(0, Ordering::SeqCst);
+    let __sh_arith_v6 = { let __v = 2; __SHV_i.with(|v| v.set(__v)); __v };
+    let __n7 = if __SH_ARITH_ERR.swap(false, Ordering::SeqCst) { 0 } else { __sh_arith_v6 };
+    __SH_RC.store(if __n7 != 0 { 0 } else { 1 }, Ordering::SeqCst);
+    let mut __sh_while_ran8 = false;
     let mut __sh_while_last9 = 0;
-    while i <= shv!(__SHV_n, |v| v.borrow().trim().parse::<i64>().unwrap_or(0)) {
+    while __SHV_i.with(|v| v.get()) <= __SHV_n.with(|v| v.borrow().clone()).trim().parse::<i64>().unwrap_or(0) {
         __sh_while_ran8 = true;
-        result = result * i;
-        let __sh_arith_value10 = { let __sh_out = i; i = i +1; __sh_out };
-        let __sh_num11 = if __SH_ARITH_ERR.swap(false, Ordering::Relaxed) { 0 } else { __sh_arith_value10 };
-        __sh_while_last9 = (if __sh_num11 != 0 { 0 } else { 1 });
+        __SHV_result.with(|v| v.set(__SHV_result.with(|v| v.get()) * __SHV_i.with(|v| v.get())));
+        __SH_RC.store(0, Ordering::SeqCst);
+        let __sh_arith_v10 = { let __o = __SHV_i.with(|v| v.get()); __SHV_i.with(|v| v.set(__SHV_i.with(|v| v.get()) +1)); __o };
+        let __n11 = if __SH_ARITH_ERR.swap(false, Ordering::SeqCst) { 0 } else { __sh_arith_v10 };
+        __SH_RC.store(if __n11 != 0 { 0 } else { 1 }, Ordering::SeqCst);
+        __sh_while_last9 = __SH_RC.load(Ordering::SeqCst);
     }
-    if !__sh_while_ran8 {  } else {  }
-    let __sh_value = result.to_string(); *__SH_RET.lock().unwrap() = __sh_value.clone(); let _ = (match (&__sh_value).trim().parse::<i64>() { Ok(n) => (n & 0xff) as i32, Err(_) => 255 });
-    if let Some(__sh_loc) = __sh_loc_n.take() { shv!(__SHV_n, |v| *v.borrow_mut() = __sh_loc); }
-    return __sh_value;
+    if !__sh_while_ran8 { __SH_RC.store(0, Ordering::SeqCst); } else { __SH_RC.store(__sh_while_last9, Ordering::SeqCst); }
+    let __v = __SHV_result.with(|v| v.get()).to_string(); *__SH_RET.lock().unwrap() = __v.clone(); return __v;
 }

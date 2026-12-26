@@ -6,5 +6,5 @@
 # - '(( ))' arithmetic: required for integer comparison in conditions
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
-printf '%s\n' 'the price is $'
-printf '%s\n' '$'
+echo 'the price is $'
+echo '$'

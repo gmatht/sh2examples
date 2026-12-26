@@ -11,17 +11,13 @@ function __sh2_setrc
     return $argv[1]
 end
 
-set V1 (begin
-grep VERSION /some/file | awk '{ print $1 }' | sed 's/"//g'
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+set V1 (grep VERSION /some/file | awk '{ print $1 }' | sed 's/"//g' | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
 if ! [ "$V1" != "" ]
     if [ -f /etc/lsb-release ]
         switch "$DISTRIB_ID"
             case 'Ubuntu'
-                set V2 (begin
-dpkg -l somepkg | tail -1 | awk '{ print $3 }' | cut -f 1 -d -
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+                set V2 (dpkg -l somepkg | tail -1 | awk '{ print $3 }' | cut -f 1 -d - | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
         end
     end
 end
-printf '%s\n' "$V1"" $V2"
+printf '%s\n' "$V1 $V2"

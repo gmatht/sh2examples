@@ -7,19 +7,19 @@
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
 set -e -u
-printf '%s\n' '== Case modification in parameter expansion =='
-printf '%s\n' WORLD
-printf '%s\n' world
-printf '%s\n' World
-printf '%s\n' '== Advanced parameter expansion =='
-printf '%s\n' 013_param_expansion_file.txt
-printf '%s\n' /tmp
-printf '%s\n' aXXa
-printf '%s\n' '== More parameter expansion =='
-printf '%s\n' ' world'
-printf '%s\n' 'hello '
-printf '%s\n' 'hell0 w0rld'
-printf '%s\n' '== Default values =='
+echo '== Case modification in parameter expansion =='
+echo WORLD
+echo world
+echo World
+echo '== Advanced parameter expansion =='
+echo 013_param_expansion_file.txt
+echo /tmp
+echo aXXa
+echo '== More parameter expansion =='
+echo ' world'
+echo 'hello '
+echo 'hell0 w0rld'
+echo '== Default values =='
 unset maybe
 printf '%s\n' "${maybe:-default}"
 printf '%s\n' "${maybe:=default}"

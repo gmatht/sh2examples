@@ -1,13 +1,8 @@
-fn __sh_capture_rc_argv(argv: &[&str]) -> String {
-    if argv.is_empty() { String::new()} else {
-    let mut c = std::process::Command::new(argv[0]);
-    c.args(&argv[1..]);
-    c.stdout(std::process::Stdio::piped());
-    c.spawn().map_or(String::new(), |mut ch| ch.wait_with_output().map_or(String::new(), |o| String::from_utf8_lossy(&o.stdout).trim_end_matches('\n').to_string())) }
-}
+use std::sync::atomic::Ordering;
 
-fn main() -> std::process::ExitCode {
-    let myvar = __sh_capture_rc_argv(&["grep", "-E", "^Exec(\\[[^]=]*])?=", "/dev/null"]);
-    println!("{}", myvar);
-    std::process::ExitCode::SUCCESS
+static __SH_RC: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
+
+fn main() {
+    let myvar = { let (__c, __r) = { let __sc = std::process::Command::new("grep").arg("-E").arg("^Exec(\\[[^]=]*])?=").arg("/dev/null").stdin(std::process::Stdio::inherit()).output(); match __sc { Ok(__sc) => { let mut __ss = String::from_utf8_lossy(&__sc.stdout).to_string(); while __ss.ends_with('\n') { __ss.pop(); } (__ss, __sc.status.code().unwrap_or(1)) }, Err(e) => (String::new(), if e.kind() == std::io::ErrorKind::NotFound { 127 } else { 126 }) } }; __SH_RC.store(__r, Ordering::SeqCst); __c };
+    println!("{}", myvar.clone());
 }

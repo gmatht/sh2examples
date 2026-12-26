@@ -7,5 +7,5 @@
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
 if [ -n "$var" -a -f "$file" -o -d "$dir" ] && [ "$(wc -l < "$file")" -gt 10 ]; then
-    printf '%s\n' 'Complex test passed'
+    echo 'Complex test passed'
 fi

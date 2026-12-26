@@ -7,5 +7,5 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 if [ "$var" != "" ] && ! [ "$other" != "" ]
-    printf '%s\n' test
+    echo test
 end

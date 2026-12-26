@@ -7,5 +7,4 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 set count 0
-begin; while read line; set count (math --scale 0 "($count + 1)")
-printf '%s\n' "$count: $line"; end </etc/passwd; end | head -3
+begin; while read line; set count (math --scale 0 "($count + 1)"); printf '%s\n' "$count: $line"; end </etc/passwd; end | head -3

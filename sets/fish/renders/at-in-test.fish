@@ -8,7 +8,6 @@
 #
 :
 if string match -rq -- '^(foo|bar)$' "foo"
-    printf '%s\n' matched
+    echo matched
 end
-printf '%s' 'parsed OK
-'
+printf 'parsed OK\\n'

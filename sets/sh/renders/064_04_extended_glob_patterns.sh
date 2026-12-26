@@ -8,5 +8,5 @@
 #
 :
 :
-printf '%s\n' 'Extended glob patterns enabled'
+echo 'Extended glob patterns enabled'
 printf '%s\n' "exit: $?"

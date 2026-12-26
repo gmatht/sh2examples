@@ -7,10 +7,7 @@
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
 x="$HOME""/file"
-y='literal string'
 z="$x"" with literal string and ""$x""ext"
 printf '%s\n' "$z"
-printf '%s' 'y=[literal string]
-'
-printf '%s' "x=["$x"]
-"
+printf '%s=[%s]\n' y 'literal string'
+printf '%s=[%s]\n' x "$x"

@@ -7,6 +7,6 @@
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
 {
-    __sh2_tc0=hello
+    __sh2_tc0="$(echo hello)"
     [ -n "${__sh2_tc0}" ] && echo non-empty
 }

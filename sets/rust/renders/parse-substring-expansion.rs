@@ -4,9 +4,7 @@ fn __sh_arg(i: usize) -> String {
     __SH_ARGV.lock().unwrap().get(i).cloned().unwrap_or_default()
 }
 
-fn main() -> std::process::ExitCode {
-    *__SH_ARGV.lock().unwrap() = std::env::args().skip(1).collect();
-    let __sh_newargv = vec![__sh_arg(0), __sh_arg(1), __sh_arg(2)]; *__SH_ARGV.lock().unwrap() = __sh_newargv;
-    { let __sh_w = [__SH_ARGV.lock().unwrap().clone().get(2..).unwrap_or(&[]).to_vec()].concat(); if !__sh_w.is_empty() { print!("{}", __sh_w.join(" ")); } println!(); }
-    std::process::ExitCode::SUCCESS
+fn main() {
+    let __new = vec![__sh_arg(0), __sh_arg(1), __sh_arg(2)]; *__SH_ARGV.lock().unwrap() = __new;
+    println!("{}", { let __v = __SH_ARGV.lock().unwrap().clone(); let __o = ((3 - 1).max(0) as usize).min(__v.len()); let __l = if i64::MIN < 0 { __v.len().saturating_sub(__o) as i64 } else { i64::MIN }; let __e = ((__o as i64 + __l).max(__o as i64)).min(__v.len() as i64) as usize; let __e = __e.max(__o); __v[__o..__e].to_vec() }.join(" "));
 }

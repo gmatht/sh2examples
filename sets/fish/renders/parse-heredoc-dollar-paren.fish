@@ -12,8 +12,5 @@ function __sh2_setrc
 end
 
 set p /home/user/script
-set result (begin
-echo (string match -rg -- '^/(.*)$' "$p"
-or printf '%s' "$p")
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+set result (echo (string match -rg -- '^/(.*)$' "$p"; or printf '%s' "$p") | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
 printf '%s\n' "$result"

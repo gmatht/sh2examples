@@ -6,9 +6,14 @@
 # - 'math' for arithmetic (no $(( )))
 # - command substitution uses (cmd) not $(cmd)
 #
+function __sh2_setrc
+    # re-raise a command's exact exit code as $status
+    return $argv[1]
+end
+
 begin
-    set __sh2_tc0 foo
+    set __sh2_tc0 (echo foo | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
     if [ "$__sh2_tc0" != "" ]
-        printf '%s\n' yes
+        echo yes
     end
 end

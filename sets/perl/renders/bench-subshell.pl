@@ -2,15 +2,9 @@
 use strict;
 use warnings;
 use feature 'say';
-
-
-say "cmdsub=sub-result";
-$? = 0 << 8;
-{  # line 5
-    local %ENV = %ENV;
-    print "group-run\n";
-    $? = 0 << 8;
-    $? = 0 << 8;
-}
-
-exit $? >> 8;
+say join(' ', "cmdsub=" . "sub-result");
+# TODO(unsupported): subshell
+{
+    say join(' ', "group-run");
+};
+# 1 construct(s) lowered to TODO markers

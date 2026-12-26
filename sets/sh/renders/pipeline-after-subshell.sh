@@ -10,7 +10,6 @@ d="$(mktemp -d)"
 mkdir -p "$d""/a"
 cd "$d""/a" || exit 1
 cd ..
-printf '%s' "parent contains a: "$(test -d a && echo yes || echo no)"
-"
+printf 'parent contains a: %s\n' "$(test -d a && echo yes || echo no)"
 cd /
 rm -r -f "$d"

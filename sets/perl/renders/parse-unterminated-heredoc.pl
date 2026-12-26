@@ -1,7 +1,10 @@
 #!/usr/bin/env perl
 use strict;
 use warnings;
-
-print("hello world\nthis line is not terminated\n\necho \"done: $?\"\n");$? = 0 << 8;  # line 4
-
-exit $? >> 8;
+{
+        open(my $__sv0, "<&", \*STDIN) or die;
+        my $__hs = "hello world\nthis line is not terminated\n\necho \"done: \$?\"\n";
+        open(STDIN, "<", \$__hs) or die;
+    system("cat");
+        open(STDIN, "<&", $__sv0);
+}

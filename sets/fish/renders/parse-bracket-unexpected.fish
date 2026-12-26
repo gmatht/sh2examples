@@ -7,5 +7,5 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 if [ -f "$CONF" ]
-    printf '%s\n' exists
+    echo exists
 end

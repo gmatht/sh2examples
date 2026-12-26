@@ -9,6 +9,6 @@
 {
     __sh2_tc0="$(echo test | grep test)"
     if [ -n "${__sh2_tc0}" ] && command -v ls >/dev/null; then
-        printf '%s\n' found
+        echo found
     fi
 }

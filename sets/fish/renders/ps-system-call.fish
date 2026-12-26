@@ -7,6 +7,6 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 if ps -C apt-get,apt,dpkg >/dev/null 2>&1
-    printf '%s\n' 'Package manager running'
+    echo 'Package manager running'
 end
 printf '%s\n' "done: $status"

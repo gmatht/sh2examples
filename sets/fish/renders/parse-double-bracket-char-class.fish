@@ -7,5 +7,5 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 if printf '%s\n' ""$x"" | grep -Eq '[abc]'
-    printf '%s\n' match
+    echo match
 end

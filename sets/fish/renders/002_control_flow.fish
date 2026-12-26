@@ -7,9 +7,9 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 if [ -f "file.txt" ]
-    printf '%s\n' 'File exists'
+    echo 'File exists'
 else
-    printf '%s\n' 'File does not exist'
+    echo 'File does not exist'
 end
 for i in 1 2 3 4 5
     printf '%s\n' "Number: $i"

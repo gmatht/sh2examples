@@ -11,7 +11,7 @@ set -g BASH_VERSION 5.2.15
 set -g BASH_VERSINFO 5 2 15 1 release x86_64-pc-linux-gnu
 
 if [ "$ZSH_VERSION" ]
-    printf '%s\n' zsh
+    echo zsh
 else if [ "$BASH_VERSION" ]
-    printf '%s\n' bash
+    echo bash
 end

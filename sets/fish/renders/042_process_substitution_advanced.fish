@@ -7,21 +7,13 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 set u
-printf '%s\n' '== More process substitution examples =='
-set __ps_tmp0 "$(mktemp)"
-printf '%b\n' 'a\\nc\\nb' | sort >$__ps_tmp0
-set __ps_tmp1 "$(mktemp)"
-printf '%b\n' 'a\\nb\\nd' | sort >$__ps_tmp1
-diff $__ps_tmp0 $__ps_tmp1 && rm -f $__ps_tmp0 $__ps_tmp1 || echo 'Files differ'
+echo '== More process substitution examples =='
+set __ps_tmp0 "$(mktemp)"; printf '%b\n' 'a\\nc\\nb' | sort >$__ps_tmp0; set __ps_tmp1 "$(mktemp)"; printf '%b\n' 'a\\nb\\nd' | sort >$__ps_tmp1; diff $__ps_tmp0 $__ps_tmp1 && rm -f $__ps_tmp0 $__ps_tmp1 || echo 'Files differ'
 begin
     set __ps_tmp2 "$(mktemp)"
-    printf '%s' 'name1
-name2
-' > $__ps_tmp2
+    printf '%b\n' 'name1\\nname2' >$__ps_tmp2
     set __ps_tmp3 "$(mktemp)"
-    printf '%s' 'value1
-value2
-' > $__ps_tmp3
+    printf '%b\n' 'value1\\nvalue2' >$__ps_tmp3
     paste $__ps_tmp2 $__ps_tmp3
     set -l _ps_rc $status
     rm -f $__ps_tmp2 $__ps_tmp3

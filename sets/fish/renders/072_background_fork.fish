@@ -8,5 +8,5 @@
 #
 sleep 0.1 &
 wait
-printf '%s\n' 'Background done'
+echo 'Background done'
 printf '%s\n' "exit: $status"

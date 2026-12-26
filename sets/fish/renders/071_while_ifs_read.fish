@@ -6,10 +6,7 @@
 # - 'math' for arithmetic (no $(( )))
 # - command substitution uses (cmd) not $(cmd)
 #
-printf '%s' 'a
-' > /tmp/while_test.txt
-printf '%s' 'b
-' >> /tmp/while_test.txt
-while read line; printf '%s\n' "Line: $line"
-end </tmp/while_test.txt
+echo a >/tmp/while_test.txt
+echo b >>/tmp/while_test.txt
+while read line; printf '%s\n' "Line: $line"; end </tmp/while_test.txt
 rm -f /tmp/while_test.txt

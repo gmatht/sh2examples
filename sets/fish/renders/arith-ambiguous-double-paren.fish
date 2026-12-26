@@ -6,5 +6,4 @@
 # - 'math' for arithmetic (no $(( )))
 # - command substitution uses (cmd) not $(cmd)
 #
-begin; begin; begin; gzip -cdfq -- "$file" 4>-
-printf '%s\n' (string join ' ' -- (string match -ar '[^ \t\n]+' -- $status)) >&4; end 3>-; end | cat; end 5<&0
+begin; begin; begin; gzip -cdfq -- "$file" 4>-; printf '%s\n' (string join ' ' -- (string match -ar '[^ \t\n]+' -- $status)) >&4; end 3>-; end | cat; end 5<&0

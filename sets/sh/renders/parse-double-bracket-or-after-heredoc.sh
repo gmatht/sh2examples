@@ -7,6 +7,6 @@
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
 if [ -d /path1 ] || [ -d /path2 ]; then
-    printf '%s\n' found
+    echo found
 fi
 printf '%s\n' "done: $?"

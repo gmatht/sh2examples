@@ -13,16 +13,13 @@ end
 
 printf '%b\n' 'match1\\nmatch2\\nmatch3\\nmatch4' | grep -m 2 match
 echo 'text with pattern in it' | grep -b pattern
-printf '%s' 'content
-' > temp_file.txt
+echo content >temp_file.txt
 grep -h content temp_file.txt
 grep -H content temp_file.txt
 grep -Z -l pattern temp_file.txt | tr '\\0' '\\n'
 echo 'text with pattern in it' | grep '--color=always' pattern || echo 'Color not supported'
 grep -q pattern temp_file.txt && echo found || echo 'not found'
 rm temp_file.txt
-set matched (begin
-printf '%s\n' test | grep -c '.*'
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+set matched (printf '%s\n' test | grep -c '.*' | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
 printf '%s\n' "  grep_exit: $status"
 printf '%s\n' "  match_count: $matched"

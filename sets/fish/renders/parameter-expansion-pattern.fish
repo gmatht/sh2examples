@@ -8,4 +8,4 @@
 #
 set A (string match -rg -- '^(.*?)\..*$' "$B"; or printf '%s' "$B")
 set C (string match -rg -- '^.*?_(.*)$' "$D"; or printf '%s' "$D")
-printf '%s\n' "$A"" $C"
+printf '%s\n' "$A $C"

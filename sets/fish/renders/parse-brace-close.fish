@@ -6,8 +6,8 @@
 # - 'math' for arithmetic (no $(( )))
 # - command substitution uses (cmd) not $(cmd)
 #
-printf '%s\n' '1 2 3 4 5'
-printf '%s\n' 'file.txt file.bak'
+echo 1 2 3 4 5
+echo file.txt file.bak
 for i in 1 2 3
     printf '%s\n' "$i"
 end

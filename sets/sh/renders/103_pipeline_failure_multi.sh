@@ -6,6 +6,6 @@
 # - '(( ))' arithmetic: required for integer comparison in conditions
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
-printf '%s\n' Multi-stage:
+echo Multi-stage:
 echo 'hello world' | tr ' ' '\n' | sort | head -2
-printf '%s\n' done
+echo done

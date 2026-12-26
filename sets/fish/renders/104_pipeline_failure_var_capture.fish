@@ -11,20 +11,11 @@ function __sh2_setrc
     return $argv[1]
 end
 
-set d (begin
-mktemp -d
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
-set files (begin
-begin 
-ls "$d" 2>/dev/null | sort
-test $pipestatus[1] -eq 0
-end | wc -l
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+set d (mktemp -d | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+set files (begin; begin; ls "$d" 2>/dev/null | sort; test $pipestatus[1] -eq 0; end | wc -l; end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
 printf '%s\n' "Files: $files"
-set count (begin
-echo 'a b c' | wc -w
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+set count (echo 'a b c' | wc -w | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
 printf '%s\n' "Words: $count"
 cd /
 rm -r -f "$d"
-printf '%s\n' done
+echo done

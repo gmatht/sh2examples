@@ -11,13 +11,5 @@ function __sh2_setrc
     return $argv[1]
 end
 
-set script_dir (begin
-begin 
-cd -- (begin
-dirname (set -q SH2_ARGV0
-and printf '%s' "$SH2_ARGV0"
-or status filename)
-end) && pwd
-end
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+set script_dir (begin; cd -- (dirname (set -q SH2_ARGV0; and printf '%s' "$SH2_ARGV0"; or status filename)) && pwd; end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
 printf '%s\n' "$script_dir"

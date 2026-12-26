@@ -13,10 +13,6 @@ set config_port 8080; set config_len (math --scale 0 "$config_len + 1"); set -a 
 begin
     set IFS '
 '
-    set sorted (string split " " -- $(printf '%s\n' (for _k in $config_keys
-set -l _nk config_"$_k"
-printf '%s\n' $$_nk
-end) | sort
-test $pipestatus[1] -eq 0))
+    set sorted (string split " " -- $(printf '%s\n' (for _k in $config_keys; set -l _nk config_"$_k"; printf '%s\n' $$_nk; end) | sort; test $pipestatus[1] -eq 0))
 end
 printf '%s\n' "Config: $sorted"

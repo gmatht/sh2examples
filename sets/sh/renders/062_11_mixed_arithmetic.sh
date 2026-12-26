@@ -6,5 +6,6 @@
 # - '(( ))' arithmetic: required for integer comparison in conditions
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
-printf '%s\n' 'Testing mixed arithmetic...'
-printf '%s\n' "Mixed base result: 776"
+echo 'Testing mixed arithmetic...'
+result=$((776))
+printf '%s\n' "Mixed base result: $result"

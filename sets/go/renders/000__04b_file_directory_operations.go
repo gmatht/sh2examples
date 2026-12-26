@@ -31,6 +31,14 @@ func capCmd(c *exec.Cmd) string {
     return strings.TrimRight(string(out), "\n")
 }
 
+func redirRun(script string, env []string) int64 {
+    c := exec.Command("bash", "-c", script)
+    c.Env = append(os.Environ(), env...)
+    c.Stdout = os.Stdout
+    c.Stderr = io.Discard
+    return runCmd(c)
+}
+
 func globArgs(pat string) []string {
     m, err := filepath.Glob(pat)
     if err != nil || m == nil { return []string{pat} }
@@ -49,11 +57,11 @@ func main() {
     if st != 0 {
         st = runCmd(exec.Command("exit", "1"));
     }
-    os.WriteFile("a.sh", []byte("a\n"), 0644); // line 6
-    os.WriteFile("b.txt", []byte("b\n"), 0644); // line 7
+    st = redirRun("( 'printf' 'a\\n' ) 1>a.sh", []string{"d=" + s2s(d), "file_list=" + s2s(file_list), "found_files=" + s2s(found_files)}); // line 6
+    st = redirRun("( 'printf' 'b\\n' ) 1>b.txt", []string{"d=" + s2s(d), "file_list=" + s2s(file_list), "found_files=" + s2s(found_files)}); // line 7
     st = runCmd(exec.Command("mkdir", "sub")); // line 8
-    os.WriteFile("sub/c.sh", []byte("c\n"), 0644); // line 9
-    os.WriteFile(".hidden", []byte("x\n"), 0644); // line 10
+    st = redirRun("( 'printf' 'c\\n' ) 1>sub/c.sh", []string{"d=" + s2s(d), "file_list=" + s2s(file_list), "found_files=" + s2s(found_files)}); // line 9
+    st = redirRun("( 'printf' 'x\\n' ) 1>.hidden", []string{"d=" + s2s(d), "file_list=" + s2s(file_list), "found_files=" + s2s(found_files)}); // line 10
     file_list = s2s(capCmd(exec.Command("ls", "-A"))); // line 12
     st = 0;
     fmt.Println("File listing:");

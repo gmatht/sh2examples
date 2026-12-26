@@ -11,7 +11,5 @@ function __sh2_setrc
     return $argv[1]
 end
 
-set VERSION (begin
-grep VERSION_STR /some/file | awk '{ print $2 }' | sed 's/"//g'
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+set VERSION (grep VERSION_STR /some/file | awk '{ print $2 }' | sed 's/"//g' | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
 printf '%s\n' "$VERSION"

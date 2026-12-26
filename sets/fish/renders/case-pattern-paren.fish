@@ -13,8 +13,7 @@ switch "$arch"
     case '*'
         set cpu unknown
 end
-printf '%s' "cpu=[$cpu]
-"
+printf '%s=[%s]\\n' cpu "$cpu"
 set arch arm64
 switch "$arch"
     case 'i*86' 'x86_64'
@@ -22,5 +21,4 @@ switch "$arch"
     case '*'
         set cpu unknown
 end
-printf '%s' "unknown: cpu=[$cpu]
-"
+printf 'unknown: %s=[%s]\\n' cpu "$cpu"

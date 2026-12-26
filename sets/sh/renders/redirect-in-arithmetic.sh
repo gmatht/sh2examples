@@ -7,4 +7,4 @@
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
 arr_0=10; arr_1=20; arr_2=30; arr_len=3
-printf '%s\n' $(((arr[1] > 2)))
+echo $(((arr[1] > 2)))

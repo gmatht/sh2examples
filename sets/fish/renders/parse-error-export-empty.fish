@@ -7,5 +7,4 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 export ENV=
-printf '%s' "ENV=[$ENV]
-"
+printf 'ENV=[%s]\\n' "$ENV"

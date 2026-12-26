@@ -2,11 +2,8 @@
 use strict;
 use warnings;
 use feature 'say';
+my $result;
 
-
-print "Testing mixed arithmetic...\n";
-$? = 0 << 8;
-say "Mixed base result: " . (776);
-$? = 0 << 8;
-
-exit $? >> 8;
+say join(' ', "Testing mixed arithmetic...");
+$result = 776;
+say join(' ', "Mixed base result: " . $result);

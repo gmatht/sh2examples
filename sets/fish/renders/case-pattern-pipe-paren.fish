@@ -10,5 +10,4 @@ switch "$arch"
     case 'i*86' 'x86_64'
         set cpu "$basic_machine"
 end
-printf '%s' "cpu=[$cpu]
-"
+printf '%s=[%s]\\n' cpu "$cpu"

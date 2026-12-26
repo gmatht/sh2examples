@@ -2,18 +2,10 @@
 use strict;
 use warnings;
 use feature 'say';
-
-our $CHILD_ERROR = 0;
-
-$? = 0 << 8; $CHILD_ERROR = $? >> 8;  # line 3
-$CHILD_ERROR = (('foo' =~ /^(?s)(?:foo|bar)$/)) ? 0 : 1;
-if (('foo' =~ /^(?s)(?:foo|bar)$/)) {
-    print "matched\n";
-    $? = 0 << 8; $CHILD_ERROR = $? >> 8;
-} else {
-    $? = 0 << 8; $CHILD_ERROR = $? >> 8;
+# TODO(unsupported): shopt
+1;
+if ((("foo") eq ("\@(foo|bar)"))) {
+    say join(' ', "matched");
 }
-print("parsed OK\n");
-$? = 0 << 8; $CHILD_ERROR = $? >> 8;
-
-exit $? >> 8;
+printf("parsed OK\n", );
+# 1 construct(s) lowered to TODO markers

@@ -12,8 +12,6 @@ function __sh2_setrc
 end
 
 begin
-    set __sh2_tc0 (begin
-service lightdm status 2>/dev/null | grep -w active
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+    set __sh2_tc0 (service lightdm status 2>/dev/null | grep -w active | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
     [ -n $__sh2_tc0 ] && set x yes
 end

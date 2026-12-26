@@ -8,11 +8,9 @@
 #
 begin
     set __ps_tmp0 "$(mktemp)"
-    printf '%s' 'one
-' > $__ps_tmp0
+    echo one >$__ps_tmp0
     set __ps_tmp1 "$(mktemp)"
-    printf '%s' 'two
-' > $__ps_tmp1
+    echo two >$__ps_tmp1
     diff $__ps_tmp0 $__ps_tmp1
     set -l _ps_rc $status
     rm -f $__ps_tmp0 $__ps_tmp1

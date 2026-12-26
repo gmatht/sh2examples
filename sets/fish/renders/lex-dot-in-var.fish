@@ -7,5 +7,5 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 if ! command <"$DEST"".new" >"$DEST"".neww"
-    printf '%s\n' failed
+    echo failed
 end

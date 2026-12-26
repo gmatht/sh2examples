@@ -1,17 +1,15 @@
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::cell::Cell;
+use std::sync::atomic::Ordering;
 
+static __SH_RC: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
 
-fn __sh_split_words(s: &str) -> Vec<String> {
-    s.split(|c: char| c == ' ' || c == '\t' || c == '\n').filter(|w| !w.is_empty()).map(str::to_string).collect()
-}
+static __SH_ARITH_ERR: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
-fn main() -> std::process::ExitCode {
-    let __SH_ARITH_ERR: AtomicBool = AtomicBool::new(false);
-    let __SHV_i: Cell<i64> = Cell::new(0);
-    let __sh_arith_value0 = { let __sh_value = __SHV_i.get() + 1; __SHV_i.set(__sh_value); __sh_value };
-    let __sh_num1 = if __SH_ARITH_ERR.swap(false, Ordering::Relaxed) { 0 } else { __sh_arith_value0 };
-    let _ = if __sh_num1 != 0 { 0 } else { 1 }; 
-    { let __sh_w = [__sh_split_words(&__SHV_i.get().to_string())].concat(); if !__sh_w.is_empty() { print!("{}", __sh_w.join(" ")); } println!(); }
-    std::process::ExitCode::SUCCESS
+thread_local! { #[allow(non_upper_case_globals)] static __SHV_i: std::cell::Cell<i64> = const { std::cell::Cell::new(0) }; }
+
+#[allow(non_upper_case_globals)]
+fn main() {
+    let __sh_arith_v0 = { let __v = (__SHV_i.with(|v| v.get()) + 1); __SHV_i.with(|v| v.set(__v)); __v };
+    let __n1 = if __SH_ARITH_ERR.swap(false, Ordering::SeqCst) { 0 } else { __sh_arith_v0 };
+    __SH_RC.store(if __n1 != 0 { 0 } else { 1 }, Ordering::SeqCst);
+    println!("{}", { let __si = __SHV_i.with(|v| v.get()).to_string(); let __st = __si.strip_suffix('\n').unwrap_or(&__si); if __st.len() >= 6 && (__st.starts_with("list#") || __st.starts_with("obj#")) && __st[5..].parse::<usize>().is_ok() { vec![__si.to_string()] } else { __si.split(|c| c == ' ' || c == '\t' || c == '\n') .filter(|x| !x.is_empty()).map(|x| x.to_string()).collect::<Vec<String>>() } }.join(" "));
 }

@@ -6,7 +6,4 @@
 # - 'math' for arithmetic (no $(( )))
 # - command substitution uses (cmd) not $(cmd)
 #
-yes Line:LINE | head -n 100 | while read L
-set i (math --scale 0 "($i + 1)")
-printf '%s\n' "Line:$i"
-end
+yes Line:LINE | head -n 100 | begin; while read L; set i (math --scale 0 "($i + 1)"); printf '%s\n' "Line:$i"; end; end

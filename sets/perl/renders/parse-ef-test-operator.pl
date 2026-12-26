@@ -2,13 +2,10 @@
 use strict;
 use warnings;
 use feature 'say';
-
-
-if ((system('bash', '-c', q('test' "${A}" '-ef' "${B}" 2> '/dev/null')) == 0)) {
-    print "same file\n";
-    $? = 0 << 8;
-} else {
-    $? = 0 << 8;
+# TODO(unsupported): redirect specs
+if (do {
+    system("test", $ENV{A}, "-ef", $ENV{B});
+}) {
+    say join(' ', "same file");
 }
-
-exit $? >> 8;
+# 1 construct(s) lowered to TODO markers

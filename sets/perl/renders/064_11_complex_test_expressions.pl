@@ -2,13 +2,9 @@
 use strict;
 use warnings;
 use feature 'say';
-
-
-if ((('42' =~ /^[0-9]+$/) && ('debug' eq 'test' || 'debug' eq 'debug'))) {
-    print "Valid input\n";
-    $? = 0 << 8;
-} else {
-    $? = 0 << 8;
+# TODO(unsupported): test shape ["\"debug\"", "==\"test\"", "-o", "\"debug\"", "==\"debug\""]
+# TODO(unsupported): test shape ["\"debug\"", "==\"test\"", "-o", "\"debug\"", "==\"debug\""]
+if ((((42) eq ("~^[0-9]+\$")) && 0)) {
+    say join(' ', "Valid input");
 }
-
-exit $? >> 8;
+# 2 construct(s) lowered to TODO markers

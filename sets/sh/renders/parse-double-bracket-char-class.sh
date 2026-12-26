@@ -7,5 +7,5 @@
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
 if printf '%s\n' ""$x"" | grep -Eq '[abc]'; then
-    printf '%s\n' match
+    echo match
 fi

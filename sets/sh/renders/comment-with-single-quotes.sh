@@ -6,6 +6,5 @@
 # - '(( ))' arithmetic: required for integer comparison in conditions
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
-printf '%s' 'parsed single-quotes in comments OK
-'
+printf 'parsed single-quotes in comments OK\n'
 printf '%s\n' "done: $?"

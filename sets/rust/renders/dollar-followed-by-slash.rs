@@ -1,4 +1,3 @@
-fn main() -> std::process::ExitCode {
+fn main() {
     print!("s/.flf$//\n");
-    std::process::ExitCode::SUCCESS
 }

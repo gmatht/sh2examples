@@ -1,71 +1,60 @@
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::Ordering;
 
-use std::cell::Cell;
-thread_local! {
-static __SH_RC: Cell<i32> = Cell::new(0);
-}
+static __SH_RC: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
 
-static __SH_ARITH_ERR: AtomicBool = AtomicBool::new(false);
+static __SH_ARITH_ERR: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
-fn __sh_div(a: i64, b: i64) -> i64 {
-    if b == 0 { __SH_ARITH_ERR.store(true, Ordering::Relaxed); 0 } else { a / b }
-}
+thread_local! { #[allow(non_upper_case_globals)] static __SHV_divisor: std::cell::Cell<i64> = const { std::cell::Cell::new(0) }; }
 
-fn __sh_mod(a: i64, b: i64) -> i64 {
-    if b == 0 { __SH_ARITH_ERR.store(true, Ordering::Relaxed); 0 } else { a % b }
-}
-
-fn __sh_num_of(s: &str) -> i64 {
-    s.trim().parse::<i64>().unwrap_or(0)
-}
-
-fn main() -> std::process::ExitCode {
+fn main() {
     print!("=== Number Factorization Examples ===\n");
     factorize("12");
     factorize("28");
     factorize("100");
     factorize("12345");
     print!("Factorization complete!\n");
-    std::process::ExitCode::SUCCESS
 }
 
-#[allow(dead_code)]
 fn factorize(p0: &str) {
     let mut n = format!("{}", p0);
-    let mut divisor = 2;
+    __SHV_divisor.with(|v| v.set(2));
     let mut factors = "".to_string();
-    print!("Factors of {}: ", n);
-    __SH_RC.set(0);
+    __SH_RC.store(0, Ordering::SeqCst);
+    print!("{}", format!("Factors of {}: ", n.clone()));
+    __SH_RC.store(0, Ordering::SeqCst);
     let mut __sh_while_ran4 = false;
     let mut __sh_while_last5 = 0;
-    while __sh_num_of(&n) > 1 {
+    while n.clone().trim().parse::<i64>().unwrap_or(0) > 1 {
         __sh_while_ran4 = true;
         let mut __sh_while_ran6 = false;
         let mut __sh_while_last7 = 0;
-        while __sh_mod(__sh_num_of(&n),divisor) == 0 {
+        while { let __a = n.clone().trim().parse::<i64>().unwrap_or(0); let __b = __SHV_divisor.with(|v| v.get()); if __b == 0 { __SH_ARITH_ERR.store(true, Ordering::SeqCst); 0 } else { __a % __b } } == 0 {
             __sh_while_ran6 = true;
-            factors = if factors.clone() == "" { divisor.to_string() } else { format!("{} * {}", factors, divisor) };
-            n = { let __sh_value = (__sh_div(__sh_num_of(&n),divisor)).to_string(); let __sh_failed = __SH_ARITH_ERR.swap(false, Ordering::Relaxed); let _ = if __sh_failed { 1 } else { 0 }; if __sh_failed { String::new() } else { __sh_value } };
-            __sh_while_last7 = (0);
+            factors = if !(factors.clone() != "".to_string()) { __SHV_divisor.with(|v| v.get()).to_string() } else { format!("{} * {}", factors.clone(), __SHV_divisor.with(|v| v.get())) };
+            __SH_RC.store(0, Ordering::SeqCst);
+            n = { let __v = ({ let __a = n.clone().trim().parse::<i64>().unwrap_or(0); let __b = __SHV_divisor.with(|v| v.get()); if __b == 0 { __SH_ARITH_ERR.store(true, Ordering::SeqCst); 0 } else { __a / __b } }).to_string(); let __e = __SH_ARITH_ERR.swap(false, Ordering::SeqCst); __SH_RC.store(if __e { 1 } else { 0 }, Ordering::SeqCst); if __e { String::new() } else { __v } };
+            __SH_RC.store(0, Ordering::SeqCst);
+            __sh_while_last7 = __SH_RC.load(Ordering::SeqCst);
         }
-        if !__sh_while_ran6 { __SH_RC.set(0); } else { __SH_RC.set(__sh_while_last7); }
-        divisor = divisor + 1;
-        __SH_RC.set(0);
-        if (divisor * divisor) > __sh_num_of(&n) {
-            if __sh_num_of(&n) > 1 {
-                factors = if factors.clone() == "" { n.clone() } else { format!("{} * {}", factors, n) };
-                __SH_RC.set(0);
+        if !__sh_while_ran6 { __SH_RC.store(0, Ordering::SeqCst); } else { __SH_RC.store(__sh_while_last7, Ordering::SeqCst); }
+        __SHV_divisor.with(|v| v.set(__SHV_divisor.with(|v| v.get()) + 1));
+        __SH_RC.store(0, Ordering::SeqCst);
+        if (__SHV_divisor.with(|v| v.get()) * __SHV_divisor.with(|v| v.get())) > n.clone().trim().parse::<i64>().unwrap_or(0) {
+            if n.clone().trim().parse::<i64>().unwrap_or(0) > 1 {
+                factors = if !(factors.clone() != "".to_string()) { n.clone() } else { format!("{} * {}", factors.clone(), n.clone()) };
+                __SH_RC.store(0, Ordering::SeqCst);
             } else {
-                __SH_RC.set(0);
+                __SH_RC.store(0, Ordering::SeqCst);
             }
-            __sh_while_last5 = (0);
+            __SH_RC.store(0, Ordering::SeqCst);
+            __sh_while_last5 = __SH_RC.load(Ordering::SeqCst);
             break;
         } else {
-            __SH_RC.set(0);
+            __SH_RC.store(0, Ordering::SeqCst);
         }
-        __sh_while_last5 = __SH_RC.get();
+        __sh_while_last5 = __SH_RC.load(Ordering::SeqCst);
     }
-    if !__sh_while_ran4 { __SH_RC.set(0); } else { __SH_RC.set(__sh_while_last5); }
+    if !__sh_while_ran4 { __SH_RC.store(0, Ordering::SeqCst); } else { __SH_RC.store(__sh_while_last5, Ordering::SeqCst); }
     println!("{}", factors);
-    __SH_RC.set(0);
+    __SH_RC.store(0, Ordering::SeqCst);
 }

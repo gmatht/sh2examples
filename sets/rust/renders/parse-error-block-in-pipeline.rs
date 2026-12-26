@@ -1,24 +1,29 @@
-use std::cell::Cell;
+use std::sync::atomic::Ordering;
 
-fn main() -> std::process::ExitCode {
-    let __SH_RC: Cell<i32> = Cell::new(0);
+static __SH_RC: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
+
+fn main() {
     let mut __sh_while_ran0 = false;
     let mut __sh_while_last1 = 0;
     while !{
 {
     let _ = { let _ = {
-{ let mut __sh_field = std::fs::OpenOptions::new().append(true).create(true).open("/tmp/parse_error_block_test").unwrap_or_else(|_| { let f = std::fs::File::open("/dev/null").unwrap(); f }); use std::io::Write; let _ = __sh_field.write_all("".as_bytes()); }
-(0) == 0
-}; String::new() };
-    __SH_RC.set(0);
+{
+__SH_RC.store(0, Ordering::SeqCst);
+let _ = std::io::Write::write_all(&mut std::fs::OpenOptions::new().append(true).create(true).open("/tmp/parse_error_block_test").unwrap_or_else(|_| std::fs::File::open("/dev/null").unwrap()), "".as_bytes());
 }
-__SH_RC.get() == 0
+__SH_RC.load(Ordering::SeqCst) == 0
+}; String::new() };
+    __SH_RC.store(0, Ordering::SeqCst);
+}
+__SH_RC.load(Ordering::SeqCst) == 0
 } {
         __sh_while_ran0 = true;
-        print!("waiting\n");
-        __sh_while_last1 = (0);
+        println!("{}", "waiting".to_string());
+        __SH_RC.store(0, Ordering::SeqCst);
+        __sh_while_last1 = __SH_RC.load(Ordering::SeqCst);
     }
-    if !__sh_while_ran0 { __SH_RC.set(0); } else { __SH_RC.set(__sh_while_last1); }
-    println!("exit: {}", __SH_RC.get());
-    std::process::ExitCode::SUCCESS
+    if !__sh_while_ran0 { __SH_RC.store(0, Ordering::SeqCst); } else { __SH_RC.store(__sh_while_last1, Ordering::SeqCst); }
+    println!("{}", format!("exit: {}", __SH_RC.load(Ordering::SeqCst).to_string()));
+    __SH_RC.store(0, Ordering::SeqCst);
 }

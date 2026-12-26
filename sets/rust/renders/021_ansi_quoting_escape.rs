@@ -1,4 +1,4 @@
-fn main() -> std::process::ExitCode {
+fn main() {
     print!("== Escape sequences ==\n");
     print!("bell\x07\n");
     print!("backspace\x08\n");
@@ -7,5 +7,4 @@ fn main() -> std::process::ExitCode {
     print!("carriage\rreturn\n");
     print!("tab\tseparated\n");
     print!("vertical\x0btab\n");
-    std::process::ExitCode::SUCCESS
 }

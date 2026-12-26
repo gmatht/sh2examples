@@ -7,7 +7,7 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 function g
-    printf '%s\n' hi 2>/dev/null
+    echo hi 2>/dev/null
 end
 function f
     g

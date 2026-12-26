@@ -7,6 +7,6 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 if test -t 1
-    printf '%s\n' 'stdout is a terminal'
+    echo 'stdout is a terminal'
 end
 printf '%s\n' "exit: $status"

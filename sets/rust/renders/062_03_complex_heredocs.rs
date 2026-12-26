@@ -1,9 +1,11 @@
-fn main() -> std::process::ExitCode {
+use std::sync::atomic::Ordering;
+
+static __SH_RC: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
+
+fn main() {
     print!("Testing complex here-documents...\n");
-    print!(r#"This is a test line
-This is not a test line
-This is another test line
-"#);
-    println!("done: {}", (0));
-    std::process::ExitCode::SUCCESS
+    print!("This is a test line\nThis is not a test line\nThis is another test line\n");
+    __SH_RC.store(0, Ordering::SeqCst);
+    println!("{}", format!("done: {}", __SH_RC.load(Ordering::SeqCst).to_string()));
+    __SH_RC.store(0, Ordering::SeqCst);
 }

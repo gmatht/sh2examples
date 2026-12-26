@@ -6,7 +6,7 @@
 # - 'math' for arithmetic (no $(( )))
 # - command substitution uses (cmd) not $(cmd)
 #
-printf '%s\n' '=== Basic Case Statement Example ==='
+echo '=== Basic Case Statement Example ==='
 switch "$argv[1]"
     case 'start'
         echo 'Starting the service...'
@@ -18,7 +18,7 @@ switch "$argv[1]"
         printf '%s\n' (string join '' -- "Usage: " (set -q SH2_ARGV0; and printf '%s' "$SH2_ARGV0"; or status filename) " {start|stop|restart}")
         exit 1
 end
-printf '%s\n' '=== Case Statement with Pattern Matching ==='
+echo '=== Case Statement with Pattern Matching ==='
 set filename "$argv[2]"
 switch "$filename"
     case '*.txt'
@@ -30,7 +30,7 @@ switch "$filename"
     case '*'
         printf '%s\n' "Unknown file type: $filename"
 end
-printf '%s\n' '=== Case Statement with Multiple Patterns ==='
+echo '=== Case Statement with Multiple Patterns ==='
 switch "$argv[3]"
     case 'help' 'h' '-h' '--help'
         echo 'Help information:'
@@ -42,7 +42,7 @@ switch "$argv[3]"
     case '*'
         printf '%s\n' "Unknown option: $argv[3]"
 end
-printf '%s\n' '=== Case Statement with Character Classes ==='
+echo '=== Case Statement with Character Classes ==='
 switch "$argv[4]"
     case '[0-9]'
         printf '%s\n' "Single digit: $argv[4]"
@@ -55,7 +55,7 @@ switch "$argv[4]"
     case '*'
         printf '%s\n' "Other character: $argv[4]"
 end
-printf '%s\n' '=== Case Statement with Default Action ==='
+echo '=== Case Statement with Default Action ==='
 switch "$argv[5]"
     case 'red'
         echo 'Color is red'
@@ -64,7 +64,7 @@ switch "$argv[5]"
     case 'blue'
         echo 'Color is blue'
 end
-printf '%s\n' '=== Case Statement with Commands ==='
+echo '=== Case Statement with Commands ==='
 switch "$argv[6]"
     case 'ls'
         ls -l -a

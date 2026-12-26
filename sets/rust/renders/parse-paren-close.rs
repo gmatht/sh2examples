@@ -1,10 +1,9 @@
-fn main() -> std::process::ExitCode {
-    let _ = 9;
-    let _ = 4;
-    let c = 13;
-    print!("a=[{}]\n", 9);
-    print!("b=[{}]\n", 4);
-    print!("c=[{}]\n", c);
-    println!("{}", (13 + c));
-    std::process::ExitCode::SUCCESS
+fn main() {
+    let a = 9;
+    let b = 4;
+    let c = a + b;
+    print!("{}", format!("a=[{}]\n", a.to_string()));
+    print!("{}", format!("b=[{}]\n", b.to_string()));
+    print!("{}", format!("c=[{}]\n", c.to_string()));
+    println!("{}", ((a + b) + c));
 }

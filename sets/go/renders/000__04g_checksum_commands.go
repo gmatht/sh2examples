@@ -39,6 +39,14 @@ func capRun(script string, env []string) string {
     return strings.TrimRight(string(out), "\n")
 }
 
+func redirRun(script string, env []string) int64 {
+    c := exec.Command("bash", "-c", script)
+    c.Env = append(os.Environ(), env...)
+    c.Stdout = os.Stdout
+    c.Stderr = io.Discard
+    return runCmd(c)
+}
+
 func main() {
     var d string
     var sha256_result string
@@ -52,7 +60,7 @@ func main() {
     if st != 0 {
         st = runCmd(exec.Command("exit", "1"));
     }
-    os.WriteFile("test_checksum.txt", []byte("test content\n"), 0644);
+    st = redirRun("( 'echo' 'test content' ) 1>test_checksum.txt", []string{"d=" + s2s(d), "sha256_result=" + s2s(sha256_result), "sha512_result=" + s2s(sha512_result), "strings_result=" + s2s(strings_result)});
     sha256_result = s2s(capCmd(exec.Command("sha256sum", "test_checksum.txt"))); // line 13
     st = 0;
     fmt.Println(fmt.Sprintf("SHA256 result: %v", sha256_result)); // line 14

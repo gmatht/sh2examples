@@ -1,4 +1,7 @@
-fn main() -> std::process::ExitCode {
-    eprintln!("{}", r#"syntax error: Lexer error: Unexpected character: ? at 6:17"#);
-    std::process::ExitCode::from(2)
+use std::sync::atomic::Ordering;
+
+static __SH_RC: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
+
+fn main() {
+    std::process::exit(__SH_RC.load(Ordering::SeqCst));
 }

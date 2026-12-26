@@ -13,4 +13,4 @@ count="$(echo 'a b c' | wc -w)"
 printf '%s\n' "Words: $count"
 cd /
 rm -r -f "$d"
-printf '%s\n' done
+echo done

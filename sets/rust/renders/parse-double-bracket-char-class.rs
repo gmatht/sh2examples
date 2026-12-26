@@ -1,20 +1,17 @@
-use std::cell::Cell;
-
-
-fn __sh_regex(text: &str, pat: &str, flags: &str) -> Option<bool> {
-    let pat = if flags.contains('i') { format!("(?i){pat}") } else { pat.to_string() };
-    match regex::Regex::new(&pat) {
-        Ok(re) => Some(re.is_match(text)),
-        Err(_) => None,
-    }
+fn __sh_regex(text: &str, pat: &str, flags: &str) -> bool {
+    let cmd = if flags.contains('i') {
+        "shopt -s nocasematch; [[ $1 =~ $2 ]]"
+    } else {
+        "[[ $1 =~ $2 ]]"
+    };
+    let mut c = std::process::Command::new("bash");
+    c.arg("-c").arg(cmd).arg("sh").arg(text).arg(pat);
+    c.status().map(|s| s.success()).unwrap_or(false)
 }
 
-fn main() -> std::process::ExitCode {
-    let __SH_RC: Cell<i32> = Cell::new(0);
-    if { let __sh_mapped = __sh_regex(&std::env::var("x").unwrap_or_default().to_string(), "[abc]", ""); match __sh_mapped { Some(__sh_mapped) => __sh_mapped, None => { __SH_RC.set(2); false } } } {
+fn main() {
+    if __sh_regex(&std::env::var("x").unwrap_or_default(), "[abc]", "") {
         print!("match\n");
     } else {
-        __SH_RC.set(0);
     }
-    std::process::ExitCode::from(__SH_RC.get() as u8)
 }

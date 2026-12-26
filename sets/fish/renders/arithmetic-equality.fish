@@ -8,7 +8,6 @@
 #
 set n 5
 if [ (math --scale 0 "$n") -eq (math --scale 0 "5") ]
-    printf '%s\n' equal
+    echo equal
 end
-printf '%s' "n=[$n]
-"
+printf '%s=[%s]\\n' n "$n"

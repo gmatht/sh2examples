@@ -1,28 +1,37 @@
+thread_local! { #[allow(non_upper_case_globals)] static __SHV_array: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) }; }
 
-fn __sh_capture_rc(cmd: &str) -> String {
+fn __sh_capture_rc(cmd: &str) -> (String, i32) {
     let mut c = std::process::Command::new("bash");
-    c.args(["-c", cmd]).stdout(std::process::Stdio::piped());
-    c.spawn().map_or(String::new(), |mut ch| ch.wait_with_output().map_or(String::new(), |o| String::from_utf8_lossy(&o.stdout).trim_end_matches('\n').to_string()))
-}
-fn __sh_regex(text: &str, pat: &str, flags: &str) -> Option<bool> {
-    let pat = if flags.contains('i') { format!("(?i){pat}") } else { pat.to_string() };
-    match regex::Regex::new(&pat) {
-        Ok(re) => Some(re.is_match(text)),
-        Err(_) => None,
+    c.arg("-c").arg(cmd);
+    c.stdout(std::process::Stdio::piped());
+    c.stdin(std::process::Stdio::inherit());
+    let mut ch = match c.spawn() { Ok(x) => x, Err(_) => return (String::new(), 1) };
+    let mut out = Vec::new();
+    if let Some(mut so) = ch.stdout.take() {
+        let _ = std::io::Read::read_to_end(&mut so, &mut out);
     }
-}
-fn __sh_regex_rc(t: &str, p: &str, f: &str) -> bool {
-    match __sh_regex(t, p, f) {
-        Some(m) => m,
-        None => {  false }
-    }
+    let rc = ch.wait().map(|s| s.code().unwrap_or(1)).unwrap_or(1);
+    let mut s = String::from_utf8_lossy(&out).to_string();
+    while s.ends_with('\n') { s.pop(); }
+    (s, rc)
 }
 
-fn main() -> std::process::ExitCode {
-    let __SHV_array: std::cell::RefCell<Vec<String>> = std::cell::RefCell::new(Vec::new());
-    if (__sh_regex_rc(&std::env::var("var").unwrap_or_default().to_string(), "^[0-9]+$", "") && std::env::var("var").unwrap_or_default().trim().parse::<i64>().unwrap_or(0) > 0) && std::path::Path::new(&std::env::var("file").unwrap_or_default()).is_file() {
-        if __sh_regex_rc(&std::env::var("array[@]").unwrap_or_default().to_string(), "value", "") || __SHV_array.borrow().len() as i64 > 5 {
-            if !__sh_capture_rc(&"echo \"$var\" | grep -q \"pattern\"").is_empty() {
+fn __sh_regex(text: &str, pat: &str, flags: &str) -> bool {
+    let cmd = if flags.contains('i') {
+        "shopt -s nocasematch; [[ $1 =~ $2 ]]"
+    } else {
+        "[[ $1 =~ $2 ]]"
+    };
+    let mut c = std::process::Command::new("bash");
+    c.arg("-c").arg(cmd).arg("sh").arg(text).arg(pat);
+    c.status().map(|s| s.success()).unwrap_or(false)
+}
+
+#[allow(non_upper_case_globals)]
+fn main() {
+    if (__sh_regex(&std::env::var("var").unwrap_or_default(), "^[0-9]+$", "") && std::env::var("var").unwrap_or_default().trim().parse::<i64>().unwrap_or(0) > 0) && std::path::Path::new(&std::env::var("file").unwrap_or_default()).is_file() {
+        if __sh_regex(&std::env::var("array[@]").unwrap_or_default(), "value", "") || __SHV_array.with(|v| v.borrow().len() as i64) > 5 {
+            if !__sh_capture_rc(&"echo \"$var\" | grep -q \"pattern\"").0.is_empty() {
                 print!("Deeply nested condition met\n");
             } else {
             }
@@ -30,5 +39,4 @@ fn main() -> std::process::ExitCode {
         }
     } else {
     }
-    std::process::ExitCode::SUCCESS
 }

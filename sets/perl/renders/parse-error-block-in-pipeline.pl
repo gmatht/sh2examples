@@ -2,23 +2,20 @@
 use strict;
 use warnings;
 use feature 'say';
-
-
-
-sub __sh_str {
-    my $__v = shift();
-    return defined($__v) ? $__v : q{};
+# TODO(unsupported): redirect specs
+# TODO(unsupported): redirect specs
+# TODO(unsupported): redirect specs
+while ((!do {
+    do {
+        {
+                open(my $__sv1, ">&", \*STDOUT) or die;
+                open(STDOUT, ">>", "/tmp/parse_error_block_test") or die;
+            system(":");
+                open(STDOUT, ">&", $__sv1);
+        }
+    };
+})) {
+    say join(' ', "waiting");
 }
-
-my $__sh_loop_rc0 = 0;
-while (!(1)) {
-    print "waiting\n";
-    $? = 0 << 8;
-    $__sh_loop_rc0 = $? >> 8;
-}
-$? = ($__sh_loop_rc0) << 8;
-say "exit: " . __sh_str((($? >> 8)));  # line 7
-$? = 0 << 8;
-$? = 0 << 8;
-
-exit $? >> 8;
+say join(' ', "exit: " . (($? >> 8)));
+# 3 construct(s) lowered to TODO markers

@@ -7,5 +7,4 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 exit (string match -ar '[^ \t\n]+' -- $status)
-printf '%s' 'parsed OK
-'
+printf 'parsed OK\\n'

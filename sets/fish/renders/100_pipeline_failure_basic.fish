@@ -11,21 +11,16 @@ function __sh2_setrc
     return $argv[1]
 end
 
-set d (begin
-mktemp -d
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+set d (mktemp -d | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
 cd "$d" || exit 1
-printf '%s' 'alpha
-' > alpha
-printf '%s' 'beta
-' > beta
-printf '%s' 'gamma
-' > gamma
-printf '%s\n' 'File list:'
+printf 'alpha\\n' >alpha
+printf 'beta\\n' >beta
+printf 'gamma\\n' >gamma
+echo 'File list:'
 ls -1 | sort | head -3
-printf '%s\n' ---
-printf '%s\n' Count:
+echo ---
+echo Count:
 ls | sort | wc -l
-printf '%s\n' done
+echo done
 cd /
 rm -r -f "$d"

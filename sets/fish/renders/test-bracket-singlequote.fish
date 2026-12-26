@@ -6,6 +6,5 @@
 # - 'math' for arithmetic (no $(( )))
 # - command substitution uses (cmd) not $(cmd)
 #
-printf '%s' 'a [Y/n] b
-'
+printf '%s [Y/n] %s\\n' a b
 printf '%s\n' "exit: $status"

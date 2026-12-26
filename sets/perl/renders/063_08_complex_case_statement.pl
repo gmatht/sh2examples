@@ -1,30 +1,17 @@
 #!/usr/bin/env perl
 use strict;
 use warnings;
-
-sub __sh_str {
-    my $__v = shift();
-    return defined($__v) ? $__v : q{};
-}
-
+use feature 'say';
 my $var;
 
-$? = 0 << 8;  # line 4
-if ((__sh_str(do { my $__cap = do { my $__t = ($var // '') . "\n"; $__t =~ tr/A-Z/a-z/; $__t }; $__cap =~ s/\n+\z//; $__cap })) =~ /^(?:.*[0-9].*)$/) {
-    $? = 0 << 8;
-    if ((__sh_str(lc(__sh_str(($var // ''))))) =~ /^(?:.*pattern.*)$/) {
-        print "Double nested pattern\n";
-        $? = 0 << 8;
-        $? = 0 << 8;
-    } else {
-        print "Single nested pattern\n";
-        $? = 0 << 8;
-        $? = 0 << 8;
+# TODO(unsupported): capture body stmt
+if ((qx{}) =~ m{^(?:.*[0-9].*)$}) {
+    if ((lc($var)) =~ m{^(?:.*pattern.*)$}) {
+        say join(' ', "Double nested pattern");
+    } elsif ((lc($var)) =~ m{^(?:.*)$}) {
+        say join(' ', "Single nested pattern");
     }
-} else {
-    print "No numbers\n";
-    $? = 0 << 8;
-    $? = 0 << 8;
+} elsif ((qx{}) =~ m{^(?:.*)$}) {
+    say join(' ', "No numbers");
 }
-
-exit $? >> 8;
+# 1 construct(s) lowered to TODO markers

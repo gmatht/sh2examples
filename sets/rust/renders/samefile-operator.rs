@@ -1,12 +1,12 @@
-use std::cell::Cell;
+use std::sync::atomic::Ordering;
 
-fn main() -> std::process::ExitCode {
-    let __SH_RC: Cell<i32> = Cell::new(0);
-    { let __sh_buf = { use std::os::unix::fs::MetadataExt; match (std::fs::metadata("/path"), std::fs::metadata("/other")) { (Ok(__sh_a), Ok(__sh_b)) => __sh_a.dev() == __sh_b.dev() && __sh_a.ino() == __sh_b.ino(), _ => false } }; __SH_RC.set(if __sh_buf { 0 } else { 1 }); if __sh_buf {
+static __SH_RC: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
+
+fn main() {
+    if { let __b = { use std::os::unix::fs::MetadataExt; match (std::fs::metadata("/path"), std::fs::metadata("/other")) { (Ok(__a), Ok(__b)) => __a.dev() == __b.dev() && __a.ino() == __b.ino(), _ => false } }; __SH_RC.store(if __b { 0 } else { 1 }, Ordering::SeqCst); __b } {
         print!("same\n");
-        __SH_RC.set(0);
+        __SH_RC.store(0, Ordering::SeqCst);
     }
-    }
-    println!("exit: {}", __SH_RC.get());
-    std::process::ExitCode::SUCCESS
+    println!("{}", format!("exit: {}", __SH_RC.load(Ordering::SeqCst).to_string()));
+    __SH_RC.store(0, Ordering::SeqCst);
 }

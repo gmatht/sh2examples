@@ -1,14 +1,9 @@
-fn __sh_split_words(s: &str) -> Vec<String> {
-    s.split(|c: char| c == ' ' || c == '\t' || c == '\n').filter(|w| !w.is_empty()).map(str::to_string).collect()
-}
-
-fn main() -> std::process::ExitCode {
-    print!("Hello, World!\n");
+fn main() {
+    println!("{}", "Hello, World!".to_string());
     if std::path::Path::new("test.txt").is_file() {
-        print!("File exists\n");
+        println!("{}", "File exists".to_string());
     }
     for i in [1, 2, 3, 4, 5] {
-        { let __sh_w = [__sh_split_words(&i.to_string())].concat(); if !__sh_w.is_empty() { print!("{}", __sh_w.join(" ")); } println!(); }
+        println!("{}", { let __si = i.to_string(); let __st = __si.strip_suffix('\n').unwrap_or(&__si); if __st.len() >= 6 && (__st.starts_with("list#") || __st.starts_with("obj#")) && __st[5..].parse::<usize>().is_ok() { vec![__si.to_string()] } else { __si.split(|c| c == ' ' || c == '\t' || c == '\n') .filter(|x| !x.is_empty()).map(|x| x.to_string()).collect::<Vec<String>>() } }.join(" "));
     }
-    std::process::ExitCode::SUCCESS
 }

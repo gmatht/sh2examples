@@ -1,10 +1,12 @@
 #!/usr/bin/env perl
 use strict;
 use warnings;
-
 my $var;
 
-if (defined $var) { $ENV{'var'} = $var; } else { delete $ENV{'var'}; }  # line 4
-system('bash', '-c', q|'tr' '[:upper:]' '[:lower:]' <<< $('echo' "UPPER: ${var^^}")|);
-
-exit $? >> 8;
+{
+        open(my $__sv0, "<&", \*STDIN) or die;
+        my $__hs = qx{'echo' 'UPPER: '\$(uc(\$var))};
+        open(STDIN, "<", \$__hs) or die;
+    system("tr", "[:upper:]", "[:lower:]");
+        open(STDIN, "<&", $__sv0);
+}

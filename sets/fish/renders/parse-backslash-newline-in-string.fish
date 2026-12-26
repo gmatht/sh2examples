@@ -6,4 +6,4 @@
 # - 'math' for arithmetic (no $(( )))
 # - command substitution uses (cmd) not $(cmd)
 #
-printf '%s\n' /tmp/test_deterministic.txt
+echo /tmp/test_deterministic.txt

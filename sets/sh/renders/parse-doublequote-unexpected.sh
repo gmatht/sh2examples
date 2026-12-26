@@ -6,6 +6,4 @@
 # - '(( ))' arithmetic: required for integer comparison in conditions
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
-OPTIONS_SPEC='--branch=<newname> '
-printf '%s' 'OPTIONS_SPEC=[--branch=<newname> ]
-'
+printf '%s=[%s]\n' OPTIONS_SPEC '--branch=<newname> '

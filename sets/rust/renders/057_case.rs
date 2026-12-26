@@ -1,115 +1,215 @@
-use std::cell::{Cell, RefCell};
+use std::sync::atomic::Ordering;
 
+static __SH_RC: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
+static __SH_ARGV: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());
 
-fn __sh_spawn_argv(argv: &[&str]) -> i32 {
-    if argv.is_empty() { return 0; }
-    let mut c = std::process::Command::new(argv[0]);
-    c.args(&argv[1..]);
-    let _ = std::io::Write::flush(&mut std::io::stdout()); (c).spawn().map_or(1, |mut ch| ch.wait().map_or(1, |s| s.code().unwrap_or(1)))
-}
-fn __sh_match_class(pat: &str, s: &str) -> bool {
+fn __sh_fnmatch(pat: &str, s: &str) -> bool {
+    // bash's pattern matcher treats the pattern as a C string — a NUL
+    // truncates it (so `*$'\x00'*` is effectively just `*` and always
+    // matches)
     let pat = pat.split('\0').next().unwrap_or(pat);
     let p: Vec<char> = pat.chars().collect();
-    fn one(p: &[char], pi: usize, c: char) -> Option<usize> {
-        match *p.get(pi)? {
-            '*' => None,
-            '?' => Some(pi + 1),
-            '[' => {
-                let mut j = pi + 1;
-                let neg = j < p.len() && (p[j] == '!' || p[j] == '^');
-                j += neg as usize;
-                let (mut hit, mut first) = (false, true);
-                while j < p.len() && (p[j] != ']' || first) {
-                    let step = if j + 2 < p.len() && p[j + 1] == '-' && p[j + 2] != ']' { 3 } else { 1 };
-                    if p[j] <= c && c <= p[j + step - 1] { hit = true; }
-                    first = false; j += step;
-                }
-                if hit != neg { Some(if j < p.len() { j + 1 } else { j }) } else { None }
+    let t: Vec<char> = s.chars().collect();
+    fn m(p: &[char], t: &[char]) -> bool {
+        if p.is_empty() { return t.is_empty(); }
+        match p[0] {
+            '*' => {
+                for i in 0..=t.len() { if m(&p[1..], &t[i..]) { return true; } }
+                false
             }
-            ch => if ch == c { Some(pi + 1) } else { None },
+            '?' => !t.is_empty() && m(&p[1..], &t[1..]),
+            '[' => {
+                if t.is_empty() { return false; }
+                let mut j = 1;
+                let neg = j < p.len() && (p[j] == '!' || p[j] == '^');
+                if neg { j += 1; }
+                let mut matched = false;
+                let mut first = true;
+                while j < p.len() && (p[j] != ']' || first) {
+                    first = false;
+                    if j + 2 < p.len() && p[j + 1] == '-' && p[j + 2] != ']' {
+                        if t[0] >= p[j] && t[0] <= p[j + 2] { matched = true; }
+                        j += 3;
+                    } else {
+                        if t[0] == p[j] { matched = true; }
+                        j += 1;
+                    }
+                }
+                if j < p.len() && p[j] == ']' { j += 1; }
+                if matched != neg { m(&p[j..], &t[1..]) } else { false }
+            }
+            '\\' => p.len() > 1 && !t.is_empty() && t[0] == p[1] && m(&p[2..], &t[1..]),
+            c if (c == '@' || c == '?' || c == '*' || c == '+' || c == '!')
+                && p.len() > 1 && p[1] == '(' => {
+                // extglob: parse the group's alternatives
+                let mut depth = 1;
+                let mut j = 2;
+                let mut alts: Vec<Vec<char>> = Vec::new();
+                let mut cur: Vec<char> = Vec::new();
+                while j < p.len() && depth > 0 {
+                    match p[j] {
+                        '(' => { depth += 1; cur.push(p[j]); }
+                        ')' => {
+                            depth -= 1;
+                            if depth == 0 {
+                                alts.push(cur.clone());
+                            } else { cur.push(p[j]); }
+                        }
+                        '|' if depth == 1 => { alts.push(std::mem::take(&mut cur)); }
+                        ch => cur.push(ch),
+                    }
+                    j += 1;
+                }
+                if depth != 0 { return false; }
+                let rest = &p[j..];
+                match c {
+                    '@' => {
+                        for a in &alts {
+                            let mut joined = a.clone();
+                            joined.extend_from_slice(rest);
+                            if m(&joined, t) { return true; }
+                        }
+                        false
+                    }
+                    '?' => {
+                        if m(rest, t) { return true; }
+                        for a in &alts {
+                            let mut joined = a.clone();
+                            joined.extend_from_slice(rest);
+                            if m(&joined, t) { return true; }
+                        }
+                        false
+                    }
+                    '*' => {
+                        // *(alts)rest  =  rest  |  a ++ *(alts)rest  (some alt a)
+                        if m(rest, t) { return true; }
+                        for a in &alts {
+                            for i in 1..=t.len() {
+                                if m(a, &t[..i]) && m(p, &t[i..]) { return true; }
+                            }
+                        }
+                        false
+                    }
+                    '+' => {
+                        // +(alts)rest  =  a ++ *(alts)rest  (at least one alt a)
+                        for a in &alts {
+                            for i in 1..=t.len() {
+                                if m(a, &t[..i]) && m(p, &t[i..]) { return true; }
+                            }
+                        }
+                        false
+                    }
+                    _ => {
+                        // !(alts)rest: t = t1 ++ t2 with t2 matching rest
+                        // and t1 matching NO alternative
+                        for i in 0..=t.len() {
+                            if m(rest, &t[i..]) {
+                                let mut ok = true;
+                                for a in &alts {
+                                    if m(a, &t[..i]) { ok = false; break; }
+                                }
+                                if ok { return true; }
+                            }
+                        }
+                        false
+                    }
+                }
+            }
+            c => !t.is_empty() && t[0] == c && m(&p[1..], &t[1..]),
         }
     }
-    let t: Vec<char> = s.chars().collect();
-    let (mut pi, mut ti, mut star, mut mark) = (0usize, 0usize, usize::MAX, 0usize);
-    while ti < t.len() {
-        if let Some(next) = one(&p, pi, t[ti]) { pi = next; ti += 1; }
-        else if p.get(pi) == Some(&'*') { star = pi; mark = ti; pi += 1; }
-        else if star != usize::MAX { pi = star + 1; mark += 1; ti = mark; }
-        else { return false; }
-    }
-    while p.get(pi) == Some(&'*') { pi += 1; }
-    pi == p.len()
+    m(&p, &t)
 }
 
-fn main() -> std::process::ExitCode {
-    let __SHV_filename: RefCell<String> = RefCell::new(String::new());
-    let __sh_arg = |i: usize| std::env::args().nth(i + 1).unwrap_or_default();
+fn __sh_arg(i: usize) -> String {
+    __SH_ARGV.lock().unwrap().get(i).cloned().unwrap_or_default()
+}
+
+fn main() {
     print!("=== Basic Case Statement Example ===\n");
-    if __sh_arg(0) == "start" {
+    let __sh_case0 = __sh_arg(0);
+    if (__sh_case0 == "start") {
         print!("Starting the service...\n");
-    } else if __sh_arg(0) == "stop" {
+    } else if ((__sh_case0 == "stop")) {
         print!("Stopping the service...\n");
-    } else if __sh_arg(0) == "restart" {
+    } else if ((__sh_case0 == "restart")) {
         print!("Restarting the service...\n");
-    } else {
-        println!("Usage: {} {{start|stop|restart}}", std::env::args().next().unwrap_or_default());
-        {}
+    } else if true {
+        println!("{}", format!("Usage: {} {{start|stop|restart}}", std::env::args().next().unwrap_or_default()));
         std::process::exit(1);
+    } else {
+        __SH_RC.store(0, Ordering::SeqCst);
     }
     print!("=== Case Statement with Pattern Matching ===\n");
-    *__SHV_filename.borrow_mut() = __sh_arg(1);
-    if __SHV_filename.borrow().clone().ends_with(".txt") {
-        println!("Processing text file: {}", &*__SHV_filename.borrow());
-    } else if __SHV_filename.borrow().clone().ends_with(".sh") {
-        println!("Processing shell script: {}", &*__SHV_filename.borrow());
-    } else if __SHV_filename.borrow().clone().ends_with(".py") {
-        println!("Processing Python file: {}", &*__SHV_filename.borrow());
+    let filename = __sh_arg(1);
+    __SH_RC.store(0, Ordering::SeqCst);
+    let __sh_case1 = filename.clone();
+    if __sh_case1.ends_with(".txt") {
+        println!("{}", format!("Processing text file: {}", filename.clone()));
+    } else if (__sh_case1.ends_with(".sh")) {
+        println!("{}", format!("Processing shell script: {}", filename.clone()));
+    } else if (__sh_case1.ends_with(".py")) {
+        println!("{}", format!("Processing Python file: {}", filename.clone()));
+    } else if true {
+        println!("{}", format!("Unknown file type: {}", filename.clone()));
     } else {
-        println!("Unknown file type: {}", &*__SHV_filename.borrow());
+        __SH_RC.store(0, Ordering::SeqCst);
     }
     print!("=== Case Statement with Multiple Patterns ===\n");
-    if (((__sh_arg(2) == "help") || (__sh_arg(2) == "h")) || (__sh_arg(2) == "-h")) || (__sh_arg(2) == "--help") {
+    let __sh_case2 = __sh_arg(2);
+    if (__sh_case2 == "help") || (__sh_case2 == "h") || (__sh_case2 == "-h") || (__sh_case2 == "--help") {
         print!("Help information:\n");
         print!("  start  - Start the service\n");
         print!("  stop   - Stop the service\n");
         print!("  status - Show service status\n");
-    } else if (((__sh_arg(2) == "status") || (__sh_arg(2) == "s")) || (__sh_arg(2) == "-s")) || (__sh_arg(2) == "--status") {
+    } else if ((__sh_case2 == "status") || (__sh_case2 == "s") || (__sh_case2 == "-s") || (__sh_case2 == "--status")) {
         print!("Service status: Running\n");
+    } else if true {
+        println!("{}", format!("Unknown option: {}", __sh_arg(2)));
     } else {
-        println!("Unknown option: {}", __sh_arg(2));
+        __SH_RC.store(0, Ordering::SeqCst);
     }
     print!("=== Case Statement with Character Classes ===\n");
-    if __sh_match_class("[0-9]", &__sh_arg(3)) {
-        println!("Single digit: {}", __sh_arg(3));
-    } else if __sh_match_class("[a-z]", &__sh_arg(3)) {
-        println!("Lowercase letter: {}", __sh_arg(3));
-    } else if __sh_match_class("[A-Z]", &__sh_arg(3)) {
-        println!("Uppercase letter: {}", __sh_arg(3));
-    } else if __sh_match_class("[0-9][0-9]", &__sh_arg(3)) {
-        println!("Two digit number: {}", __sh_arg(3));
+    let __sh_case3 = __sh_arg(3);
+    if __sh_fnmatch("[0-9]", &__sh_case3) {
+        println!("{}", format!("Single digit: {}", __sh_arg(3)));
+    } else if (__sh_fnmatch("[a-z]", &__sh_case3)) {
+        println!("{}", format!("Lowercase letter: {}", __sh_arg(3)));
+    } else if (__sh_fnmatch("[A-Z]", &__sh_case3)) {
+        println!("{}", format!("Uppercase letter: {}", __sh_arg(3)));
+    } else if (__sh_fnmatch("[0-9][0-9]", &__sh_case3)) {
+        println!("{}", format!("Two digit number: {}", __sh_arg(3)));
+    } else if true {
+        println!("{}", format!("Other character: {}", __sh_arg(3)));
     } else {
-        println!("Other character: {}", __sh_arg(3));
+        __SH_RC.store(0, Ordering::SeqCst);
     }
     print!("=== Case Statement with Default Action ===\n");
-    if __sh_arg(4) == "red" {
+    let __sh_case4 = __sh_arg(4);
+    if (__sh_case4 == "red") {
         print!("Color is red\n");
-    } else if __sh_arg(4) == "green" {
+    } else if ((__sh_case4 == "green")) {
         print!("Color is green\n");
-    } else if __sh_arg(4) == "blue" {
+    } else if ((__sh_case4 == "blue")) {
         print!("Color is blue\n");
+    } else {
+        __SH_RC.store(0, Ordering::SeqCst);
     }
     print!("=== Case Statement with Commands ===\n");
-    if __sh_arg(5) == "ls" {
-        let _ = __sh_spawn_argv(&["ls", "-l", "-a"]); 
-    } else if __sh_arg(5) == "date" {
-        let _ = __sh_spawn_argv(&["date"]); 
-    } else if __sh_arg(5) == "pwd" {
+    __SH_RC.store(0, Ordering::SeqCst);
+    let __sh_case5 = __sh_arg(5);
+    if (__sh_case5 == "ls") {
+        __SH_RC.store({ let _ = std::io::Write::flush(&mut std::io::stdout()); match std::process::Command::new("ls").arg("-l").arg("-a").status() { Ok(s) => s.code().unwrap_or(1), Err(e) => if e.kind() == std::io::ErrorKind::NotFound { 127 } else { 126 } } }, Ordering::SeqCst);
+    } else if ((__sh_case5 == "date")) {
+        __SH_RC.store({ let _ = std::io::Write::flush(&mut std::io::stdout()); match std::process::Command::new("date").status() { Ok(s) => s.code().unwrap_or(1), Err(e) => if e.kind() == std::io::ErrorKind::NotFound { 127 } else { 126 } } }, Ordering::SeqCst);
+    } else if ((__sh_case5 == "pwd")) {
         println!("{}", std::env::current_dir().map(|p| p.display().to_string()).unwrap_or_default());
-    } else if __sh_arg(5) == "whoami" {
-        let _ = __sh_spawn_argv(&["whoami"]); 
-    } else {
+    } else if ((__sh_case5 == "whoami")) {
+        __SH_RC.store({ let _ = std::io::Write::flush(&mut std::io::stdout()); match std::process::Command::new("whoami").status() { Ok(s) => s.code().unwrap_or(1), Err(e) => if e.kind() == std::io::ErrorKind::NotFound { 127 } else { 126 } } }, Ordering::SeqCst);
+    } else if true {
         print!("Available commands: ls, date, pwd, whoami\n");
-        
+    } else {
+        __SH_RC.store(0, Ordering::SeqCst);
     }
-    std::process::ExitCode::from(0 as u8)
+    std::process::exit(__SH_RC.load(Ordering::SeqCst));
 }

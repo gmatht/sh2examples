@@ -11,5 +11,4 @@ begin
     printf '%s\n' 'content' | cat
 end
 eval "$var"
-printf '%s' "var after eval=[$var]
-"
+printf 'var after eval=[%s]\\n' "$var"

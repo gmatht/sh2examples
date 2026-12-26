@@ -6,19 +6,11 @@ try:
 except Exception:
     pass
 
-def __sh_here(argv, text, __out=None):
-    import subprocess, sys
-    sys.stdout.flush()
-    try:
-        return subprocess.run(argv, input=str(text).encode(), stdout=__out).returncode
-    except OSError:
-        return 127
-
 
 
 VAR = "hello"
 VAR2 = "world"
 True
-__sh_here(["cat"], f"{VAR} more {VAR2} text\n")
+print("hello more world text\n", end="")
 print("VAR=[hello]\n", end="")
 print("VAR2=[world]\n", end="")

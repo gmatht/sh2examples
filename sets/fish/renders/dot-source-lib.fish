@@ -6,8 +6,7 @@
 # - 'math' for arithmetic (no $(( )))
 # - command substitution uses (cmd) not $(cmd)
 #
-printf '%s' 'shared_val=secret
-' > lib_tmp.sh
+echo 'shared_val=secret' >lib_tmp.sh
 . ./lib_tmp.sh
 printf '%s\n' "shared=$shared_val"
 rm -f lib_tmp.sh

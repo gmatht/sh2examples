@@ -6,10 +6,7 @@
 # - 'math' for arithmetic (no $(( )))
 # - command substitution uses (cmd) not $(cmd)
 #
-printf '%s' 'hello
-' > /tmp/084_test.txt
-printf '%s' 'world
-' >> /tmp/084_test.txt
-while read word; printf '%s\n' "$word" | tr a-z A-Z
-end </tmp/084_test.txt
+echo hello >/tmp/084_test.txt
+echo world >>/tmp/084_test.txt
+while read word; printf '%s\n' "$word" | tr a-z A-Z; end </tmp/084_test.txt
 rm -f /tmp/084_test.txt

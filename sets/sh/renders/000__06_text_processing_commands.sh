@@ -6,9 +6,9 @@
 # - '(( ))' arithmetic: required for integer comparison in conditions
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
-printf '%s\n' '=== Text Processing Commands ==='
+echo '=== Text Processing Commands ==='
 file_content="$(cat src/main.rs | head -5)"
-printf '%s\n' 'First 5 lines of main.rs:'
+echo 'First 5 lines of main.rs:'
 printf '%s\n' "$file_content"
 grep_result="$(grep -n fn src/main.rs)"
 printf '%s\n' 'Lines containing '\''fn'\'':'
@@ -18,10 +18,10 @@ printf '%s\n' "Sed result: $sed_result"
 awk_result="$(echo '1 2 3 4 5' | awk '{print $1 + $2}')"
 printf '%s\n' "Awk sum result: $awk_result"
 sort_result="$(printf '%b\n' 'zebra\napple\nbanana' | sort)"
-printf '%s\n' 'Sorted words:'
+echo 'Sorted words:'
 printf '%s\n' "$sort_result"
 uniq_result="$(printf '%b\n' 'apple\napple\nbanana\nbanana\ncherry' | uniq)"
-printf '%s\n' 'Unique words:'
+echo 'Unique words:'
 printf '%s\n' "$uniq_result"
 word_count="$(echo 'Hello World' | wc -w)"
 line_count="$(printf '%b\n' 'line1\nline2\nline3' | wc -l)"
@@ -33,35 +33,23 @@ tail_result="$(seq 1 10 | tail -3)"
 printf '%s\n' "Last 3 numbers: $tail_result"
 cut_result="$(echo apple:banana:cherry | cut -d : -f 2)"
 printf '%s\n' "Second field: $cut_result"
-printf '%s' '1
-2
-3
-' > temp1.txt
-printf '%s' 'a
-b
-c
-' > temp2.txt
+printf '%b\n' '1\n2\n3' >temp1.txt
+printf '%b\n' 'a\nb\nc' >temp2.txt
 paste_result="$(paste temp1.txt temp2.txt | sed 's/\t/ /g')"
-printf '%s\n' 'Pasted columns:'
+echo 'Pasted columns:'
 printf '%s\n' "$paste_result"
 rm -f temp1.txt temp2.txt
-printf '%s' 'apple
-banana
-cherry
-' > file1.txt
-printf '%s' 'banana
-cherry
-date
-' > file2.txt
+printf '%b\n' 'apple\nbanana\ncherry' >file1.txt
+printf '%b\n' 'banana\ncherry\ndate' >file2.txt
 comm_result="$(comm -12 file1.txt file2.txt)"
-printf '%s\n' 'Common lines:'
+echo 'Common lines:'
 printf '%s\n' "$comm_result"
 diff_result="$(diff file1.txt file2.txt)"
-printf '%s\n' 'File differences:'
+echo 'File differences:'
 printf '%s\n' "$diff_result"
 tr_result="$(echo 'HELLO WORLD' | tr A-Z a-z)"
 printf '%s\n' "Lowercase: $tr_result"
 xargs_result="$(echo '1 2 3' | xargs -n 1 echo Number:)"
-printf '%s\n' 'Xargs result:'
+echo 'Xargs result:'
 printf '%s\n' "$xargs_result"
 rm -f file1.txt file2.txt

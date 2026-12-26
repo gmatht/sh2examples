@@ -6,6 +6,6 @@
 # - 'math' for arithmetic (no $(( )))
 # - command substitution uses (cmd) not $(cmd)
 #
-printf '%s\n' Multi-stage:
+echo Multi-stage:
 echo 'hello world' | tr ' ' '\\n' | sort | head -2
-printf '%s\n' done
+echo done

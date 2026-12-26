@@ -7,6 +7,6 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 if [ (count $argv) -lt 2 ]
-    printf '%s\n' One
-    printf '%s\n' Two
+    echo One
+    echo Two
 end

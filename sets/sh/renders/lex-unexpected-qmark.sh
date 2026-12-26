@@ -7,5 +7,5 @@
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
 if case "$var" in ?*) : ;; *) false ;; esac; then
-    printf '%s\n' 'has chars'
+    echo 'has chars'
 fi

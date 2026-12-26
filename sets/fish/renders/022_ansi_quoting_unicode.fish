@@ -7,6 +7,6 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 set u
-printf '%s\n' '== Unicode and hex =='
-printf '%s\n' Hello
-printf '%s\n' Hello
+echo '== Unicode and hex =='
+echo Hello
+echo Hello

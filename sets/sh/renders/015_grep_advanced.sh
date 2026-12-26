@@ -8,8 +8,7 @@
 #
 printf '%b\n' 'match1\nmatch2\nmatch3\nmatch4' | grep -m 2 match
 echo 'text with pattern in it' | grep -b pattern
-printf '%s' 'content
-' > temp_file.txt
+echo content >temp_file.txt
 grep -h content temp_file.txt
 grep -H content temp_file.txt
 grep -Z -l pattern temp_file.txt | tr '\0' '\n'

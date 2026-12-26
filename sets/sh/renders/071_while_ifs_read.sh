@@ -6,9 +6,7 @@
 # - '(( ))' arithmetic: required for integer comparison in conditions
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
-printf '%s' 'a
-' > /tmp/while_test.txt
-printf '%s' 'b
-' >> /tmp/while_test.txt
+echo a >/tmp/while_test.txt
+echo b >>/tmp/while_test.txt
 while IFS='' read -r line; do printf '%s\n' "Line: $line"; done </tmp/while_test.txt
 rm -f /tmp/while_test.txt

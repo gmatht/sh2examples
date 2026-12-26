@@ -269,31 +269,53 @@ func main() {
     var st int64
 
     _ = os.Chdir("/tmp"); // line 32
-    os.WriteFile("grep_p_routes.txt", []byte("default via 10.0.0.1 dev eth0 proto dhcp src 10.0.0.1 metric 100\n"), 0644); // line 35
-    os.WriteFile("grep_p_routes2.txt", []byte("default via 10.7.7.7 dev vpn_se proto static\n"), 0644); // line 36
+    st = redirRun("( 'printf' 'default via 10.0.0.1 dev eth0 proto dhcp src 10.0.0.1 metric 100\\n' ) 1>grep_p_routes.txt", []string{"ADAPTER=" + s2s(ADAPTER), "ADAPTER3=" + s2s(ADAPTER3), "BGPID=" + s2s(BGPID), "CPID=" + s2s(CPID), "DEFAULT_ADAPTER=" + s2s(DEFAULT_ADAPTER), "DOINGS=" + s2s(DOINGS), "ERRORS=" + s2s(ERRORS), "N=" + s2s(N)}); // line 35
+    st = redirRun("( 'printf' 'default via 10.7.7.7 dev vpn_se proto static\\n' ) 1>grep_p_routes2.txt", []string{"ADAPTER=" + s2s(ADAPTER), "ADAPTER3=" + s2s(ADAPTER3), "BGPID=" + s2s(BGPID), "CPID=" + s2s(CPID), "DEFAULT_ADAPTER=" + s2s(DEFAULT_ADAPTER), "DOINGS=" + s2s(DOINGS), "ERRORS=" + s2s(ERRORS), "N=" + s2s(N)}); // line 36
     fmt.Println("-- functions.sh / softy: lookbehind -o extraction --");
+    st = 0;
     DEFAULT_ADAPTER = s2s(capRun("'grep' 'default' 'grep_p_routes.txt' | 'tail' '-1' | 'grep' '-Eo' 'dev ([^[:space:]]+)' | 'sed' 's/^dev //'", []string{"ADAPTER=" + s2s(ADAPTER), "ADAPTER3=" + s2s(ADAPTER3), "BGPID=" + s2s(BGPID), "CPID=" + s2s(CPID), "DEFAULT_ADAPTER=" + s2s(DEFAULT_ADAPTER), "DOINGS=" + s2s(DOINGS), "ERRORS=" + s2s(ERRORS), "N=" + s2s(N)})); vars["DEFAULT_ADAPTER"] = DEFAULT_ADAPTER;
+    st = 0;
     fmt.Println(fmt.Sprintf("adapter=[%v]", DEFAULT_ADAPTER)); // line 40
+    st = 0;
     fmt.Println("-- jobs.sh: lookbehind -o + grep -v + head -1 --");
+    st = 0;
     ADAPTER = s2s(capRun("'grep' 'default' 'grep_p_routes2.txt' | 'grep' '-Eo' 'dev ([^[:space:]]+)' | 'sed' 's/^dev //' | 'grep' '-v' 'vpn_se' | 'head' '-1'", []string{"ADAPTER=" + s2s(ADAPTER), "ADAPTER3=" + s2s(ADAPTER3), "BGPID=" + s2s(BGPID), "CPID=" + s2s(CPID), "DEFAULT_ADAPTER=" + s2s(DEFAULT_ADAPTER), "DOINGS=" + s2s(DOINGS), "ERRORS=" + s2s(ERRORS), "N=" + s2s(N)})); vars["ADAPTER"] = ADAPTER;
+    st = 0;
     fmt.Println(fmt.Sprintf("adapter2=[%v]", pExp(":-", "ADAPTER", "EMPTY"))); // line 44
+    st = 0;
     ADAPTER3 = s2s(capRun("'grep' 'default' 'grep_p_routes.txt' 'grep_p_routes2.txt' | 'grep' '-Eo' 'dev ([^[:space:]]+)' | 'sed' 's/^dev //' | 'grep' '-v' 'vpn_se' | 'head' '-1'", []string{"ADAPTER=" + s2s(ADAPTER), "ADAPTER3=" + s2s(ADAPTER3), "BGPID=" + s2s(BGPID), "CPID=" + s2s(CPID), "DEFAULT_ADAPTER=" + s2s(DEFAULT_ADAPTER), "DOINGS=" + s2s(DOINGS), "ERRORS=" + s2s(ERRORS), "N=" + s2s(N)})); vars["ADAPTER3"] = ADAPTER3;
+    st = 0;
     fmt.Println(fmt.Sprintf("adapter3=[%v]", pExp(":-", "ADAPTER3", "EMPTY"))); // line 46
+    st = 0;
     fmt.Println("-- snap-debug-info.sh: non-capturing group + \\s, -o --");
-    os.WriteFile("grep_p_snap.txt", []byte("ID Status When\n1 Doing now\n2 Error now\n3 Doing now\n4 Error later\n"), 0644); // line 49
+    st = 0;
+    st = redirRun("( 'printf' 'ID Status When\\n1 Doing now\\n2 Error now\\n3 Doing now\\n4 Error later\\n' ) 1>grep_p_snap.txt", []string{"ADAPTER=" + s2s(ADAPTER), "ADAPTER3=" + s2s(ADAPTER3), "BGPID=" + s2s(BGPID), "CPID=" + s2s(CPID), "DEFAULT_ADAPTER=" + s2s(DEFAULT_ADAPTER), "DOINGS=" + s2s(DOINGS), "ERRORS=" + s2s(ERRORS), "N=" + s2s(N)}); // line 49
     DOINGS = s2s(capRun("'cat' 'grep_p_snap.txt' | 'tail' '-n' '+2' | 'grep' '-Eo' '([0-9]+[[:space:]]+Doing)' | 'awk' '{print $1}'", []string{"ADAPTER=" + s2s(ADAPTER), "ADAPTER3=" + s2s(ADAPTER3), "BGPID=" + s2s(BGPID), "CPID=" + s2s(CPID), "DEFAULT_ADAPTER=" + s2s(DEFAULT_ADAPTER), "DOINGS=" + s2s(DOINGS), "ERRORS=" + s2s(ERRORS), "N=" + s2s(N)})); vars["DOINGS"] = DOINGS;
+    st = 0;
     fmt.Println(fmt.Sprintf("doings=[%v]", DOINGS)); // line 51
+    st = 0;
     ERRORS = s2s(capRun("'cat' 'grep_p_snap.txt' | 'tail' '-n' '+2' | 'grep' '-Eo' '([0-9]+[[:space:]]+Error)' | 'awk' '{print $1}'", []string{"ADAPTER=" + s2s(ADAPTER), "ADAPTER3=" + s2s(ADAPTER3), "BGPID=" + s2s(BGPID), "CPID=" + s2s(CPID), "DEFAULT_ADAPTER=" + s2s(DEFAULT_ADAPTER), "DOINGS=" + s2s(DOINGS), "ERRORS=" + s2s(ERRORS), "N=" + s2s(N)})); vars["ERRORS"] = ERRORS;
+    st = 0;
     fmt.Println(fmt.Sprintf("errors=[%v]", ERRORS)); // line 53
+    st = 0;
     fmt.Println("-- softy: FQDN validation pattern (kept as grep -P) --");
+    st = 0;
     N = s2s(capRun("'echo' 'sub.example.com' | 'grep' '-P' '-c' '(?=^.{1,254}$)(^(?>(?!\\d+\\.)[a-zA-Z0-9_\\-]{1,63}\\.?)+(?:[a-zA-Z]{2,})$)'", []string{"ADAPTER=" + s2s(ADAPTER), "ADAPTER3=" + s2s(ADAPTER3), "BGPID=" + s2s(BGPID), "CPID=" + s2s(CPID), "DEFAULT_ADAPTER=" + s2s(DEFAULT_ADAPTER), "DOINGS=" + s2s(DOINGS), "ERRORS=" + s2s(ERRORS), "N=" + s2s(N)})); vars["N"] = N; // line 62
+    st = 0;
     fmt.Println(fmt.Sprintf("fqdn-count=%v", N)); // line 63
+    st = 0;
     N = s2s(capRun("'echo' '192.168.1.1' | 'grep' '-P' '-c' '(?=^.{1,254}$)(^(?>(?!\\d+\\.)[a-zA-Z0-9_\\-]{1,63}\\.?)+(?:[a-zA-Z]{2,})$)'", []string{"ADAPTER=" + s2s(ADAPTER), "ADAPTER3=" + s2s(ADAPTER3), "BGPID=" + s2s(BGPID), "CPID=" + s2s(CPID), "DEFAULT_ADAPTER=" + s2s(DEFAULT_ADAPTER), "DOINGS=" + s2s(DOINGS), "ERRORS=" + s2s(ERRORS), "N=" + s2s(N)})); vars["N"] = N; // line 64
+    st = 0;
     fmt.Println(fmt.Sprintf("ip-count=%v", N)); // line 65
+    st = 0;
     fmt.Println("-- memtester.sh / terminateProcess.sh: pgrep -P (untouched) --");
+    st = 0;
     BGPID = os.Getenv("!"); vars["BGPID"] = BGPID; // line 69
+    st = 0;
     CPID = s2s(capRun("( 'pgrep' '-P' \"$BGPID\" 'no-such-name-xyz' ) 2>/dev/null || 'true'", []string{"ADAPTER=" + s2s(ADAPTER), "ADAPTER3=" + s2s(ADAPTER3), "BGPID=" + s2s(BGPID), "CPID=" + s2s(CPID), "DEFAULT_ADAPTER=" + s2s(DEFAULT_ADAPTER), "DOINGS=" + s2s(DOINGS), "ERRORS=" + s2s(ERRORS), "N=" + s2s(N)})); vars["CPID"] = CPID; // line 70
+    st = 0;
     fmt.Println(fmt.Sprintf("pgrep-no-match=[%v]", pExp(":-", "CPID", "EMPTY"))); // line 71
+    st = 0;
     st = redirRun("( 'wait' \"$BGPID\" ) 2>/dev/null", []string{"ADAPTER=" + s2s(ADAPTER), "ADAPTER3=" + s2s(ADAPTER3), "BGPID=" + s2s(BGPID), "CPID=" + s2s(CPID), "DEFAULT_ADAPTER=" + s2s(DEFAULT_ADAPTER), "DOINGS=" + s2s(DOINGS), "ERRORS=" + s2s(ERRORS), "N=" + s2s(N)}); // line 72
     os.Exit(int(0)); // line 74
     _ = ADAPTER

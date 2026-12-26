@@ -1,17 +1,25 @@
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::Ordering;
 
-fn main() -> std::process::ExitCode {
-    let __SH_ARITH_ERR: AtomicBool = AtomicBool::new(false);
-    let mut i = 0;
-    let __sh_arith_value0 = { let __sh_out = i; i = i +1; __sh_out };
-    let __sh_num1 = if __SH_ARITH_ERR.swap(false, Ordering::Relaxed) { 0 } else { __sh_arith_value0 };
-    println!("post0={}", (if __sh_num1 != 0 { 0 } else { 1 }));
-    let __sh_arith_value2 = { i = i +1; i };
-    let __sh_num3 = if __SH_ARITH_ERR.swap(false, Ordering::Relaxed) { 0 } else { __sh_arith_value2 };
-    println!("pre={}", (if __sh_num3 != 0 { 0 } else { 1 }));
+static __SH_RC: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
+
+static __SH_ARITH_ERR: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+fn main() {
+    #[allow(unused_assignments)] let mut i = 0;
+    __SH_RC.store(0, Ordering::SeqCst);
+    let __sh_arith_v0 = { let __o = i; i = i +1; __o };
+    let __n1 = if __SH_ARITH_ERR.swap(false, Ordering::SeqCst) { 0 } else { __sh_arith_v0 };
+    __SH_RC.store(if __n1 != 0 { 0 } else { 1 }, Ordering::SeqCst);
+    println!("{}", format!("post0={}", __SH_RC.load(Ordering::SeqCst).to_string()));
+    let __sh_arith_v2 = { i = i +1; i };
+    let __n3 = if __SH_ARITH_ERR.swap(false, Ordering::SeqCst) { 0 } else { __sh_arith_v2 };
+    __SH_RC.store(if __n3 != 0 { 0 } else { 1 }, Ordering::SeqCst);
+    println!("{}", format!("pre={}", __SH_RC.load(Ordering::SeqCst).to_string()));
     i = 5;
-    let __sh_arith_value4 = { let __sh_out = i; let _ = i +1; __sh_out };
-    let __sh_num5 = if __SH_ARITH_ERR.swap(false, Ordering::Relaxed) { 0 } else { __sh_arith_value4 };
-    println!("post5={}", (if __sh_num5 != 0 { 0 } else { 1 }));
-    std::process::ExitCode::SUCCESS
+    __SH_RC.store(0, Ordering::SeqCst);
+    let __sh_arith_v4 = { let __o = i; i = i +1; __o };
+    let __n5 = if __SH_ARITH_ERR.swap(false, Ordering::SeqCst) { 0 } else { __sh_arith_v4 };
+    __SH_RC.store(if __n5 != 0 { 0 } else { 1 }, Ordering::SeqCst);
+    println!("{}", format!("post5={}", __SH_RC.load(Ordering::SeqCst).to_string()));
+    __SH_RC.store(0, Ordering::SeqCst);
 }

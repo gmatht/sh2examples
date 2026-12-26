@@ -1,15 +1,17 @@
-use std::cell::Cell;
+use std::sync::atomic::Ordering;
 
-fn main() -> std::process::ExitCode {
-    let __SH_RC: Cell<i32> = Cell::new(0);
-    #[allow(non_snake_case)] let X = "test";
-    { let __sh_buf = {
-println!("--x={}", X);
-(0) == 0
-}; __SH_RC.set(if __sh_buf { 0 } else { 1 }); if !__sh_buf {
-        { let __sh_value = "0".to_string(); let _ = "0".to_string(); __sh_value };
-        __SH_RC.set(0);
+static __SH_RC: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
+
+fn main() {
+    #[allow(non_snake_case)] let mut X = "test";
+    __SH_RC.store(0, Ordering::SeqCst);
+    if !{
+println!("{}", format!("--x={}", X));
+__SH_RC.store(0, Ordering::SeqCst);
+__SH_RC.load(Ordering::SeqCst) == 0
+} {
+        let _ = { let __v = "0".to_string(); X = __v.clone(); __v };
+        __SH_RC.store(0, Ordering::SeqCst);
     }
-    }
-    std::process::ExitCode::from(__SH_RC.get() as u8)
+    std::process::exit(__SH_RC.load(Ordering::SeqCst));
 }

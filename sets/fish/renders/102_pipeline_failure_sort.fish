@@ -6,14 +6,8 @@
 # - 'math' for arithmetic (no $(( )))
 # - command substitution uses (cmd) not $(cmd)
 #
-printf '%s\n' 'Sort test:'
-printf '%s' 'c
-b
-a
-' | sort
-printf '%s\n' ---
-printf '%s' '3
-1
-2
-' | sort -n
-printf '%s\n' done
+echo 'Sort test:'
+printf 'c\\nb\\na\\n' | sort
+echo ---
+printf '3\\n1\\n2\\n' | sort -n
+echo done

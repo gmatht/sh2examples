@@ -2,16 +2,14 @@
 use strict;
 use warnings;
 use feature 'say';
-
-
-my $PWD;
-my $USER;
-
-open my $__fh, '>', "config.txt" or die "Cannot write file: $!\n";  # line 4
-print {$__fh} "User: \$USER\nHost: \${HOSTNAME:-localhost}\nPath: \$PWD\n";
-close $__fh;
-$? = 0 << 8;
-print "Config file created\n";
-$? = 0 << 8;
-
-exit $? >> 8;
+{
+        open(my $__sv0, "<&", \*STDIN) or die;
+        open(my $__sv1, ">&", \*STDOUT) or die;
+        my $__hs = "User: \$USER\nHost: \${HOSTNAME:-localhost}\nPath: \$PWD\n";
+        open(STDIN, "<", \$__hs) or die;
+        open(STDOUT, ">", "config.txt") or die;
+    system("cat");
+        open(STDIN, "<&", $__sv0);
+        open(STDOUT, ">&", $__sv1);
+}
+say join(' ', "Config file created");

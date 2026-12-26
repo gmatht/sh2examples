@@ -6,12 +6,12 @@
 # - 'math' for arithmetic (no $(( )))
 # - command substitution uses (cmd) not $(cmd)
 #
-printf '%s\n' 'ax/pz ax/qz ayz'
-printf '%s\n' 'ad bd cd'
-printf '%s\n' 'src/main/a src/main/b src/test/a src/test/b docs/a docs/b'
-printf '%s\n' 'file.txt file.bak file.orig'
-printf '%s\n' 'prexpost preypost'
-printf '%s\n' 'source.bat source.c'
+echo ax/pz ax/qz ayz
+echo ad bd cd
+echo src/main/a src/main/b src/test/a src/test/b docs/a docs/b
+echo file.txt file.bak file.orig
+echo prexpost preypost
+echo source.bat source.c
 printf '%s' pre
-printf '%s\n' 'xpost ypost'
+echo xpost ypost
 printf '%s\n' "done: $status"

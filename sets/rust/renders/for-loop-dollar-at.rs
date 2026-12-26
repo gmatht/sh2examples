@@ -1,55 +1,75 @@
-use std::sync::{atomic::{AtomicBool, Ordering}, Mutex};
-use std::cell::RefCell;
+use std::sync::atomic::Ordering;
 
-static __SH_OUT: Mutex<Option<Vec<u8>>> = Mutex::new(None);
+static __SH_RC: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
+static __SH_ARGV: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());
+static __SH_OUT: std::sync::Mutex<Option<Vec<u8>>> = std::sync::Mutex::new(None);
+thread_local! { static __SH_OUTFILE_TL: std::cell::RefCell<Option<std::fs::File>> = const { std::cell::RefCell::new(None) }; }
 
-fn __sh_exec_child(mut c: std::process::Command, input: Option<&[u8]>) -> (Vec<u8>, i32) {
-    use std::io::Write;
-    use std::process::Stdio;
-    if __SH_OUT.lock().unwrap().is_some() { c.stdout(Stdio::piped()); } else { let _ = std::io::stdout().flush(); }
-    if input.is_some() { c.stdin(Stdio::piped()); }
-    let Ok(mut ch) = c.spawn() else { return (Vec::new(), 1) };
-    if let (Some(d), Some(mut si)) = (input, ch.stdin.take()) { let _ = si.write_all(d); }
-    ch.wait_with_output().map_or((Vec::new(), 1), |o| (o.stdout, o.status.code().unwrap_or(1)))
-}
-fn __sh_spawn_argv(argv: &[&str], input: Option<&[u8]>) -> i32 {
-    if argv.is_empty() { return 0; }
-    let mut c = std::process::Command::new(argv[0]);
-    c.args(&argv[1..]);
-    let (out, rc) = __sh_exec_child(c, input);
-    __sh_sink(&out);
-    rc
-}
-fn __sh_sink(b: &[u8]) {
-    if let Some(o) = __SH_OUT.lock().unwrap().as_mut() { o.extend_from_slice(b); return; }
-    let _ = std::io::Write::write_all(&mut std::io::stdout(), b);
+static __SH_PIPESTATUS: std::sync::Mutex<Vec<i32>> = std::sync::Mutex::new(Vec::new());
+
+static __SH_ARITH_WORD_FAIL: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+thread_local! { #[allow(non_upper_case_globals)] static __SHV_arg: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) }; }
+
+fn __sh_print_words(ws: &[Vec<String>], nl: bool, esc: bool) {
+    // no echo in this program used -e, so `esc` is always false — the
+    // unescape arm (and its __sh_echo_esc dependency) is compiled out.
+    let _ = esc;
+    // a word's `$((…))` arith expansion FAILED (an empty positional
+    // makes the expanded text a syntax error) — bash suppresses the
+    // WHOLE simple command, not just the word
+    if __SH_ARITH_WORD_FAIL.swap(false, Ordering::SeqCst) { return; }
+    let mut s = String::new();
+    let mut first = true;
+    for w in ws {
+        for x in w {
+            if !first { s.push(' '); }
+            first = false;
+            s.push_str(x);
+        }
+    }
+    if nl { s.push('\n'); }
+    let mut used = false;
+    __SH_OUTFILE_TL.with(|v| { if let Some(f) = v.borrow_mut().as_mut() { let _ = std::io::Write::write_all(f, s.as_bytes()); used = true; } });
+    if used { return; }
+    if let Some(b) = __SH_OUT.lock().unwrap().as_mut() {
+        b.extend_from_slice(s.as_bytes());
+        return;
+    }
+    print!("{}", s);
 }
 
-fn main() -> std::process::ExitCode {
-    let __SH_ARITH_WORD_FAIL: AtomicBool = AtomicBool::new(false);
-    let __SHV_arg: RefCell<String> = RefCell::new(String::new());
-    let __sh_argv = || -> Vec<String> { std::env::args().skip(1).collect() };
-    #[allow(non_snake_case)] let mut X_SET = 0;
-    let __sh_items0 = __sh_argv();
-    let mut __sh_index1: usize = 0;
+#[allow(non_upper_case_globals)]
+fn main() {
+    #[allow(unused_assignments)] #[allow(non_snake_case)] let mut X_SET = 0;
+    __SH_RC.store(0, Ordering::SeqCst);
+    let __sh_items0 = [__SH_ARGV.lock().unwrap().clone()].concat();
+    let mut __sh_i1: usize = 0;
     loop {
-    if !(__sh_index1 < __sh_items0.len()) { break; }
-        *__SHV_arg.borrow_mut() = __sh_items0[__sh_index1].clone();
+    if !(__sh_i1 < __sh_items0.len()) { break; }
+        __SHV_arg.with(|v| *v.borrow_mut() = __sh_items0[__sh_i1].clone());
         if {
 let mut __sh_pbuf2: Vec<u8> = Vec::new();
+__SH_PIPESTATUS.lock().unwrap().clear();
 {
-    let __sh_savedout = __SH_OUT.lock().unwrap().replace(Vec::new());
-    {if !__SH_ARITH_WORD_FAIL.swap(false, Ordering::Relaxed){__sh_sink((__SHV_arg.borrow().clone()).as_bytes());__sh_sink(b"\n");}};
-        __sh_pbuf2 = __SH_OUT.lock().unwrap().take().unwrap();
-    *__SH_OUT.lock().unwrap() = __sh_savedout;
+    let __sh_oldout3 = __SH_OUTFILE_TL.with(|v| v.borrow_mut().take());
+    let __old = __SH_OUT.lock().unwrap().take();
+    *__SH_OUT.lock().unwrap() = Some(Vec::new());
+    __sh_print_words(&[vec![__SHV_arg.with(|v| v.borrow().clone())]], true, false);
+    __SH_RC.store(0, Ordering::SeqCst);
+    __sh_pbuf2 = __SH_OUT.lock().unwrap().take().unwrap();
+    *__SH_OUT.lock().unwrap() = __old;
+    __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = __sh_oldout3);
+    __SH_PIPESTATUS.lock().unwrap().push(__SH_RC.load(Ordering::SeqCst));
 }
-(__sh_spawn_argv(&["grep", "-q", "-e", "^-[a-zA-Z0-9]*x"],Some(&__sh_pbuf2))) == 0
+__SH_RC.store({ let _ = std::io::Write::flush(&mut std::io::stdout()); match std::process::Command::new("grep").arg("-q").arg("-e").arg("^-[a-zA-Z0-9]*x").stdin(std::process::Stdio::piped()).spawn() { Ok(mut __cc) => { if let Some(mut __ci) = __cc.stdin.take() { let _ = std::io::Write::write_all(&mut __ci, &__sh_pbuf2); } __cc.wait().map(|s| s.code().unwrap_or(1)).unwrap_or(1) }, Err(e) => if e.kind() == std::io::ErrorKind::NotFound { 127 } else { 126 } } }, Ordering::SeqCst);
+__SH_PIPESTATUS.lock().unwrap().push(__SH_RC.load(Ordering::SeqCst));
+__SH_RC.load(Ordering::SeqCst) == 0
 } {
             X_SET = 1;
-                    } else {
-                    }
-    __sh_index1 += 1;
+        }
+    __sh_i1 += 1;
     }
-    println!("{}", X_SET);
-    std::process::ExitCode::SUCCESS
+    println!("{}", X_SET.to_string());
+    __SH_RC.store(0, Ordering::SeqCst);
 }

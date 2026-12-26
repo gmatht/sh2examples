@@ -7,6 +7,6 @@
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
 {
-    printf '%s\n' hello
+    echo hello
 }
 printf '%s\n' "exit: $?"

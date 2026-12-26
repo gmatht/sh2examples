@@ -3,8 +3,6 @@ use strict;
 use warnings;
 my $prog;
 
-$prog = ("dkms" // '');
-do { unless (-f '/usr/sbin/dkms') { exit 0; } }; $? = 0 << 8;print("prog=[dkms]\n");
-$? = 0 << 8;
-
-exit $? >> 8;
+$prog = "dkms";
+(((system("test", "-f", join(' ', split(' ', "/usr/sbin/dkms")))) == 0) || ((system("exit", "0")) == 0));
+printf("%s=[%s]\n", "prog", $prog);

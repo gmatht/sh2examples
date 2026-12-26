@@ -1,20 +1,10 @@
 #!/usr/bin/env perl
 use strict;
 use warnings;
-
-sub __sh_str {
-    my $__v = shift();
-    return defined($__v) ? $__v : q{};
-}
-
+use feature 'say';
 my $i;
 
-$? = 0 << 8;  # line 5
-if ((__sh_str(($i // ''))) =~ /^(?:.*'
-'.*|.*'&'.*|.*''.*|.*'\|'.*)$/) {
-    print "match\n";
-    $? = 0 << 8;
-    $? = 0 << 8;
+if (($i) =~ m{^(?:.*'
+'.*|.*'&'.*|.*'\'.*|.*'\|'.*)$}) {
+    say join(' ', "match");
 }
-
-exit $? >> 8;

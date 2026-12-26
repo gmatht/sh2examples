@@ -8,5 +8,4 @@
 #
 set r hello || begin; set x "$status"; end
 printf '%s\n' "$r"
-printf '%s' "x=[$x]
-"
+printf '%s=[%s]\\n' x "$x"

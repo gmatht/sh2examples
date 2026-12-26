@@ -7,8 +7,5 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 : >somefile
-printf '%s' "standalone redirect file size=$(begin
-stat -c%s somefile 2>/dev/null || wc -c <somefile
-end)
-"
+printf 'standalone redirect file size=%s\\n' (stat -c%s somefile 2>/dev/null || wc -c <somefile)
 rm somefile

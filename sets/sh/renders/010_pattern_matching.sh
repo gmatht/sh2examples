@@ -7,15 +7,13 @@
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
 set -e -u
-printf '%s\n' '== [[ pattern and regex ]]'
+echo '== [[ pattern and regex ]]'
 case "file.txt" in *.txt) : ;; *) false ;; esac && echo pattern-match
 printf '%s\n' "file.txt" | grep -Eq '^file\.[a-z]+$' && echo regex-match
-printf '%s\n' '== extglob =='
+echo '== extglob =='
 :
-f1=file.js
-f2=thing.min.js
 case "file.js" in *.js) case "file.js" in *.min.js) false ;; *) : ;; esac ;; *) false ;; esac && echo f1-ok
 case "thing.min.js" in *.js) case "thing.min.js" in *.min.js) false ;; *) : ;; esac ;; *) false ;; esac || echo f2-filtered
-printf '%s\n' '== nocasematch =='
+echo '== nocasematch =='
 :
 case "Foo" in [fF][oO][oO]) : ;; *) false ;; esac && echo ci-match

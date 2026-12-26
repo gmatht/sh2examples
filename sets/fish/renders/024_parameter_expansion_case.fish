@@ -7,7 +7,7 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 set u
-printf '%s\n' '== Case modification in parameter expansion =='
-printf '%s\n' WORLD
-printf '%s\n' world
-printf '%s\n' World
+echo '== Case modification in parameter expansion =='
+echo WORLD
+echo world
+echo World

@@ -7,7 +7,7 @@
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
 while { echo checking...; test -f /tmp/somefile; }; do
-    printf '%s\n' 'file exists'
+    echo 'file exists'
     break
 done
 printf '%s\n' "exit: $?"

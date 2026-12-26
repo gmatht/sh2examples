@@ -6,6 +6,6 @@
 # - '(( ))' arithmetic: required for integer comparison in conditions
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
-printf '%s\n' 'Testing complex string interpolation...'
+echo 'Testing complex string interpolation...'
 message="Hello, ${USER:-$(whoami)}! Your home is ${HOME:-$(echo ~)}"
 printf '%s\n' "$message"

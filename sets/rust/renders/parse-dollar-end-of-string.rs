@@ -1,6 +1,5 @@
-fn main() -> std::process::ExitCode {
+fn main() {
     print!("hello$\n");
     print!("world$\n");
     print!("$\n");
-    std::process::ExitCode::SUCCESS
 }

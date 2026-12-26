@@ -1,4 +1,4 @@
-fn main() -> std::process::ExitCode {
+fn main() {
     if "hello" == "hello" {
         print!("greeting\n");
     } else if "hello" == "bye" {
@@ -6,5 +6,4 @@ fn main() -> std::process::ExitCode {
     } else {
         print!("unknown\n");
     }
-    std::process::ExitCode::SUCCESS
 }

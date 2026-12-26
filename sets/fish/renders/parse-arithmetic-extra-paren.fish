@@ -16,5 +16,4 @@ function _num --argument val
 end
 
 set x (math --scale 0 "(($(_num $a) + $(_num $b)) / ($(_num $c) + $(_num $d)))")
-printf '%s' "x=[$x]
-"
+printf '%s=[%s]\\n' x "$x"

@@ -7,9 +7,9 @@
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
 if case ""hello"" in "hello") : ;; *) false ;; esac; then
-    printf '%s\n' greeting
+    echo greeting
 elif case ""hello"" in "bye") : ;; *) false ;; esac; then
-    printf '%s\n' farewell
+    echo farewell
 else
-    printf '%s\n' unknown
+    echo unknown
 fi

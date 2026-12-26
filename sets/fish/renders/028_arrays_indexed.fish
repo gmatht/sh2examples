@@ -7,11 +7,11 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 set u
-printf '%s\n' '== Indexed arrays =='
+echo '== Indexed arrays =='
 set arr one two three
 printf '%s\n' "$arr[2]"
-printf '%s\n' (count $arr)
+echo (count $arr)
 for x in $arr
-    printf '%s' "$x"" "
+    printf '%s ' "$x"
 end
-printf '%s\n' ''
+echo

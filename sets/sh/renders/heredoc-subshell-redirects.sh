@@ -11,7 +11,5 @@ var=test
 the body
 EOF
 
-printf '%s' 'heredoc+subshell+redirect ran OK
-'
-printf '%s' "var=["$var"]
-"
+printf 'heredoc+subshell+redirect ran OK\n'
+printf '%s=[%s]\n' var "$var"

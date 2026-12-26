@@ -7,5 +7,5 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 if test -e "$A" -a -e "$B" -a "$A" -ef "$B" 2>/dev/null
-    printf '%s\n' 'same file'
+    echo 'same file'
 end

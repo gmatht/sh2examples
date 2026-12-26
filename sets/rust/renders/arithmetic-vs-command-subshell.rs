@@ -1,5 +1,4 @@
-fn main() -> std::process::ExitCode {
+fn main() {
     let result = String::new();
-    print!("result={}\n", { let __sh_value = result.clone(); if __sh_value.is_empty() { "empty".to_string() } else { __sh_value.to_string() } });
-    std::process::ExitCode::SUCCESS
+    print!("{}", format!("result={}\n", { let __v = result.clone(); if __v.is_empty() { "empty".to_string() } else { __v.to_string() } }));
 }

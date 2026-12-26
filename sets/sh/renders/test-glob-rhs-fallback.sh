@@ -7,27 +7,27 @@
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
 if case ""abc"" in "a*") : ;; *) false ;; esac; then
-    printf '%s\n' bad
+    echo bad
 else
-    printf '%s\n' literal-star-nomatch
+    echo literal-star-nomatch
 fi
 if case ""xyz"" in "a*") : ;; *) false ;; esac; then
-    printf '%s\n' bad
+    echo bad
 else
-    printf '%s\n' const-star-nomatch
+    echo const-star-nomatch
 fi
 if case ""abc"" in "a*") : ;; *) false ;; esac; then
-    printf '%s\n' bad
+    echo bad
 else
-    printf '%s\n' var-star-nomatch
+    echo var-star-nomatch
 fi
 if case ""abc"" in "a*") : ;; *) false ;; esac; then
-    printf '%s\n' bad
+    echo bad
 else
-    printf '%s\n' db-bracket-nomatch
+    echo db-bracket-nomatch
 fi
 if case ""abc"" in "[ab]*") : ;; *) false ;; esac; then
-    printf '%s\n' bad
+    echo bad
 else
-    printf '%s\n' bracket-literal-nomatch
+    echo bracket-literal-nomatch
 fi

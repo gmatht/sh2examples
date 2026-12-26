@@ -12,12 +12,9 @@ function __sh2_setrc
 end
 
 begin
-    set __sh2_tc0 (begin
-apt-cache search ^libssl
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+    set __sh2_tc0 (apt-cache search ^libssl | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
     if ! [ -z $__sh2_tc0 ]
         exitScript 1
     end
 end
-printf '%s' 'parsed OK
-'
+printf 'parsed OK\\n'

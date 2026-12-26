@@ -15,4 +15,4 @@ function _num --argument val
     end
 end
 
-printf '%s\n' (math --scale 0 "($(_num $var) + 1)")
+echo (math --scale 0 "($(_num $var) + 1)")

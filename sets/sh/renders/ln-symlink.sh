@@ -6,5 +6,5 @@
 # - '(( ))' arithmetic: required for integer comparison in conditions
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
-printf '%s\n' 'ln -s target link_name'
+echo 'ln -s target link_name'
 printf '%s\n' "exit: $?"

@@ -6,10 +6,8 @@
 # - '(( ))' arithmetic: required for integer comparison in conditions
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
-printf '%s' 'a
-' > /tmp/paste_a.txt
-printf '%s' 'b
-' > /tmp/paste_b.txt
+echo a >/tmp/paste_a.txt
+echo b >/tmp/paste_b.txt
 paste /tmp/paste_a.txt /tmp/paste_b.txt
 rm -f /tmp/paste_a.txt /tmp/paste_b.txt
 printf '%s\n' "exit: $?"

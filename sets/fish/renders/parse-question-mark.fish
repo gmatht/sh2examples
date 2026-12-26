@@ -7,5 +7,5 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 if [ $status -eq 0 ]
-    printf '%s\n' success
+    echo success
 end

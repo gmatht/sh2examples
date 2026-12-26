@@ -11,6 +11,5 @@ cat >"$tmpf" <<EOF
 hello world
 EOF
 
-printf '%s' "heredoc+same-line-redirect content=["$(cat "$tmpf")"]
-"
+printf 'heredoc+same-line-redirect content=[%s]\n' "$(cat "$tmpf")"
 rm -f "$tmpf"

@@ -1,14 +1,9 @@
-fn main() -> std::process::ExitCode {
-    println!("exit: {}", ('s:{let __sh_in=format!("{}\n", "hello world");
-        let a=&["grep","-q","hello"];
-        let mut c=std::process::Command::new(a[0]);
-        c.args(&a[1..]);
-        c.stdin(std::process::Stdio::piped());
-        let Ok(mut ch)=c.spawn()else{break 's 127
-        };
-        {use std::io::Write as _;
-        let _=ch.stdin.take().map(|mut si|si.write_all(__sh_in.as_bytes()));
-        }ch.wait().map_or(1,|s|s.code().unwrap_or(1))
-        }));
-    std::process::ExitCode::SUCCESS
+use std::sync::atomic::Ordering;
+
+static __SH_RC: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
+
+fn main() {
+    __SH_RC.store({ let _ = std::io::Write::flush(&mut std::io::stdout()); match std::process::Command::new("grep").arg("-q").arg("hello").stdin(std::process::Stdio::piped()).spawn() { Ok(mut __cc) => { if let Some(mut __ci) = __cc.stdin.take() { let _ = std::io::Write::write_all(&mut __ci, format!("{}\n", "hello world".to_string()).as_bytes()); } __cc.wait().map(|s| s.code().unwrap_or(1)).unwrap_or(1) }, Err(e) => if e.kind() == std::io::ErrorKind::NotFound { 127 } else { 126 } } }, Ordering::SeqCst);
+    println!("{}", format!("exit: {}", __SH_RC.load(Ordering::SeqCst).to_string()));
+    __SH_RC.store(0, Ordering::SeqCst);
 }

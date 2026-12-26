@@ -2,27 +2,18 @@
 use strict;
 use warnings;
 use feature 'say';
-
-
-sub __sh_str {
-    my $__v = shift();
-    return defined($__v) ? $__v : q{};
-}
-
-my $filename;
 my $basename;
 my $extension;
+my $filename;
+my $lowercase;
+my $uppercase;
 
-$filename = ("my_file.txt" // '');
-$basename = (((__sh_str($filename) =~ s{\.[^.]*$}{}r)) // '');  # line 5
-$extension = (((__sh_str($filename) =~ s{^.*\.}{}r)) // '');  # line 6
-say "Basename: " . __sh_str(($basename));
-$? = 0 << 8;
-say "Extension: " . __sh_str(($extension));
-$? = 0 << 8;
-say "Uppercase: MY_FILE.TXT";  # line 10
-$? = 0 << 8;
-say "Lowercase: my_file.txt";  # line 11
-$? = 0 << 8;
-
-exit $? >> 8;
+$filename = "my_file.txt";
+$basename = do { my $__t = $filename; $__t =~ s{\..*$}//; $__t };
+$extension = do { my $__t = $filename; $__t =~ s{^.*?\.}//; $__t };
+$uppercase = "MY_FILE.TXT";
+$lowercase = "my_file.txt";
+say join(' ', "Basename: " . $basename);
+say join(' ', "Extension: " . $extension);
+say join(' ', "Uppercase: " . $uppercase);
+say join(' ', "Lowercase: " . $lowercase);

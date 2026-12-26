@@ -19,22 +19,14 @@ function capture
         set -l tmp_stdout
         set -l tmp_stderr
     end
-    set tmp_stdout (begin
-mktemp /tmp/id_demo_stdout_XXXXXX
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
-    set tmp_stderr (begin
-mktemp /tmp/id_demo_stderr_XXXXXX
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+    set tmp_stdout (mktemp /tmp/id_demo_stdout_XXXXXX | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+    set tmp_stderr (mktemp /tmp/id_demo_stderr_XXXXXX | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
     $argv >"$tmp_stdout" 2>"$tmp_stderr"
     set -l ec (string match -ar '[^ \t\n]+' -- $status)
     set -l so
-    set so (begin
-cat "$tmp_stdout"
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+    set so (cat "$tmp_stdout" | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
     set -l se
-    set se (begin
-cat "$tmp_stderr"
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+    set se (cat "$tmp_stderr" | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
     rm -f "$tmp_stdout" "$tmp_stderr"
     printf '%s\n' "--- [$label] ---"
     printf '%s\n' "  cmd     : $argv"
@@ -45,113 +37,113 @@ end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or 
     if [ "$se" != "" ]
         printf '%s\n' "  stderr  : $se"
     end
-    printf '%s\n' ''
+    echo ''
     return "$ec"
 end
-printf '%s\n' '============================================================'
-printf '%s\n' ' SECTION 1: \'id\' (default — current process)'
-printf '%s\n' '============================================================'
+echo '============================================================'
+printf '%s\n' (string join '' -- ' SECTION 1: \'id\' (default — current process)')
+echo '============================================================'
 capture 01-default id
-printf '%s\n' '============================================================'
-printf '%s\n' ' SECTION 2: id -u  (effective user ID, numeric)'
-printf '%s\n' '============================================================'
+echo '============================================================'
+echo ' SECTION 2: id -u  (effective user ID, numeric)'
+echo '============================================================'
 capture 02-u id -u
-printf '%s\n' '============================================================'
-printf '%s\n' ' SECTION 3: id -g  (effective group ID, numeric)'
-printf '%s\n' '============================================================'
+echo '============================================================'
+echo ' SECTION 3: id -g  (effective group ID, numeric)'
+echo '============================================================'
 capture 03-g id -g
-printf '%s\n' '============================================================'
-printf '%s\n' ' SECTION 4: id -G  (all group IDs, numeric)'
-printf '%s\n' '============================================================'
+echo '============================================================'
+echo ' SECTION 4: id -G  (all group IDs, numeric)'
+echo '============================================================'
 capture 04-G id -G
-printf '%s\n' '============================================================'
-printf '%s\n' ' SECTION 5: id -un  (effective user name)'
-printf '%s\n' '============================================================'
+echo '============================================================'
+echo ' SECTION 5: id -un  (effective user name)'
+echo '============================================================'
 capture 05-un id -un
-printf '%s\n' '============================================================'
-printf '%s\n' ' SECTION 6: id -gn  (effective group name)'
-printf '%s\n' '============================================================'
+echo '============================================================'
+echo ' SECTION 6: id -gn  (effective group name)'
+echo '============================================================'
 capture 06-gn id -gn
-printf '%s\n' '============================================================'
-printf '%s\n' ' SECTION 7: id -Gn  (all group names)'
-printf '%s\n' '============================================================'
+echo '============================================================'
+echo ' SECTION 7: id -Gn  (all group names)'
+echo '============================================================'
 capture 07-Gn id -Gn
-printf '%s\n' '============================================================'
-printf '%s\n' ' SECTION 8: id -ru  (real user ID, numeric)'
-printf '%s\n' '============================================================'
+echo '============================================================'
+echo ' SECTION 8: id -ru  (real user ID, numeric)'
+echo '============================================================'
 capture 08-ru id -ru
-printf '%s\n' '============================================================'
-printf '%s\n' ' SECTION 9: id -rg  (real group ID, numeric)'
-printf '%s\n' '============================================================'
+echo '============================================================'
+echo ' SECTION 9: id -rg  (real group ID, numeric)'
+echo '============================================================'
 capture 09-rg id -rg
-printf '%s\n' '============================================================'
-printf '%s\n' ' SECTION 10: id -rG  (real group IDs, numeric)'
-printf '%s\n' '============================================================'
+echo '============================================================'
+echo ' SECTION 10: id -rG  (real group IDs, numeric)'
+echo '============================================================'
 capture 10-rG id -rG
-printf '%s\n' '============================================================'
-printf '%s\n' ' SECTION 11: id -run  (real user name)'
-printf '%s\n' '============================================================'
+echo '============================================================'
+echo ' SECTION 11: id -run  (real user name)'
+echo '============================================================'
 capture 11-run id -run
-printf '%s\n' '============================================================'
-printf '%s\n' ' SECTION 12: id -rgn  (real group name)'
-printf '%s\n' '============================================================'
+echo '============================================================'
+echo ' SECTION 12: id -rgn  (real group name)'
+echo '============================================================'
 capture 12-rgn id -rgn
-printf '%s\n' '============================================================'
-printf '%s\n' ' SECTION 13: id -rGn  (real group names)'
-printf '%s\n' '============================================================'
+echo '============================================================'
+echo ' SECTION 13: id -rGn  (real group names)'
+echo '============================================================'
 capture 13-rGn id -rGn
-printf '%s\n' '============================================================'
-printf '%s\n' ' SECTION 14: id -u -n  (separate options, equivalent to -un)'
-printf '%s\n' '============================================================'
+echo '============================================================'
+echo ' SECTION 14: id -u -n  (separate options, equivalent to -un)'
+echo '============================================================'
 capture 14-u-n id -u -n
-printf '%s\n' '============================================================'
-printf '%s\n' ' SECTION 15: id -r -u  (separate options, equivalent to -ru)'
-printf '%s\n' '============================================================'
+echo '============================================================'
+echo ' SECTION 15: id -r -u  (separate options, equivalent to -ru)'
+echo '============================================================'
 capture 15-r-u id -r -u
-printf '%s\n' '============================================================'
-printf '%s\n' ' SECTION 16: id -G -z  (group IDs delimited by NUL)'
-printf '%s\n' '============================================================'
+echo '============================================================'
+echo ' SECTION 16: id -G -z  (group IDs delimited by NUL)'
+echo '============================================================'
 capture 16-Gz bash -c 'id -G -z | cat -v'
-printf '%s\n' '============================================================'
-printf '%s\n' ' SECTION 17: id -Gn -z  (group names delimited by NUL)'
-printf '%s\n' '============================================================'
+echo '============================================================'
+echo ' SECTION 17: id -Gn -z  (group names delimited by NUL)'
+echo '============================================================'
 capture 17-Gnz bash -c 'id -Gn -z | cat -v'
-printf '%s\n' '============================================================'
-printf '%s\n' ' SECTION 18: id -un -z  (user name with NUL terminator)'
-printf '%s\n' '============================================================'
+echo '============================================================'
+echo ' SECTION 18: id -un -z  (user name with NUL terminator)'
+echo '============================================================'
 capture 18-unz bash -c 'id -un -z | cat -v'
-printf '%s\n' '============================================================'
-printf '%s\n' ' SECTION 19: id -Z  (security context — may not be available)'
-printf '%s\n' '============================================================'
+echo '============================================================'
+echo ' SECTION 19: id -Z  (security context — may not be available)'
+echo '============================================================'
 capture 19-Z id -Z
-printf '%s\n' '============================================================'
-printf '%s\n' ' SECTION 20: id root  (default output for user \'root\')'
-printf '%s\n' '============================================================'
+echo '============================================================'
+printf '%s\n' (string join '' -- ' SECTION 20: id root  (default output for user \'root\')')
+echo '============================================================'
 capture 20-root id root
-printf '%s\n' '============================================================'
-printf '%s\n' ' SECTION 21: id -u root  (numeric UID of root)'
-printf '%s\n' '============================================================'
+echo '============================================================'
+echo ' SECTION 21: id -u root  (numeric UID of root)'
+echo '============================================================'
 capture 21-u-root id -u root
-printf '%s\n' '============================================================'
-printf '%s\n' ' SECTION 22: id -g root  (numeric GID of root)'
-printf '%s\n' '============================================================'
+echo '============================================================'
+echo ' SECTION 22: id -g root  (numeric GID of root)'
+echo '============================================================'
 capture 22-g-root id -g root
-printf '%s\n' '============================================================'
-printf '%s\n' ' SECTION 23: id -G root  (all group IDs of root, numeric)'
-printf '%s\n' '============================================================'
+echo '============================================================'
+echo ' SECTION 23: id -G root  (all group IDs of root, numeric)'
+echo '============================================================'
 capture 23-G-root id -G root
-printf '%s\n' '============================================================'
-printf '%s\n' ' SECTION 24: id -un root  (user name of root)'
-printf '%s\n' '============================================================'
+echo '============================================================'
+echo ' SECTION 24: id -un root  (user name of root)'
+echo '============================================================'
 capture 24-un-root id -un root
-printf '%s\n' '============================================================'
-printf '%s\n' ' SECTION 25: id -ru root  (real user ID of root, numeric)'
-printf '%s\n' '============================================================'
+echo '============================================================'
+echo ' SECTION 25: id -ru root  (real user ID of root, numeric)'
+echo '============================================================'
 capture 25-ru-root id -ru root
-printf '%s\n' '============================================================'
-printf '%s\n' ' SECTION 26: id -a  (compatibility flag — same as default)'
-printf '%s\n' '============================================================'
+echo '============================================================'
+echo ' SECTION 26: id -a  (compatibility flag — same as default)'
+echo '============================================================'
 capture 26-a id -a
-printf '%s\n' ''
-printf '%s\n' 'All id demo sections completed.'
+echo ''
+echo 'All id demo sections completed.'
 exit 0

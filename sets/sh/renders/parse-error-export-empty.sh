@@ -7,5 +7,4 @@
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
 export ENV=
-printf '%s' "ENV=[$ENV]
-"
+printf 'ENV=[%s]\n' "$ENV"

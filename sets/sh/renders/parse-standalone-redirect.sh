@@ -7,6 +7,5 @@
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
 '' >somefile
-printf '%s' "standalone redirect file size="$(stat -c%s somefile 2>/dev/null || wc -c <somefile)"
-"
+printf 'standalone redirect file size=%s\n' "$(stat -c%s somefile 2>/dev/null || wc -c <somefile)"
 rm somefile

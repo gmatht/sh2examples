@@ -1,13 +1,9 @@
-use std::sync::Mutex;
-use std::cell::RefCell;
+use std::sync::atomic::Ordering;
 
-fn main() -> std::process::ExitCode {
-    let __SHV_VAR: RefCell<String> = RefCell::new(String::new());
-    let __SHV_VAR2: RefCell<String> = RefCell::new(String::new());
-    *__SHV_VAR.borrow_mut() = "hello".to_string();
-    *__SHV_VAR2.borrow_mut() = "world".to_string();
-    { let __sh_c = format!("{} more {} text\n", __SHV_VAR.borrow().clone(), __SHV_VAR2.borrow().clone()); let _ = std::io::Write::write_all(&mut std::io::stdout(), __sh_c.as_bytes()); }
-    print!("VAR=[hello]\n");
-    print!("VAR2=[world]\n");
-    std::process::ExitCode::SUCCESS
+static __SH_RC: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
+
+fn main() {
+    __SH_RC.store({ let _ = std::io::Write::flush(&mut std::io::stdout()); match std::process::Command::new("cat").stdin(std::process::Stdio::piped()).spawn() { Ok(mut __cc) => { if let Some(mut __ci) = __cc.stdin.take() { let _ = std::io::Write::write_all(&mut __ci, "hello more world text\n".to_string().as_bytes()); } __cc.wait().map(|s| s.code().unwrap_or(1)).unwrap_or(1) }, Err(e) => if e.kind() == std::io::ErrorKind::NotFound { 127 } else { 126 } } }, Ordering::SeqCst);
+    print!("{}", format!("{}=[{}]\n", "VAR".to_string(), "hello".to_string()));
+    print!("{}", format!("{}=[{}]\n", "VAR2".to_string(), "world".to_string()));
 }

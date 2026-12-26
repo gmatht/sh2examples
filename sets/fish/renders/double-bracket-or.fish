@@ -7,6 +7,6 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 if [ -d /tmp ] || [ -d /var ]
-    printf '%s\n' ok
+    echo ok
 end
 printf '%s\n' "exit: $status"

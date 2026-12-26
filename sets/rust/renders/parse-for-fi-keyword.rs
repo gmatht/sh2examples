@@ -1,6 +1,5 @@
-fn main() -> std::process::ExitCode {
+fn main() {
     for lang in ["cs", "de", "es", "fi", "fr"] {
         println!("{}", lang);
     }
-    std::process::ExitCode::SUCCESS
 }

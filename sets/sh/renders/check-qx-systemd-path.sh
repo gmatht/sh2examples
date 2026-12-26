@@ -7,6 +7,6 @@
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
 if [ -d /run/systemd/system ]; then
-    printf '%s\n' systemd
+    echo systemd
 fi
 printf '%s\n' "exit: $?"

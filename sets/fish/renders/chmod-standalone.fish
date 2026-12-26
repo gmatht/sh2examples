@@ -6,5 +6,5 @@
 # - 'math' for arithmetic (no $(( )))
 # - command substitution uses (cmd) not $(cmd)
 #
-printf '%s\n' 'chmod 600 myfile'
+echo 'chmod 600 myfile'
 printf '%s\n' "exit: $status"

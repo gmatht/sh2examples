@@ -7,6 +7,6 @@
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
 tmpf="/tmp/$$.txt"
-printf '%s\n' hello >"$tmpf"
+echo hello >"$tmpf"
 cat "$tmpf"
 rm "$tmpf"

@@ -6,9 +6,7 @@
 # - '(( ))' arithmetic: required for integer comparison in conditions
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
-IFS='
+printf 'IFS value (hex)='
+printf %q '
 	'
-printf '%s' 'IFS value (hex)='
-printf '%s' '$'\''\n\t'\'''
-printf '%s' '
-'
+printf '\n'

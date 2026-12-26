@@ -6,6 +6,6 @@
 # - '(( ))' arithmetic: required for integer comparison in conditions
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
-printf '%s\n' 'Test non-UTF-8:'
-printf '%s\n' accnt
+echo 'Test non-UTF-8:'
+echo accnt
 printf '%s\n' "exit: $?"

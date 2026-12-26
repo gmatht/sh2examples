@@ -11,25 +11,19 @@ function __sh2_setrc
     return $argv[1]
 end
 
-set d (begin
-mktemp -d
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+set d (mktemp -d | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
 cd "$d" || exit 1
-printf '%s' 'apple
-apple
-' > file.txt
-printf '%s' 'hello.txt
-' > note.txt
-printf '%s' 'function f() { echo hi; }
-' > s.sh
+printf 'apple\\napple\\n' >file.txt
+printf 'hello.txt\\n' >note.txt
+printf 'function f() { echo hi; }\\n' >s.sh
 ls | sort | grep '\\.txt$' | wc -l
-printf '%s\n' ''
+echo
 cat file.txt | sort | uniq -c | sort -n -r
-printf '%s\n' ''
+echo
 find . -name '*.sh' | xargs grep -l function | tr -d '\\\\/'
-printf '%s\n' ''
+echo
 cat file.txt | tr a b | grep hello
-printf '%s\n' ''
+echo
 cat file.txt | sort | grep hello
 cd /
 rm -r -f "$d"

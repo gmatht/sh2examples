@@ -6,6 +6,7 @@
 # - '(( ))' arithmetic: required for integer comparison in conditions
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
-printf '%s\n' 0x1234
-printf '%s\n' "hex_val: 255"
+echo 0x1234
+hex_val=$((255))
+printf '%s\n' "hex_val: $hex_val"
 printf '%s\n' "done: $?"

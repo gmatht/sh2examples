@@ -11,8 +11,5 @@ function __sh2_setrc
     return $argv[1]
 end
 
-set x (begin
-grep 'foo\\(bar' /dev/null
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
-printf '%s' "x=[$x]
-"
+set x (grep 'foo\\(bar' /dev/null | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+printf '%s=[%s]\\n' x "$x"

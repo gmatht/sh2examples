@@ -6,9 +6,13 @@
 # - 'math' for arithmetic (no $(( )))
 # - command substitution uses (cmd) not $(cmd)
 #
-function test
-    printf '%s\n' 'hello world'
-    set -g RESULT test
+function __sh2_setrc
+    # re-raise a command's exact exit code as $status
+    return $argv[1]
 end
-printf '%s' "RESULT=[$RESULT]
-"
+
+function test
+    echo 'hello world'
+    set -g RESULT (echo test | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+end
+printf '%s=[%s]\\n' RESULT "$RESULT"

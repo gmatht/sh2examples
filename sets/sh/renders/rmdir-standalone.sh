@@ -6,5 +6,5 @@
 # - '(( ))' arithmetic: required for integer comparison in conditions
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
-printf '%s\n' 'rmdir /tmp/emptydir'
+echo 'rmdir /tmp/emptydir'
 printf '%s\n' "exit: $?"

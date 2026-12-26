@@ -12,9 +12,7 @@ function __sh2_has
     type -q -- $argv[1]
 end
 
-switch (if __sh2_has begin; begin
-__docker_to_extglob "$subcommands"
-end; end)
+switch (if __sh2_has __docker_to_extglob; __docker_to_extglob "$subcommands"; end)
     case 'foo'
         echo bar
 end

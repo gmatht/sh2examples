@@ -6,9 +6,7 @@
 # - '(( ))' arithmetic: required for integer comparison in conditions
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
-f=/var/lib/foo
 if [ -d "/var/lib/foo" ]; then
     rm -f "/var/lib/foo""/??\\:??\\:??"
 fi
-printf '%s' 'f=[/var/lib/foo]
-'
+printf '%s=[%s]\n' f /var/lib/foo

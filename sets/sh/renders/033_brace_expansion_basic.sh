@@ -7,8 +7,8 @@
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
 set -e -u
-printf '%s\n' '== Basic brace expansion =='
-printf '%s\n' '1 2 3 4 5'
-printf '%s\n' 'a b c'
-printf '%s\n' '00 02 04'
+echo '== Basic brace expansion =='
+echo 1 2 3 4 5
+echo a b c
+echo 00 02 04
 printf '%s\n' "exit: $?"

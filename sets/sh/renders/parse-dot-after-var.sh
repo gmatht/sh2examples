@@ -6,9 +6,7 @@
 # - '(( ))' arithmetic: required for integer comparison in conditions
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
-DEST=/path/to/file
 if ! command <"/path/to/file"".new" >"/path/to/file"".neww"; then
-    printf '%s\n' failed
+    echo failed
 fi
-printf '%s' 'DEST=[/path/to/file]
-'
+printf '%s=[%s]\n' DEST /path/to/file

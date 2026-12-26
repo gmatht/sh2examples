@@ -7,27 +7,27 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 if [ "abc" = "a*" ]
-    printf '%s\n' bad
+    echo bad
 else
-    printf '%s\n' literal-star-nomatch
+    echo literal-star-nomatch
 end
 if [ "xyz" = "a*" ]
-    printf '%s\n' bad
+    echo bad
 else
-    printf '%s\n' const-star-nomatch
+    echo const-star-nomatch
 end
 if [ "abc" = "a*" ]
-    printf '%s\n' bad
+    echo bad
 else
-    printf '%s\n' var-star-nomatch
+    echo var-star-nomatch
 end
 if [ "abc" = "a*" ]
-    printf '%s\n' bad
+    echo bad
 else
-    printf '%s\n' db-bracket-nomatch
+    echo db-bracket-nomatch
 end
 if [ "abc" = "[ab]*" ]
-    printf '%s\n' bad
+    echo bad
 else
-    printf '%s\n' bracket-literal-nomatch
+    echo bracket-literal-nomatch
 end

@@ -6,7 +6,7 @@
 # - 'math' for arithmetic (no $(( )))
 # - command substitution uses (cmd) not $(cmd)
 #
-printf '%s\n' 'Testing complex array operations...'
+echo 'Testing complex array operations...'
 set array item1 item2 item3
 set -a array item4
 printf '%s\n' "Array: $array"

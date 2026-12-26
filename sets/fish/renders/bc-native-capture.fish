@@ -19,14 +19,10 @@ echo -2^2 | bc
 echo 0.5+0.25 | bc
 echo 'sqrt(25)' | bc
 for n in 4 9 16 25 100
-    printf '%s\n' (string join '' -- "sqrt(" $n ") = " (begin
-printf '%s\n' "sqrt($n)" | bc
-end))
+    printf '%s\n' (string join '' -- "sqrt(" $n ") = " (printf '%s\n' "sqrt($n)" | bc))
 end
 set sum 0
 for i in 1 2 3 4 5
-    set sum (begin
-printf '%s\n' "$sum + $i" | bc
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+    set sum (printf '%s\n' "$sum + $i" | bc | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
 end
 printf '%s\n' "sum=$sum"

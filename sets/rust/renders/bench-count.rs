@@ -1,16 +1,12 @@
-fn main() -> std::process::ExitCode {
-    let mut __n: i64;
+thread_local! { #[allow(non_upper_case_globals)] static __SHV___n: std::cell::Cell<i64> = const { std::cell::Cell::new(0) }; }
+
+#[allow(non_upper_case_globals)]
+fn main() {
     let mut i = 1;
-    __n = 0;
-    let mut __sh_while_ran0 = false;
-    let mut __sh_while_last1 = 0;
-    while __n < 1000 {
-        __sh_while_ran0 = true;
+    __SHV___n.with(|v| v.set(0));
+    while __SHV___n.with(|v| v.get()) < 1000 {
         i = i + 1;
-        __n = __n + 1;
-        __sh_while_last1 = (0);
+        __SHV___n.with(|v| v.set(__SHV___n.with(|v| v.get()) + 1));
     }
-    if !__sh_while_ran0 {  } else {  }
-    println!("count={}", i);
-    std::process::ExitCode::SUCCESS
+    println!("{}", format!("count={}", i));
 }

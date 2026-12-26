@@ -7,5 +7,5 @@
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
 if ! command <"$DEST"".new" >"$DEST"".neww"; then
-    printf '%s\n' failed
+    echo failed
 fi

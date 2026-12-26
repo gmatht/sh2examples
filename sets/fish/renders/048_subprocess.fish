@@ -10,5 +10,5 @@ fish -c 'begin
     sleep 1
     echo a
 end' &
-printf '%s\n' b
+echo b
 printf '%s\n' "exit: $status"

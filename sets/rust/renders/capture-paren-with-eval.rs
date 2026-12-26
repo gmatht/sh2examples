@@ -1,4 +1,4 @@
-fn main() -> std::process::ExitCode {
-    println!("{}", 3);
-    std::process::ExitCode::SUCCESS
+fn main() {
+    let result = 3;
+    println!("{}", result);
 }

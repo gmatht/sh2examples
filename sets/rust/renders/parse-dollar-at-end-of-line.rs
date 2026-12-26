@@ -1,5 +1,4 @@
-fn main() -> std::process::ExitCode {
+fn main() {
     print!("the price is $\n");
     print!("$\n");
-    std::process::ExitCode::SUCCESS
 }

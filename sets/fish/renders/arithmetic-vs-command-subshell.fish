@@ -7,5 +7,4 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 set result (false)
-printf '%s' "result="$(test -n "$result"; and printf '%s' "$result"; or printf '%s' "empty")"
-"
+printf 'result=%s\\n' (test -n "$result"; and printf '%s' "$result"; or printf '%s' "empty")

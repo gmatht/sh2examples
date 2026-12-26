@@ -6,24 +6,20 @@
 # - '(( ))' arithmetic: required for integer comparison in conditions
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
-printf '%s\n' '=== File and Directory Operations ==='
+echo '=== File and Directory Operations ==='
 d="$(mktemp -d)"
 cd "$d" || exit 1
-printf '%s' 'a
-' > a.sh
-printf '%s' 'b
-' > b.txt
+printf 'a\n' >a.sh
+printf 'b\n' >b.txt
 mkdir sub
-printf '%s' 'c
-' > sub/c.sh
-printf '%s' 'x
-' > .hidden
+printf 'c\n' >sub/c.sh
+printf 'x\n' >.hidden
 file_list="$(ls -A | sort)"
-printf '%s\n' 'File listing:'
+echo 'File listing:'
 printf '%s\n' "$file_list"
 found_files="$(find . -name '*.sh' -type f)"
-printf '%s\n' 'Found shell scripts:'
+echo 'Found shell scripts:'
 printf '%s\n' "$found_files"
 cd /
 rm -r -f "$d"
-printf '%s\n' '=== File and Directory Operations Complete ==='
+echo '=== File and Directory Operations Complete ==='

@@ -2,16 +2,9 @@
 use strict;
 use warnings;
 use feature 'say';
-
-
-$? = 0 << 8;  # line 4
-print "== Case modification in parameter expansion ==\n";
-$? = 0 << 8;
-print "WORLD\n";
-$? = 0 << 8;
-print "world\n";
-$? = 0 << 8;
-print "World\n";
-$? = 0 << 8;
-
-exit $? >> 8;
+# TODO(unsupported): set options
+say join(' ', "== Case modification in parameter expansion ==");
+say join(' ', "WORLD");
+say join(' ', "world");
+say join(' ', "World");
+# 1 construct(s) lowered to TODO markers

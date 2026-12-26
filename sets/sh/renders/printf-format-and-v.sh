@@ -6,9 +6,7 @@
 # - '(( ))' arithmetic: required for integer comparison in conditions
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
-printf '%s' 'hi 42
-'
-printf '%s' 'a	b
-'
+printf '%s %d\n' hi 42
+printf %b 'a\tb\n'
 printf -v name %s-%s foo bar
 printf '%s\n' "name=$name"

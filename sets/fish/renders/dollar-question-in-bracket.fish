@@ -11,11 +11,8 @@ function __sh2_setrc
     return $argv[1]
 end
 
-set LIBSSL (begin
-dpkg-query -f '${db:Status-Abbrev}' -W 'libssl1.0.?' 2>&1
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+set LIBSSL (dpkg-query -f '${db:Status-Abbrev}' -W 'libssl1.0.?' 2>&1 | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
 if [ $status -eq 2 ]
-    printf '%s' "LIBSSL=[$LIBSSL]
-"
-    printf '%s\n' error
+    printf 'LIBSSL=[%s]\\n' "$LIBSSL"
+    echo error
 end

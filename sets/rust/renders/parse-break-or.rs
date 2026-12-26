@@ -1,16 +1,15 @@
-use std::cell::Cell;
+use std::sync::atomic::Ordering;
 
-fn main() -> std::process::ExitCode {
-    let __SH_RC: Cell<i32> = Cell::new(0);
-    let mut __sh_while_ran0 = false;
-    let mut __sh_while_last1 = 0;
-    loop {
-        __sh_while_ran0 = true;
-        __SH_RC.set(0);
-        { __SH_RC.set(0); __sh_while_last1 = __SH_RC.get(); break; }
+static __SH_RC: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
+
+fn main() {
+    while true {
+        if !{ __SH_RC.store(0, Ordering::SeqCst); break; false } {
+            std::process::exit(1);
+        }
     }
-    if !__sh_while_ran0 { __SH_RC.set(0); } else { __SH_RC.set(__sh_while_last1); }
-    print!("parsed OK\n");
-    println!("exit: {}", (0));
-    std::process::ExitCode::SUCCESS
+    print!("{}", "parsed OK\n".to_string());
+    __SH_RC.store(0, Ordering::SeqCst);
+    println!("{}", format!("exit: {}", __SH_RC.load(Ordering::SeqCst).to_string()));
+    __SH_RC.store(0, Ordering::SeqCst);
 }

@@ -8,5 +8,5 @@
 #
 echo start &
 wait
-printf '%s\n' done
+echo done
 printf '%s\n' "exit: $status"

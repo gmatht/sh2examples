@@ -10,5 +10,4 @@ result="$(cat <<EOF
 It isn't broken
 EOF
 )"
-printf '%s' "heredoc content=[$result]
-"
+printf 'heredoc content=[%s]\n' "$result"

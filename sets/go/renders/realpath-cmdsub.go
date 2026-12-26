@@ -471,17 +471,17 @@ func main() {
         st = 0;
         fmt.Println(fmt.Sprintf("==== %v ====", desc));
         st = 0;
-        fmt.Print("  $ ");
+        bprintf("  $ ");
         st = 0;
         t1 := pList("slice", "cmd[@]");
         for _, t2 := range t1 {
             arg = t2;
             vars["arg"] = arg;
             if reMatch(s2s("[[:space:]]"), s2s(arg)) {
-                fmt.Print(fmt.Sprintf("'%v' ", arg));
+                bprintf("'%s' ", s2s(arg));
                 st = 0;
             } else {
-                fmt.Print(fmt.Sprintf("%v ", arg));
+                bprintf("%s ", s2s(arg));
                 st = 0;
             }
         }
@@ -500,21 +500,21 @@ func main() {
         st = runCmd(exec.Command("rm", "-f", fmt.Sprintf("/tmp/realpath_stderr.%v", int64(os.Getpid()))));
         if (s2s(stdout) != "") {
             if (s2s(stdout) == s2s("*$'\\x00'*")) {
-                fmt.Print("  stdout (NUL‑terminated): ");
+                bprintf("  stdout (NUL‑terminated): ");
                 st = 0;
-                st = redirRun("echo -n $stdout | 'od' '-A' 'n' '-t' 'x1z'", []string{"arg=" + s2s(arg), "desc=" + s2s(desc), "rc=" + s2s(rc), "rc_zero=" + s2s(rc_zero), "stderr=" + s2s(stderr), "stdout=" + s2s(stdout), "try=" + s2s(try)});
-                fmt.Print("\n");
+                st = redirRun("'printf' '%s' \"$stdout\" | 'od' '-A' 'n' '-t' 'x1z'", []string{"arg=" + s2s(arg), "desc=" + s2s(desc), "rc=" + s2s(rc), "rc_zero=" + s2s(rc_zero), "stderr=" + s2s(stderr), "stdout=" + s2s(stdout), "try=" + s2s(try)});
+                bprintf("\\n");
                 st = 0;
             } else {
-                fmt.Print(fmt.Sprintf("  stdout: %v\n", stdout));
+                bprintf("  stdout: %s\\n", s2s(stdout));
                 st = 0;
             }
         } else {
-            fmt.Print("  stdout: (empty)\n");
+            bprintf("  stdout: (empty)\\n");
             st = 0;
         }
         if (s2s(stderr) != "") {
-            fmt.Print(fmt.Sprintf("  stderr: %v\n", stderr));
+            bprintf("  stderr: %s\\n", s2s(stderr));
             st = 0;
         }
         bprintf("  exit code: %d\\n\\n", s2s(rc));
@@ -547,14 +547,14 @@ func main() {
     fArgs = []string{"--relative-base=/ with --relative-to=/tmp  (combined)", "realpath", "--relative-base=/", "--relative-to=/tmp", "/etc/hostname", "/usr/bin/sh"}; try(); fArgs = nil; // line 163
     fmt.Println("==== --zero with two paths ===="); // line 173
     st = 0;
-    fmt.Print("  $ realpath --zero /bin /usr/bin/sh\n"); // line 174
+    bprintf("  $ realpath --zero /bin /usr/bin/sh\\n"); // line 174
     st = 0;
     st = runCmd(exec.Command("realpath", "--zero", "/bin", "/usr/bin/sh")); // line 175
     rc_zero = st; vars["rc_zero"] = rc_zero; // line 175
     st = 0;
-    fmt.Print("  (raw output with NULs above; use od to verify):\n"); // line 177
+    bprintf("  (raw output with NULs above; use od to verify):\\n"); // line 177
     st = 0;
-    fmt.Print("  "); // line 178
+    bprintf("  "); // line 178
     st = 0;
     st = runPipe([][]string{[]string{"realpath", "--zero", "/bin", "/usr/bin/sh"}, []string{"od", "-A", "n", "-t", "x1z"}, []string{"head", "-3"}}); // line 178
     bprintf("  exit code: %d\\n\\n", s2s(rc_zero)); // line 179

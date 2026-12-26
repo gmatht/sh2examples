@@ -12,4 +12,4 @@ Host: ${HOSTNAME:-localhost}
 Path: $PWD
 EOF
 
-printf '%s\n' 'Config file created'
+echo 'Config file created'

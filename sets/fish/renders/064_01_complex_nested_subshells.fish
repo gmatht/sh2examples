@@ -8,15 +8,9 @@
 #
 begin
     set __ps_tmp1 "$(mktemp)"
-    begin; set __ps_tmp0 "$(mktemp)"
-grep -v ^# /etc/passwd | cut -d : -f 1 >$__ps_tmp0
-sort $__ps_tmp0
-rm -f $__ps_tmp0; end >$__ps_tmp1
+    begin; set __ps_tmp0 "$(mktemp)"; grep -v ^# /etc/passwd | cut -d : -f 1 >$__ps_tmp0; sort $__ps_tmp0; rm -f $__ps_tmp0; end >$__ps_tmp1
     set __ps_tmp3 "$(mktemp)"
-    begin; set __ps_tmp2 "$(mktemp)"
-grep -v ^# /etc/group | cut -d : -f 1 >$__ps_tmp2
-sort $__ps_tmp2
-rm -f $__ps_tmp2; end >$__ps_tmp3
+    begin; set __ps_tmp2 "$(mktemp)"; grep -v ^# /etc/group | cut -d : -f 1 >$__ps_tmp2; sort $__ps_tmp2; rm -f $__ps_tmp2; end >$__ps_tmp3
     diff $__ps_tmp1 $__ps_tmp3
     set -l _ps_rc $status
     rm -f $__ps_tmp1 $__ps_tmp3

@@ -8,8 +8,7 @@
 #
 var=hello
 if case ""source"" in "$var") : ;; *) false ;; esac; then
-    printf '%s\n' 'source matched'
+    echo 'source matched'
 fi
 . /etc/profile
-printf '%s' "var=["$var"]
-"
+printf '%s=[%s]\n' var "$var"

@@ -1,5 +1,4 @@
-fn main() -> std::process::ExitCode {
+fn main() {
     let arr = [10, 20, 30];
-    println!("{}", ((arr[1] > 2) as i64));
-    std::process::ExitCode::SUCCESS
+    println!("{}", ((arr[1].to_string().trim().parse::<i64>().unwrap_or(0) > 2) as i64));
 }

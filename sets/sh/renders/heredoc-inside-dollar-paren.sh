@@ -11,5 +11,4 @@ line1
 line2
 EOF
 )"
-printf '%s' "result=[$x]
-"
+printf 'result=[%s]\n' "$x"

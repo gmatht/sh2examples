@@ -7,29 +7,29 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 if [ "a" = "a" ]
-    printf '%s\n' eq
+    echo eq
 end
 if [ "a" != "a" ]
-    printf '%s\n' bad
+    echo bad
 else
-    printf '%s\n' ne
+    echo ne
 end
 if [ "a" = "b" ]
-    printf '%s\n' bad
+    echo bad
 else
-    printf '%s\n' not-equal
+    echo not-equal
 end
 if [ "hello" = "hello" ]
-    printf '%s\n' var-eq
+    echo var-eq
 end
 if [ "hello" != "other" ]
-    printf '%s\n' var-ne
+    echo var-ne
 end
 if [ "10" = "10" ]
-    printf '%s\n' num-eq
+    echo num-eq
 end
 if [ "10" = "010" ]
-    printf '%s\n' bad
+    echo bad
 else
-    printf '%s\n' num-string-distinct
+    echo num-string-distinct
 end

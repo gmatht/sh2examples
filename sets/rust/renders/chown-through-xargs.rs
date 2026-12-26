@@ -1,35 +1,44 @@
-use std::sync::Mutex;
+use std::sync::atomic::Ordering;
 
-static __SH_OUT: Mutex<Option<Vec<u8>>> = Mutex::new(None);
+static __SH_RC: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
 
-fn __sh_exec_child(mut c: std::process::Command, input: Option<&[u8]>) -> (Vec<u8>, i32) {
-    use std::io::Write;
-    use std::process::Stdio;
-    if __SH_OUT.lock().unwrap().is_some() { c.stdout(Stdio::piped()); } else { let _ = std::io::stdout().flush(); }
-    if input.is_some() { c.stdin(Stdio::piped()); }
-    let Ok(mut ch) = c.spawn() else { return (Vec::new(), 1) };
-    if let (Some(d), Some(mut si)) = (input, ch.stdin.take()) { let _ = si.write_all(d); }
-    ch.wait_with_output().map_or((Vec::new(), 1), |o| (o.stdout, o.status.code().unwrap_or(1)))
+static __SH_OUT: std::sync::Mutex<Option<Vec<u8>>> = std::sync::Mutex::new(None);
+thread_local! { static __SH_OUTFILE_TL: std::cell::RefCell<Option<std::fs::File>> = const { std::cell::RefCell::new(None) }; }
+
+static __SH_PIPESTATUS: std::sync::Mutex<Vec<i32>> = std::sync::Mutex::new(Vec::new());
+
+fn __sh_puts(s: &str) {
+    // constant-echo path for a program that DOES use a redirect/capture
+    // sink: the caller has already joined the words and applied -n/-e,
+    // so this only routes to the active sink before stdout. (A
+    // runtime-free program emits a bare print! instead and never calls
+    // this.)
+    let mut used = false;
+    __SH_OUTFILE_TL.with(|v| { if let Some(f) = v.borrow_mut().as_mut() { let _ = std::io::Write::write_all(f, s.as_bytes()); used = true; } });
+    if used { return; }
+    if let Some(b) = __SH_OUT.lock().unwrap().as_mut() {
+        b.extend_from_slice(s.as_bytes());
+        return;
+    }
+    print!("{}", s);
 }
 
-fn __sh_sink(b: &[u8]) {
-    if let Some(o) = __SH_OUT.lock().unwrap().as_mut() { o.extend_from_slice(b); return; }
-    let _ = std::io::Write::write_all(&mut std::io::stdout(), b);
-}
-
-fn main() -> std::process::ExitCode {
+fn main() {
     let mut __sh_pbuf0: Vec<u8> = Vec::new();
+    __SH_PIPESTATUS.lock().unwrap().clear();
     {
-    let __sh_savedout = __SH_OUT.lock().unwrap().replace(Vec::new());
-    __sh_sink("/tmp/chown_through_xargs_test\n".as_bytes());
+    let __sh_oldout1 = __SH_OUTFILE_TL.with(|v| v.borrow_mut().take());
+    let __old = __SH_OUT.lock().unwrap().take();
+    *__SH_OUT.lock().unwrap() = Some(Vec::new());
+    __sh_puts("/tmp/chown_through_xargs_test\n");
+    __SH_RC.store(0, Ordering::SeqCst);
     __sh_pbuf0 = __SH_OUT.lock().unwrap().take().unwrap();
-    *__SH_OUT.lock().unwrap() = __sh_savedout;
+    *__SH_OUT.lock().unwrap() = __old;
+    __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = __sh_oldout1);
+    __SH_PIPESTATUS.lock().unwrap().push(__SH_RC.load(Ordering::SeqCst));
 }
-    let _ = {let mut c = std::process::Command::new("bash");
-    c.args(["-c", "'xargs' '-0' '--no-run-if-empty' 'echo' 'chown' '-c' 'root:root' '--' '/tmp/chown_through_xargs_test'"]);
-    let (out, rc) = __sh_exec_child(c, Some(&__sh_pbuf0));
-    __sh_sink(&out);
-    rc}; 
-    println!("status: {}", "ok");
-    std::process::ExitCode::SUCCESS
+    __SH_RC.store({ let _ = std::io::Write::flush(&mut std::io::stdout()); match std::process::Command::new("xargs").arg("-0").arg("--no-run-if-empty").arg("echo").arg("chown").arg("-c").arg("root:root").arg("--").arg("/tmp/chown_through_xargs_test").stdin(std::process::Stdio::piped()).spawn() { Ok(mut __cc) => { if let Some(mut __ci) = __cc.stdin.take() { let _ = std::io::Write::write_all(&mut __ci, &__sh_pbuf0); } __cc.wait().map(|s| s.code().unwrap_or(1)).unwrap_or(1) }, Err(e) => if e.kind() == std::io::ErrorKind::NotFound { 127 } else { 126 } } }, Ordering::SeqCst);
+    __SH_PIPESTATUS.lock().unwrap().push(__SH_RC.load(Ordering::SeqCst));
+    println!("{}", format!("status: {}", "ok".to_string()));
+    __SH_RC.store(0, Ordering::SeqCst);
 }

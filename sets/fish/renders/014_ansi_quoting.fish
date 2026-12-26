@@ -7,25 +7,25 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 set u
-printf '%s\n' '== ANSI-C quoting =='
-printf '%s\n' 'line1
+echo '== ANSI-C quoting =='
+echo 'line1
 line2	Tabbed'
-printf '%s\n' '== Escape sequences =='
-printf '%s\n' bell
-printf '%s\n' backspace
-printf '%s\n' formfeed
-printf '%s\n' 'newline
+echo '== Escape sequences =='
+echo bell
+echo backspace
+echo formfeed
+echo 'newline
 '
-printf '%s\n' 'carriagereturn'
-printf '%s\n' 'tab	separated'
-printf '%s\n' verticaltab
-printf '%s\n' '== Unicode and hex =='
-printf '%s\n' Hello
-printf '%s\n' Hello
-printf '%s\n' '== Practical examples =='
-printf '%s' 'Name       Age        City
-'
-printf '%s' 'John       25         NYC
-'
-printf '%s' 'Jane       30         LA
-'
+echo 'carriagereturn'
+echo 'tab	separated'
+echo verticaltab
+echo '== Unicode and hex =='
+echo Hello
+echo Hello
+echo '== Practical examples =='
+printf '%-10s %-10s %s
+' Name Age City
+printf '%-10s %-10s %s
+' John 25 NYC
+printf '%-10s %-10s %s
+' Jane 30 LA

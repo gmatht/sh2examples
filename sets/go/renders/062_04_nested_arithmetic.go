@@ -5,7 +5,10 @@ import (
 )
 
 func main() {
+    var result int64
+
     fmt.Println("Testing nested arithmetic...");
-    fmt.Println(fmt.Sprintf("Complex arithmetic: %v", 40));
+    result = 40;
+    fmt.Println(fmt.Sprintf("Complex arithmetic: %v", result)); // line 6
     return;
 }

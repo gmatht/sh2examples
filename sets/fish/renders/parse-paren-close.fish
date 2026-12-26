@@ -6,13 +6,10 @@
 # - 'math' for arithmetic (no $(( )))
 # - command substitution uses (cmd) not $(cmd)
 #
-set a 9
-set b 4
-set c (math --scale 0 "13")
-printf '%s' "a=[9]
-"
-printf '%s' "b=[4]
-"
-printf '%s' "c=[$c]
-"
-printf '%s\n' (math --scale 0 "(13 + $c)")
+set a (math --scale 0 "9")
+set b (math --scale 0 "4")
+set c (math --scale 0 "($a + $b)")
+printf 'a=[%s]\\n' "$a"
+printf 'b=[%s]\\n' "$b"
+printf 'c=[%s]\\n' "$c"
+echo (math --scale 0 "(($a + $b) + $c)")

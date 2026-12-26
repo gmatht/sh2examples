@@ -7,7 +7,7 @@
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
 set -e -u
-printf '%s\n' '== Case modification in parameter expansion =='
-printf '%s\n' WORLD
-printf '%s\n' world
-printf '%s\n' World
+echo '== Case modification in parameter expansion =='
+echo WORLD
+echo world
+echo World

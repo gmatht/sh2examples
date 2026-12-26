@@ -11,15 +11,9 @@ function __sh2_setrc
     return $argv[1]
 end
 
-set d (begin
-mktemp -d
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
-printf '%s' hi | gzip >"$d""/f1"
-printf '%s' there | gzip >"$d""/f2"
-set result (begin
-gzip -cdfq -- "$d""/f1" 2>/dev/null
-gzip -cdfq -- "$d""/f2" 2>/dev/null
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
-printf '%s' "result=$result
-"
+set d (mktemp -d | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+printf hi | gzip >"$d""/f1"
+printf there | gzip >"$d""/f2"
+set result (begin; gzip -cdfq -- "$d""/f1" 2>/dev/null; gzip -cdfq -- "$d""/f2" 2>/dev/null; end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+printf 'result=%s\\n' "$result"
 rm -r -f "$d"

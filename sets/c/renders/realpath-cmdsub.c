@@ -593,11 +593,18 @@ static char *_sh_argv_slice(_sh_vbuf *d, long long off, long long len, char sep)
   }
   _sh_vgrow(d, dn + 1); d->p[dn] = 0; return d->p;
 }
-/* wrap the built command as `bash -c '<cmd>'` (single-quote escaped) */
+/* wrap the built command as `bash -c '<cmd>'` (single-quote escaped).
+   Seed the child's `$?` from `_sh_rc`: a fresh `bash -c` starts at 0,
+   but the logical shell's status is the parent's, so a shell-out
+   after `false` must see 1 (`(exit N);` sets `$?` for the child's
+   first command, as in the same shell) */
 static inline void _sh_wrap_cmd(const char *cmd) {
-  size_t n = strlen(cmd), need = n * 2 + 16;
+  char _rcpre[32];
+  snprintf(_rcpre, sizeof _rcpre, "(exit %d); ", _sh_rc);
+  size_t n = strlen(cmd), pn = strlen(_rcpre), need = (n + pn) * 2 + 16;
   _sh_grow(&_sh_wrap, &_sh_wrapcap, need);
   char *p = _sh_wrap; strcpy(p, "bash -c '"); p += 9;
+  memcpy(p, _rcpre, pn); p += pn;
   for (const char *c = cmd; *c; c++) {
     if (*c == '\'') { memcpy(p, "'\"'\"'", 5); p += 5; }
     else *p++ = *c;
@@ -1468,11 +1475,9 @@ rc = NULL;
     _sh_ll2s(_s81, (long long)(_sh_rc));
     _sh_sset(&rc, (char*)(_s81));
     _sh_sset(&stderr_, (char*)(_cap_2()));
-    static char _s83[32];
-    _sh_ll2s(_s83, (long long)(getpid()));
-    static _sh_vbuf _v84 = {0, 0};
-    { const char *_a85_0 = (_s83); size_t _l85_0 = strlen(_a85_0); _sh_vgrow(&_v84, 21 + _l85_0 + 1); char *_w85 = _v84.p; memcpy(_w85, "/tmp/realpath_stderr.", 21); _w85 += 21; memcpy(_w85, _a85_0, _l85_0); _w85 += _l85_0; _w85[0] = 0; }
-    ({ unlink(_v84.p); _sh_rc = 0; (_sh_rc == 0); });
+    static _sh_vbuf _v83 = {0, 0};
+    { const char *_a84_0 = (_sh_env("$")); size_t _l84_0 = strlen(_a84_0); _sh_vgrow(&_v83, 21 + _l84_0 + 1); char *_w84 = _v83.p; memcpy(_w84, "/tmp/realpath_stderr.", 21); _w84 += 21; memcpy(_w84, _a84_0, _l84_0); _w84 += _l84_0; _w84[0] = 0; }
+    ({ unlink(_v83.p); _sh_rc = 0; (_sh_rc == 0); });
     if ((strcmp(_sh_sc(stdout_), "") != 0)) {
         if (fnmatch("**", (stdout_ ? stdout_ : ""), 0) == 0) {
             fputs((char*)("  stdout (NUL‑terminated): "), stdout);
@@ -1481,9 +1486,9 @@ rc = NULL;
             fputs((char*)("\n"), stdout);
             _sh_rc = 0;
         } else {
-            static _sh_vbuf _v87 = {0, 0};
-            { const char *_a88_0 = ((stdout_ ? stdout_ : "")); size_t _l88_0 = strlen(_a88_0); _sh_vgrow(&_v87, 10 + _l88_0 + 1 + 1); char *_w88 = _v87.p; memcpy(_w88, "  stdout: ", 10); _w88 += 10; memcpy(_w88, _a88_0, _l88_0); _w88 += _l88_0; memcpy(_w88, "\n", 1); _w88 += 1; _w88[0] = 0; }
-            fputs((char*)(_v87.p), stdout);
+            static _sh_vbuf _v86 = {0, 0};
+            { const char *_a87_0 = ((stdout_ ? stdout_ : "")); size_t _l87_0 = strlen(_a87_0); _sh_vgrow(&_v86, 10 + _l87_0 + 1 + 1); char *_w87 = _v86.p; memcpy(_w87, "  stdout: ", 10); _w87 += 10; memcpy(_w87, _a87_0, _l87_0); _w87 += _l87_0; memcpy(_w87, "\n", 1); _w87 += 1; _w87[0] = 0; }
+            fputs((char*)(_v86.p), stdout);
             _sh_rc = 0;
         }
     } else {
@@ -1491,9 +1496,9 @@ rc = NULL;
         _sh_rc = 0;
     }
     if ((strcmp(_sh_sc(stderr_), "") != 0)) {
-        static _sh_vbuf _v89 = {0, 0};
-        { const char *_a90_0 = ((stderr_ ? stderr_ : "")); size_t _l90_0 = strlen(_a90_0); _sh_vgrow(&_v89, 10 + _l90_0 + 1 + 1); char *_w90 = _v89.p; memcpy(_w90, "  stderr: ", 10); _w90 += 10; memcpy(_w90, _a90_0, _l90_0); _w90 += _l90_0; memcpy(_w90, "\n", 1); _w90 += 1; _w90[0] = 0; }
-        fputs((char*)(_v89.p), stdout);
+        static _sh_vbuf _v88 = {0, 0};
+        { const char *_a89_0 = ((stderr_ ? stderr_ : "")); size_t _l89_0 = strlen(_a89_0); _sh_vgrow(&_v88, 10 + _l89_0 + 1 + 1); char *_w89 = _v88.p; memcpy(_w89, "  stderr: ", 10); _w89 += 10; memcpy(_w89, _a89_0, _l89_0); _w89 += _l89_0; memcpy(_w89, "\n", 1); _w89 += 1; _w89[0] = 0; }
+        fputs((char*)(_v88.p), stdout);
         _sh_rc = 0;
     } else { _sh_rc = 0; }
     (_sh_rc = 0, printf("  exit code: %lld\n\n", (long long)((int)atoll((rc ? rc : "")))));
@@ -1707,7 +1712,7 @@ int main(int argc, char **argv) {
     fputs((char*)("  $ realpath --zero /bin /usr/bin/sh\n"), stdout);
     _sh_rc = 0;
     _sh_site_0();
-    rc_zero = atoll(_sh_env("?"));
+    rc_zero = _sh_rc;
     fputs((char*)("  (raw output with NULs above; use od to verify):\n"), stdout);
     _sh_rc = 0;
     fputs((char*)("  "), stdout);

@@ -7,5 +7,5 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 if [ \(! -h "/path" ] && [ -d "/path" ] && [ -f "/path/file"\) ] || [ \( -h "/path" ] && [ "$(readlink "/path")" = "target"\) ] && dpkg --compare-versions -- 1.0 le 2.0
-    printf '%s\n' 'complex condition met'
+    echo 'complex condition met'
 end

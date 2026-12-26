@@ -6,8 +6,8 @@
 # - 'math' for arithmetic (no $(( )))
 # - command substitution uses (cmd) not $(cmd)
 #
-printf '%s\n' 'Grep test:'
+echo 'Grep test:'
 echo 'alpha beta gamma' | grep beta
-printf '%s\n' ---
+echo ---
 echo 'alpha beta gamma' | grep -o beta
-printf '%s\n' done
+echo done

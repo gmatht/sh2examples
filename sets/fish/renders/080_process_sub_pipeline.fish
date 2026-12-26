@@ -6,10 +6,8 @@
 # - 'math' for arithmetic (no $(( )))
 # - command substitution uses (cmd) not $(cmd)
 #
-printf '%s' 'a
-' > /tmp/paste_a.txt
-printf '%s' 'b
-' > /tmp/paste_b.txt
+echo a >/tmp/paste_a.txt
+echo b >/tmp/paste_b.txt
 paste /tmp/paste_a.txt /tmp/paste_b.txt
 rm -f /tmp/paste_a.txt /tmp/paste_b.txt
 printf '%s\n' "exit: $status"

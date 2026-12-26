@@ -11,18 +11,14 @@ function __sh2_setrc
     return $argv[1]
 end
 
-printf '%s\n' '=== Output and Formatting Commands ==='
+echo '=== Output and Formatting Commands ==='
 printf '%s\n' "Echo result: Hello from backticks"
-set d (begin
-mktemp -d
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+set d (mktemp -d | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
 cd "$d" || exit 1
 printf '%s\n' "Printf result: Number: 42, String: test"
-set tee_result (begin
-echo 'test output' | tee test_tee.txt
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+set tee_result (echo 'test output' | tee test_tee.txt | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
 printf '%s\n' "Tee result: $tee_result"
 rm -f test_tee.txt
-printf '%s\n' '=== Output and Formatting Commands Complete ==='
+echo '=== Output and Formatting Commands Complete ==='
 cd /
 rm -r -f "$d"

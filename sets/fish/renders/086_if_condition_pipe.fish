@@ -9,6 +9,6 @@
 if [ -f /etc/passwd ]
     cat /etc/passwd | head -3 | cut -d : -f 1
 else
-    printf '%s\n' 'not found'
+    echo 'not found'
 end
 printf '%s\n' "exit: $status"

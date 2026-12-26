@@ -1,13 +1,11 @@
-fn main() -> std::process::ExitCode {
-    let _ = '__b:{let mut c=std::process::Command::new(["zstd", "-dc", "/usr/lib/firmware/rp2.fw.zst"][0]);
-        c.args(&["zstd", "-dc", "/usr/lib/firmware/rp2.fw.zst"][1..]);
-        match std::fs::File::create("/tmp/rp2.fw"){Ok(f)=>{c.stdout(std::process::Stdio::from(f));
-        },Err(_)=>break '__b 1
-        }let Ok(mut ch)=c.spawn()else{break '__b 127
-        };
-        ch.wait().map_or(1,|s|s.code().unwrap_or(1))
-        };
-    print!("Decompressed rp2 firmware\n");
-    println!("exit: {}", (0));
-    std::process::ExitCode::SUCCESS
+use std::sync::atomic::Ordering;
+
+static __SH_RC: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
+
+fn main() {
+    __SH_RC.store({ let _ = std::io::Write::flush(&mut std::io::stdout()); match std::fs::File::create("/tmp/rp2.fw") { Ok(__rf) => match std::process::Command::new("zstd").arg("-dc").arg("/usr/lib/firmware/rp2.fw.zst").stdout(__rf).status() { Ok(s) => s.code().unwrap_or(1), Err(e) => if e.kind() == std::io::ErrorKind::NotFound { 127 } else { 126 } }, Err(_) => 1 } }, Ordering::SeqCst);
+    println!("{}", "Decompressed rp2 firmware".to_string());
+    __SH_RC.store(0, Ordering::SeqCst);
+    println!("{}", format!("exit: {}", __SH_RC.load(Ordering::SeqCst).to_string()));
+    __SH_RC.store(0, Ordering::SeqCst);
 }

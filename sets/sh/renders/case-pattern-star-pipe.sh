@@ -11,5 +11,4 @@ case "$arch" in
         cpu="$basic_machine"
     ;;
 esac
-printf '%s' "cpu=["$cpu"]
-"
+printf '%s=[%s]\n' cpu "$cpu"

@@ -1,27 +1,76 @@
-use std::sync::Mutex;
-use std::cell::{Cell, RefCell};
+use std::sync::atomic::Ordering;
 
+static __SH_RC: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
 
-fn __sh_read_fields(line: &str, ifs: &str, n: usize) -> Vec<String> { let ch: Vec<char> = line.chars().collect(); let sep = |c: char| ifs.contains(c); let ws = ifs.chars().all(|c| c == ' ' || c == '\t' || c == '\n'); if n <= 1 || ifs.is_empty() { return vec![line.to_string()]; } let mut fields: Vec<String> = Vec::new(); let mut i = 0; while i < ch.len() && sep(ch[i]) { i += 1; } while fields.len() < n - 1 && i < ch.len() { let start = i; while i < ch.len() && !sep(ch[i]) { i += 1; } fields.push(ch[start..i].iter().collect()); if i >= ch.len() { break; } i += 1; if ws { while i < ch.len() && sep(ch[i]) { i += 1; } } } fields.push(ch[i.min(ch.len())..].iter().collect()); fields }
-fn __sh_regex(text: &str, pat: &str, flags: &str) -> Option<bool> {
-    let pat = if flags.contains('i') { format!("(?i){pat}") } else { pat.to_string() };
-    match regex::Regex::new(&pat) {
-        Ok(re) => Some(re.is_match(text)),
-        Err(_) => None,
+static __SH_STDIN: std::sync::Mutex<Option<Box<dyn std::io::Read + Send>>> = std::sync::Mutex::new(None);
+static __SH_STDIN_PATH: std::sync::Mutex<Option<std::path::PathBuf>> = std::sync::Mutex::new(None);
+
+thread_local! { #[allow(non_upper_case_globals)] static __SHV_gid: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) }; }
+thread_local! { #[allow(non_upper_case_globals)] static __SHV_home: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) }; }
+thread_local! { #[allow(non_upper_case_globals)] static __SHV_info: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) }; }
+thread_local! { #[allow(non_upper_case_globals)] static __SHV_pass: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) }; }
+thread_local! { #[allow(non_upper_case_globals)] static __SHV_shell: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) }; }
+thread_local! { #[allow(non_upper_case_globals)] static __SHV_uid: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) }; }
+thread_local! { #[allow(non_upper_case_globals)] static __SHV_user: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) }; }
+
+fn __sh_readline() -> (String, bool) {
+    let mut buf: Vec<u8> = Vec::new();
+    let mut one = [0u8; 1];
+    let mut any = false;
+    let src: Box<dyn std::io::Read + Send> = match __SH_STDIN.lock().unwrap().take() {
+        Some(r) => r,
+        None => Box::new(std::io::stdin()),
+    };
+    let mut r = src;
+    loop {
+        match r.read(&mut one) {
+            Ok(0) => break,
+            Ok(_) => {
+                if one[0] == b'\n' { any = true; break; }
+                buf.push(one[0]);
+                any = true;
+            }
+            Err(_) => break,
+        }
     }
+    *__SH_STDIN.lock().unwrap() = Some(r);
+    (String::from_utf8_lossy(&buf).to_string(), any)
 }
 
-fn main() -> std::process::ExitCode {
-    let __SH_STDIN: Mutex<Option<Box<dyn std::io::Read + Send>>> = Mutex::new(None);
-    let __SH_STDIN_PATH: Mutex<Option<std::path::PathBuf>> = Mutex::new(None);
-    let __SH_RC: Cell<i32> = Cell::new(0);
-    let __SHV_gid: RefCell<String> = RefCell::new(String::new());
-    let __SHV_home: RefCell<String> = RefCell::new(String::new());
-    let __SHV_info: RefCell<String> = RefCell::new(String::new());
-    let __SHV_pass: RefCell<String> = RefCell::new(String::new());
-    let __SHV_shell: RefCell<String> = RefCell::new(String::new());
-    let __SHV_uid: RefCell<String> = RefCell::new(String::new());
-    let __SHV_user: RefCell<String> = RefCell::new(String::new());
+fn __sh_read_fields(line: &str, ifs: &str, n: usize) -> Vec<String> {
+    if n <= 1 || ifs.is_empty() { return vec![line.to_string()]; }
+    let ws = ifs.chars().all(|c| c == ' ' || c == '\t' || c == '\n');
+    let ch: Vec<char> = line.chars().collect();
+    let is_sep = |c: char| ifs.contains(c);
+    let mut fields: Vec<String> = Vec::new();
+    let mut i = 0;
+    while i < ch.len() && is_sep(ch[i]) { i += 1; }
+    while fields.len() < n - 1 && i < ch.len() {
+        let start = i;
+        while i < ch.len() && !is_sep(ch[i]) { i += 1; }
+        fields.push(ch[start..i].iter().collect());
+        if i >= ch.len() { break; }
+        i += 1;
+        if ws { while i < ch.len() && is_sep(ch[i]) { i += 1; } }
+    }
+    let rest: String = ch[i.min(ch.len())..].iter().collect();
+    fields.push(rest);
+    fields
+}
+
+fn __sh_regex(text: &str, pat: &str, flags: &str) -> bool {
+    let cmd = if flags.contains('i') {
+        "shopt -s nocasematch; [[ $1 =~ $2 ]]"
+    } else {
+        "[[ $1 =~ $2 ]]"
+    };
+    let mut c = std::process::Command::new("bash");
+    c.arg("-c").arg(cmd).arg("sh").arg(text).arg(pat);
+    c.status().map(|s| s.success()).unwrap_or(false)
+}
+
+#[allow(non_upper_case_globals)]
+fn main() {
     {
         let __oldin = __SH_STDIN.lock().unwrap().take();
         let __oldinp = __SH_STDIN_PATH.lock().unwrap().take();
@@ -30,40 +79,34 @@ fn main() -> std::process::ExitCode {
         let mut __sh_while_ran0 = false;
         let mut __sh_while_last1 = 0;
         while {
-let (__sh_line, __sh_gotline) = {let mut br = std::io::BufReader::new(match __SH_STDIN.lock().unwrap().take() { Some(r) => r, None => Box::new(std::io::stdin()) });
-let mut b: Vec<u8> = Vec::new();
-use std::io::BufRead;
-let n = br.read_until(b'\n', &mut b).unwrap_or(0);
-*__SH_STDIN.lock().unwrap() = Some(Box::new(std::io::Cursor::new(br.buffer().to_vec())));
-if b.last() == Some(&b'\n') { b.pop();
-} (String::from_utf8_lossy(&b).to_string(), n > 0)};
-let __sh_field: Vec<String> = __sh_read_fields(&__sh_line, ":", 7usize);
-*__SHV_user.borrow_mut() = __sh_field.get(0).cloned().unwrap_or_default();
-*__SHV_pass.borrow_mut() = __sh_field.get(1).cloned().unwrap_or_default();
-*__SHV_uid.borrow_mut() = __sh_field.get(2).cloned().unwrap_or_default();
-*__SHV_gid.borrow_mut() = __sh_field.get(3).cloned().unwrap_or_default();
-*__SHV_info.borrow_mut() = __sh_field.get(4).cloned().unwrap_or_default();
-*__SHV_home.borrow_mut() = __sh_field.get(5).cloned().unwrap_or_default();
-*__SHV_shell.borrow_mut() = __sh_field.get(6).cloned().unwrap_or_default();
-__SH_RC.set(if __sh_gotline { 0 } else { 1 });
-__sh_gotline
+let (__ln, __any) = __sh_readline();
+let __f = __sh_read_fields(&__ln, ":", 7);
+__SHV_user.with(|v| *v.borrow_mut() = __f.get(0).cloned().unwrap_or_default());
+__SHV_pass.with(|v| *v.borrow_mut() = __f.get(1).cloned().unwrap_or_default());
+__SHV_uid.with(|v| *v.borrow_mut() = __f.get(2).cloned().unwrap_or_default());
+__SHV_gid.with(|v| *v.borrow_mut() = __f.get(3).cloned().unwrap_or_default());
+__SHV_info.with(|v| *v.borrow_mut() = __f.get(4).cloned().unwrap_or_default());
+__SHV_home.with(|v| *v.borrow_mut() = __f.get(5).cloned().unwrap_or_default());
+__SHV_shell.with(|v| *v.borrow_mut() = __f.get(6).cloned().unwrap_or_default());
+__SH_RC.store(if __any { 0 } else { 1 }, Ordering::SeqCst);
+__any
 } {
             __sh_while_ran0 = true;
-            if (__SHV_uid.borrow().trim().parse::<i64>().unwrap_or(0) > 1000) && (__SHV_shell.borrow().clone() != "/bin/false") {
-                if { let __sh_mapped = __sh_regex(&__SHV_home.borrow().clone().to_string(), "^/home/", ""); match __sh_mapped { Some(__sh_mapped) => __sh_mapped, None => { __SH_RC.set(2); false } } } {
-                    println!("User: {} (UID: {}) - {}", __SHV_user.borrow().clone(), __SHV_uid.borrow().clone(), __SHV_home.borrow().clone());
-                    __SH_RC.set(0);
+            if (__SHV_uid.with(|v| v.borrow().clone()).trim().parse::<i64>().unwrap_or(0) > 1000) && (__SHV_shell.with(|v| v.borrow().clone()) != "/bin/false".to_string()) {
+                if __sh_regex(&__SHV_home.with(|v| v.borrow().clone()), "^/home/", "") {
+                    println!("{}", format!("User: {} (UID: {}) - {}", __SHV_user.with(|v| v.borrow().clone()), __SHV_uid.with(|v| v.borrow().clone()), __SHV_home.with(|v| v.borrow().clone())));
+                    __SH_RC.store(0, Ordering::SeqCst);
                 } else {
-                    __SH_RC.set(0);
+                    __SH_RC.store(0, Ordering::SeqCst);
                 }
             } else {
-                __SH_RC.set(0);
+                __SH_RC.store(0, Ordering::SeqCst);
             }
-            __sh_while_last1 = __SH_RC.get();
+            __sh_while_last1 = __SH_RC.load(Ordering::SeqCst);
         }
-        if !__sh_while_ran0 { __SH_RC.set(0); } else { __SH_RC.set(__sh_while_last1); }
+        if !__sh_while_ran0 { __SH_RC.store(0, Ordering::SeqCst); } else { __SH_RC.store(__sh_while_last1, Ordering::SeqCst); }
         *__SH_STDIN.lock().unwrap() = __oldin;
         *__SH_STDIN_PATH.lock().unwrap() = __oldinp;
     }
-    std::process::ExitCode::from(__SH_RC.get() as u8)
+    std::process::exit(__SH_RC.load(Ordering::SeqCst));
 }

@@ -1,5 +1,3 @@
-fn main() -> std::process::ExitCode {
-    let _ = "--help --version ".to_string();
-    print!("OPTIONS_SPEC=[--help --version ]\n");
-    std::process::ExitCode::SUCCESS
+fn main() {
+    print!("{}", format!("{}=[{}]\n", "OPTIONS_SPEC".to_string(), "--help --version ".to_string()));
 }

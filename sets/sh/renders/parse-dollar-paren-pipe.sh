@@ -8,5 +8,4 @@
 #
 r="$(exec 4>&1; echo before >&4; ( echo sub ) 3>- | cat; echo after >&4)" || { x="$?"; }
 printf '%s\n' "$r"
-printf '%s' "x=["$x"]
-"
+printf '%s=[%s]\n' x "$x"

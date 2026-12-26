@@ -1,8 +1,10 @@
 #!/usr/bin/env perl
 use strict;
 use warnings;
-
-system('bash', '-c', q{'echo' "#!/bin/sh
-exec '$('echo' 'test')' --flag \\"\\$@\\"" > '/tmp/echo_hashbang_continuation_output.sh'});  # line 1
-
-exit $? >> 8;
+use feature 'say';
+{
+        open(my $__sv1, ">&", \*STDOUT) or die;
+        open(STDOUT, ">", "/tmp/echo_hashbang_continuation_output.sh") or die;
+    say join(' ', "#!/bin/sh\nexec '" . qx{'echo' 'test'} . "' --flag \"\$\@\"");
+        open(STDOUT, ">&", $__sv1);
+}

@@ -7,15 +7,13 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 set u
-printf '%s\n' '== [[ pattern and regex ]]'
+echo '== [[ pattern and regex ]]'
 string match -q -- '*.txt' file.txt && echo pattern-match
 printf '%s\n' "file.txt" | grep -Eq '^file\.[a-z]+$' && echo regex-match
-printf '%s\n' '== extglob =='
+echo '== extglob =='
 :
-set f1 file.js
-set f2 thing.min.js
 string match -q -- '*.js' file.js; and not string match -q -- '*.min.js' file.js && echo f1-ok
 string match -q -- '*.js' thing.min.js; and not string match -q -- '*.min.js' thing.min.js || echo f2-filtered
-printf '%s\n' '== nocasematch =='
+echo '== nocasematch =='
 :
 string match -qi -- 'foo' Foo && echo ci-match

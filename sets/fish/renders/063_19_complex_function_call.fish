@@ -9,4 +9,4 @@
 function complex_function
     echo "fn args: $argv"
 end
-echo (complex_function '--long-option=value with spaces' --array-option item1 item2 item3 --flag 'positional argument' (test -n "$var"; and printf '%s' "$var"; or printf '%s' "default") computed)
+echo (complex_function '--long-option=value with spaces' --array-option item1 item2 item3 --flag 'positional argument' (test -n "$var"; and printf '%s' "$var"; or printf '%s' "default") (echo computed))

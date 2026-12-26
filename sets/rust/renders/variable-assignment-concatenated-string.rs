@@ -1,11 +1,7 @@
+thread_local! { #[allow(non_upper_case_globals)] static __SHV_dest_root: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) }; }
 
-fn __sh_split_words(s: &str) -> Vec<String> {
-    s.split(|c: char| c == ' ' || c == '\t' || c == '\n').filter(|w| !w.is_empty()).map(str::to_string).collect()
-}
-
-fn main() -> std::process::ExitCode {
-    let __SHV_dest_root: std::cell::RefCell<String> = std::cell::RefCell::new(String::new());
-    *__SHV_dest_root.borrow_mut() = format!("{}p3", std::env::var("emmccheck").unwrap_or_default());
-    { let __sh_w = [__sh_split_words(&__SHV_dest_root.borrow().clone())].concat(); if !__sh_w.is_empty() { print!("{}", __sh_w.join(" ")); } println!(); }
-    std::process::ExitCode::SUCCESS
+#[allow(non_upper_case_globals)]
+fn main() {
+    __SHV_dest_root.with(|v| *v.borrow_mut() = format!("{}p3", std::env::var("emmccheck").unwrap_or_default()));
+    println!("{}", { let __si = __SHV_dest_root.with(|v| v.borrow().clone()); let __st = __si.strip_suffix('\n').unwrap_or(&__si); if __st.len() >= 6 && (__st.starts_with("list#") || __st.starts_with("obj#")) && __st[5..].parse::<usize>().is_ok() { vec![__si.to_string()] } else { __si.split(|c| c == ' ' || c == '\t' || c == '\n') .filter(|x| !x.is_empty()).map(|x| x.to_string()).collect::<Vec<String>>() } }.join(" "));
 }

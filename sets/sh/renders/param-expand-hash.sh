@@ -8,5 +8,5 @@
 #
 MAXWAIT='20 10'
 if [ "${MAXWAIT% *}" -gt "${MAXWAIT#* }" ]; then
-    printf '%s\n' 'compare done'
+    echo 'compare done'
 fi

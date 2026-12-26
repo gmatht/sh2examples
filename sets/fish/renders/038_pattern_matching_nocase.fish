@@ -7,6 +7,6 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 set u
-printf '%s\n' '== nocasematch =='
+echo '== nocasematch =='
 :
 string match -qi -- 'foo' Foo && echo ci-match

@@ -7,7 +7,7 @@
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
 set -e -u
-printf '%s\n' '== Here-string with grep -o =='
+echo '== Here-string with grep -o =='
 echo "$(printf '%s
 ' 'some pattern here' | grep -o pattern)"
 printf '%s\n' "exit: $?"

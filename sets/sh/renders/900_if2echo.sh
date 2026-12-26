@@ -7,6 +7,6 @@
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
 if [ $# -lt 2 ]; then
-    printf '%s\n' One
-    printf '%s\n' Two
+    echo One
+    echo Two
 fi

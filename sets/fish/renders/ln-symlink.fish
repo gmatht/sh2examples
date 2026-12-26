@@ -6,5 +6,5 @@
 # - 'math' for arithmetic (no $(( )))
 # - command substitution uses (cmd) not $(cmd)
 #
-printf '%s\n' 'ln -s target link_name'
+echo 'ln -s target link_name'
 printf '%s\n' "exit: $status"

@@ -16,7 +16,6 @@ _num() {
 
 n=5
 if [ "$(($( _num "$n" ) == 5))" -ne 0 ]; then
-    printf '%s\n' equal
+    echo equal
 fi
-printf '%s' "n=["$n"]
-"
+printf '%s=[%s]\n' n "$n"

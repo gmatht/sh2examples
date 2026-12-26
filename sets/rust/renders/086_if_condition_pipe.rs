@@ -1,21 +1,78 @@
-use std::cell::Cell;
+use std::sync::atomic::Ordering;
 
-fn main() -> std::process::ExitCode {
-    let __SH_RC: Cell<i32> = Cell::new(0);
-    if std::path::Path::new("/etc/passwd").is_file() {
-        {
-let mut __sh_cur: String = ("").to_string();
-let mut __sh_rc: i32 = 0i32;
-let __sh_strerr = |__e: &std::io::Error| -> String { match __e.kind() { std::io::ErrorKind::NotFound => "No such file or directory".to_string(), std::io::ErrorKind::PermissionDenied => "Permission denied".to_string(), std::io::ErrorKind::IsADirectory => "Is a directory".to_string(), _ => __e.to_string() } };
-__sh_cur = match std::fs::read_to_string("/etc/passwd") { Ok(__s) => __s, Err(__e) => { eprintln!("cat: {}: {}", "/etc/passwd", __sh_strerr(&__e)); String::new() } };
-__sh_cur = { let __src = __sh_cur.clone(); let mut __end = __src.len(); let mut __n = 0usize; for (__i, __c) in __src.char_indices() { if __c == '\n' { __n += 1; if __n == 3 { __end = __i + 1; break; } } } __src[..__end].to_string() };
-__sh_cur = { let __src = __sh_cur.clone(); let __d: char = ':'; let mut __o = String::new(); if !__src.is_empty() { let __body = __src.strip_suffix('\n') .unwrap_or(&__src).to_string(); for __l in __body.split('\n') { if !__l.contains(__d) { __o.push_str(__l); } else { __o.push_str(&__l.split(__d).enumerate() .filter(|(i, _)| [0].contains(i)) .map(|(_, f)| f).collect::<Vec<&str>>().join(&__d.to_string())); } __o.push('\n'); } } __o };
-print!("{}", __sh_cur);
-__SH_RC.set(__sh_rc);}
-    } else {
-        print!("not found\n");
-        __SH_RC.set(0);
+static __SH_RC: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
+
+static __SH_OUT: std::sync::Mutex<Option<Vec<u8>>> = std::sync::Mutex::new(None);
+thread_local! { static __SH_OUTFILE_TL: std::cell::RefCell<Option<std::fs::File>> = const { std::cell::RefCell::new(None) }; }
+static __SH_STDIN: std::sync::Mutex<Option<Box<dyn std::io::Read + Send>>> = std::sync::Mutex::new(None);
+static __SH_STDIN_PATH: std::sync::Mutex<Option<std::path::PathBuf>> = std::sync::Mutex::new(None);
+
+static __SH_PIPESTATUS: std::sync::Mutex<Vec<i32>> = std::sync::Mutex::new(Vec::new());
+
+fn __sh_spawn(cmd: &str, input: Option<&[u8]>) -> i32 {
+    // a shell-out inside a native stage inherits the stage's stdin
+    // (`echo x | grep -f <(…)` — the grep reads the echo's buffer)
+    let mut input = input.map(|d| d.to_vec());
+    let stdin_path = __SH_STDIN_PATH.lock().unwrap().clone();
+    if input.is_none() && stdin_path.is_none() {
+        if let Some(mut r) = __SH_STDIN.lock().unwrap().take() {
+            let mut d = Vec::new();
+            let _ = std::io::Read::read_to_end(&mut r, &mut d);
+            input = Some(d);
+        }
     }
-    println!("exit: {}", __SH_RC.get());
-    std::process::ExitCode::SUCCESS
+    let want_out = __SH_OUT.lock().unwrap().is_some() || __SH_OUTFILE_TL.with(|v| v.borrow().is_some());
+    let mut c = std::process::Command::new("bash");
+    c.arg("-c").arg(cmd);
+    if !want_out {
+        // the child inherits fd 1 raw — flush Rust's buffered stdout
+        // first so prints BEFORE the child hit the pipe first
+        let _ = std::io::Write::flush(&mut std::io::stdout());
+    }
+    if want_out { c.stdout(std::process::Stdio::piped()); }
+    if input.is_none() {
+        if let Some(p) = &stdin_path {
+            // the child must see the REAL device fd (`tty < /dev/pts/5`
+            // needs isatty, which a byte pipe lacks)
+            if let Ok(f) = std::fs::File::open(p) {
+                c.stdin(std::process::Stdio::from(f));
+            }
+        }
+    }
+    if input.is_some() { c.stdin(std::process::Stdio::piped()); }
+    let mut ch = match c.spawn() { Ok(x) => x, Err(_) => return 1 };
+    if let Some(data) = input {
+        if let Some(mut si) = ch.stdin.take() { let _ = std::io::Write::write_all(&mut si, &data); }
+    }
+    let mut out = Vec::new();
+    if let Some(mut so) = ch.stdout.take() {
+        let _ = std::io::Read::read_to_end(&mut so, &mut out);
+    }
+    let rc = ch.wait().map(|s| s.code().unwrap_or(1)).unwrap_or(1);
+    if !out.is_empty() {
+        let mut used = false;
+        __SH_OUTFILE_TL.with(|v| { if let Some(f) = v.borrow_mut().as_mut() { let _ = std::io::Write::write_all(f, &out); used = true; } });
+        if !used {
+            if let Some(b) = __SH_OUT.lock().unwrap().as_mut() {
+                b.extend_from_slice(&out);
+            } else {
+                let _ = std::io::Write::write_all(&mut std::io::stdout(), &out);
+            }
+        }
+    }
+    rc
+}
+
+fn main() {
+    if std::path::Path::new("/etc/passwd").is_file() {
+        let mut __sh_pbuf0: Vec<u8> = Vec::new();
+        __SH_PIPESTATUS.lock().unwrap().clear();
+        __SH_RC.store(__sh_spawn(&format!("{} | {}", format!("{} | {}", "'cat' '/etc/passwd'".to_string(), "'head' '-3'".to_string()), "'cut' '-d' ':' '-f' '1'".to_string()), Some(&__sh_pbuf0)), Ordering::SeqCst);
+        __SH_PIPESTATUS.lock().unwrap().push(__SH_RC.load(Ordering::SeqCst));
+    } else {
+        println!("{}", "not found".to_string());
+        __SH_RC.store(0, Ordering::SeqCst);
+    }
+    println!("{}", format!("exit: {}", __SH_RC.load(Ordering::SeqCst).to_string()));
+    __SH_RC.store(0, Ordering::SeqCst);
 }

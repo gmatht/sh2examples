@@ -7,9 +7,9 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 if [ "hello" = "hello" ]
-    printf '%s\n' greeting
+    echo greeting
 else if [ "hello" = "bye" ]
-    printf '%s\n' farewell
+    echo farewell
 else
-    printf '%s\n' unknown
+    echo unknown
 end

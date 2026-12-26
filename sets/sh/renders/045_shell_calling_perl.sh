@@ -6,24 +6,20 @@
 # - '(( ))' arithmetic: required for integer comparison in conditions
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
-printf '%s\n' 'Warmup 1'
+echo Warmup 1
 echo apple | perl -ne 'print "Fruit: $_\n"'
-printf '%s\n' '=== Example 1: Simple Perl one-liner ==='
+echo '=== Example 1: Simple Perl one-liner ==='
 perl -e 'print "Hello from Perl!\n"'
-printf '%s\n' '
-=== Example 2: Perl with arguments ==='
+printf '%b\n' '\n=== Example 2: Perl with arguments ==='
 perl -e 'foreach $arg (@ARGV) { print "Argument: $arg\n" }' first second third
-printf '%s\n' '
-=== Example 3: Perl processing shell variables ==='
+printf '%b\n' '\n=== Example 3: Perl processing shell variables ==='
 SHELL_VAR='Hello World'
 perl -e 'print "Shell variable: $ENV{SHELL_VAR}\n"'
 export SHELL_VAR
 perl -e 'print "Shell variable: $ENV{SHELL_VAR}\n"'
-printf '%s\n' '
-=== Example 4: Perl reading from pipeline ==='
+printf '%b\n' '\n=== Example 4: Perl reading from pipeline ==='
 printf '%b\n' 'apple\nbanana\ncherry' | perl -ne 'chomp; print "Fruit: $_\n"'
-printf '%s\n' '
-=== Example 5: Perl script with here document ==='
+printf '%b\n' '\n=== Example 5: Perl script with here document ==='
 perl <<'EOF'
 use strict;
 use warnings;

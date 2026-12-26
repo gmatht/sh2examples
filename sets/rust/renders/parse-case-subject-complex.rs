@@ -1,24 +1,20 @@
-use std::cell::Cell;
+use std::sync::atomic::Ordering;
 
+static __SH_RC: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
+static __SH_ARGV: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());
 
-fn __sh_capture_rc_argv(argv: &[&str]) -> String {
-    if argv.is_empty() { String::new()} else {
-    let mut c = std::process::Command::new(argv[0]);
-    c.args(&argv[1..]);
-    c.stdout(std::process::Stdio::piped());
-    c.spawn().map_or(String::new(), |mut ch| ch.wait_with_output().map_or(String::new(), |o| String::from_utf8_lossy(&o.stdout).trim_end_matches('\n').to_string())) }
+fn __sh_arg(i: usize) -> String {
+    __SH_ARGV.lock().unwrap().get(i).cloned().unwrap_or_default()
 }
 
-fn main() -> std::process::ExitCode {
-    let __SHV___sh2_casesubj_0_: std::cell::RefCell<String> = std::cell::RefCell::new(String::new());
-    let __sh_arg = |i: usize| std::env::args().nth(i + 1).unwrap_or_default();
-    *__SHV___sh2_casesubj_0_.borrow_mut() = format!("{}-{}", __sh_arg(0), __sh_capture_rc_argv(&["uname", "-s"]));
-    if __SHV___sh2_casesubj_0_.borrow().clone() == "regex-Linux" {
-        print!("Linux\n");
-    } else if __SHV___sh2_casesubj_0_.borrow().clone().starts_with("regex-") {
-        println!("Other: {}", __sh_capture_rc_argv(&["uname", "-s"]));
+fn main() {
+    let __sh_case0 = format!("{}-{}", __sh_arg(0), { let (__c, __r) = { let __sc = std::process::Command::new("uname").arg("-s").stdin(std::process::Stdio::inherit()).output(); match __sc { Ok(__sc) => { let mut __ss = String::from_utf8_lossy(&__sc.stdout).to_string(); while __ss.ends_with('\n') { __ss.pop(); } (__ss, __sc.status.code().unwrap_or(1)) }, Err(e) => (String::new(), if e.kind() == std::io::ErrorKind::NotFound { 127 } else { 126 }) } }; __SH_RC.store(__r, Ordering::SeqCst); __c });
+    if (__sh_case0 == "regex-Linux") {
+        print!("{}", "Linux\n");
+    } else if (__sh_case0.starts_with("regex-")) {
+        println!("{}", format!("Other: {}", { let (__c, __r) = { let __sc = std::process::Command::new("uname").arg("-s").stdin(std::process::Stdio::inherit()).output(); match __sc { Ok(__sc) => { let mut __ss = String::from_utf8_lossy(&__sc.stdout).to_string(); while __ss.ends_with('\n') { __ss.pop(); } (__ss, __sc.status.code().unwrap_or(1)) }, Err(e) => (String::new(), if e.kind() == std::io::ErrorKind::NotFound { 127 } else { 126 }) } }; __SH_RC.store(__r, Ordering::SeqCst); __c }));
     } else {
-        
+        __SH_RC.store(0, Ordering::SeqCst);
     }
-    std::process::ExitCode::from(0 as u8)
+    std::process::exit(__SH_RC.load(Ordering::SeqCst));
 }

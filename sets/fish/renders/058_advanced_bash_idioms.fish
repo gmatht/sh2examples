@@ -17,9 +17,9 @@ function __sh2_setrc
     return $argv[1]
 end
 
-printf '%s\n' '=== Advanced Bash Idioms Examples ==='
-printf '%s\n' ''
-printf '%s\n' '1. Nested loops with conditional logic and array manipulation:'
+echo '=== Advanced Bash Idioms Examples ==='
+echo
+echo '1. Nested loops with conditional logic and array manipulation:'
 set numbers 1 2 3 4 5
 set letters a b c d e
 for num in $numbers
@@ -29,8 +29,8 @@ for num in $numbers
         end
     end
 end
-printf '%s\n' ''
-printf '%s\n' '2. Function with nested case statements and parameter expansion:'
+echo
+echo '2. Function with nested case statements and parameter expansion:'
 function process_data
     set -l data_type "$argv[1]"
     set -l value "$argv[2]"
@@ -62,14 +62,10 @@ echo (process_data string Hello)
 echo (process_data string Bye)
 echo (process_data number 42)
 echo (process_data number 17)
-printf '%s\n' ''
-printf '%s\n' '3. Complex conditional with command substitution and arithmetic:'
-set file_count (begin
-find . -maxdepth 1 -type f | wc -l
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
-set dir_count (begin
-find . -maxdepth 1 -type d | wc -l
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+echo
+echo '3. Complex conditional with command substitution and arithmetic:'
+set file_count (find . -maxdepth 1 -type f | wc -l | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+set dir_count (find . -maxdepth 1 -type d | wc -l | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
 if [ "$file_count" -gt 0 ] && [ "$dir_count" -gt 1 ]
     if [ (math --scale 0 "$file_count") -gt (math --scale 0 "$dir_count") ]
         printf '%s\n' "  More files ($file_count) than directories ($dir_count)"
@@ -81,10 +77,10 @@ if [ "$file_count" -gt 0 ] && [ "$dir_count" -gt 1 ]
         end
     end
 else
-    printf '%s\n' '  Insufficient items for comparison'
+    echo '  Insufficient items for comparison'
 end
-printf '%s\n' ''
-printf '%s\n' '4. Nested here-documents with parameter expansion:'
+echo
+echo '4. Nested here-documents with parameter expansion:'
 set user admin
 set host localhost
 set port 22
@@ -97,8 +93,8 @@ printf '%s' '    SSH Configuration:
 INNER
     )
 '
-printf '%s\n' ''
-printf '%s\n' '5. Array processing with nested loops and conditional logic:'
+echo
+echo '5. Array processing with nested loops and conditional logic:'
 :
 set matrix_0_0 1; set matrix_len (math --scale 0 "$matrix_len + 1"); set -a matrix_keys 0_0
 set matrix_0_1 2; set matrix_len (math --scale 0 "$matrix_len + 1"); set -a matrix_keys 0_1
@@ -118,10 +114,10 @@ for i in 0 1 2
             printf '%s' "  $value "
         end
     end
-    printf '%s\n' ''
+    echo
 end
-printf '%s\n' ''
-printf '%s\n' '6. Process substitution with nested commands and error handling:'
+echo
+echo '6. Process substitution with nested commands and error handling:'
 begin
     printf '%s\n' (string join '' -- "  First word: " (string match -rg -- '^(.*?) .*$' "$test_string"; or printf '%s' "$test_string"))
     printf '%s\n' (string join '' -- "  Last word: " (string match -rg -- '^.* (.*)$' "$test_string"; or printf '%s' "$test_string"))
@@ -130,41 +126,25 @@ begin
     printf '%s\n' (string join '' -- "  Uppercase: " (string upper -- "$test_string"))
     printf '%s\n' (string join '' -- "  Lowercase: " (string lower -- "$test_string"))
     printf '%s\n' (string join '' -- "  Capitalize: " (string upper -- (string sub -l1 -- "$test_string"))(string sub -s2 -- "$test_string"))
-    printf '%s\n' ''
-    printf '%s\n' '11. Complex arithmetic with nested expressions:'
+    echo
+    echo '11. Complex arithmetic with nested expressions:'
     set a 10
     set b 5
     set c 3
     set result (math --scale 0 "((($a + $b) * $c) - (($a % $b) / $c))")
-    printf '%s\n' '  Expression: (a + b) * c - (a % b) / c'
+    echo '  Expression: (a + b) * c - (a % b) / c'
     printf '%s\n' "  Values: a=$a, b=$b, c=$c"
     printf '%s\n' "  Result: $result"
     if [ (math --scale 0 "$a") -gt (math --scale 0 "$b") ] && [ (math --scale 0 "$b") -lt (math --scale 0 "$c") ] || [ (math --scale 0 "$a % 2") -eq (math --scale 0 "0") ]
-        printf '%s\n' '  Complex condition met: a > b AND (b < c OR a is even)'
+        echo '  Complex condition met: a > b AND (b < c OR a is even)'
     end
-    printf '%s\n' ''
-    printf '%s\n' '12. Nested command substitution with error handling:'
-    printf '%s\n' (string join '' -- "  Current directory: " (begin
-pwd
-end))
-    printf '%s\n' (string join '' -- "  Parent directory: " (begin
-dirname (begin
-pwd
-end)
-end))
-    printf '%s\n' (string join '' -- "  Home directory: " (begin
-dirname (begin
-dirname (begin
-pwd
-end)
-end)
-end))
-    set file_info (begin
-begin 
-stat -c '%s %y' nonexistent_file 2>/dev/null || echo 'File not found'
-end
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+    echo
+    echo '12. Nested command substitution with error handling:'
+    printf '%s\n' (string join '' -- "  Current directory: " (pwd))
+    printf '%s\n' (string join '' -- "  Parent directory: " (dirname (pwd)))
+    printf '%s\n' (string join '' -- "  Home directory: " (dirname (dirname (pwd))))
+    set file_info (begin; stat -c '%s %y' nonexistent_file 2>/dev/null || echo 'File not found'; end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
     printf '%s\n' "  File info: $file_info"
-    printf '%s\n' ''
+    echo
 end
-printf '%s\n' '=== Advanced Bash Idioms Examples Complete ==='
+echo '=== Advanced Bash Idioms Examples Complete ==='

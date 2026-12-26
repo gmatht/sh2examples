@@ -8,7 +8,6 @@
 #
 LIBSSL="$(dpkg-query -f '${db:Status-Abbrev}' -W 'libssl1.0.?' 2>&1)"
 if [ $? -eq 2 ]; then
-    printf '%s' "LIBSSL=[$LIBSSL]
-"
-    printf '%s\n' error
+    printf 'LIBSSL=[%s]\n' "$LIBSSL"
+    echo error
 fi

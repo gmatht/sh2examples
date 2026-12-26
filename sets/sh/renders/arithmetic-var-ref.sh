@@ -14,4 +14,4 @@ _num() {
     esac
 }
 
-printf '%s\n' $((($( _num "$var" ) + 1)))
+echo $((($( _num "$var" ) + 1)))

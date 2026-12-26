@@ -1,11 +1,11 @@
-fn __sh_split_words(s: &str) -> Vec<String> {
-    s.split(|c: char| c == ' ' || c == '\t' || c == '\n').filter(|w| !w.is_empty()).map(str::to_string).collect()
-}
+use std::sync::atomic::Ordering;
 
-fn main() -> std::process::ExitCode {
-    let __sh_argv = || -> Vec<String> { std::env::args().skip(1).collect() };
-    { let __sh_w = [__sh_split_words(&0.to_string())].concat(); if !__sh_w.is_empty() { print!("{}", __sh_w.join(" ")); } println!(); }
-    println!("{}", __sh_argv().join(" "));
-    println!("{}", __sh_argv().join(" "));
-    std::process::ExitCode::SUCCESS
+static __SH_RC: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
+static __SH_ARGV: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());
+
+fn main() {
+    println!("{}", { let __si = __SH_RC.load(Ordering::SeqCst).to_string(); let __st = __si.strip_suffix('\n').unwrap_or(&__si); if __st.len() >= 6 && (__st.starts_with("list#") || __st.starts_with("obj#")) && __st[5..].parse::<usize>().is_ok() { vec![__si.to_string()] } else { __si.split(|c| c == ' ' || c == '\t' || c == '\n') .filter(|x| !x.is_empty()).map(|x| x.to_string()).collect::<Vec<String>>() } }.join(" "));
+    println!("{}", __SH_ARGV.lock().unwrap().join(" "));
+    println!("{}", __SH_ARGV.lock().unwrap().join(" "));
+    __SH_RC.store(0, Ordering::SeqCst);
 }

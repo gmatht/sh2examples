@@ -7,10 +7,10 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 set u
-printf '%s\n' '== Practical examples =='
-printf '%s' 'Name       Age        City
-'
-printf '%s' 'John       25         NYC
-'
-printf '%s' 'Jane       30         LA
-'
+echo '== Practical examples =='
+printf '%-10s %-10s %s
+' Name Age City
+printf '%-10s %-10s %s
+' John 25 NYC
+printf '%-10s %-10s %s
+' Jane 30 LA

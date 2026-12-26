@@ -12,5 +12,4 @@ case "$x" in
     *)
     ;;
 esac
-printf '%s' 'parsed OK
-'
+printf 'parsed OK\n'

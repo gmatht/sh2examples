@@ -7,6 +7,4 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 printf '%s\n' (string join '' -- "#!/bin/sh
-exec '" (begin
-echo test
-end) "' --flag \"\$@\"") >/tmp/echo_hashbang_continuation_output.sh
+exec '" (echo test) "' --flag \"\$@\"") >/tmp/echo_hashbang_continuation_output.sh

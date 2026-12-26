@@ -7,6 +7,6 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 if ! command -v nonexistent >/dev/null
-    printf '%s\n' 'not found'
+    echo 'not found'
 end
 printf '%s\n' "exit: $status"

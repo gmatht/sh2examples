@@ -8,5 +8,4 @@
 #
 prog=dkms
 test -f /usr/sbin/dkms || exit 0
-printf '%s' 'prog=[dkms]
-'
+printf '%s=[%s]\n' prog "$prog"

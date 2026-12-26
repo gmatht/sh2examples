@@ -10,7 +10,7 @@ set -e -u
 d="$(mktemp -d)"
 cd "$d" || exit 1
 touch a.sh b.sh .sh
-printf '%s\n' 'Testing ls * .sh:'
+echo 'Testing ls * .sh:'
 ls * .sh | sort
 printf '%s\n' "exit: $?"
 cd /

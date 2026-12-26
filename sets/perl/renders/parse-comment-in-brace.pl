@@ -1,28 +1,16 @@
 #!/usr/bin/env perl
 use strict;
 use warnings;
-
-sub __sh_str {
-    my $__v = shift();
-    return defined($__v) ? $__v : q{};
-}
-
-my $tmp;
-my $opt;
+use feature 'say';
 my $configfile;
+my $opt;
+my $tmp;
 
-$? = 0 << 8;  # line 3
-if ((__sh_str(($opt // ''))) =~ /^(?:)$/) {
-} elsif ((__sh_str(($opt // ''))) =~ /^(?:configfile=.*)$/) {
-    $tmp = (((__sh_str(($opt // '')) =~ s{^.*?=}{}r)) // '');
-} else {
-    print "default\n";
-    $? = 0 << 8;
-    $? = 0 << 8;
+if (($opt) =~ m{^(?:"")$}) {
+} elsif (($opt) =~ m{^(?:configfile=.*)$}) {
+    $tmp = do { my $__t = $opt; $__t =~ s{^.*=}//; $__t };
+} elsif (($opt) =~ m{^(?:.*)$}) {
+    say join(' ', "default");
 }
-print("tmp" . "=[" . __sh_str((($tmp // ''))) . "]\n");
-$? = 0 << 8;
-print("configfile" . "=[" . __sh_str((($configfile // ''))) . "]\n");
-$? = 0 << 8;
-
-exit $? >> 8;
+printf("%s=[%s]\n", "tmp", $tmp);
+printf("%s=[%s]\n", "configfile", $configfile);

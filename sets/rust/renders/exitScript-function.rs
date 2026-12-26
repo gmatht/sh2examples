@@ -1,15 +1,16 @@
-use std::sync::Mutex;
+use std::sync::atomic::Ordering;
 
-static __SH_RET: Mutex<String> = Mutex::new(String::new());
+static __SH_RC: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
 
-fn main() -> std::process::ExitCode {
+static __SH_RET: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
+
+fn main() {
     println!("{}", exitScript());
-    println!("exit: {}", (0));
-    std::process::ExitCode::SUCCESS
+    __SH_RC.store(0, Ordering::SeqCst);
+    println!("{}", format!("exit: {}", __SH_RC.load(Ordering::SeqCst).to_string()));
+    __SH_RC.store(0, Ordering::SeqCst);
 }
 
-#[allow(non_snake_case, dead_code)]
 fn exitScript() -> String {
-    let __sh_value = "called exitScript".to_string(); *__SH_RET.lock().unwrap() = __sh_value.clone(); let _ = (match (&__sh_value).trim().parse::<i64>() { Ok(n) => (n & 0xff) as i32, Err(_) => 255 });
-    return __sh_value;
+    let __v = "called exitScript".to_string(); *__SH_RET.lock().unwrap() = __v.clone(); return __v;
 }

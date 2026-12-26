@@ -6,7 +6,7 @@
 # - 'math' for arithmetic (no $(( )))
 # - command substitution uses (cmd) not $(cmd)
 #
-printf '%s\n' '1 2 3 4 5'
-printf '%s\n' 'a b c d e'
-printf '%s\n' '1..3 7..9'
+echo 1 2 3 4 5
+echo a b c d e
+echo 1..3 7..9
 printf '%s\n' "exit: $status"

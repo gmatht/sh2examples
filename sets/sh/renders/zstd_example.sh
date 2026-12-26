@@ -7,5 +7,5 @@
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
 zstd -dc /usr/lib/firmware/rp2.fw.zst >/tmp/rp2.fw
-printf '%s\n' 'Decompressed rp2 firmware'
+echo 'Decompressed rp2 firmware'
 printf '%s\n' "exit: $?"

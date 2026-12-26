@@ -6,7 +6,7 @@
 # - 'math' for arithmetic (no $(( )))
 # - command substitution uses (cmd) not $(cmd)
 #
-printf '%s\n' 'Testing complex here-documents...'
+echo 'Testing complex here-documents...'
 printf '%s' 'This is a test line
 This is not a test line
 This is another test line

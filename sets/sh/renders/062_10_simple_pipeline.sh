@@ -6,7 +6,7 @@
 # - '(( ))' arithmetic: required for integer comparison in conditions
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
-printf '%s\n' 'Testing simple pipeline...'
+echo 'Testing simple pipeline...'
 d="$(mktemp -d)"
 mkdir -p "$d""/dir1" "$d""/dir2" "$d""/dir3"
 touch "$d""/file1" "$d""/file2"

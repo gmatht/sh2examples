@@ -7,6 +7,6 @@
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
 if aa-exec --help >/dev/null 2>&1; then
-    printf '%s\n' 'aa-exec works'
+    echo 'aa-exec works'
 fi
 printf '%s\n' "exit: $?"

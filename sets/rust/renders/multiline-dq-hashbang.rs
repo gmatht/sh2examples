@@ -1,4 +1,3 @@
-fn main() -> std::process::ExitCode {
+fn main() {
     print!("#!/bin/sh\nexec 'command' --option \"$@\"\n");
-    std::process::ExitCode::SUCCESS
 }

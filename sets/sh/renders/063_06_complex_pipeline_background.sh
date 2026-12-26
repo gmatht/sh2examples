@@ -19,5 +19,5 @@
     )
 ) &
 wait
-printf '%s\n' 'All done'
+echo 'All done'
 printf '%s\n' "exit: $?"

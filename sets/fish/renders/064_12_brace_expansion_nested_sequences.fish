@@ -7,5 +7,5 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 mkdir -p project/src/main/java project/src/main/resources project/src/test/java project/src/test/resources project/docs/api project/docs/user project/build/classes project/build/lib
-printf '%s\n' 'Project structure created'
+echo 'Project structure created'
 printf '%s\n' "done: $status"

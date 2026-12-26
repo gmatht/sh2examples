@@ -68,14 +68,12 @@ _arr_slice() {
 }
 
 set -e -u
-printf '%s\n' '== readarray/mapfile =='
+echo '== readarray/mapfile =='
 {
     __ps_tmp0="$(mktemp)"
-    printf '%s' 'x
-y
-' > $__ps_tmp0
+    printf 'x\ny\n' >$__ps_tmp0
     lines_len=0; while IFS= read -r _map_line; do eval "lines_${lines_len}=\$_map_line"; lines_len=$((lines_len + 1)); done <$__ps_tmp0
     rm -f $__ps_tmp0
 }
 printf '%s ' $(_arr_expand lines)
-printf '%s\n' ''
+echo

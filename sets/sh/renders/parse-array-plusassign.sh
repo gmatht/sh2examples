@@ -8,5 +8,4 @@
 #
 LIST_len=0
 eval "LIST_${LIST_len}=\"item1\""; LIST_len=$((LIST_len + 1)); eval "LIST_${LIST_len}=\"item2\""; LIST_len=$((LIST_len + 1))
-printf '%s' "LIST=[$([ "${LIST_len:-0}" -gt 0 ] && eval "printf '%s' \"\${LIST_0}\"" || printf '%s' )]
-"
+printf '%s=[%s]\n' LIST "$([ "${LIST_len:-0}" -gt 0 ] && eval "printf '%s' \"\${LIST_0}\"" || printf '%s' )"

@@ -6,5 +6,5 @@
 # - 'math' for arithmetic (no $(( )))
 # - command substitution uses (cmd) not $(cmd)
 #
-printf '%s\n' '1 2 3 4 5'
+echo 1 2 3 4 5
 echo (seq 0 (math (count $var) - 1))

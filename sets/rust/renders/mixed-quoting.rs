@@ -1,9 +1,7 @@
-fn main() -> std::process::ExitCode {
+fn main() {
     let x = format!("{}/file", std::env::var("HOME").unwrap_or_default());
-    let _ = "literal string".to_string();
-    let z = format!("{} with {} and {}ext", x, "literal string", x);
+    let z = format!("{} with {} and {}ext", x.clone(), "literal string".to_string(), x.clone());
     println!("{}", z);
-    print!("y=[literal string]\n");
-    print!("x=[{}]\n", x);
-    std::process::ExitCode::SUCCESS
+    print!("{}", format!("{}=[{}]\n", "y".to_string(), "literal string".to_string()));
+    print!("{}", format!("{}=[{}]\n", "x".to_string(), x.clone()));
 }

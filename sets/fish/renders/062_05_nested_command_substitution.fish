@@ -6,5 +6,5 @@
 # - 'math' for arithmetic (no $(( )))
 # - command substitution uses (cmd) not $(cmd)
 #
-printf '%s\n' 'Testing nested command substitution...'
+echo 'Testing nested command substitution...'
 printf '%s\n' (string join '' -- "Current dir: " (test -n "$PWD"; and printf '%s' "$PWD"; or printf '%s' $(pwd))) | tr -d '/\\\\' | grep -o '.....$'

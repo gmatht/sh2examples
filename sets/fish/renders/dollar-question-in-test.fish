@@ -8,5 +8,5 @@
 #
 true
 if [ $status -eq 0 ]
-    printf '%s\n' ok
+    echo ok
 end

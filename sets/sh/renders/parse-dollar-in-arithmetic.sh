@@ -7,5 +7,4 @@
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
 echo $(($1 * 100 + $2))
-printf '%s' "n=["$n"]
-"
+printf '%s=[%s]\n' n "$n"

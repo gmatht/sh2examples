@@ -11,6 +11,5 @@ cat 2>&1 >"$tmpf" <<EOF
 hello
 EOF
 
-printf '%s' "heredoc+redirect-chain output=["$(cat "$tmpf" 2>/dev/null || echo '(empty)')"]
-"
+printf 'heredoc+redirect-chain output=[%s]\n' "$(cat "$tmpf" 2>/dev/null || echo '(empty)')"
 rm -f "$tmpf"

@@ -1,70 +1,88 @@
-use std::sync::Mutex;
-use std::cell::{Cell, RefCell};
+use std::sync::atomic::Ordering;
 
-static __SH_STDIN: Mutex<Option<Box<dyn std::io::Read + Send>>> = Mutex::new(None);
+static __SH_RC: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
 
-fn __sh_readline() -> (String, bool) { let mut br = std::io::BufReader::new(match __SH_STDIN.lock().unwrap().take() { Some(r) => r, None => Box::new(std::io::stdin()) }); let mut b: Vec<u8> = Vec::new(); use std::io::BufRead; let n = br.read_until(b'\n', &mut b).unwrap_or(0); *__SH_STDIN.lock().unwrap() = Some(Box::new(std::io::Cursor::new(br.buffer().to_vec()))); if b.last() == Some(&b'\n') { b.pop(); } (String::from_utf8_lossy(&b).to_string(), n > 0) }
-fn __sh_mktemp() -> String {
-    let t = format!("{}/tmp.XXXXXX", std::env::temp_dir().display());
-    let b = t.trim_end_matches('X'); let n = t.len() - b.len();
-    for i in 0..100000u64 { let s = format!("{}{:0w$x}", b, (std::process::id() as u64 + i * 0x9E37) & ((1u64 << (4 * n.min(16))) - 1), w = n);
-        if (std::fs::File::create_new(&s).map(|_| ())).is_ok() { return s; } }
-    String::new()
+static __SH_OUT: std::sync::Mutex<Option<Vec<u8>>> = std::sync::Mutex::new(None);
+thread_local! { static __SH_OUTFILE_TL: std::cell::RefCell<Option<std::fs::File>> = const { std::cell::RefCell::new(None) }; }
+static __SH_STDIN: std::sync::Mutex<Option<Box<dyn std::io::Read + Send>>> = std::sync::Mutex::new(None);
+static __SH_STDIN_PATH: std::sync::Mutex<Option<std::path::PathBuf>> = std::sync::Mutex::new(None);
+
+static __SH_RET: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
+
+thread_local! { #[allow(non_upper_case_globals)] static __SHV___ps_tmp0: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) }; }
+thread_local! { #[allow(non_upper_case_globals)] static __SHV_lines: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) }; }
+
+fn __sh_readline() -> (String, bool) {
+    let mut buf: Vec<u8> = Vec::new();
+    let mut one = [0u8; 1];
+    let mut any = false;
+    let src: Box<dyn std::io::Read + Send> = match __SH_STDIN.lock().unwrap().take() {
+        Some(r) => r,
+        None => Box::new(std::io::stdin()),
+    };
+    let mut r = src;
+    loop {
+        match r.read(&mut one) {
+            Ok(0) => break,
+            Ok(_) => {
+                if one[0] == b'\n' { any = true; break; }
+                buf.push(one[0]);
+                any = true;
+            }
+            Err(_) => break,
+        }
+    }
+    *__SH_STDIN.lock().unwrap() = Some(r);
+    (String::from_utf8_lossy(&buf).to_string(), any)
 }
 
-fn main() -> std::process::ExitCode {
-    let __SH_STDIN_PATH: Mutex<Option<std::path::PathBuf>> = Mutex::new(None);
-    let __SH_RC: Cell<i32> = Cell::new(0);
-    let __SHV___ps_tmp0: RefCell<String> = RefCell::new(String::new());
-    let __SHV_lines: RefCell<Vec<String>> = RefCell::new(Vec::new());
-    print!("== readarray/mapfile ==\n");
-    *__SHV___ps_tmp0.borrow_mut() = { let __sh_ch = __sh_mktemp(); __SH_RC.set(if __sh_ch.is_empty() { 1 } else { 0 }); __sh_ch };
-    let _ = std::fs::write(__SHV___ps_tmp0.borrow().clone(), "x\ny\n");
+type __ShCapState = (Option<Vec<u8>>, Option<Box<dyn std::io::Read + Send>>, Option<std::fs::File>);
+fn __sh_cap_begin() -> __ShCapState {
+    let oldout = __SH_OUTFILE_TL.with(|v| v.borrow_mut().take());
+    let old = __SH_OUT.lock().unwrap().take();
+    *__SH_OUT.lock().unwrap() = Some(Vec::new());
+    let oldin = __SH_STDIN.lock().unwrap().take();
+    (old, oldin, oldout)
+}
+
+fn __sh_cap_end(st: __ShCapState, via_ret: bool) -> String {
+    let (old, oldin, oldout) = st;
+    *__SH_STDIN.lock().unwrap() = oldin;
+    let cap_out = __SH_OUT.lock().unwrap().take().unwrap();
+    *__SH_OUT.lock().unwrap() = old;
+    __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = oldout);
+    let mut s = if !via_ret { String::from_utf8_lossy(&cap_out).to_string() } else {
+        let cap_ret = __SH_RET.lock().unwrap().clone();
+        *__SH_RET.lock().unwrap() = String::new();
+        if cap_out.is_empty() { cap_ret } else { String::from_utf8_lossy(&cap_out).to_string() }
+    };
+    // `$(...)` strips the trailing newlines
+    while s.ends_with('\n') { s.pop(); }
+    s
+}
+
+#[allow(non_upper_case_globals)]
+fn main() {
+    println!("{}", "== readarray/mapfile ==".to_string());
+    __SHV___ps_tmp0.with(|v| *v.borrow_mut() = {
+    let __cap_state = __sh_cap_begin();
+    __SH_RC.store({ let _ = std::io::Write::flush(&mut std::io::stdout()); match std::process::Command::new("mktemp").stdout(std::process::Stdio::piped()).spawn() {Ok(mut __cc) => { let mut __co: Vec<u8> = Vec::new(); if let Some(mut __cs) = __cc.stdout.take() { let _ = std::io::Read::read_to_end(&mut __cs, &mut __co); } let __cr = __cc.wait().map(|s| s.code().unwrap_or(1)).unwrap_or(1); if !__co.is_empty() { let mut __cu = false; __SH_OUTFILE_TL.with(|v| { if let Some(f) = v.borrow_mut().as_mut() { let _ = std::io::Write::write_all(f, &__co); __cu = true; } }); if !__cu { if let Some(b) = __SH_OUT.lock().unwrap().as_mut() { b.extend_from_slice(&__co); } else { let _ = std::io::Write::write_all(&mut std::io::stdout(), &__co); } } } __cr }, Err(e) => if e.kind() == std::io::ErrorKind::NotFound { 127 } else { 126 } } }, Ordering::SeqCst);
+    let __s = __sh_cap_end(__cap_state, false);
+    __s
+});
+    {
+    let _ = std::io::Write::write_all(&mut std::fs::File::create(&__SHV___ps_tmp0.with(|v| v.borrow().clone())).unwrap_or_else(|_| std::fs::File::open("/dev/null").unwrap()), "x\ny\n".as_bytes());
+    }
     {
         let __oldin = __SH_STDIN.lock().unwrap().take();
         let __oldinp = __SH_STDIN_PATH.lock().unwrap().take();
-        *__SH_STDIN.lock().unwrap() = Some(Box::new(std::fs::File::open(&__SHV___ps_tmp0.borrow().clone()).unwrap_or_else(|_| { let f = std::fs::File::open("/dev/null").unwrap(); f })));
-        *__SH_STDIN_PATH.lock().unwrap() = Some(std::path::PathBuf::from(&__SHV___ps_tmp0.borrow().clone()));
-        { let mut __lines: Vec<String> = Vec::new(); loop { let (__sh_line, __sh_gotline) = __sh_readline(); if !__sh_gotline { break; } __lines.push(__sh_line); } *__SHV_lines.borrow_mut() = __lines; }
+        *__SH_STDIN.lock().unwrap() = Some(Box::new(std::fs::File::open(&__SHV___ps_tmp0.with(|v| v.borrow().clone())).unwrap_or_else(|_| { let f = std::fs::File::open("/dev/null").unwrap(); f })));
+        *__SH_STDIN_PATH.lock().unwrap() = Some(std::path::PathBuf::from(&__SHV___ps_tmp0.with(|v| v.borrow().clone())));
+        { let mut __lines: Vec<String> = Vec::new(); loop { let (__ln, __any) = __sh_readline(); if !__any { break; } __lines.push(__ln); } __SHV_lines.with(|v| *v.borrow_mut() = __lines); }
         *__SH_STDIN.lock().unwrap() = __oldin;
         *__SH_STDIN_PATH.lock().unwrap() = __oldinp;
     }
-    let __ps_saved_rc = __SH_RC.get();
-    {
-        let mut __sh_status: i32 = 0;
-        let err_text = |__e: &std::io::Error| -> String { match __e.kind() {
-            std::io::ErrorKind::NotFound => "No such file or directory".into(),
-            std::io::ErrorKind::PermissionDenied => "Permission denied".into(),
-            std::io::ErrorKind::AlreadyExists => "File exists".into(),
-            std::io::ErrorKind::IsADirectory => "Is a directory".into(),
-            std::io::ErrorKind::NotADirectory => "Not a directory".into(),
-            _ => __e.to_string() } };
-        for __sh_path in &vec![__SHV___ps_tmp0.borrow().clone()] {
-            match std::fs::symlink_metadata(__sh_path) {
-                Ok(__sh_mapped) => {
-            if __sh_mapped.is_dir() {
-                eprintln!("rm: cannot remove '{}': Is a directory", __sh_path);
-                __sh_status = 1;
-                continue;
-            }
-            let __sh_res = std::fs::remove_file(__sh_path);
-                    if let Err(__sh_err) = __sh_res {
-                        if __sh_err.kind() == std::io::ErrorKind::NotFound { /* -f: a missing path is not an error */ } else {
-                            eprintln!("rm: cannot remove '{}': {}", __sh_path, err_text(&__sh_err));
-                            __sh_status = 1;
-                        }
-                    }
-                }
-                Err(__sh_err) => {
-                        if __sh_err.kind() == std::io::ErrorKind::NotFound { /* -f: a missing path is not an error */ } else {
-                            eprintln!("rm: cannot remove '{}': {}", __sh_path, err_text(&__sh_err));
-                            __sh_status = 1;
-                        }
-                }
-            }
-        }
-    }
-    print!("{} ", &*__SHV_lines.borrow().join(" "));
-    println!();
-    std::process::ExitCode::SUCCESS
+    let _ = { let _ = std::io::Write::flush(&mut std::io::stdout()); match std::process::Command::new("rm").arg("-f").arg(__SHV___ps_tmp0.with(|v| v.borrow().clone())).status() { Ok(s) => s.code().unwrap_or(1), Err(e) => if e.kind() == std::io::ErrorKind::NotFound { 127 } else { 126 } } };
+    print!("{}", format!("{} ", __SHV_lines.with(|v| v.borrow().clone()).join(" ")));
+    println!("{}", "".to_string());
 }

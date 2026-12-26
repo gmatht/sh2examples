@@ -72,8 +72,6 @@ config_user=admin; config_len=$(( ${config_len:-0} + 1 )); config_keys="${config
 config_host=localhost; config_len=$(( ${config_len:-0} + 1 )); config_keys="${config_keys:-} host"
 config_port=8080; config_len=$(( ${config_len:-0} + 1 )); config_keys="${config_keys:-} port"
 {
-    IFS='
-'
     sorted_len=0; for _w in $(printf '%s\n' $(_arr_expand_k config) | sort); do eval "sorted_${sorted_len}=\"\$_w\""; sorted_len=$((sorted_len + 1)); done
 }
 printf '%s\n' "Config: $(_arr_expand sorted)"

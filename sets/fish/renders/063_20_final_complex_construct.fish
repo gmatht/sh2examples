@@ -11,13 +11,4 @@ function __sh2_setrc
     return $argv[1]
 end
 
-begin; begin; begin; set __sh2_tc0 (begin
-printf '%s\n' "$var" | tr '[:upper:]' '[:lower:]'
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
-if printf '%s\n' ""$__sh2_tc0"" | grep -Eq '^[a-z]+$'; begin; set i (math --scale 0 "0")
-while [ (math --scale 0 "$i") -lt (math --scale 0 "$(count $array)") ]
-if [ (math --scale 0 "$array[$i]") -gt (math --scale 0 "$threshold") ] && [ -f "$filesi" ]; set result_i (false); set result_len (math --scale 0 "$result_len + 1"); set -a result_keys i
-end
-set -l i__sh2old $i; set i (math --scale 0 "$i + 1"); test $i__sh2old -ne 0
-end; end
-end; end; end; end | sort -n | tail -n 5 >final_result.txt
+begin; begin; begin; set __sh2_tc0 (printf '%s\n' "$var" | tr '[:upper:]' '[:lower:]' | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc; if printf '%s\n' ""$__sh2_tc0"" | grep -Eq '^[a-z]+$'; begin; set i (math --scale 0 "0"); while [ (math --scale 0 "$i") -lt (math --scale 0 "$(count $array)") ]; if [ (math --scale 0 "$array[$i]") -gt (math --scale 0 "$threshold") ] && [ -f "$filesi" ]; set result_i (false); set result_len (math --scale 0 "$result_len + 1"); set -a result_keys i; end; set -l i__sh2old $i; set i (math --scale 0 "$i + 1"); test $i__sh2old -ne 0; end; end; end; end; end; end | sort -n | tail -n 5 >final_result.txt

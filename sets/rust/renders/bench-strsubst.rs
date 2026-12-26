@@ -1,6 +1,5 @@
-fn main() -> std::process::ExitCode {
-    println!("all={}", "abc,def,ghi");
-    println!("front={}", "XYZ:def:ghi");
-    println!("back={}", "abc:def:XYZ");
-    std::process::ExitCode::SUCCESS
+fn main() {
+    println!("{}", format!("all={}", "abc,def,ghi".to_string()));
+    println!("{}", format!("front={}", "XYZ:def:ghi".to_string()));
+    println!("{}", format!("back={}", "abc:def:XYZ".to_string()));
 }

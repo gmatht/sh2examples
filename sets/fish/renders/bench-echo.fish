@@ -6,6 +6,5 @@
 # - 'math' for arithmetic (no $(( )))
 # - command substitution uses (cmd) not $(cmd)
 #
-printf '%s\n' echo-line
-printf '%s' 'printf-line
-'
+echo echo-line
+printf 'printf-line\\n'

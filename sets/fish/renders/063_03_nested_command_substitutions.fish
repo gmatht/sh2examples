@@ -11,13 +11,5 @@ function __sh2_setrc
     return $argv[1]
 end
 
-set output (begin
-printf '%s\n' (string join '' -- "Result: " (begin
-printf '%s\n' (string join '' -- "Nested: " (begin
-printf '%s\n' (string join '' -- "Deep: " (begin
-echo 'Level 4'
-end))
-end))
-end))
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+set output (printf '%s\n' (string join '' -- "Result: " (printf '%s\n' (string join '' -- "Nested: " (printf '%s\n' (string join '' -- "Deep: " (echo 'Level 4')))))) | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
 printf '%s\n' "$output"

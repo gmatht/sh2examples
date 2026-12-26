@@ -6,8 +6,8 @@
 # - '(( ))' arithmetic: required for integer comparison in conditions
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
-printf '%s\n' 'Grep test:'
+echo 'Grep test:'
 case 'alpha beta gamma' in *beta*) true;; *) false;; esac
-printf '%s\n' ---
+echo ---
 echo 'alpha beta gamma' | grep -o beta
-printf '%s\n' done
+echo done

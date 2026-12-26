@@ -1,5 +1,5 @@
-fn main() -> std::process::ExitCode {
+fn main() {
     print!("Testing nested arithmetic...\n");
-    println!("Complex arithmetic: {}", 40);
-    std::process::ExitCode::SUCCESS
+    let result = 40;
+    println!("{}", format!("Complex arithmetic: {}", result));
 }

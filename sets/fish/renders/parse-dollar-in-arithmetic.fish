@@ -7,5 +7,4 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 echo (math --scale 0 "$argv[1] * 100 + $argv[2]")
-printf '%s' "n=[$n]
-"
+printf '%s=[%s]\\n' n "$n"

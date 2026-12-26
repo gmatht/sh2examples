@@ -6,13 +6,9 @@
 # - 'math' for arithmetic (no $(( )))
 # - command substitution uses (cmd) not $(cmd)
 #
-switch "$argv[1]""-$(begin
-uname -s
-end)"
+switch "$argv[1]""-$(uname -s)"
     case 'regex-Linux'
         echo Linux
     case 'regex-*'
-        printf '%s\n' (string join '' -- "Other: " (begin
-uname -s
-end))
+        printf '%s\n' (string join '' -- "Other: " (uname -s))
 end

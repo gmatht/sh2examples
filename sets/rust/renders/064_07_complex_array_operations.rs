@@ -1,61 +1,53 @@
-use std::sync::Mutex;
-use std::cell::RefCell;
-use std::collections::BTreeMap;
+use std::sync::atomic::Ordering;
 
-static __SH_OUT: Mutex<Option<Vec<u8>>> = Mutex::new(None);
-thread_local! {
-static __SHV_config: RefCell<BTreeMap<String, String>> = const { RefCell::new(BTreeMap::new()) };
-static __SHV_sorted: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
+static __SH_RC: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
+
+static __SH_OUT: std::sync::Mutex<Option<Vec<u8>>> = std::sync::Mutex::new(None);
+thread_local! { static __SH_OUTFILE_TL: std::cell::RefCell<Option<std::fs::File>> = const { std::cell::RefCell::new(None) }; }
+static __SH_STDIN: std::sync::Mutex<Option<Box<dyn std::io::Read + Send>>> = std::sync::Mutex::new(None);
+
+static __SH_RET: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
+
+thread_local! { #[allow(non_upper_case_globals)] static __SHV_IFS: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) }; }
+thread_local! { #[allow(non_upper_case_globals)] static __SHV_config: std::cell::RefCell<std::collections::BTreeMap<String, String>> = const { std::cell::RefCell::new(std::collections::BTreeMap::new()) }; }
+thread_local! { #[allow(non_upper_case_globals)] static __SHV_sorted: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) }; }
+
+type __ShCapState = (Option<Vec<u8>>, Option<Box<dyn std::io::Read + Send>>, Option<std::fs::File>);
+fn __sh_cap_begin() -> __ShCapState {
+    let oldout = __SH_OUTFILE_TL.with(|v| v.borrow_mut().take());
+    let old = __SH_OUT.lock().unwrap().take();
+    *__SH_OUT.lock().unwrap() = Some(Vec::new());
+    let oldin = __SH_STDIN.lock().unwrap().take();
+    (old, oldin, oldout)
 }
 
-fn __sh_exec_child(mut c: std::process::Command, input: Option<&[u8]>) -> (Vec<u8>, i32) {
-    use std::io::Write;
-    use std::process::Stdio;
-    if __SH_OUT.lock().unwrap().is_some() { c.stdout(Stdio::piped()); } else { let _ = std::io::stdout().flush(); }
-    if input.is_some() { c.stdin(Stdio::piped()); }
-    let Ok(mut ch) = c.spawn() else { return (Vec::new(), 1) };
-    if let (Some(d), Some(mut si)) = (input, ch.stdin.take()) { let _ = si.write_all(d); }
-    ch.wait_with_output().map_or((Vec::new(), 1), |o| (o.stdout, o.status.code().unwrap_or(1)))
-}
-fn __sh_split_ifs(s: &str, ifs: &str) -> Vec<String> {
-    if ifs.is_empty() { return vec![s.to_string()]; }
-    let sep = |c: char| ifs.contains(c);
-    let ws = ifs.chars().all(|c| matches!(c, ' ' | '\t' | '\n'));
-    let body = s.trim_start_matches(sep);
-    if body.is_empty() { return Vec::new(); }
-    let mut out: Vec<String> = body.split(sep).map(str::to_string).collect();
-    if ws { out.retain(|w| !w.is_empty()); }
-    else if out.last().map_or(false, |w| w.is_empty()) { out.pop(); }
-    out
-}
-fn __sh_sink(b: &[u8]) {
-    if let Some(o) = __SH_OUT.lock().unwrap().as_mut() { o.extend_from_slice(b); return; }
-    let _ = std::io::Write::write_all(&mut std::io::stdout(), b);
+fn __sh_cap_end(st: __ShCapState, via_ret: bool) -> String {
+    let (old, oldin, oldout) = st;
+    *__SH_STDIN.lock().unwrap() = oldin;
+    let cap_out = __SH_OUT.lock().unwrap().take().unwrap();
+    *__SH_OUT.lock().unwrap() = old;
+    __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = oldout);
+    let mut s = if !via_ret { String::from_utf8_lossy(&cap_out).to_string() } else {
+        let cap_ret = __SH_RET.lock().unwrap().clone();
+        *__SH_RET.lock().unwrap() = String::new();
+        if cap_out.is_empty() { cap_ret } else { String::from_utf8_lossy(&cap_out).to_string() }
+    };
+    // `$(...)` strips the trailing newlines
+    while s.ends_with('\n') { s.pop(); }
+    s
 }
 
-macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
-
-fn main() -> std::process::ExitCode {
-    let __SHV_IFS: RefCell<String> = RefCell::new(" \t\n".to_string());
-    shv!(__SHV_config, |v| { v.borrow_mut().insert("user".to_string(), "admin".to_string()); });
-    shv!(__SHV_config, |v| { v.borrow_mut().insert("host".to_string(), "localhost".to_string()); });
-    shv!(__SHV_config, |v| { v.borrow_mut().insert("port".to_string(), "8080".to_string()); });
-    *__SHV_IFS.borrow_mut() = "\n".to_string();
-    shv!(__SHV_sorted, |v| *v.borrow_mut() = __sh_split_ifs(&{
-    let __sh_savedout = __SH_OUT.lock().unwrap().replace(Vec::new());
-    let _ = {let mut c = std::process::Command::new("bash");
-    c.args(["-c", "'sort'"]);
-    let (out, rc) = __sh_exec_child(c, Some(format!("{}\n", shv!(__SHV_config, |v| { let mut __sh_values = v.borrow().values().cloned().collect::<Vec<String>>();
-    __sh_values.sort();
-    __sh_values.join(" ") })).as_bytes()));
-    __sh_sink(&out);
-    rc}; 
-    let __sh_captured = __SH_OUT.lock().unwrap().take().unwrap();
-    *__SH_OUT.lock().unwrap() = __sh_savedout;
-    let mut __sh_str = String::from_utf8_lossy(&__sh_captured).to_string();
-    while __sh_str.ends_with('\n') { __sh_str.pop(); }
-    __sh_str
-}, &__SHV_IFS.borrow().clone()));
-    println!("Config: {}", shv!(__SHV_sorted, |v| v.borrow().clone()).join(" "));
-    std::process::ExitCode::SUCCESS
+#[allow(non_upper_case_globals)]
+fn main() {
+    __SHV_config.with(|v| { v.borrow_mut().insert("user".to_string(), "admin".to_string()); });
+    __SHV_config.with(|v| { v.borrow_mut().insert("host".to_string(), "localhost".to_string()); });
+    __SHV_config.with(|v| { v.borrow_mut().insert("port".to_string(), "8080".to_string()); });
+    __SHV_IFS.with(|v| *v.borrow_mut() = "\n".to_string());
+    __SHV_sorted.with(|v| *v.borrow_mut() = [{ let __si = {
+    let __cap_state = __sh_cap_begin();
+    __SH_RC.store({ let _ = std::io::Write::flush(&mut std::io::stdout()); match std::process::Command::new("sort").stdin(std::process::Stdio::piped()).stdout(std::process::Stdio::piped()).spawn() {Ok(mut __cc) => { if let Some(mut __ci) = __cc.stdin.take() { let _ = std::io::Write::write_all(&mut __ci, format!("{}\n", __SHV_config.with(|v| { let mut __vs = v.borrow().values().cloned().collect::<Vec<String>>(); __vs.sort(); __vs.join(" ") })).as_bytes()); } let mut __co: Vec<u8> = Vec::new(); if let Some(mut __cs) = __cc.stdout.take() { let _ = std::io::Read::read_to_end(&mut __cs, &mut __co); } let __cr = __cc.wait().map(|s| s.code().unwrap_or(1)).unwrap_or(1); if !__co.is_empty() { let mut __cu = false; __SH_OUTFILE_TL.with(|v| { if let Some(f) = v.borrow_mut().as_mut() { let _ = std::io::Write::write_all(f, &__co); __cu = true; } }); if !__cu { if let Some(b) = __SH_OUT.lock().unwrap().as_mut() { b.extend_from_slice(&__co); } else { let _ = std::io::Write::write_all(&mut std::io::stdout(), &__co); } } } __cr }, Err(e) => if e.kind() == std::io::ErrorKind::NotFound { 127 } else { 126 } } }, Ordering::SeqCst);
+    let __s = __sh_cap_end(__cap_state, false);
+    __s
+}; let __st = __si.strip_suffix('\n').unwrap_or(&__si); if __st.len() >= 6 && (__st.starts_with("list#") || __st.starts_with("obj#")) && __st[5..].parse::<usize>().is_ok() { vec![__si.to_string()] } else { __si.split(|c| c == ' ' || c == '\t' || c == '\n') .filter(|x| !x.is_empty()).map(|x| x.to_string()).collect::<Vec<String>>() } }].concat());
+    println!("{}", format!("Config: {}", __SHV_sorted.with(|v| v.borrow().clone()).join(" ")));
 }

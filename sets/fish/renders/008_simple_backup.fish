@@ -11,10 +11,8 @@ function __sh2_setrc
     return $argv[1]
 end
 
-printf '%s\n' 'Hello, World!'
-set d (begin
-mktemp -d
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+echo 'Hello, World!'
+set d (mktemp -d | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
 mkdir -p "$d""/sub1" "$d""/sub2"
 touch "$d""/a.txt" "$d""/b.txt"
 cd "$d"

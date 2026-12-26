@@ -6,11 +6,7 @@
 # - 'math' for arithmetic (no $(( )))
 # - command substitution uses (cmd) not $(cmd)
 #
-printf '%s\n' start
-set __ps_tmp0 "$(mktemp)"
-echo a >$__ps_tmp0
-set __ps_tmp1 "$(mktemp)"
-echo b >$__ps_tmp1
-diff $__ps_tmp0 $__ps_tmp1 && rm -f $__ps_tmp0 $__ps_tmp1 2>/dev/null || true
-printf '%s\n' end
+echo start
+set __ps_tmp0 "$(mktemp)"; echo a >$__ps_tmp0; set __ps_tmp1 "$(mktemp)"; echo b >$__ps_tmp1; diff $__ps_tmp0 $__ps_tmp1 && rm -f $__ps_tmp0 $__ps_tmp1 2>/dev/null || true
+echo end
 printf '%s\n' "done: $status"

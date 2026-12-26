@@ -7,6 +7,6 @@
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
 if ps -C apt-get,apt,dpkg >/dev/null 2>&1; then
-    printf '%s\n' 'Package manager running'
+    echo 'Package manager running'
 fi
 printf '%s\n' "done: $?"

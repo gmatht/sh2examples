@@ -6,9 +6,6 @@
 # - 'math' for arithmetic (no $(( )))
 # - command substitution uses (cmd) not $(cmd)
 #
-set IFS '
-	'
-printf '%s' 'IFS value (hex)='
-printf '%s' '$\'\\n\\t\''
-printf '%s' '
-'
+printf 'IFS value (hex)='
+printf '%s' '$'\''\\n\\t'\'''
+printf '\\n'

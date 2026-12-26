@@ -6,6 +6,6 @@
 # - 'math' for arithmetic (no $(( )))
 # - command substitution uses (cmd) not $(cmd)
 #
-printf '%s\n' 'Testing complex string interpolation...'
+echo 'Testing complex string interpolation...'
 set message "Hello, "$(test -n "$USER"; and printf '%s' "$USER"; or printf '%s' $(whoami))"! Your home is "$(test -n "$HOME"; and printf '%s' "$HOME"; or printf '%s' $(echo ~))""
 printf '%s\n' "$message"

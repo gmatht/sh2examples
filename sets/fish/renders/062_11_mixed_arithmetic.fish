@@ -6,5 +6,6 @@
 # - 'math' for arithmetic (no $(( )))
 # - command substitution uses (cmd) not $(cmd)
 #
-printf '%s\n' 'Testing mixed arithmetic...'
-printf '%s\n' "Mixed base result: 776"
+echo 'Testing mixed arithmetic...'
+set result (math --scale 0 "776")
+printf '%s\n' "Mixed base result: $result"

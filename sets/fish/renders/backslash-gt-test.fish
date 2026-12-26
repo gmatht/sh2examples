@@ -6,12 +6,8 @@
 # - 'math' for arithmetic (no $(( )))
 # - command substitution uses (cmd) not $(cmd)
 #
-set a 5
-set b 10
 if [ "5"\>"10" ]
-    printf '%s\n' 'a > b'
+    echo 'a > b'
 end
-printf '%s' 'a=[5]
-'
-printf '%s' 'b=[10]
-'
+printf '%s=[%s]\\n' a 5
+printf '%s=[%s]\\n' b 10

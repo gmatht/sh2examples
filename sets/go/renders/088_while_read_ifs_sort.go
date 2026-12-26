@@ -27,9 +27,9 @@ func redirRun(script string, env []string) int64 {
 func main() {
     var st int64
 
-    os.WriteFile("/tmp/088_data.txt", []byte("b:2\n"), 0644);
-    t1, _ := os.OpenFile("/tmp/088_data.txt", os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644); t1.Write([]byte("a:1\n")); t1.Close();
-    t2, _ := os.OpenFile("/tmp/088_data.txt", os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644); t2.Write([]byte("c:3\n")); t2.Close();
+    st = redirRun("( 'echo' 'b:2' ) 1>/tmp/088_data.txt", []string{});
+    st = redirRun("( 'echo' 'a:1' ) 1>>/tmp/088_data.txt", []string{});
+    st = redirRun("( 'echo' 'c:3' ) 1>>/tmp/088_data.txt", []string{});
     st = redirRun("( 'read' '-r' 'name' 'num' ) 0</tmp/088_data.txt | 'sort' '-n'", []string{}); // line 7
     st = runCmd(exec.Command("rm", "-f", "/tmp/088_data.txt")); // line 10
     _ = st

@@ -1,7 +1,10 @@
 #!/usr/bin/env perl
 use strict;
 use warnings;
-
-print("Hello world\n");$? = 0 << 8;
-
-exit $? >> 8;
+{
+        open(my $__sv0, "<&", \*STDIN) or die;
+        my $__hs = "Hello world\n";
+        open(STDIN, "<", \$__hs) or die;
+    system("cat");
+        open(STDIN, "<&", $__sv0);
+}

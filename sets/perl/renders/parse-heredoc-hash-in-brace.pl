@@ -2,9 +2,4 @@
 use strict;
 use warnings;
 use feature 'say';
-
-
-print "ello\n";
-$? = 0 << 8;
-
-exit $? >> 8;
+say join(' ', "ello");

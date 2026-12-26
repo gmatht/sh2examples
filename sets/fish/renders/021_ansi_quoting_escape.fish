@@ -7,12 +7,12 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 set u
-printf '%s\n' '== Escape sequences =='
-printf '%s\n' bell
-printf '%s\n' backspace
-printf '%s\n' formfeed
-printf '%s\n' 'newline
+echo '== Escape sequences =='
+echo bell
+echo backspace
+echo formfeed
+echo 'newline
 '
-printf '%s\n' 'carriagereturn'
-printf '%s\n' 'tab	separated'
-printf '%s\n' verticaltab
+echo 'carriagereturn'
+echo 'tab	separated'
+echo verticaltab

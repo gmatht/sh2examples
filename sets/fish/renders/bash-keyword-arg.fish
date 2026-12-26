@@ -11,8 +11,5 @@ function __sh2_setrc
     return $argv[1]
 end
 
-set result (begin
-echo 'line1 pattern line2' | awk '{for(i=1;i<=NF;i++) if($i ~ /pattern/) print $i}'
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
-printf '%s' "awk result=[$result]
-"
+set result (echo 'line1 pattern line2' | awk '{for(i=1;i<=NF;i++) if($i ~ /pattern/) print $i}' | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+printf 'awk result=[%s]\\n' "$result"

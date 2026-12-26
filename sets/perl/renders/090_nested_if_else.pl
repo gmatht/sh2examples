@@ -2,20 +2,10 @@
 use strict;
 use warnings;
 use feature 'say';
-
-our $CHILD_ERROR = 0;
-my $__nocasematch = 0;
-
-$CHILD_ERROR = ((($__nocasematch) ? lc('hello') eq lc('hello') : 'hello' eq 'hello')) ? 0 : 1;
-if ((($__nocasematch) ? lc('hello') eq lc('hello') : 'hello' eq 'hello')) {
-    print "greeting\n";
-    $? = 0 << 8; $CHILD_ERROR = $? >> 8;
-} elsif ((($__nocasematch) ? lc('hello') eq lc('bye') : 'hello' eq 'bye')) {
-    print "farewell\n";
-    $? = 0 << 8; $CHILD_ERROR = $? >> 8;
+if ((("hello") eq ("hello"))) {
+    say join(' ', "greeting");
+} elsif ((("hello") eq ("bye"))) {
+    say join(' ', "farewell");
 } else {
-    print "unknown\n";
-    $? = 0 << 8; $CHILD_ERROR = $? >> 8;
+    say join(' ', "unknown");
 }
-
-exit $? >> 8;

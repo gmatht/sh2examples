@@ -7,6 +7,6 @@
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
 set -e -u
-printf '%s\n' '== nocasematch =='
+echo '== nocasematch =='
 :
 case "Foo" in [fF][oO][oO]) : ;; *) false ;; esac && echo ci-match

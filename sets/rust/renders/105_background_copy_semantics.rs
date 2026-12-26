@@ -1,7 +1,9 @@
-use std::sync::Mutex;
+use std::sync::atomic::Ordering;
 
-static __SH_BG: Mutex<Vec<(u32, std::process::Child)>> = Mutex::new(Vec::new());
-static __SH_BGTHREADS: Mutex<Vec<std::thread::JoinHandle<()>>> = Mutex::new(Vec::new());
+static __SH_RC: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
+
+static __SH_BG: std::sync::Mutex<Vec<(u32, std::process::Child)>> = std::sync::Mutex::new(Vec::new());
+static __SH_BGTHREADS: std::sync::Mutex<Vec<std::thread::JoinHandle<()>>> = std::sync::Mutex::new(Vec::new());
 
 thread_local! { #[allow(non_upper_case_globals)] static __SHV_x: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) }; }
 
@@ -12,16 +14,14 @@ fn __sh_wait_all() {
     for th in ths { let _ = th.join(); }
 }
 
-macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
-
 #[allow(non_upper_case_globals)]
-fn main() -> std::process::ExitCode {
-    shv!(__SHV_x, |v| *v.borrow_mut() = "1".to_string());
-    let __sh_bgthread = std::thread::spawn(move || {
-    shv!(__SHV_x, |v| *v.borrow_mut() = "2".to_string());
+fn main() {
+    __SHV_x.with(|v| *v.borrow_mut() = "1".to_string());
+    let __th = std::thread::spawn(move || {
+    __SHV_x.with(|v| *v.borrow_mut() = "2".to_string());
+    __SH_RC.store(0, Ordering::SeqCst);
 });
-__SH_BGTHREADS.lock().unwrap().push(__sh_bgthread);
+__SH_BGTHREADS.lock().unwrap().push(__th);
     __sh_wait_all();
-    println!("x={}", shv!(__SHV_x, |v| v.borrow().clone()));
-    std::process::ExitCode::SUCCESS
+    println!("{}", format!("x={}", __SHV_x.with(|v| v.borrow().clone())));
 }

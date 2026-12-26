@@ -2,9 +2,4 @@
 use strict;
 use warnings;
 use feature 'say';
-
-
-say "len=6";
-$? = 0 << 8;
-
-exit $? >> 8;
+say join(' ', "len=" . "6");

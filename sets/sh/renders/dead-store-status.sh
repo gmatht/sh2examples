@@ -9,6 +9,6 @@
 rm -f /tmp/dead-store-elim-probe
 dead="$(python3 -c 'open("/tmp/dead-store-elim-probe", "w").write("side-effect\\n")')"
 if [ -e /tmp/dead-store-elim-probe ]; then
-    printf '%s\n' side-effect
+    echo side-effect
 fi
 rm -f /tmp/dead-store-elim-probe

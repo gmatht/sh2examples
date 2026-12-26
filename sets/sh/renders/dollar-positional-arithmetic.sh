@@ -7,5 +7,4 @@
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
 n=$(($1 + 0)) 2>/dev/null && test "$n" '=' "$1"
-printf '%s' "n=["$n"]
-"
+printf '%s=[%s]\n' n "$n"

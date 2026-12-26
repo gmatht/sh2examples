@@ -11,16 +11,10 @@ function __sh2_setrc
     return $argv[1]
 end
 
-set d (begin
-mktemp -d
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+set d (mktemp -d | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
 mkdir -p "$d""/sub"
 touch "$d""/a.sh" "$d""/b.sh" "$d""/sub/c.sh" "$d""/data.txt"
-set found_files (begin
-begin 
-cd "$d" && find . -name '*.sh' -type f | sort
-end
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
-printf '%s\n' 'Found shell scripts:'
+set found_files (begin; cd "$d" && find . -name '*.sh' -type f | sort; end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+echo 'Found shell scripts:'
 printf '%s\n' "$found_files"
 rm -r -f "$d"

@@ -7,5 +7,5 @@
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
 if test "$A" -ef "$B" 2>/dev/null; then
-    printf '%s\n' 'same file'
+    echo 'same file'
 fi

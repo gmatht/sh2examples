@@ -1,47 +1,52 @@
-use std::sync::{atomic::{AtomicBool, Ordering}, Mutex};
-use std::cell::Cell;
+use std::sync::atomic::Ordering;
 
-static __SH_OUT: Mutex<Option<Vec<u8>>> = Mutex::new(None);
+static __SH_RC: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
+
+static __SH_OUT: std::sync::Mutex<Option<Vec<u8>>> = std::sync::Mutex::new(None);
 thread_local! { static __SH_OUTFILE_TL: std::cell::RefCell<Option<std::fs::File>> = const { std::cell::RefCell::new(None) }; }
 
-fn __sh_sink(b: &[u8]) {
-    if __SH_OUTFILE_TL.with(|v| v.borrow_mut().as_mut().is_some_and(|f| { let _ = std::io::Write::write_all(f, b); true })) { return; }
-    if let Some(o) = __SH_OUT.lock().unwrap().as_mut() { o.extend_from_slice(b); return; }
-    let _ = std::io::Write::write_all(&mut std::io::stdout(), b);
+static __SH_ARITH_WORD_FAIL: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+fn __sh_print_words(ws: &[Vec<String>], nl: bool, esc: bool) {
+    // no echo in this program used -e, so `esc` is always false — the
+    // unescape arm (and its __sh_echo_esc dependency) is compiled out.
+    let _ = esc;
+    // a word's `$((…))` arith expansion FAILED (an empty positional
+    // makes the expanded text a syntax error) — bash suppresses the
+    // WHOLE simple command, not just the word
+    if __SH_ARITH_WORD_FAIL.swap(false, Ordering::SeqCst) { return; }
+    let mut s = String::new();
+    let mut first = true;
+    for w in ws {
+        for x in w {
+            if !first { s.push(' '); }
+            first = false;
+            s.push_str(x);
+        }
+    }
+    if nl { s.push('\n'); }
+    let mut used = false;
+    __SH_OUTFILE_TL.with(|v| { if let Some(f) = v.borrow_mut().as_mut() { let _ = std::io::Write::write_all(f, s.as_bytes()); used = true; } });
+    if used { return; }
+    if let Some(b) = __SH_OUT.lock().unwrap().as_mut() {
+        b.extend_from_slice(s.as_bytes());
+        return;
+    }
+    print!("{}", s);
 }
 
-fn main() -> std::process::ExitCode {
-    let __SH_ARITH_WORD_FAIL: AtomicBool = AtomicBool::new(false);
+type __ShCapState = (Option<Vec<u8>>, Option<Box<dyn std::io::Read + Send>>, Option<std::fs::File>);
+
+fn main() {
     {
         let __oldout = __SH_OUTFILE_TL.with(|v| v.borrow_mut().take());
         __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = Some(std::fs::File::create("/tmp/echo_hashbang_continuation_output.sh").unwrap_or_else(|_| std::fs::File::open("/dev/null").unwrap())));
-        {if !__SH_ARITH_WORD_FAIL.swap(false, Ordering::Relaxed){__sh_sink((format!("#!/bin/sh\nexec '{}' --flag \"$@\"", {
-    let __cap_oldout = __SH_OUTFILE_TL.with(|v| v.borrow_mut().take());
-        
-    let __sh_savedout = __SH_OUT.lock().unwrap().replace(Vec::new());
-        
-        
-    __sh_sink("test\n".as_bytes());
-        
-        
-        
-    let __sh_captured = __SH_OUT.lock().unwrap().take().unwrap();
-        
-    *__SH_OUT.lock().unwrap() = __sh_savedout;
-        
-    __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = __cap_oldout);
-        
-    let mut __sh_str = String::from_utf8_lossy(&__sh_captured).to_string();
-        
-    while __sh_str.ends_with('\n') { __sh_str.pop();
-        }
-    __sh_str
-
-        })).as_bytes());
-        __sh_sink(b"\n");
-        }};
-        
+        __sh_print_words(&[vec![format!("#!/bin/sh\nexec '{}' --flag \"$@\"", {
+    __SH_RC.store(0, Ordering::SeqCst);
+    "test".to_string()
+})]], true, false);
+        __SH_RC.store(0, Ordering::SeqCst);
         __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = __oldout);
     }
-    std::process::ExitCode::from(0 as u8)
+    std::process::exit(__SH_RC.load(Ordering::SeqCst));
 }

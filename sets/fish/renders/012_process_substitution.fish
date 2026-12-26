@@ -7,30 +7,24 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 set u
-printf '%s\n' '== Here-string with grep -o =='
+echo '== Here-string with grep -o =='
 echo "$(printf '%s
 ' 'some pattern here' | grep -o pattern)"
-printf '%s\n' '== Process substitution with comm =='
+echo '== Process substitution with comm =='
 begin
     set __ps_tmp0 "$(mktemp)"
-    printf '%s' 'a
-b
-' > $__ps_tmp0
+    printf 'a\\nb\\n' >$__ps_tmp0
     set __ps_tmp1 "$(mktemp)"
-    printf '%s' 'b
-c
-' > $__ps_tmp1
+    printf 'b\\nc\\n' >$__ps_tmp1
     comm -12 $__ps_tmp0 $__ps_tmp1
     set -l _ps_rc $status
     rm -f $__ps_tmp0 $__ps_tmp1
     test $_ps_rc -eq 0
 end
-printf '%s\n' '== readarray/mapfile =='
+echo '== readarray/mapfile =='
 begin
     set __ps_tmp2 "$(mktemp)"
-    printf '%s' 'x
-y
-' > $__ps_tmp2
+    printf 'x\\ny\\n' >$__ps_tmp2
     set -e lines
 while read -l _mf_line
     set -a lines $_mf_line
@@ -40,22 +34,14 @@ end <$__ps_tmp2
     test $_ps_rc -eq 0
 end
 printf '%s ' (string join ' ' $lines)
-printf '%s\n' ''
-printf '%s\n' '== More process substitution examples =='
-set __ps_tmp3 "$(mktemp)"
-printf '%b\n' 'a\\nc\\nb' | sort >$__ps_tmp3
-set __ps_tmp4 "$(mktemp)"
-printf '%b\n' 'a\\nb\\nd' | sort >$__ps_tmp4
-diff $__ps_tmp3 $__ps_tmp4 && rm -f $__ps_tmp3 $__ps_tmp4 || echo 'Files differ'
+echo
+echo '== More process substitution examples =='
+set __ps_tmp3 "$(mktemp)"; printf '%b\n' 'a\\nc\\nb' | sort >$__ps_tmp3; set __ps_tmp4 "$(mktemp)"; printf '%b\n' 'a\\nb\\nd' | sort >$__ps_tmp4; diff $__ps_tmp3 $__ps_tmp4 && rm -f $__ps_tmp3 $__ps_tmp4 || echo 'Files differ'
 begin
     set __ps_tmp5 "$(mktemp)"
-    printf '%s' 'name1
-name2
-' > $__ps_tmp5
+    printf '%b\n' 'name1\\nname2' >$__ps_tmp5
     set __ps_tmp6 "$(mktemp)"
-    printf '%s' 'value1
-value2
-' > $__ps_tmp6
+    printf '%b\n' 'value1\\nvalue2' >$__ps_tmp6
     paste $__ps_tmp5 $__ps_tmp6
     set -l _ps_rc $status
     rm -f $__ps_tmp5 $__ps_tmp6

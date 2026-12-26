@@ -6,11 +6,8 @@
 # - '(( ))' arithmetic: required for integer comparison in conditions
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
-printf '%s' 'b:2
-' > /tmp/088_data.txt
-printf '%s' 'a:1
-' >> /tmp/088_data.txt
-printf '%s' 'c:3
-' >> /tmp/088_data.txt
+echo b:2 >/tmp/088_data.txt
+echo a:1 >>/tmp/088_data.txt
+echo c:3 >>/tmp/088_data.txt
 while IFS=: read -r name num; do printf '%s\n' "$num"" $name"; done </tmp/088_data.txt | sort -n
 rm -f /tmp/088_data.txt

@@ -6,7 +6,7 @@
 # - '(( ))' arithmetic: required for integer comparison in conditions
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
-printf '%s\n' 'Testing simple case patterns...'
+echo 'Testing simple case patterns...'
 case "$1" in
     "test")
         echo 'Matched test'

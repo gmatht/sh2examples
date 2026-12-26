@@ -41,6 +41,7 @@ static inline char *_sh_vgrow(_sh_vbuf *b, size_t need) {
 }
 /* sh2 runtime: exit-status register + shell-out helpers */
 static int _sh_rc;
+static pid_t _sh_bg_pids[512]; static size_t _sh_bg_n = 0;
 static char *_sh_cmd = 0; static size_t _sh_cap = 0;
 static char *_sh_wb = 0; static size_t _sh_wcap = 0;
 static char *_sh_wrap = 0; static size_t _sh_wrapcap = 0;
@@ -437,11 +438,18 @@ static inline void _sh_sorted_inti64_join(_sh_vbuf *d, long long *a, size_t n) {
   }
   _sh_vgrow(d, dn + 1); d->p[dn] = 0;
 }
-/* wrap the built command as `bash -c '<cmd>'` (single-quote escaped) */
+/* wrap the built command as `bash -c '<cmd>'` (single-quote escaped).
+   Seed the child's `$?` from `_sh_rc`: a fresh `bash -c` starts at 0,
+   but the logical shell's status is the parent's, so a shell-out
+   after `false` must see 1 (`(exit N);` sets `$?` for the child's
+   first command, as in the same shell) */
 static inline void _sh_wrap_cmd(const char *cmd) {
-  size_t n = strlen(cmd), need = n * 2 + 16;
+  char _rcpre[32];
+  snprintf(_rcpre, sizeof _rcpre, "(exit %d); ", _sh_rc);
+  size_t n = strlen(cmd), pn = strlen(_rcpre), need = (n + pn) * 2 + 16;
   _sh_grow(&_sh_wrap, &_sh_wrapcap, need);
   char *p = _sh_wrap; strcpy(p, "bash -c '"); p += 9;
+  memcpy(p, _rcpre, pn); p += pn;
   for (const char *c = cmd; *c; c++) {
     if (*c == '\'') { memcpy(p, "'\"'\"'", 5); p += 5; }
     else *p++ = *c;
@@ -897,12 +905,6 @@ static int _sh_state_run(void) {
    disables splitting. The pre-fix helper hard-coded space/tab/
    newline and never read IFS, so `IFS=:; for w in $v` gave 2 fields
    where bash gives 4 (`a::b: c` -> a, '', b, ' c').  */
-static const char *_sh_env(const char *name) {
-  if (name && name[0] == 'I' && strcmp(name, "IFS") == 0) return IFS;
-  const char *v = getenv(name);
-  return v ? v : "";
-}
-/* `read` builtin: one line from stdin into a static buffer */
 static char *_sh_readline(void) {
   static _sh_vbuf _sh_rd = {0, 0};
   size_t n = 0;
@@ -1082,6 +1084,6 @@ static char *_sh_stripsuf(_sh_vbuf *d, const char *s, const char *pat, int greed
 
 
 int main(void) {
-    printf("background: %s\n", ((char*)(_sh_env("!")) ? (char*)(_sh_env("!")) : "")), _sh_rc = 0;
+    printf("background: %lld\n", (long long)((_sh_bg_n ? (long long)_sh_bg_pids[_sh_bg_n - 1] : 0))), _sh_rc = 0;
     return _sh_rc;
 }

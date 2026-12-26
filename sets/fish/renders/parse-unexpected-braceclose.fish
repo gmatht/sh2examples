@@ -6,7 +6,7 @@
 # - 'math' for arithmetic (no $(( )))
 # - command substitution uses (cmd) not $(cmd)
 #
-printf '%s\n' hello
+echo hello
 begin
     echo syntax error near unexpected token `}' >&2
     exit 2

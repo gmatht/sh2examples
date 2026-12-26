@@ -9,6 +9,6 @@
 if [ -f /etc/passwd ]; then
     cat /etc/passwd | head -3 | cut -d : -f 1
 else
-    printf '%s\n' 'not found'
+    echo 'not found'
 fi
 printf '%s\n' "exit: $?"

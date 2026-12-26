@@ -7,4 +7,4 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 set arr 10 20 30
-printf '%s\n' (if [ (math --scale 0 "$arr[2]") -gt 2 ]; echo 1; else; echo 0; end)
+echo (if [ (math --scale 0 "$arr[2]") -gt 2 ]; echo 1; else; echo 0; end)

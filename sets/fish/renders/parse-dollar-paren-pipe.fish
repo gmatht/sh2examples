@@ -6,16 +6,6 @@
 # - 'math' for arithmetic (no $(( )))
 # - command substitution uses (cmd) not $(cmd)
 #
-set r (begin
-: 4>&1
-echo before >&4
-begin 
-begin 
-echo sub
-end 3>-
-end | cat
-echo after >&4
-end) || begin; set x "$status"; end
+set r (exec 4>&1; echo before >&4; begin; begin; echo sub; end 3>-; end | cat; echo after >&4) || begin; set x "$status"; end
 printf '%s\n' "$r"
-printf '%s' "x=[$x]
-"
+printf '%s=[%s]\\n' x "$x"

@@ -7,9 +7,8 @@
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
 d="$(mktemp -d)"
-printf '%s' hi | gzip >"$d""/f1"
-printf '%s' there | gzip >"$d""/f2"
+printf hi | gzip >"$d""/f1"
+printf there | gzip >"$d""/f2"
 result="$(gzip -cdfq -- "$d""/f1" 2>/dev/null; gzip -cdfq -- "$d""/f2" 2>/dev/null)"
-printf '%s' "result=$result
-"
+printf 'result=%s\n' "$result"
 rm -r -f "$d"

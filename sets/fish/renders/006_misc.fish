@@ -6,10 +6,10 @@
 # - 'math' for arithmetic (no $(( )))
 # - command substitution uses (cmd) not $(cmd)
 #
-printf '%s\n' '== Subshell =='
+echo '== Subshell =='
 begin
     echo inside-subshell
 end
-printf '%s\n' '== Simple pipeline =='
+echo '== Simple pipeline =='
 echo 'alpha beta' | grep beta
 printf '%s\n' "exit: $status"

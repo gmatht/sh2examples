@@ -39,11 +39,11 @@ func main() {
     // TODO(unsupported): capture
     __ps_tmp2 = s2s(0);
     st = 0;
-    os.WriteFile(__ps_tmp2, []byte("name1\nname2\n"), 0644);
+    // TODO(unsupported): Redirect
     // TODO(unsupported): capture
     __ps_tmp3 = s2s(0);
     st = 0;
-    os.WriteFile(__ps_tmp3, []byte("value1\nvalue2\n"), 0644);
+    // TODO(unsupported): Redirect
     st = runCmd(exec.Command("paste", __ps_tmp2, __ps_tmp3));
     // TODO(unsupported): stmt Exec { cmd: Str("rm", DoubleQuoted), args: [Str("-f", DoubleQuoted), Var("__ps_tmp2", None), Var("__ps_tmp3", None)], capture: None, redirects: [], env: [] }
     fmt.Println(fmt.Sprintf("status: %v", "ok"));
@@ -51,4 +51,4 @@ func main() {
     _ = st
     return;
 }
-// 5 construct(s) lowered to TODO markers
+// 7 construct(s) lowered to TODO markers

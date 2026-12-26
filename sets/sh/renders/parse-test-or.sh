@@ -7,6 +7,6 @@
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
 if [ -d /efi/Default ] || [ -d /boot/Default ]; then
-    printf '%s\n' found
+    echo found
 fi
 printf '%s\n' "exit: $?"

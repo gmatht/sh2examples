@@ -1,10 +1,12 @@
 #!/usr/bin/env perl
 use strict;
 use warnings;
-
-my $d;
-
-if (defined $d) { $ENV{'d'} = $d; } else { delete $ENV{'d'}; }  # line 2
-system('bash', '-c', q['readarray' '-t' 'files' <<< $(for d in "$@"; do echo "${d}"; done)]);
-
-exit $? >> 8;
+{
+        open(my $__sv0, "<&", \*STDIN) or die;
+    # TODO(unsupported): capture body stmt
+        my $__hs = qx{};
+        open(STDIN, "<", \$__hs) or die;
+    system("readarray", "-t", "files");
+        open(STDIN, "<&", $__sv0);
+}
+# 1 construct(s) lowered to TODO markers

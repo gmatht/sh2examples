@@ -7,5 +7,5 @@
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
 if [ $? -eq 0 ]; then
-    printf '%s\n' success
+    echo success
 fi

@@ -2,16 +2,9 @@
 use strict;
 use warnings;
 use feature 'say';
-
-
-$? = 0 << 8;  # line 4
-print "== More parameter expansion ==\n";
-$? = 0 << 8;
-print " world\n";
-$? = 0 << 8;
-print "hello \n";
-$? = 0 << 8;
-print "hell0 w0rld\n";
-$? = 0 << 8;
-
-exit $? >> 8;
+# TODO(unsupported): set options
+say join(' ', "== More parameter expansion ==");
+say join(' ', " world");
+say join(' ', "hello ");
+say join(' ', "hell0 w0rld");
+# 1 construct(s) lowered to TODO markers

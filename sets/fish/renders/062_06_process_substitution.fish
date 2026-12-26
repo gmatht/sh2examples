@@ -6,5 +6,5 @@
 # - 'math' for arithmetic (no $(( )))
 # - command substitution uses (cmd) not $(cmd)
 #
-printf '%s\n' 'Testing process substitution...'
+echo 'Testing process substitution...'
 printf '%s\n' "done: $status"

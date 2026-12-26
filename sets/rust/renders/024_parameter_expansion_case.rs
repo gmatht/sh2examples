@@ -1,8 +1,6 @@
-fn main() -> std::process::ExitCode {
+fn main() {
     print!("== Case modification in parameter expansion ==\n");
-    let name = "world".to_string();
-    println!("{}", name.to_uppercase());
-    println!("{}", name.to_lowercase());
+    print!("WORLD\n");
+    print!("world\n");
     print!("World\n");
-    std::process::ExitCode::SUCCESS
 }

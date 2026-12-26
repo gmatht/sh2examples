@@ -8,4 +8,4 @@
 #
 trap 'echo "Error on line $LINENO"; exit 1' ERR
 trap 'echo "Cleaning up..."; rm -f /tmp/064_23_temp_*' EXIT
-printf '%s\n' 'Traps set up'
+echo 'Traps set up'

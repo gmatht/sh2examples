@@ -1,18 +1,15 @@
-use std::cell::Cell;
+use std::sync::atomic::Ordering;
 
-fn main() -> std::process::ExitCode {
-    let __SH_RC: Cell<i32> = Cell::new(0);
-    let mut result = String::new();
-    { let __sh_buf = { let __sh_res = 's:{let a=&["grep","-q","pattern","file.txt"];
-        let mut c=std::process::Command::new(a[0]);
-        c.args(&a[1..]);
-        let Ok(mut ch)=c.spawn()else{break 's 127
-        };
-        ch.wait().map_or(1,|s|s.code().unwrap_or(1))
-        }; __SH_RC.set(__sh_res); __sh_res == 0 } && { let _ = { let __sh_value = format!("{} match", result); result = format!("{} match", result); __sh_value }; __SH_RC.get() == 0 }; __SH_RC.set(if __sh_buf { 0 } else { 1 }); if !__sh_buf {
-        { let __sh_value = format!("{} no-match", result); result = format!("{} no-match", result); __sh_value };
+static __SH_RC: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
+
+thread_local! { #[allow(non_upper_case_globals)] static __SHV_result: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) }; }
+
+#[allow(non_upper_case_globals)]
+fn main() {
+    if !({ let __r = { let _ = std::io::Write::flush(&mut std::io::stdout()); match std::process::Command::new("grep").arg("-q").arg("pattern").arg("file.txt").status() { Ok(s) => s.code().unwrap_or(1), Err(e) => if e.kind() == std::io::ErrorKind::NotFound { 127 } else { 126 } } }; __SH_RC.store(__r, Ordering::SeqCst); __r == 0 } && { let _ = { let __v = format!("{} match", __SHV_result.with(|v| v.borrow().clone())); __SHV_result.with(|v| *v.borrow_mut() = __v.clone()); __v }; __SH_RC.load(Ordering::SeqCst) == 0 }) {
+        let _ = { let __v = format!("{} no-match", __SHV_result.with(|v| v.borrow().clone())); __SHV_result.with(|v| *v.borrow_mut() = __v.clone()); __v };
+        __SH_RC.store(0, Ordering::SeqCst);
     }
-    }
-    println!("{}", result);
-    std::process::ExitCode::SUCCESS
+    println!("{}", __SHV_result.with(|v| v.borrow().clone()));
+    __SH_RC.store(0, Ordering::SeqCst);
 }

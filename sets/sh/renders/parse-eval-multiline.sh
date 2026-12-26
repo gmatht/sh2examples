@@ -17,5 +17,4 @@ eval '
     }
 '
 echo 'doselect is a function' 2>/dev/null | head -1
-printf '%s' 'doselect definition parsed OK
-'
+printf 'doselect definition parsed OK\n'

@@ -7,5 +7,5 @@
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
 if printf '%s\n' ""42"" | grep -Eq '^[0-9]+$' && case ""debug"" in "test") : ;; *) false ;; esac || case ""debug"" in "debug") : ;; *) false ;; esac; then
-    printf '%s\n' 'Valid input'
+    echo 'Valid input'
 fi

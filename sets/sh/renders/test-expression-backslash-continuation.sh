@@ -10,5 +10,4 @@
     __sh2_tc0="$(readlink "$FILE")"
     [ \(! -h "$FILE" ] && [ -d "$FILE"\) ] || [ \( -h "$FILE" ] && case ""${__sh2_tc0}"" in "target"\)) : ;; *) false ;; esac
 }
-printf '%s' 'parsed OK
-'
+printf 'parsed OK\n'

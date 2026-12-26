@@ -6,7 +6,7 @@
 # - 'math' for arithmetic (no $(( )))
 # - command substitution uses (cmd) not $(cmd)
 #
-while ! begin; printf '%s' '' >> /tmp/parse_error_block_test; end 2>/dev/null
-    printf '%s\n' waiting
+while ! begin; : >>/tmp/parse_error_block_test; end 2>/dev/null
+    echo waiting
 end
 printf '%s\n' "exit: $status"

@@ -7,5 +7,5 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 trap 'echo "Interrupted"' INT
-printf '%s\n' 'Trap set'
+echo 'Trap set'
 printf '%s\n' "exit: $status"

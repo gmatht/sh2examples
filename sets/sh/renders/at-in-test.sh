@@ -8,7 +8,6 @@
 #
 :
 if case ""foo"" in @(foo|bar)) : ;; *) false ;; esac; then
-    printf '%s\n' matched
+    echo matched
 fi
-printf '%s' 'parsed OK
-'
+printf 'parsed OK\n'

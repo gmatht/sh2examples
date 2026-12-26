@@ -6,5 +6,5 @@
 # - '(( ))' arithmetic: required for integer comparison in conditions
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
-printf '%s\n' 'Testing nested command substitution...'
+echo 'Testing nested command substitution...'
 printf '%s\n' "Current dir: ${PWD:-$(pwd)}" | tr -d '/\\' | grep -o '.....$'

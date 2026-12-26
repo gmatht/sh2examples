@@ -1,4 +1,7 @@
 fn __sh_fnmatch(pat: &str, s: &str) -> bool {
+    // bash's pattern matcher treats the pattern as a C string — a NUL
+    // truncates it (so `*$'\x00'*` is effectively just `*` and always
+    // matches)
     let pat = pat.split('\0').next().unwrap_or(pat);
     let p: Vec<char> = pat.chars().collect();
     let t: Vec<char> = s.chars().collect();
@@ -10,8 +13,30 @@ fn __sh_fnmatch(pat: &str, s: &str) -> bool {
                 false
             }
             '?' => !t.is_empty() && m(&p[1..], &t[1..]),
+            '[' => {
+                if t.is_empty() { return false; }
+                let mut j = 1;
+                let neg = j < p.len() && (p[j] == '!' || p[j] == '^');
+                if neg { j += 1; }
+                let mut matched = false;
+                let mut first = true;
+                while j < p.len() && (p[j] != ']' || first) {
+                    first = false;
+                    if j + 2 < p.len() && p[j + 1] == '-' && p[j + 2] != ']' {
+                        if t[0] >= p[j] && t[0] <= p[j + 2] { matched = true; }
+                        j += 3;
+                    } else {
+                        if t[0] == p[j] { matched = true; }
+                        j += 1;
+                    }
+                }
+                if j < p.len() && p[j] == ']' { j += 1; }
+                if matched != neg { m(&p[j..], &t[1..]) } else { false }
+            }
+            '\\' => p.len() > 1 && !t.is_empty() && t[0] == p[1] && m(&p[2..], &t[1..]),
             c if (c == '@' || c == '?' || c == '*' || c == '+' || c == '!')
                 && p.len() > 1 && p[1] == '(' => {
+                // extglob: parse the group's alternatives
                 let mut depth = 1;
                 let mut j = 2;
                 let mut alts: Vec<Vec<char>> = Vec::new();
@@ -51,6 +76,7 @@ fn __sh_fnmatch(pat: &str, s: &str) -> bool {
                         false
                     }
                     '*' => {
+                        // *(alts)rest  =  rest  |  a ++ *(alts)rest  (some alt a)
                         if m(rest, t) { return true; }
                         for a in &alts {
                             for i in 1..=t.len() {
@@ -60,6 +86,7 @@ fn __sh_fnmatch(pat: &str, s: &str) -> bool {
                         false
                     }
                     '+' => {
+                        // +(alts)rest  =  a ++ *(alts)rest  (at least one alt a)
                         for a in &alts {
                             for i in 1..=t.len() {
                                 if m(a, &t[..i]) && m(p, &t[i..]) { return true; }
@@ -68,6 +95,8 @@ fn __sh_fnmatch(pat: &str, s: &str) -> bool {
                         false
                     }
                     _ => {
+                        // !(alts)rest: t = t1 ++ t2 with t2 matching rest
+                        // and t1 matching NO alternative
                         for i in 0..=t.len() {
                             if m(rest, &t[i..]) {
                                 let mut ok = true;
@@ -87,11 +116,10 @@ fn __sh_fnmatch(pat: &str, s: &str) -> bool {
     m(&p, &t)
 }
 
-fn main() -> std::process::ExitCode {
+fn main() {
+    let _ = String::new();
     if __sh_fnmatch("@(foo|bar)", "foo") {
-        print!("matched\n");
-    } else {
+        println!("{}", "matched".to_string());
     }
-    print!("parsed OK\n");
-    std::process::ExitCode::SUCCESS
+    print!("{}", "parsed OK\n".to_string());
 }

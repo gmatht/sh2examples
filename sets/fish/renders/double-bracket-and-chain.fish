@@ -12,10 +12,8 @@ function __sh2_setrc
 end
 
 begin
-    set __sh2_tc0 (begin
-echo test | grep test
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+    set __sh2_tc0 (echo test | grep test | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
     if [ -n $__sh2_tc0 ] && command -v ls >/dev/null
-        printf '%s\n' found
+        echo found
     end
 end

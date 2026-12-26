@@ -55,56 +55,31 @@ function __sh2_setrc
 end
 
 cd /tmp
-printf '%s' 'default via 10.0.0.1 dev eth0 proto dhcp src 10.0.0.1 metric 100
-' > grep_p_routes.txt
-printf '%s' 'default via 10.7.7.7 dev vpn_se proto static
-' > grep_p_routes2.txt
-printf '%s\n' '-- functions.sh / softy: lookbehind -o extraction --'
-set DEFAULT_ADAPTER (begin
-grep default grep_p_routes.txt | tail -1 | grep -Eo 'dev ([^[:space:]]+)' | sed 's/^dev //'
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+printf 'default via 10.0.0.1 dev eth0 proto dhcp src 10.0.0.1 metric 100\\n' >grep_p_routes.txt
+printf 'default via 10.7.7.7 dev vpn_se proto static\\n' >grep_p_routes2.txt
+echo '-- functions.sh / softy: lookbehind -o extraction --'
+set DEFAULT_ADAPTER (grep default grep_p_routes.txt | tail -1 | grep -Eo 'dev ([^[:space:]]+)' | sed 's/^dev //' | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
 printf '%s\n' "adapter=[$DEFAULT_ADAPTER]"
-printf '%s\n' '-- jobs.sh: lookbehind -o + grep -v + head -1 --'
-set ADAPTER (begin
-grep default grep_p_routes2.txt | grep -Eo 'dev ([^[:space:]]+)' | sed 's/^dev //' | grep -v vpn_se | head -1
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+echo '-- jobs.sh: lookbehind -o + grep -v + head -1 --'
+set ADAPTER (grep default grep_p_routes2.txt | grep -Eo 'dev ([^[:space:]]+)' | sed 's/^dev //' | grep -v vpn_se | head -1 | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
 printf '%s\n' (string join '' -- "adapter2=[" (test -n "$ADAPTER"; and printf '%s' "$ADAPTER"; or printf '%s' "EMPTY") "]")
-set ADAPTER3 (begin
-grep default grep_p_routes.txt grep_p_routes2.txt | grep -Eo 'dev ([^[:space:]]+)' | sed 's/^dev //' | grep -v vpn_se | head -1
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+set ADAPTER3 (grep default grep_p_routes.txt grep_p_routes2.txt | grep -Eo 'dev ([^[:space:]]+)' | sed 's/^dev //' | grep -v vpn_se | head -1 | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
 printf '%s\n' (string join '' -- "adapter3=[" (test -n "$ADAPTER3"; and printf '%s' "$ADAPTER3"; or printf '%s' "EMPTY") "]")
 printf '%s\n' '-- snap-debug-info.sh: non-capturing group + \\s, -o --'
-printf '%s' 'ID Status When
-1 Doing now
-2 Error now
-3 Doing now
-4 Error later
-' > grep_p_snap.txt
-set DOINGS (begin
-cat grep_p_snap.txt | tail -n +2 | grep -Eo '([0-9]+[[:space:]]+Doing)' | awk '{print $1}'
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+printf 'ID Status When\\n1 Doing now\\n2 Error now\\n3 Doing now\\n4 Error later\\n' >grep_p_snap.txt
+set DOINGS (cat grep_p_snap.txt | tail -n +2 | grep -Eo '([0-9]+[[:space:]]+Doing)' | awk '{print $1}' | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
 printf '%s\n' "doings=[$DOINGS]"
-set ERRORS (begin
-cat grep_p_snap.txt | tail -n +2 | grep -Eo '([0-9]+[[:space:]]+Error)' | awk '{print $1}'
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+set ERRORS (cat grep_p_snap.txt | tail -n +2 | grep -Eo '([0-9]+[[:space:]]+Error)' | awk '{print $1}' | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
 printf '%s\n' "errors=[$ERRORS]"
-printf '%s\n' '-- softy: FQDN validation pattern (kept as grep -P) --'
-set N (begin
-echo sub.example.com | grep_p -c '(?=^.{1,254}$)(^(?>(?!\\d+\\.)[a-zA-Z0-9_\\-]{1,63}\\.?)+(?:[a-zA-Z]{2,})$)'
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+echo '-- softy: FQDN validation pattern (kept as grep -P) --'
+set N (echo sub.example.com | grep_p -c '(?=^.{1,254}$)(^(?>(?!\\d+\\.)[a-zA-Z0-9_\\-]{1,63}\\.?)+(?:[a-zA-Z]{2,})$)' | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
 printf '%s\n' "fqdn-count=$N"
-set N (begin
-echo 192.168.1.1 | grep_p -c '(?=^.{1,254}$)(^(?>(?!\\d+\\.)[a-zA-Z0-9_\\-]{1,63}\\.?)+(?:[a-zA-Z]{2,})$)'
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+set N (echo 192.168.1.1 | grep_p -c '(?=^.{1,254}$)(^(?>(?!\\d+\\.)[a-zA-Z0-9_\\-]{1,63}\\.?)+(?:[a-zA-Z]{2,})$)' | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
 printf '%s\n' "ip-count=$N"
-printf '%s\n' '-- memtester.sh / terminateProcess.sh: pgrep -P (untouched) --'
+echo '-- memtester.sh / terminateProcess.sh: pgrep -P (untouched) --'
 sleep 0.01 &
 set BGPID """"
-set CPID (begin
-begin 
-pgrep -P "$BGPID" no-such-name-xyz 2>/dev/null || true
-end
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+set CPID (begin; pgrep -P "$BGPID" no-such-name-xyz 2>/dev/null || true; end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
 printf '%s\n' (string join '' -- "pgrep-no-match=[" (test -n "$CPID"; and printf '%s' "$CPID"; or printf '%s' "EMPTY") "]")
 wait "$BGPID" 2>/dev/null
 exit 0

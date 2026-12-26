@@ -7,29 +7,29 @@
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
 if case ""a"" in "a") : ;; *) false ;; esac; then
-    printf '%s\n' eq
+    echo eq
 fi
 if case ""a"" in "a") false ;; *) : ;; esac; then
-    printf '%s\n' bad
+    echo bad
 else
-    printf '%s\n' ne
+    echo ne
 fi
 if case ""a"" in "b") : ;; *) false ;; esac; then
-    printf '%s\n' bad
+    echo bad
 else
-    printf '%s\n' not-equal
+    echo not-equal
 fi
 if case ""hello"" in "hello") : ;; *) false ;; esac; then
-    printf '%s\n' var-eq
+    echo var-eq
 fi
 if case ""hello"" in "other") false ;; *) : ;; esac; then
-    printf '%s\n' var-ne
+    echo var-ne
 fi
 if case ""10"" in "10") : ;; *) false ;; esac; then
-    printf '%s\n' num-eq
+    echo num-eq
 fi
 if case ""10"" in "010") : ;; *) false ;; esac; then
-    printf '%s\n' bad
+    echo bad
 else
-    printf '%s\n' num-string-distinct
+    echo num-string-distinct
 fi

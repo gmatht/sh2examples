@@ -6,5 +6,5 @@
 # - 'math' for arithmetic (no $(( )))
 # - command substitution uses (cmd) not $(cmd)
 #
-printf '%s\n' 'chown root:root /tmp/testfile'
+echo 'chown root:root /tmp/testfile'
 printf '%s\n' "exit: $status"

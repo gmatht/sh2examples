@@ -7,6 +7,6 @@
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
 if test -t 1; then
-    printf '%s\n' 'stdout is a terminal'
+    echo 'stdout is a terminal'
 fi
 printf '%s\n' "exit: $?"

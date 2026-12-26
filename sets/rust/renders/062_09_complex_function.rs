@@ -1,81 +1,164 @@
-#![allow(non_upper_case_globals)]
-use std::sync::{atomic::{AtomicBool, Ordering}, Mutex};
-use std::cell::{Cell, RefCell};
+use std::sync::atomic::Ordering;
 
+static __SH_RC: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
 
-static __SH_OUT: Mutex<Option<Vec<u8>>> = Mutex::new(None);
+static __SH_OUT: std::sync::Mutex<Option<Vec<u8>>> = std::sync::Mutex::new(None);
+thread_local! { static __SH_OUTFILE_TL: std::cell::RefCell<Option<std::fs::File>> = const { std::cell::RefCell::new(None) }; }
+static __SH_STDIN: std::sync::Mutex<Option<Box<dyn std::io::Read + Send>>> = std::sync::Mutex::new(None);
+static __SH_STDIN_PATH: std::sync::Mutex<Option<std::path::PathBuf>> = std::sync::Mutex::new(None);
 
-static __SH_ARITH_WORD_FAIL: AtomicBool = AtomicBool::new(false);
+static __SH_PIPESTATUS: std::sync::Mutex<Vec<i32>> = std::sync::Mutex::new(Vec::new());
 
-thread_local! {
-static __SH_RC: Cell<i32> = Cell::new(0);
-static __SHV_param1: RefCell<String> = const { RefCell::new(String::new()) };
-}
+static __SH_ARITH_WORD_FAIL: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+static __SH_RET: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
 
-fn __sh_print_words(ws: &[Vec<String>], nl: bool) {
-    if __SH_ARITH_WORD_FAIL.swap(false, Ordering::Relaxed) { return; }
-    let mut s = ws.iter().flatten().map(String::as_str).collect::<Vec<_>>().join(" ");
-    if nl { s.push('\n'); }
-    __sh_sink(s.as_bytes());
-}
+thread_local! { #[allow(non_upper_case_globals)] static __SHV_param1: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) }; }
 
-fn __sh_split_words(s: &str) -> Vec<String> {
-    s.split(|c: char| c == ' ' || c == '\t' || c == '\n').filter(|w| !w.is_empty()).map(str::to_string).collect()
-}
-
-fn __sh_sink(b: &[u8]) {
-    if let Some(o) = __SH_OUT.lock().unwrap().as_mut() { o.extend_from_slice(b); return; }
-    let _ = std::io::Write::write_all(&mut std::io::stdout(), b);
-}
-
-macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
-
-#[allow(non_upper_case_globals)]
-fn __sh_native_sed(pat: &str, rep: &str, glob: bool, input: Option<&[u8]>, file: &str) -> (Vec<u8>, i32) {
-    let data: Vec<u8> = match input { Some(b) => b.to_vec(), None => match std::fs::read(file) { Ok(b) => b, Err(e) => { let es = e.to_string(); eprint!("sed: can't read {}: {}\n", file, es.split(" (os error").next().unwrap_or(&es)); return (Vec::new(), 2); } } };
-    let p = pat.as_bytes(); if p.is_empty() { return (data, 0); } let mut out: Vec<u8> = Vec::new();
-    for seg in data.split_inclusive(|&b| b == b'\n') {
-        let (line, nl) = if seg.last() == Some(&b'\n') { (&seg[..seg.len() - 1], true) } else { (seg, false) };
-        let mut i = 0; let mut done = false;
-        while i + p.len() <= line.len() { if !done && &line[i..i + p.len()] == p { out.extend_from_slice(rep.as_bytes()); i += p.len(); done = !glob; } else { out.push(line[i]); i += 1; } }
-        out.extend_from_slice(&line[i..]); if nl { out.push(b'\n'); }
+fn __sh_print_words(ws: &[Vec<String>], nl: bool, esc: bool) {
+    // no echo in this program used -e, so `esc` is always false — the
+    // unescape arm (and its __sh_echo_esc dependency) is compiled out.
+    let _ = esc;
+    // a word's `$((…))` arith expansion FAILED (an empty positional
+    // makes the expanded text a syntax error) — bash suppresses the
+    // WHOLE simple command, not just the word
+    if __SH_ARITH_WORD_FAIL.swap(false, Ordering::SeqCst) { return; }
+    let mut s = String::new();
+    let mut first = true;
+    for w in ws {
+        for x in w {
+            if !first { s.push(' '); }
+            first = false;
+            s.push_str(x);
+        }
     }
-    (out, 0)
+    if nl { s.push('\n'); }
+    let mut used = false;
+    __SH_OUTFILE_TL.with(|v| { if let Some(f) = v.borrow_mut().as_mut() { let _ = std::io::Write::write_all(f, s.as_bytes()); used = true; } });
+    if used { return; }
+    if let Some(b) = __SH_OUT.lock().unwrap().as_mut() {
+        b.extend_from_slice(s.as_bytes());
+        return;
+    }
+    print!("{}", s);
 }
 
-fn main() -> std::process::ExitCode {
-    complex_function("test\"quote".to_string(), "second_param".to_string(), "third\"param".to_string());
-    std::process::ExitCode::from(__SH_RC.get() as u8)
+fn __sh_spawn(cmd: &str, input: Option<&[u8]>) -> i32 {
+    // a shell-out inside a native stage inherits the stage's stdin
+    // (`echo x | grep -f <(…)` — the grep reads the echo's buffer)
+    let mut input = input.map(|d| d.to_vec());
+    let stdin_path = __SH_STDIN_PATH.lock().unwrap().clone();
+    if input.is_none() && stdin_path.is_none() {
+        if let Some(mut r) = __SH_STDIN.lock().unwrap().take() {
+            let mut d = Vec::new();
+            let _ = std::io::Read::read_to_end(&mut r, &mut d);
+            input = Some(d);
+        }
+    }
+    let want_out = __SH_OUT.lock().unwrap().is_some() || __SH_OUTFILE_TL.with(|v| v.borrow().is_some());
+    let mut c = std::process::Command::new("bash");
+    c.arg("-c").arg(cmd);
+    if !want_out {
+        // the child inherits fd 1 raw — flush Rust's buffered stdout
+        // first so prints BEFORE the child hit the pipe first
+        let _ = std::io::Write::flush(&mut std::io::stdout());
+    }
+    if want_out { c.stdout(std::process::Stdio::piped()); }
+    if input.is_none() {
+        if let Some(p) = &stdin_path {
+            // the child must see the REAL device fd (`tty < /dev/pts/5`
+            // needs isatty, which a byte pipe lacks)
+            if let Ok(f) = std::fs::File::open(p) {
+                c.stdin(std::process::Stdio::from(f));
+            }
+        }
+    }
+    if input.is_some() { c.stdin(std::process::Stdio::piped()); }
+    let mut ch = match c.spawn() { Ok(x) => x, Err(_) => return 1 };
+    if let Some(data) = input {
+        if let Some(mut si) = ch.stdin.take() { let _ = std::io::Write::write_all(&mut si, &data); }
+    }
+    let mut out = Vec::new();
+    if let Some(mut so) = ch.stdout.take() {
+        let _ = std::io::Read::read_to_end(&mut so, &mut out);
+    }
+    let rc = ch.wait().map(|s| s.code().unwrap_or(1)).unwrap_or(1);
+    if !out.is_empty() {
+        let mut used = false;
+        __SH_OUTFILE_TL.with(|v| { if let Some(f) = v.borrow_mut().as_mut() { let _ = std::io::Write::write_all(f, &out); used = true; } });
+        if !used {
+            if let Some(b) = __SH_OUT.lock().unwrap().as_mut() {
+                b.extend_from_slice(&out);
+            } else {
+                let _ = std::io::Write::write_all(&mut std::io::stdout(), &out);
+            }
+        }
+    }
+    rc
 }
 
-#[allow(dead_code)]
+type __ShCapState = (Option<Vec<u8>>, Option<Box<dyn std::io::Read + Send>>, Option<std::fs::File>);
+fn __sh_cap_begin() -> __ShCapState {
+    let oldout = __SH_OUTFILE_TL.with(|v| v.borrow_mut().take());
+    let old = __SH_OUT.lock().unwrap().take();
+    *__SH_OUT.lock().unwrap() = Some(Vec::new());
+    let oldin = __SH_STDIN.lock().unwrap().take();
+    (old, oldin, oldout)
+}
+
+fn __sh_cap_end(st: __ShCapState, via_ret: bool) -> String {
+    let (old, oldin, oldout) = st;
+    *__SH_STDIN.lock().unwrap() = oldin;
+    let cap_out = __SH_OUT.lock().unwrap().take().unwrap();
+    *__SH_OUT.lock().unwrap() = old;
+    __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = oldout);
+    let mut s = if !via_ret { String::from_utf8_lossy(&cap_out).to_string() } else {
+        let cap_ret = __SH_RET.lock().unwrap().clone();
+        *__SH_RET.lock().unwrap() = String::new();
+        if cap_out.is_empty() { cap_ret } else { String::from_utf8_lossy(&cap_out).to_string() }
+    };
+    // `$(...)` strips the trailing newlines
+    while s.ends_with('\n') { s.pop(); }
+    s
+}
+
+fn main() {
+    complex_function("test\"quote".to_string().to_string(), "second_param".to_string().to_string(), "third\"param".to_string().to_string());
+    std::process::exit(__SH_RC.load(Ordering::SeqCst));
+}
+
 fn complex_function(p0: String, p1: String, p2: String) {
-    let __sh_loc_param1: std::cell::RefCell<Option<String>> = std::cell::RefCell::new(None);
-    shv!(__SHV_param1, |v| *v.borrow_mut() = p0.clone());
-    let param2 = { let __sh_value = p1.clone(); if __sh_value.is_empty() { "default".to_string() } else { __sh_value.to_string() } };
-    let param3 = p2.clone().replace("\"", "\\\"");
-    __sh_print_words(&[vec![format!("Param1: {}", shv!(__SHV_param1, |v| v.borrow().clone()))]], true);
-    __sh_print_words(&[vec![format!("Param2: {}", param2)]], true);
-    __sh_print_words(&[vec![format!("Param3: {}", param3)]], true);
-    __SH_RC.set(0);
-    let result = __sh_split_words(&{
-    let __sh_savedout = __SH_OUT.lock().unwrap().replace(Vec::new());
+    __SHV_param1.with(|v| *v.borrow_mut() = p0.clone());
+    __SH_RC.store(0, Ordering::SeqCst);
+    let param2 = { let __v = p1.clone(); if __v.is_empty() { "default".to_string() } else { __v.to_string() } };
+    let param3 = p2.clone().replace("\\\"", "\\\\\\\"");
+    __SH_RC.store(0, Ordering::SeqCst);
+    __sh_print_words(&[vec![format!("Param1: {}", __SHV_param1.with(|v| v.borrow().clone()))]], true, false);
+    __SH_RC.store(0, Ordering::SeqCst);
+    __sh_print_words(&[vec![format!("Param2: {}", param2.clone())]], true, false);
+    __SH_RC.store(0, Ordering::SeqCst);
+    __sh_print_words(&[vec![format!("Param3: {}", param3.clone())]], true, false);
+    __SH_RC.store(0, Ordering::SeqCst);
+    let result = [{ let __si = {
+    let __cap_state = __sh_cap_begin();
     let mut __sh_pbuf2: Vec<u8> = Vec::new();
+    __SH_PIPESTATUS.lock().unwrap().clear();
     {
-    let __sh_savedout = __SH_OUT.lock().unwrap().replace(Vec::new());
-    __sh_print_words(&[vec![shv!(__SHV_param1, |v| v.borrow().clone())]], true);
-    __SH_RC.set(0);
+    let __sh_oldout3 = __SH_OUTFILE_TL.with(|v| v.borrow_mut().take());
+    let __old = __SH_OUT.lock().unwrap().take();
+    *__SH_OUT.lock().unwrap() = Some(Vec::new());
+    __sh_print_words(&[vec![__SHV_param1.with(|v| v.borrow().clone())]], true, false);
+    __SH_RC.store(0, Ordering::SeqCst);
     __sh_pbuf2 = __SH_OUT.lock().unwrap().take().unwrap();
-    *__SH_OUT.lock().unwrap() = __sh_savedout;
+    *__SH_OUT.lock().unwrap() = __old;
+    __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = __sh_oldout3);
+    __SH_PIPESTATUS.lock().unwrap().push(__SH_RC.load(Ordering::SeqCst));
 }
-    __SH_RC.set({ let __sh_nb = __sh_native_sed("old", "new", true, Some(&__sh_pbuf2), ""); __sh_sink(&__sh_nb.0); __sh_nb.1 });
-    let __sh_captured = __SH_OUT.lock().unwrap().take().unwrap();
-    *__SH_OUT.lock().unwrap() = __sh_savedout;
-    let mut __sh_str = String::from_utf8_lossy(&__sh_captured).to_string();
-    while __sh_str.ends_with('\n') { __sh_str.pop(); }
-    __sh_str
-}).join(" ");
-    __sh_print_words(&[vec![format!("Result: {}", result)]], true);
-    __SH_RC.set(0);
-    if let Some(__sh_loc) = __sh_loc_param1.take() { shv!(__SHV_param1, |v| *v.borrow_mut() = __sh_loc); }
+    __SH_RC.store(__sh_spawn("'sed' 's/old/new/g'", Some(&__sh_pbuf2)), Ordering::SeqCst);
+    __SH_PIPESTATUS.lock().unwrap().push(__SH_RC.load(Ordering::SeqCst));
+    let __s = __sh_cap_end(__cap_state, false);
+    __s
+}; let __st = __si.strip_suffix('\n').unwrap_or(&__si); if __st.len() >= 6 && (__st.starts_with("list#") || __st.starts_with("obj#")) && __st[5..].parse::<usize>().is_ok() { vec![__si.to_string()] } else { __si.split(|c| c == ' ' || c == '\t' || c == '\n') .filter(|x| !x.is_empty()).map(|x| x.to_string()).collect::<Vec<String>>() } }].concat().join(" ");
+    __SH_RC.store(0, Ordering::SeqCst);
+    __sh_print_words(&[vec![format!("Result: {}", result.clone())]], true, false);
+    __SH_RC.store(0, Ordering::SeqCst);
 }

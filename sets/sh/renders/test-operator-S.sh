@@ -7,10 +7,10 @@
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
 if [ -S /dev/null ]; then
-    printf '%s\n' 'is a socket'
+    echo 'is a socket'
 fi
 if [ -S /dev/null ]; then
-    printf '%s\n' 'is a socket'
+    echo 'is a socket'
 fi
 test -S /dev/null && echo 'is_socket: yes' || echo 'is_socket: no'
 printf '%s\n' "done: $?"

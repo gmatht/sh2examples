@@ -7,7 +7,7 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 set u
-printf '%s\n' '== More parameter expansion =='
-printf '%s\n' ' world'
-printf '%s\n' 'hello '
-printf '%s\n' 'hell0 w0rld'
+echo '== More parameter expansion =='
+echo ' world'
+echo 'hello '
+echo 'hell0 w0rld'

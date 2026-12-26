@@ -6,8 +6,5 @@
 # - '(( ))' arithmetic: required for integer comparison in conditions
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
-printf '%s' 'c
-a
-b
-' | sort
+printf 'c\na\nb\n' | sort
 printf '%s\n' "exit: $?"

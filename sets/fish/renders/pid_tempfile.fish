@@ -7,6 +7,6 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 set tmpf "/tmp/$fish_pid.txt"
-printf '%s\n' hello >"$tmpf"
+echo hello >"$tmpf"
 cat "$tmpf"
 rm "$tmpf"

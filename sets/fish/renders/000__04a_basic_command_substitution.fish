@@ -11,19 +11,11 @@ function __sh2_setrc
     return $argv[1]
 end
 
-printf '%s\n' '=== Basic Command Substitution ==='
-printf '%s\n' (string join '' -- "Current date: " (begin
-date +%Y
-end))
-printf '%s\n' (string join '' -- "Current directory: " (begin
-basename $(pwd)
-end))
-set current_date (begin
-date +%Y%m
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
-set current_dir (begin
-basename $(pwd)
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+echo '=== Basic Command Substitution ==='
+printf '%s\n' (string join '' -- "Current date: " (date +%Y))
+printf '%s\n' (string join '' -- "Current directory: " (basename $(pwd)))
+set current_date (date +%Y%m | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+set current_dir (basename $(pwd) | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
 printf '%s\n' "Stored date: $current_date"
 printf '%s\n' "Stored directory: $current_dir"
-printf '%s\n' '=== Basic Command Substitution Complete ==='
+echo '=== Basic Command Substitution Complete ==='

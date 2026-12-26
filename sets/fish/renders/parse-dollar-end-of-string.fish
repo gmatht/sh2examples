@@ -6,6 +6,6 @@
 # - 'math' for arithmetic (no $(( )))
 # - command substitution uses (cmd) not $(cmd)
 #
-printf '%s\n' 'hello$'
-printf '%s\n' 'world$'
-printf '%s\n' '$'
+echo 'hello$'
+echo 'world$'
+echo '$'

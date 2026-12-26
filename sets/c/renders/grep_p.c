@@ -573,11 +573,18 @@ static char *_sh_argv_slice(_sh_vbuf *d, long long off, long long len, char sep)
   }
   _sh_vgrow(d, dn + 1); d->p[dn] = 0; return d->p;
 }
-/* wrap the built command as `bash -c '<cmd>'` (single-quote escaped) */
+/* wrap the built command as `bash -c '<cmd>'` (single-quote escaped).
+   Seed the child's `$?` from `_sh_rc`: a fresh `bash -c` starts at 0,
+   but the logical shell's status is the parent's, so a shell-out
+   after `false` must see 1 (`(exit N);` sets `$?` for the child's
+   first command, as in the same shell) */
 static inline void _sh_wrap_cmd(const char *cmd) {
-  size_t n = strlen(cmd), need = n * 2 + 16;
+  char _rcpre[32];
+  snprintf(_rcpre, sizeof _rcpre, "(exit %d); ", _sh_rc);
+  size_t n = strlen(cmd), pn = strlen(_rcpre), need = (n + pn) * 2 + 16;
   _sh_grow(&_sh_wrap, &_sh_wrapcap, need);
   char *p = _sh_wrap; strcpy(p, "bash -c '"); p += 9;
+  memcpy(p, _rcpre, pn); p += pn;
   for (const char *c = cmd; *c; c++) {
     if (*c == '\'') { memcpy(p, "'\"'\"'", 5); p += 5; }
     else *p++ = *c;
@@ -1069,12 +1076,6 @@ static inline void _sh_export(const char *name, const char *val) {
   memcpy(_xe[k].blk + ln + 1, v, lv + 1);
   putenv(_xe[k].blk);
 }
-static const char *_sh_env(const char *name) {
-  if (name && name[0] == 'I' && strcmp(name, "IFS") == 0) return IFS;
-  const char *v = getenv(name);
-  return v ? v : "";
-}
-/* `read` builtin: one line from stdin into a static buffer */
 static char *_sh_readline(void) {
   static _sh_vbuf _sh_rd = {0, 0};
   size_t n = 0;
@@ -1525,7 +1526,7 @@ int main(void) {
       }
       if (_bg10 > 0 && _sh_bg_n < sizeof _sh_bg_pids / sizeof *_sh_bg_pids) _sh_bg_pids[_sh_bg_n++] = _bg10;
     }
-    BGPID = atoll(_sh_env("!"));
+    BGPID = (_sh_bg_n ? (long long)_sh_bg_pids[_sh_bg_n - 1] : 0);
     _sh_sset(&CPID, (char*)(_cap_7()));
     printf("pgrep-no-match=[%s]\n", ((char*)(((((CPID ? CPID : "")) && ((CPID ? CPID : ""))[0]) ? ((CPID ? CPID : "")) : ("EMPTY"))) ? (char*)(((((CPID ? CPID : "")) && ((CPID ? CPID : ""))[0]) ? ((CPID ? CPID : "")) : ("EMPTY"))) : "")), _sh_rc = 0;
     _sh_site_8();

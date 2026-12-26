@@ -7,10 +7,7 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 set x "$HOME""/file"
-set y 'literal string'
 set z "$x"" with literal string and ""$x""ext"
 printf '%s\n' "$z"
-printf '%s' 'y=[literal string]
-'
-printf '%s' "x=[$x]
-"
+printf '%s=[%s]\\n' y 'literal string'
+printf '%s=[%s]\\n' x "$x"

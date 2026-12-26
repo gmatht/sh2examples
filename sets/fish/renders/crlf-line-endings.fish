@@ -6,6 +6,6 @@
 # - 'math' for arithmetic (no $(( )))
 # - command substitution uses (cmd) not $(cmd)
 #
-printf '%s\n' 'hello world'
-printf '%s\n' 'goodbye'
+echo 'hello world'
+echo 'goodbye'
 printf '%s\n' "exit: $status"

@@ -11,12 +11,7 @@ function __sh2_setrc
     return $argv[1]
 end
 
-set tmpf (begin
-mktemp /tmp/parse_heredoc_redirect_chain.XXXXXX
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+set tmpf (mktemp /tmp/parse_heredoc_redirect_chain.XXXXXX | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
 printf '%s\n' 'hello' | cat 2>&1 >"$tmpf"
-printf '%s' "heredoc+redirect-chain output=[$(begin
-cat "$tmpf" 2>/dev/null || echo '(empty)'
-end)]
-"
+printf 'heredoc+redirect-chain output=[%s]\\n' (cat "$tmpf" 2>/dev/null || echo '(empty)')
 rm -f "$tmpf"

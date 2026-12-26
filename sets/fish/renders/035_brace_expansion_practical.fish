@@ -7,7 +7,7 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 set u
-printf '%s\n' '== Practical examples =='
+echo '== Practical examples =='
 touch file_001.txt file_002.txt file_003.txt file_004.txt file_005.txt
 ls file_*.txt | sort
 rm file_*.txt

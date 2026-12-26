@@ -16,7 +16,5 @@ case "$opt" in
         echo default
     ;;
 esac
-printf '%s' "tmp=["$tmp"]
-"
-printf '%s' "configfile=["$configfile"]
-"
+printf '%s=[%s]\n' tmp "$tmp"
+printf '%s=[%s]\n' configfile "$configfile"

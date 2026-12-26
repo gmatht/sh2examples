@@ -15,5 +15,5 @@ fish -c 'begin
     echo Processing
 end' &
 wait
-printf '%s\n' 'All done'
+echo 'All done'
 printf '%s\n' "exit: $status"

@@ -13,9 +13,7 @@ end
 
 function upper
     set -l val
-    set val (begin
-printf '%s\n' "$argv[1]" | tr a-z A-Z
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+    set val (printf '%s\n' "$argv[1]" | tr a-z A-Z | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
     printf '%s\n' "$val"
 end
 upper hello

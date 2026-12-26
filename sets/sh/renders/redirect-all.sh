@@ -7,6 +7,6 @@
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
 if ! command -v nonexistent >/dev/null; then
-    printf '%s\n' 'not found'
+    echo 'not found'
 fi
 printf '%s\n' "exit: $?"

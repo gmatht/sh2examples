@@ -10,8 +10,5 @@ cat <<EOF
 $1
 EOF
 
-IFS='
-'
-printf '%s' 'IFS=[
-]
+printf '%s=[%s]\n' IFS '
 '

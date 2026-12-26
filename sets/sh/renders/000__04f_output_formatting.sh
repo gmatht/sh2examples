@@ -6,7 +6,7 @@
 # - '(( ))' arithmetic: required for integer comparison in conditions
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
-printf '%s\n' '=== Output and Formatting Commands ==='
+echo '=== Output and Formatting Commands ==='
 printf '%s\n' "Echo result: Hello from backticks"
 d="$(mktemp -d)"
 cd "$d" || exit 1
@@ -14,6 +14,6 @@ printf '%s\n' "Printf result: Number: 42, String: test"
 tee_result="$(echo 'test output' | tee test_tee.txt)"
 printf '%s\n' "Tee result: $tee_result"
 rm -f test_tee.txt
-printf '%s\n' '=== Output and Formatting Commands Complete ==='
+echo '=== Output and Formatting Commands Complete ==='
 cd /
 rm -r -f "$d"

@@ -255,10 +255,10 @@ func pExpStr(inner string) string {
 }
 
 func main() {
-    var __sh2_tc0 any
+    var __sh2_tc0 string
     var st int64
 
-    __sh2_tc0 = "hello";
+    __sh2_tc0 = s2s(capRun("'echo' 'hello'", []string{"__sh2_tc0=" + s2s(__sh2_tc0)}));
     st = b2i(!((s2s(pExp("", "__sh2_tc0")) != "")));
     if st == 0 {
         st = runCmd(exec.Command("echo", "non-empty"));

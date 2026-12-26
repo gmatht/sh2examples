@@ -7,5 +7,4 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 set x (math --scale 0 " ($n + 1) % 3 ")
-printf '%s' "x=[$x]
-"
+printf '%s=[%s]\\n' x "$x"

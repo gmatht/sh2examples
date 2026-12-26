@@ -11,19 +11,5 @@ function __sh2_setrc
     return $argv[1]
 end
 
-set result (begin
-begin 
-begin 
-begin 
-echo one
-echo two
-end
-end | begin
-begin 
-echo three
-echo four
-end
-end
-end
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+set result (begin; begin; begin; echo one; echo two; end; end | begin; begin; echo three; echo four; end; end; end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
 printf '%s\n' "$result"

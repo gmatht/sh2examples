@@ -6,12 +6,8 @@
 # - '(( ))' arithmetic: required for integer comparison in conditions
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
-a=5
-b=10
 if [ "5"\>"10" ]; then
-    printf '%s\n' 'a > b'
+    echo 'a > b'
 fi
-printf '%s' 'a=[5]
-'
-printf '%s' 'b=[10]
-'
+printf '%s=[%s]\n' a 5
+printf '%s=[%s]\n' b 10

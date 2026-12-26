@@ -6,39 +6,38 @@
 # - '(( ))' arithmetic: required for integer comparison in conditions
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
-printf '%s\n' '=== File Manipulation Commands ==='
-printf '%s\n' '=== cp command ==='
+echo '=== File Manipulation Commands ==='
+echo '=== cp command ==='
 d="$(mktemp -d)"
 cd "$d" || exit 1
-printf '%s\n' ''
-printf '%s' 'test content
-' > test_file.txt
+echo
+echo 'test content' >test_file.txt
 cp_result="$(cp test_file.txt test_file_copy.txt && echo 'Copy successful')"
 printf '%s\n' "Copy result: $cp_result"
 ls test_file.txt test_file_copy.txt test_file_moved.txt | sort 2>/dev/null || echo 'No test files found'
-printf '%s\n' ''
-printf '%s\n' '=== mv command ==='
+echo
+echo '=== mv command ==='
 mv_result="$(mv test_file_copy.txt test_file_moved.txt && echo 'Move successful')"
 printf '%s\n' "Move result: $mv_result"
 ls test_file.txt test_file_copy.txt test_file_moved.txt | sort 2>/dev/null || echo 'No test files found'
-printf '%s\n' ''
-printf '%s\n' '=== rm command ==='
+echo
+echo '=== rm command ==='
 rm_result="$(rm test_file.txt test_file_moved.txt && echo 'Remove successful')"
 printf '%s\n' "Remove result: $rm_result"
 ls test_file.txt test_file_copy.txt test_file_moved.txt | sort 2>/dev/null || echo 'No test files found'
-printf '%s\n' ''
-printf '%s\n' '=== mkdir command ==='
+echo
+echo '=== mkdir command ==='
 mkdir_result="$(mkdir test_dir && echo 'Directory created')"
 printf '%s\n' "Mkdir result: $mkdir_result"
 touch test_dir/file
 ls test_dir | sort 2>/dev/null || echo 'Directory not found'
 rm test_dir/file
 rmdir test_dir
-printf '%s\n' ''
-printf '%s\n' '=== touch command ==='
+echo
+echo '=== touch command ==='
 touch_result="$(touch test_file.txt && echo 'File touched')"
 printf '%s\n' "Touch result: $touch_result"
-printf '%s\n' ''
+echo
 rm -f test_file.txt test_file_copy.txt test_file_moved.txt
 rm -r -f test_dir 2>/dev/null || true
 cd /

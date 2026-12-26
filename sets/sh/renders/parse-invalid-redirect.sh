@@ -7,5 +7,5 @@
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
 exec 3>&1
-printf '%s\n' test >&3
+echo test >&3
 printf '%s\n' "exit: $?"

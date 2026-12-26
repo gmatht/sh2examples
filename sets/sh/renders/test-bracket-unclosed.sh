@@ -7,5 +7,5 @@
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
 if [ -f "$file" ] && [ -r "$file" ]; then
-    printf '%s\n' readable
+    echo readable
 fi

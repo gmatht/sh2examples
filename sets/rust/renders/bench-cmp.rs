@@ -1,12 +1,13 @@
-use std::cell::Cell;
+use std::sync::atomic::Ordering;
 
-fn main() -> std::process::ExitCode {
-    let __SH_RC: Cell<i32> = Cell::new(0);
-    { let __sh_buf = "abc" == "abc"; __SH_RC.set(if __sh_buf { 0 } else { 1 }); __sh_buf };
-    println!("eq={}", __SH_RC.get());
-    { let __sh_buf = "abc" != "xyz"; __SH_RC.set(if __sh_buf { 0 } else { 1 }); __sh_buf };
-    println!("ne={}", __SH_RC.get());
-    { let __sh_buf = 5 < 10; __SH_RC.set(if __sh_buf { 0 } else { 1 }); __sh_buf };
-    println!("lt={}", __SH_RC.get());
-    std::process::ExitCode::SUCCESS
+static __SH_RC: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
+
+fn main() {
+    let _ = { let __b = "abc" == "abc"; __SH_RC.store(if __b { 0 } else { 1 }, Ordering::SeqCst); __b };
+    println!("{}", format!("eq={}", __SH_RC.load(Ordering::SeqCst).to_string()));
+    let _ = { let __b = "abc" != "xyz"; __SH_RC.store(if __b { 0 } else { 1 }, Ordering::SeqCst); __b };
+    println!("{}", format!("ne={}", __SH_RC.load(Ordering::SeqCst).to_string()));
+    let _ = { let __b = 5 < 10; __SH_RC.store(if __b { 0 } else { 1 }, Ordering::SeqCst); __b };
+    println!("{}", format!("lt={}", __SH_RC.load(Ordering::SeqCst).to_string()));
+    __SH_RC.store(0, Ordering::SeqCst);
 }

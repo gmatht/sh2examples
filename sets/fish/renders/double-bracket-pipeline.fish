@@ -11,8 +11,6 @@ function __sh2_setrc
     return $argv[1]
 end
 
-set f (begin
-mktemp
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+set f (mktemp | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
 [ "$f" != "" ] && [ -f "$f" ] && echo 'File exists'
 rm -f "$f"

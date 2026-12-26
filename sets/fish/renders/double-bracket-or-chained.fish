@@ -7,6 +7,6 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 if [ -d /efi/Default ] || [ -d /boot/Default ]
-    printf '%s\n' found
+    echo found
 end
 printf '%s\n' "exit: $status"

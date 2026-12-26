@@ -7,5 +7,5 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 if ! [ "$var" != "value" ]
-    printf '%s\n' match
+    echo match
 end

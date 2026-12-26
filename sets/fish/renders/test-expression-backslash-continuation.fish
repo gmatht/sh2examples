@@ -12,10 +12,7 @@ function __sh2_setrc
 end
 
 begin
-    set __sh2_tc0 (begin
-readlink "$FILE"
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+    set __sh2_tc0 (readlink "$FILE" | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
     [ \(! -h "$FILE" ] && [ -d "$FILE"\) ] || [ \( -h "$FILE" ] && [ "$__sh2_tc0" = "target"\) ]
 end
-printf '%s' 'parsed OK
-'
+printf 'parsed OK\\n'

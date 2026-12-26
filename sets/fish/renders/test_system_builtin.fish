@@ -11,25 +11,16 @@ function __sh2_setrc
     return $argv[1]
 end
 
-printf '%s\n' 'Testing system calls with builtin commands'
-set d (begin
-mktemp -d
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+echo 'Testing system calls with builtin commands'
+set d (mktemp -d | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
 cd "$d" || exit 1
-printf '%s' 'a
-' > a.txt
-printf '%s' 'b
-' > b.txt
+printf 'a\\n' >a.txt
+printf 'b\\n' >b.txt
 mkdir sub
-printf '%s' 'c
-' > sub/c.txt
-set result1 (begin
-ls -A | sort
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
-set result2 (begin
-find . -name '*.txt'
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
-printf '%s\n' Results:
+printf 'c\\n' >sub/c.txt
+set result1 (ls -A | sort | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+set result2 (find . -name '*.txt' | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+echo Results:
 printf '%s\n' "$result1"
 printf '%s\n' "$result2"
 cd /

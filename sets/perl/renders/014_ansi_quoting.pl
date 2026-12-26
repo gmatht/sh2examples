@@ -2,42 +2,22 @@
 use strict;
 use warnings;
 use feature 'say';
-
-
-$? = 0 << 8;  # line 6
-print "== ANSI-C quoting ==\n";
-$? = 0 << 8;
-print "line1\nline2\tTabbed\n";  # line 9
-$? = 0 << 8;
-print "== Escape sequences ==\n";
-$? = 0 << 8;
-print "bell\n";  # line 12
-$? = 0 << 8;
-print "backspace\n";  # line 13
-$? = 0 << 8;
-print "formfeed\n";  # line 14
-$? = 0 << 8;
-print "newline\n\n";  # line 15
-$? = 0 << 8;
-print "carriage\rreturn\n";  # line 16
-$? = 0 << 8;
-print "tab\tseparated\n";  # line 17
-$? = 0 << 8;
-print "verticaltab\n";  # line 18
-$? = 0 << 8;
-print "== Unicode and hex ==\n";
-$? = 0 << 8;
-print "Hello\n";  # line 21
-$? = 0 << 8;
-print "Hello\n";  # line 22
-$? = 0 << 8;
-print "== Practical examples ==\n";
-$? = 0 << 8;
-print("Name       Age        City\n");
-$? = 0 << 8;
-print("John       25         NYC\n");
-$? = 0 << 8;
-print("Jane       30         LA\n");
-$? = 0 << 8;
-
-exit $? >> 8;
+# TODO(unsupported): set options
+say join(' ', "== ANSI-C quoting ==");
+say join(' ', "line1\nline2\tTabbed");
+say join(' ', "== Escape sequences ==");
+say join(' ', "bell\x{7}");
+say join(' ', "backspace\x{8}");
+say join(' ', "formfeed\x{c}");
+say join(' ', "newline\n");
+say join(' ', "carriage\rreturn");
+say join(' ', "tab\tseparated");
+say join(' ', "vertical\x{b}tab");
+say join(' ', "== Unicode and hex ==");
+say join(' ', "Hello");
+say join(' ', "Hello");
+say join(' ', "== Practical examples ==");
+printf("%-10s %-10s %s\n", "Name", "Age", "City");
+printf("%-10s %-10s %s\n", "John", "25", "NYC");
+printf("%-10s %-10s %s\n", "Jane", "30", "LA");
+# 1 construct(s) lowered to TODO markers

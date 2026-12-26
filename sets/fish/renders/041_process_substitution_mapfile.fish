@@ -7,12 +7,10 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 set u
-printf '%s\n' '== readarray/mapfile =='
+echo '== readarray/mapfile =='
 begin
     set __ps_tmp0 "$(mktemp)"
-    printf '%s' 'x
-y
-' > $__ps_tmp0
+    printf 'x\\ny\\n' >$__ps_tmp0
     set -e lines
 while read -l _mf_line
     set -a lines $_mf_line
@@ -22,4 +20,4 @@ end <$__ps_tmp0
     test $_ps_rc -eq 0
 end
 printf '%s ' (string join ' ' $lines)
-printf '%s\n' ''
+echo

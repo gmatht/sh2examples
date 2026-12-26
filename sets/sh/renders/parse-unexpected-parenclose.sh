@@ -6,7 +6,7 @@
 # - '(( ))' arithmetic: required for integer comparison in conditions
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
-printf '%s\n' hello
+echo hello
 {
     echo syntax error near unexpected token `)' >&2
     exit 2

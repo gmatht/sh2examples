@@ -8,20 +8,6 @@ import (
     "path/filepath"
 )
 
-func truthy(x any) bool {
-    switch v := x.(type) {
-    case string:
-        return v != ""
-    case bool:
-        return v
-    case int64:
-        return v != 0
-    case nil:
-        return false
-    }
-    return true
-}
-
 var fArgs []string
 
 func argsList() []string {
@@ -56,40 +42,46 @@ func main() {
     var st int64
 
     fmt.Println("=== Basic Case Statement Example ===");
-    if (!(paramAt(1) != "start")) {
-        fmt.Println("Starting the service...");
-    } else if (!(paramAt(1) != "stop")) {
-        fmt.Println("Stopping the service...");
-    } else if (!(paramAt(1) != "restart")) {
-        fmt.Println("Restarting the service...");
-    } else {
-        fmt.Println(fmt.Sprintf("Usage: %v {start|stop|restart}", paramAt(0)));
-        os.Exit(int(1));
+    switch { // line 9
+        case paramAt(1) == "start":
+            fmt.Println("Starting the service...");
+        case paramAt(1) == "stop":
+            fmt.Println("Stopping the service...");
+        case paramAt(1) == "restart":
+            fmt.Println("Restarting the service...");
+        case globMatch("*", paramAt(1)):
+            fmt.Println(fmt.Sprintf("Usage: %v {start|stop|restart}", paramAt(0)));
+            os.Exit(int(1));
+        default:
+            _ = 0;
     }
     fmt.Println("=== Case Statement with Pattern Matching ===");
     filename = paramAt(2); // line 28
-    // TODO(unsupported): strHasSuffix
-    if truthy(0) {
-        fmt.Println(fmt.Sprintf("Processing text file: %v", filename));
-    // TODO(unsupported): strHasSuffix
-    } else if truthy(0) {
-        fmt.Println(fmt.Sprintf("Processing shell script: %v", filename));
-    // TODO(unsupported): strHasSuffix
-    } else if truthy(0) {
-        fmt.Println(fmt.Sprintf("Processing Python file: %v", filename));
-    } else {
-        fmt.Println(fmt.Sprintf("Unknown file type: %v", filename));
+    switch { // line 29
+        case globMatch("*.txt", filename):
+            fmt.Println(fmt.Sprintf("Processing text file: %v", filename));
+        case globMatch("*.sh", filename):
+            fmt.Println(fmt.Sprintf("Processing shell script: %v", filename));
+        case globMatch("*.py", filename):
+            fmt.Println(fmt.Sprintf("Processing Python file: %v", filename));
+        case globMatch("*", filename):
+            fmt.Println(fmt.Sprintf("Unknown file type: %v", filename));
+        default:
+            _ = 0;
     }
     fmt.Println("=== Case Statement with Multiple Patterns ===");
-    if ((((!(paramAt(3) != "help")) || (!(paramAt(3) != "h"))) || (!(paramAt(3) != "-h"))) || (!(paramAt(3) != "--help"))) {
-        fmt.Println("Help information:");
-        fmt.Println("  start  - Start the service");
-        fmt.Println("  stop   - Stop the service");
-        fmt.Println("  status - Show service status");
-    } else if ((((!(paramAt(3) != "status")) || (!(paramAt(3) != "s"))) || (!(paramAt(3) != "-s"))) || (!(paramAt(3) != "--status"))) {
-        fmt.Println("Service status: Running");
-    } else {
-        fmt.Println(fmt.Sprintf("Unknown option: %v", paramAt(3)));
+    switch { // line 47
+        case paramAt(3) == "help" || paramAt(3) == "h" || paramAt(3) == "-h" || paramAt(3) == "--help":
+            fmt.Println("Help information:");
+            fmt.Println("  start  - Start the service");
+            fmt.Println("  stop   - Stop the service");
+            fmt.Println("  status - Show service status");
+        case paramAt(3) == "status" || paramAt(3) == "s" || paramAt(3) == "-s" || paramAt(3) == "--status":
+            fmt.Println("Service status: Running");
+        case globMatch("*", paramAt(3)):
+            fmt.Println(fmt.Sprintf("Unknown option: %v", paramAt(3)));
+        default:
+            _ = 0;
     }
     fmt.Println("=== Case Statement with Character Classes ===");
     switch { // line 65
@@ -107,27 +99,32 @@ func main() {
             _ = 0;
     }
     fmt.Println("=== Case Statement with Default Action ===");
-    if (!(paramAt(5) != "red")) {
-        fmt.Println("Color is red");
-    } else if (!(paramAt(5) != "green")) {
-        fmt.Println("Color is green");
-    } else if (!(paramAt(5) != "blue")) {
-        fmt.Println("Color is blue");
+    switch { // line 86
+        case paramAt(5) == "red":
+            fmt.Println("Color is red");
+        case paramAt(5) == "green":
+            fmt.Println("Color is green");
+        case paramAt(5) == "blue":
+            fmt.Println("Color is blue");
+        default:
+            _ = 0;
     }
     fmt.Println("=== Case Statement with Commands ===");
-    if (!(paramAt(6) != "ls")) {
-        st = runCmd(exec.Command("ls", "-l", "-a"));
-    } else if (!(paramAt(6) != "date")) {
-        st = runCmd(exec.Command("date"));
-    } else if (!(paramAt(6) != "pwd")) {
-        st = runCmd(exec.Command("pwd"));
-    } else if (!(paramAt(6) != "whoami")) {
-        st = runCmd(exec.Command("whoami"));
-    } else {
-        fmt.Println("Available commands: ls, date, pwd, whoami");
-        st = 0;
+    switch { // line 101
+        case paramAt(6) == "ls":
+            st = runCmd(exec.Command("ls", "-l", "-a"));
+        case paramAt(6) == "date":
+            st = runCmd(exec.Command("date"));
+        case paramAt(6) == "pwd":
+            st = runCmd(exec.Command("pwd"));
+        case paramAt(6) == "whoami":
+            st = runCmd(exec.Command("whoami"));
+        case globMatch("*", paramAt(6)):
+            fmt.Println("Available commands: ls, date, pwd, whoami");
+            st = 0;
+        default:
+            _ = 0;
     }
     _ = st
     return;
 }
-// 3 construct(s) lowered to TODO markers

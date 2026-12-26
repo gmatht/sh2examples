@@ -6,12 +6,12 @@
 # - '(( ))' arithmetic: required for integer comparison in conditions
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
-printf '%s\n' '=== System Utilities ==='
+echo '=== System Utilities ==='
 formatted_date="$(date +%Y-%m-%d)"
 printf '%s\n' "Formatted date: $formatted_date"
 printf '%s\n' "Sleeping for 1 seconds..."
 sleep 1
 yes_result="$(yes Hello | head -3)"
-printf '%s\n' 'Yes command result:'
+echo 'Yes command result:'
 printf '%s\n' "$yes_result"
-printf '%s\n' '=== System Utilities Complete ==='
+echo '=== System Utilities Complete ==='

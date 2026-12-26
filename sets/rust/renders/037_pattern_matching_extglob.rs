@@ -1,7 +1,11 @@
-use std::cell::{Cell, RefCell};
+use std::sync::atomic::Ordering;
 
+static __SH_RC: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
 
 fn __sh_fnmatch(pat: &str, s: &str) -> bool {
+    // bash's pattern matcher treats the pattern as a C string — a NUL
+    // truncates it (so `*$'\x00'*` is effectively just `*` and always
+    // matches)
     let pat = pat.split('\0').next().unwrap_or(pat);
     let p: Vec<char> = pat.chars().collect();
     let t: Vec<char> = s.chars().collect();
@@ -13,8 +17,30 @@ fn __sh_fnmatch(pat: &str, s: &str) -> bool {
                 false
             }
             '?' => !t.is_empty() && m(&p[1..], &t[1..]),
+            '[' => {
+                if t.is_empty() { return false; }
+                let mut j = 1;
+                let neg = j < p.len() && (p[j] == '!' || p[j] == '^');
+                if neg { j += 1; }
+                let mut matched = false;
+                let mut first = true;
+                while j < p.len() && (p[j] != ']' || first) {
+                    first = false;
+                    if j + 2 < p.len() && p[j + 1] == '-' && p[j + 2] != ']' {
+                        if t[0] >= p[j] && t[0] <= p[j + 2] { matched = true; }
+                        j += 3;
+                    } else {
+                        if t[0] == p[j] { matched = true; }
+                        j += 1;
+                    }
+                }
+                if j < p.len() && p[j] == ']' { j += 1; }
+                if matched != neg { m(&p[j..], &t[1..]) } else { false }
+            }
+            '\\' => p.len() > 1 && !t.is_empty() && t[0] == p[1] && m(&p[2..], &t[1..]),
             c if (c == '@' || c == '?' || c == '*' || c == '+' || c == '!')
                 && p.len() > 1 && p[1] == '(' => {
+                // extglob: parse the group's alternatives
                 let mut depth = 1;
                 let mut j = 2;
                 let mut alts: Vec<Vec<char>> = Vec::new();
@@ -54,6 +80,7 @@ fn __sh_fnmatch(pat: &str, s: &str) -> bool {
                         false
                     }
                     '*' => {
+                        // *(alts)rest  =  rest  |  a ++ *(alts)rest  (some alt a)
                         if m(rest, t) { return true; }
                         for a in &alts {
                             for i in 1..=t.len() {
@@ -63,6 +90,7 @@ fn __sh_fnmatch(pat: &str, s: &str) -> bool {
                         false
                     }
                     '+' => {
+                        // +(alts)rest  =  a ++ *(alts)rest  (at least one alt a)
                         for a in &alts {
                             for i in 1..=t.len() {
                                 if m(a, &t[..i]) && m(p, &t[i..]) { return true; }
@@ -71,6 +99,8 @@ fn __sh_fnmatch(pat: &str, s: &str) -> bool {
                         false
                     }
                     _ => {
+                        // !(alts)rest: t = t1 ++ t2 with t2 matching rest
+                        // and t1 matching NO alternative
                         for i in 0..=t.len() {
                             if m(rest, &t[i..]) {
                                 let mut ok = true;
@@ -90,21 +120,17 @@ fn __sh_fnmatch(pat: &str, s: &str) -> bool {
     m(&p, &t)
 }
 
-fn main() -> std::process::ExitCode {
-    let __SH_RC: Cell<i32> = Cell::new(0);
-    let __SHV_f1: RefCell<String> = RefCell::new(String::new());
-    let __SHV_f2: RefCell<String> = RefCell::new(String::new());
-    print!("== extglob ==\n");
-    *__SHV_f1.borrow_mut() = "file.js".to_string();
-    *__SHV_f2.borrow_mut() = "thing.min.js".to_string();
-    { let __sh_buf = __sh_fnmatch("!(*.min).js", "file.js"); __SH_RC.set(if __sh_buf { 0 } else { 1 }); if __sh_buf {
-        print!("f1-ok\n");
+fn main() {
+    println!("{}", "== extglob ==".to_string());
+    let _ = String::new();
+    __SH_RC.store(0, Ordering::SeqCst);
+    if { let __b =  __sh_fnmatch("!(*.min).js", "file.js"); __SH_RC.store(if __b { 0 } else { 1 }, Ordering::SeqCst); __b } {
+        print!("{}", "f1-ok\n");
+        __SH_RC.store(0, Ordering::SeqCst);
     }
+    if !{ let __b =  __sh_fnmatch("!(*.min).js", "thing.min.js"); __SH_RC.store(if __b { 0 } else { 1 }, Ordering::SeqCst); __b } {
+        print!("{}", "f2-filtered\n");
+        __SH_RC.store(0, Ordering::SeqCst);
     }
-    { let __sh_buf = __sh_fnmatch("!(*.min).js", "thing.min.js"); __SH_RC.set(if __sh_buf { 0 } else { 1 }); if !__sh_buf {
-        print!("f2-filtered\n");
-        __SH_RC.set(0);
-    }
-    }
-    std::process::ExitCode::from(__SH_RC.get() as u8)
+    std::process::exit(__SH_RC.load(Ordering::SeqCst));
 }

@@ -1,19 +1,13 @@
+use std::sync::atomic::Ordering;
 
+static __SH_RC: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
 
-fn __sh_q(s: &str) -> String { format!("'{}'", s.replace('\'', "'\\''")) }
-
-fn __sh_capture_rc(cmd: &str) -> String {
-    let mut c = std::process::Command::new("bash");
-    c.args(["-c", cmd]).stdout(std::process::Stdio::piped());
-    c.spawn().map_or(String::new(), |mut ch| ch.wait_with_output().map_or(String::new(), |o| String::from_utf8_lossy(&o.stdout).trim_end_matches('\n').to_string()))
-}
-
-fn main() -> std::process::ExitCode {
-    let __sh2_casesubj_0_ = __sh_capture_rc(&((&["__docker_to_extglob", &*(std::env::var("subcommands").unwrap_or_default())]).iter().map(|w| __sh_q(w)).collect::<Vec<_>>().join(" ")));
-    if __sh2_casesubj_0_.clone() == "foo" {
-        print!("bar\n");
+fn main() {
+    let __sh_case0 = { let (__c, __r) = { let __sc = std::process::Command::new("__docker_to_extglob").arg(std::env::var("subcommands").unwrap_or_default()).stdin(std::process::Stdio::inherit()).output(); match __sc { Ok(__sc) => { let mut __ss = String::from_utf8_lossy(&__sc.stdout).to_string(); while __ss.ends_with('\n') { __ss.pop(); } (__ss, __sc.status.code().unwrap_or(1)) }, Err(e) => (String::new(), if e.kind() == std::io::ErrorKind::NotFound { 127 } else { 126 }) } }; __SH_RC.store(__r, Ordering::SeqCst); __c };
+    if (__sh_case0 == "foo") {
+        print!("{}", "bar\n");
     } else {
-        
+        __SH_RC.store(0, Ordering::SeqCst);
     }
-    std::process::ExitCode::from(0 as u8)
+    std::process::exit(__SH_RC.load(Ordering::SeqCst));
 }

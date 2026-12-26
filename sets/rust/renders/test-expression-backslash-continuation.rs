@@ -1,15 +1,12 @@
-fn __sh_q(s: &str) -> String { format!("'{}'", s.replace('\'', "'\\''")) }
+use std::sync::atomic::Ordering;
 
-fn __sh_capture_rc(cmd: &str) -> String {
-    let mut c = std::process::Command::new("bash");
-    c.args(["-c", cmd]).stdout(std::process::Stdio::piped());
-    c.spawn().map_or(String::new(), |mut ch| ch.wait_with_output().map_or(String::new(), |o| String::from_utf8_lossy(&o.stdout).trim_end_matches('\n').to_string()))
-}
+static __SH_RC: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
 
-fn main() -> std::process::ExitCode {
-    let __sh2_tc0_: String;
-    __sh2_tc0_ = __sh_capture_rc(&((&["readlink", &*(std::env::var("FILE").unwrap_or_default())]).iter().map(|w| __sh_q(w)).collect::<Vec<_>>().join(" ")));
-    { let __sh_buf = ((!std::fs::symlink_metadata(&std::env::var("FILE").unwrap_or_default()).is_ok_and(|m| m.file_type().is_symlink())) && std::path::Path::new(&std::env::var("FILE").unwrap_or_default()).is_dir()) || (std::fs::symlink_metadata(&std::env::var("FILE").unwrap_or_default()).is_ok_and(|m| m.file_type().is_symlink()) && (__sh2_tc0_.clone() == "target")); let _ = if __sh_buf { 0 } else { 1 }; __sh_buf };
-    print!("parsed OK\n");
-    std::process::ExitCode::SUCCESS
+thread_local! { #[allow(non_upper_case_globals)] static __SHV___sh2_tc0_: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) }; }
+
+#[allow(non_upper_case_globals)]
+fn main() {
+    __SHV___sh2_tc0_.with(|v| *v.borrow_mut() = { let (__c, __r) = { let __sc = std::process::Command::new("readlink").arg(std::env::var("FILE").unwrap_or_default()).stdin(std::process::Stdio::inherit()).output(); match __sc { Ok(__sc) => { let mut __ss = String::from_utf8_lossy(&__sc.stdout).to_string(); while __ss.ends_with('\n') { __ss.pop(); } (__ss, __sc.status.code().unwrap_or(1)) }, Err(e) => (String::new(), if e.kind() == std::io::ErrorKind::NotFound { 127 } else { 126 }) } }; __SH_RC.store(__r, Ordering::SeqCst); __c });
+    let _ = { let __b = ((!std::fs::symlink_metadata(&std::env::var("FILE").unwrap_or_default()).map(|m| m.file_type().is_symlink()).unwrap_or(false)) && std::path::Path::new(&std::env::var("FILE").unwrap_or_default()).is_dir()) || (std::fs::symlink_metadata(&std::env::var("FILE").unwrap_or_default()).map(|m| m.file_type().is_symlink()).unwrap_or(false) && (__SHV___sh2_tc0_.with(|v| v.borrow().clone()) == "target".to_string())); __SH_RC.store(if __b { 0 } else { 1 }, Ordering::SeqCst); __b };
+    print!("{}", "parsed OK\n".to_string());
 }

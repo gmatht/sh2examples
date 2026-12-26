@@ -1,31 +1,51 @@
-fn main() -> std::process::ExitCode {
-    if std::fs::symlink_metadata("/dev/null").is_ok_and(|m| m.file_type().is_symlink()) {
+fn __sh_fowner(s: &str) -> bool {
+    use std::os::unix::fs::MetadataExt;
+    let uid = std::process::Command::new("id").arg("-u").output()
+        .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string()).unwrap_or_default();
+    std::fs::metadata(s).map(|m| m.uid().to_string() == uid).unwrap_or(false)
+}
+
+fn __sh_fgroup(s: &str) -> bool {
+    use std::os::unix::fs::MetadataExt;
+    let gid = std::process::Command::new("id").arg("-g").output()
+        .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string()).unwrap_or_default();
+    std::fs::metadata(s).map(|m| m.gid().to_string() == gid).unwrap_or(false)
+}
+
+fn __sh_fnewer(s: &str) -> bool {
+    // -N: modified after last read — approximate with mtime > atime
+    std::fs::metadata(s).map(|m| {
+        m.modified().and_then(|mt| m.accessed().map(|at| mt > at)).unwrap_or(false)
+    }).unwrap_or(false)
+}
+
+fn main() {
+    if std::fs::symlink_metadata("/dev/null").map(|m| m.file_type().is_symlink()).unwrap_or(false) {
     }
-    if std::fs::metadata("/dev/null").is_ok_and(|m| { use std::os::unix::fs::MetadataExt; (m.mode() & 0o010000) == 0o010000 }) {
+    if { use std::os::unix::fs::MetadataExt; std::fs::metadata("/dev/null").map(|m| (m.mode() & 0o010000) == 0o010000).unwrap_or(false) } {
     }
-    if std::fs::metadata("/dev/null").is_ok_and(|m| { use std::os::unix::fs::MetadataExt; (m.mode() & 0o060000) == 0o060000 }) {
+    if { use std::os::unix::fs::MetadataExt; std::fs::metadata("/dev/null").map(|m| (m.mode() & 0o060000) == 0o060000).unwrap_or(false) } {
     }
-    if std::fs::metadata("/dev/null").is_ok_and(|m| { use std::os::unix::fs::MetadataExt; (m.mode() & 0o020000) == 0o020000 }) {
+    if { use std::os::unix::fs::MetadataExt; std::fs::metadata("/dev/null").map(|m| (m.mode() & 0o020000) == 0o020000).unwrap_or(false) } {
     }
-    if std::fs::metadata("/dev/null").is_ok_and(|m| { use std::os::unix::fs::MetadataExt; (m.mode() & 0o002000) == 0o002000 }) {
+    if { use std::os::unix::fs::MetadataExt; std::fs::metadata("/dev/null").map(|m| (m.mode() & 0o002000) == 0o002000).unwrap_or(false) } {
     }
-    if std::fs::metadata("/dev/null").is_ok_and(|m| { use std::os::unix::fs::MetadataExt; (m.mode() & 0o001000) == 0o001000 }) {
+    if { use std::os::unix::fs::MetadataExt; std::fs::metadata("/dev/null").map(|m| (m.mode() & 0o001000) == 0o001000).unwrap_or(false) } {
     }
-    if std::fs::metadata("/dev/null").is_ok_and(|m| { use std::os::unix::fs::MetadataExt; (m.mode() & 0o004000) == 0o004000 }) {
+    if { use std::os::unix::fs::MetadataExt; std::fs::metadata("/dev/null").map(|m| (m.mode() & 0o004000) == 0o004000).unwrap_or(false) } {
     }
-    if { use std::os::unix::fs::MetadataExt; let uid = { std::fs::read_to_string("/proc/self/status").ok() .and_then(|s| s.lines().find(|l| l.starts_with("Uid:")) .and_then(|l| l.split_whitespace().nth(1)).and_then(|v| v.parse().ok())) .unwrap_or(0) }; std::fs::metadata("/dev/null").is_ok_and(|m| m.uid() == uid) } {
+    if __sh_fowner("/dev/null") {
     }
-    if { use std::os::unix::fs::MetadataExt; let gid = { std::fs::read_to_string("/proc/self/status").ok() .and_then(|s| s.lines().find(|l| l.starts_with("Gid:")) .and_then(|l| l.split_whitespace().nth(1)).and_then(|v| v.parse().ok())) .unwrap_or(0) }; std::fs::metadata("/dev/null").is_ok_and(|m| m.gid() == gid) } {
+    if __sh_fgroup("/dev/null") {
     }
-    if { match std::fs::metadata("/dev/null") { Ok(__sh_m) => match (__sh_m.modified(), __sh_m.accessed()) { (Ok(__sh_mt), Ok(__sh_at)) => __sh_mt > __sh_at, _ => false }, Err(_) => false } } {
+    if __sh_fnewer("/dev/null") {
     }
-    if { let __sh_a = std::fs::metadata("a").and_then(|m| m.modified()).ok(); let __sh_b = std::fs::metadata("b").and_then(|m| m.modified()).ok(); match (__sh_a, __sh_b) { (Some(__sh_a), Some(__sh_b)) => __sh_a > __sh_b, (Some(_), None) => true, _ => false } } {
+    if std::fs::metadata("a").and_then(|m| m.modified()).map(|t| t.duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0)).unwrap_or(0) > std::fs::metadata("b").and_then(|m| m.modified()).map(|t| t.duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0)).unwrap_or(0) {
     }
-    if { let __sh_a = std::fs::metadata("a").and_then(|m| m.modified()).ok(); let __sh_b = std::fs::metadata("b").and_then(|m| m.modified()).ok(); match (__sh_a, __sh_b) { (Some(__sh_a), Some(__sh_b)) => __sh_a < __sh_b, (None, Some(_)) => true, _ => false } } {
+    if std::fs::metadata("a").and_then(|m| m.modified()).map(|t| t.duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0)).unwrap_or(0) < std::fs::metadata("b").and_then(|m| m.modified()).map(|t| t.duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0)).unwrap_or(0) {
     }
-    if { use std::os::unix::fs::MetadataExt; match (std::fs::metadata("a"), std::fs::metadata("b")) { (Ok(__sh_a), Ok(__sh_b)) => __sh_a.dev() == __sh_b.dev() && __sh_a.ino() == __sh_b.ino(), _ => false } } {
+    if { use std::os::unix::fs::MetadataExt; match (std::fs::metadata("a"), std::fs::metadata("b")) { (Ok(__a), Ok(__b)) => __a.dev() == __b.dev() && __a.ino() == __b.ino(), _ => false } } {
     }
-    print!("parsed OK\n");
-    println!("status: {}", "ok");
-    std::process::ExitCode::SUCCESS
+    print!("{}", "parsed OK\n".to_string());
+    println!("{}", format!("status: {}", "ok".to_string()));
 }

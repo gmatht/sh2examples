@@ -1,5 +1,4 @@
-fn main() -> std::process::ExitCode {
+fn main() {
     print!("echo-line\n");
-    print!("printf-line\n");
-    std::process::ExitCode::SUCCESS
+    print!("{}", "printf-line\n".to_string());
 }

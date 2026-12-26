@@ -8,6 +8,6 @@
 #
 set arr 10 20 30
 set i 1
-printf '%s\n' (math --scale 0 "($(set -l _i (math --scale 0 "$i + 1"); printf '%s' $arr[$_i]) * 2)")
-printf '%s\n' (math --scale 0 "($arr[1] + $arr[3])")
-printf '%s\n' (math --scale 0 "bitand(($arr[2] + $arr[3]), 50)")
+echo (math --scale 0 "($(set -l _i (math --scale 0 "$i + 1"); printf '%s' $arr[$_i]) * 2)")
+echo (math --scale 0 "($arr[1] + $arr[3])")
+echo (math --scale 0 "bitand(($arr[2] + $arr[3]), 50)")

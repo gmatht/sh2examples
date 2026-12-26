@@ -6,5 +6,6 @@
 # - '(( ))' arithmetic: required for integer comparison in conditions
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
-printf '%s\n' 'Testing ambiguous operators...'
-printf '%s\n' "2**3**2 = 512"
+echo 'Testing ambiguous operators...'
+result=$((512))
+printf '%s\n' "2**3**2 = $result"

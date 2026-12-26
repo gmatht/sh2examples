@@ -6,5 +6,6 @@
 # - 'math' for arithmetic (no $(( )))
 # - command substitution uses (cmd) not $(cmd)
 #
-printf '%s\n' 'Testing nested arithmetic...'
-printf '%s\n' "Complex arithmetic: 40"
+echo 'Testing nested arithmetic...'
+set result (math --scale 0 "40")
+printf '%s\n' "Complex arithmetic: $result"

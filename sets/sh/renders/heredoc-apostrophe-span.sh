@@ -10,5 +10,4 @@ result="$(cat <<EOF
 It's a test with an apostrophe here.
 EOF
 )"
-printf '%s' "heredoc content=[$result]
-"
+printf 'heredoc content=[%s]\n' "$result"

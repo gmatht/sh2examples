@@ -1,6 +1,5 @@
-fn main() -> std::process::ExitCode {
+fn main() {
     #[allow(non_snake_case)] let ENV = "".to_string();
     std::env::set_var("ENV", "");
-    print!("ENV=[{}]\n", ENV);
-    std::process::ExitCode::SUCCESS
+    print!("{}", format!("ENV=[{}]\n", ENV.clone()));
 }

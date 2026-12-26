@@ -1,38 +1,45 @@
+use std::sync::atomic::Ordering;
 
-use std::cell::Cell;
-thread_local! {
-static __SH_RC: Cell<i32> = Cell::new(0);
-}
+static __SH_RC: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
+
+static __SH_ARITH_ERR: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+thread_local! { #[allow(non_upper_case_globals)] static __SHV_ch: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) }; }
 
 fn __sh_substr(s: &str, off: i64, len: i64) -> String {
-    let n = s.chars().count() as i64;
-    let o = (if off < 0 { n + off } else { off }).clamp(0, n);
-    let l = if len < 0 { (n + len).saturating_sub(o) } else { len };
-    s.chars().skip(o as usize).take(l.clamp(0, n - o) as usize).collect()
+    let ch: Vec<char> = s.chars().collect();
+    let n = ch.len() as i64;
+    let mut o = if off < 0 { n + off } else { off };
+    if o < 0 { o = 0; }
+    if o > n { return String::new(); }
+    let mut l = if len == i64::MIN { n - o } else if len < 0 { n + len - o } else { len };
+    if l < 0 { l = 0; }
+    if o + l > n { l = n - o; }
+    ch[o as usize..(o + l) as usize].iter().collect()
 }
 
-fn main() -> std::process::ExitCode {
-    print_chars("HELLOWORLD".to_string(), "10".to_string());
-    std::process::ExitCode::from(__SH_RC.get() as u8)
+fn main() {
+    print_chars("HELLOWORLD".to_string().to_string(), "10".to_string().to_string());
+    std::process::exit(__SH_RC.load(Ordering::SeqCst));
 }
 
-#[allow(dead_code)]
 fn print_chars(p0: String, p1: String) {
-    let mut ch = String::new();
     let s = p0.clone();
-    let mut i = 0;
+    let mut i = "0".to_string();
     let len = p1.clone();
-    __SH_RC.set(0);
+    __SH_RC.store(0, Ordering::SeqCst);
     let mut __sh_while_ran2 = false;
     let mut __sh_while_last3 = 0;
-    while i < len.trim().parse::<i64>().unwrap_or(0) {
+    while i.clone().trim().parse::<i64>().unwrap_or(0) < len.clone().trim().parse::<i64>().unwrap_or(0) {
         __sh_while_ran2 = true;
-        ch = __sh_substr(&(s.clone()), i, 1);
-        print!("{}", ch);
-        i = i + 1;
-        __sh_while_last3 = (0);
+        __SHV_ch.with(|v| *v.borrow_mut() = __sh_substr(&s.clone(), i.clone().trim().parse::<i64>().unwrap_or(0), 1));
+        print!("{}", format!("{}", __SHV_ch.with(|v| v.borrow().clone())));
+        __SH_RC.store(0, Ordering::SeqCst);
+        i = { let __v = ((i.clone().trim().parse::<i64>().unwrap_or(0) + 1i64)).to_string(); let __e = __SH_ARITH_ERR.swap(false, Ordering::SeqCst); __SH_RC.store(if __e { 1 } else { 0 }, Ordering::SeqCst); if __e { String::new() } else { __v } };
+        __SH_RC.store(0, Ordering::SeqCst);
+        __sh_while_last3 = __SH_RC.load(Ordering::SeqCst);
     }
-    if !__sh_while_ran2 { __SH_RC.set(0); } else { __SH_RC.set(__sh_while_last3); }
-    println!();
-    __SH_RC.set(0);
+    if !__sh_while_ran2 { __SH_RC.store(0, Ordering::SeqCst); } else { __SH_RC.store(__sh_while_last3, Ordering::SeqCst); }
+    print!("\n");
+    __SH_RC.store(0, Ordering::SeqCst);
 }

@@ -7,5 +7,5 @@
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
 trap 'echo "Interrupted"' INT
-printf '%s\n' 'Trap set'
+echo 'Trap set'
 printf '%s\n' "exit: $?"

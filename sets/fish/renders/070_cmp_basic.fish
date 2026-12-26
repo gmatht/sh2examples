@@ -6,16 +6,11 @@
 # - 'math' for arithmetic (no $(( )))
 # - command substitution uses (cmd) not $(cmd)
 #
-printf '%s' 'abcdefghij
-' > /tmp/cmp_a.txt
-printf '%s' 'abcdefghij
-' > /tmp/cmp_same.txt
-printf '%s' 'abcdeZghij
-' > /tmp/cmp_diff.txt
-printf '%s' 'xyzdefghij
-' > /tmp/cmp_diff2.txt
-printf '%s' 'abc
-' > /tmp/cmp_short.txt
+echo abcdefghij >/tmp/cmp_a.txt
+echo abcdefghij >/tmp/cmp_same.txt
+echo abcdeZghij >/tmp/cmp_diff.txt
+echo xyzdefghij >/tmp/cmp_diff2.txt
+echo abc >/tmp/cmp_short.txt
 touch /tmp/cmp_empty.txt
 cmp /tmp/cmp_a.txt /tmp/cmp_same.txt
 printf '%s\n' "exit: $status"
@@ -49,11 +44,9 @@ cmp -i 5:0 /tmp/cmp_a.txt /tmp/cmp_diff2.txt
 printf '%s\n' "-i 5:0 exit: $status"
 begin
     set __ps_tmp0 "$(mktemp)"
-    printf '%s' 'a
-' > $__ps_tmp0
+    echo a >$__ps_tmp0
     set __ps_tmp1 "$(mktemp)"
-    printf '%s' 'a
-' > $__ps_tmp1
+    echo a >$__ps_tmp1
     cmp -s $__ps_tmp0 $__ps_tmp1
     set -l _ps_rc $status
     rm -f $__ps_tmp0 $__ps_tmp1
@@ -62,11 +55,9 @@ end
 printf '%s\n' "aa -s exit: $status"
 begin
     set __ps_tmp2 "$(mktemp)"
-    printf '%s' 'b
-' > $__ps_tmp2
+    echo b >$__ps_tmp2
     set __ps_tmp3 "$(mktemp)"
-    printf '%s' 'c
-' > $__ps_tmp3
+    echo c >$__ps_tmp3
     cmp -s $__ps_tmp2 $__ps_tmp3
     set -l _ps_rc $status
     rm -f $__ps_tmp2 $__ps_tmp3

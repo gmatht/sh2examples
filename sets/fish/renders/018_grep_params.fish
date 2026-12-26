@@ -11,58 +11,39 @@ function __sh2_setrc
     return $argv[1]
 end
 
-printf '%s\n' '== Basic grep parameters =='
+echo '== Basic grep parameters =='
 echo 'text with pattern' | grep -i PATTERN && echo '  -i match: OK' || echo '  -i match: FAIL'
-set count (begin
-printf '%b\n' 'line1\\nline2\\nline3' | grep -v line2 | wc -l
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+set count (printf '%b\n' 'line1\\nline2\\nline3' | grep -v line2 | wc -l | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
 printf '%s\n' "  -v count: $count (expected 2)"
-set matched (begin
-printf '%b\n' 'match\\nno match\\nmatch again' | grep -c match
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+set matched (printf '%b\n' 'match\\nno match\\nmatch again' | grep -c match | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
 printf '%s\n' "  -c count: $matched (expected 2)"
-printf '%s\n' '== Context parameters =='
+echo '== Context parameters =='
 printf '%b\n' 'line1\\nline2\\nTARGET\\nline4\\nline5' | grep -A 2 TARGET >/tmp/grep_out.txt
-printf '%s\n' (string join '' -- "  -A 2 lines: " (begin
-wc -l </tmp/grep_out.txt
-end) " (expected 3)")
+printf '%s\n' (string join '' -- "  -A 2 lines: " (wc -l </tmp/grep_out.txt) " (expected 3)")
 printf '%b\n' 'line1\\nline2\\nTARGET\\nline4\\nline5' | grep -B 2 TARGET >/tmp/grep_out.txt
-printf '%s\n' (string join '' -- "  -B 2 lines: " (begin
-wc -l </tmp/grep_out.txt
-end) " (expected 3)")
+printf '%s\n' (string join '' -- "  -B 2 lines: " (wc -l </tmp/grep_out.txt) " (expected 3)")
 printf '%b\n' 'line1\\nline2\\nTARGET\\nline4\\nline5' | grep -C 1 TARGET >/tmp/grep_out.txt
-printf '%s\n' (string join '' -- "  -C 1 lines: " (begin
-wc -l </tmp/grep_out.txt
-end) " (expected 3)")
-printf '%s\n' '== File handling parameters =='
-printf '%s' 'content
-' > /tmp/grep_file.txt
+printf '%s\n' (string join '' -- "  -C 1 lines: " (wc -l </tmp/grep_out.txt) " (expected 3)")
+echo '== File handling parameters =='
+echo content >/tmp/grep_file.txt
 grep -c content /tmp/grep_file.txt && echo '  -c file: OK' || echo '  -c file: FAIL'
 grep -l content /tmp/grep_file.txt && echo '  -l: found' || echo '  -l: not found'
 grep -L nonexistent /tmp/grep_file.txt && echo '  -L: not found (correct)' || echo '  -L: found (wrong)'
-printf '%s\n' '== Output formatting parameters =='
+echo '== Output formatting parameters =='
 set matched "$(printf '%s
 ' 'text with pattern in it' | grep -o pattern)"
 printf '%s\n' "  -o match: '$matched' (expected 'pattern')"
-set lineno (begin
-echo 'text with pattern in it' | grep -n pattern | cut -d : -f 1
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+set lineno (echo 'text with pattern in it' | grep -n pattern | cut -d : -f 1 | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
 printf '%s\n' "  -n line: $lineno (expected 1)"
-printf '%s\n' '== Recursive parameters =='
+echo '== Recursive parameters =='
 mkdir -p /tmp/grep_sub && echo 'subfile content' >/tmp/grep_sub/file.txt
-set found (begin
-grep -r subfile /tmp/grep_sub 2>/dev/null | wc -l
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+set found (grep -r subfile /tmp/grep_sub 2>/dev/null | wc -l | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
 printf '%s\n' "  -r recursive: $found files matched (expected 1)"
 rm -r -f /tmp/grep_sub
-printf '%s\n' '== Line length parameters =='
-set longline (begin
-printf '%s' aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+echo '== Line length parameters =='
+set longline (printf a%.0s 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74 75 76 77 78 79 80 81 82 83 84 85 86 87 88 89 90 91 92 93 94 95 96 97 98 99 100 101 102 103 104 105 106 107 108 109 110 111 112 113 114 115 116 117 118 119 120 121 122 123 124 125 126 127 128 129 130 131 132 133 134 135 136 137 138 139 140 141 142 143 144 145 146 147 148 149 150 151 152 153 154 155 156 157 158 159 160 161 162 163 164 165 166 167 168 169 170 171 172 173 174 175 176 177 178 179 180 181 182 183 184 185 186 187 188 189 190 191 192 193 194 195 196 197 198 199 200 | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
 printf '%s\n' "$longline" | grep -m 1 a >/dev/null && echo '  -m 1 (long line): OK' || echo '  -m 1 (long line): FAIL'
-printf '%s\n' '== Word-regexp and line-regexp parameters =='
+echo '== Word-regexp and line-regexp parameters =='
 printf '%b\n' 'foo\\nfoobar\\nbar' | grep -w foo >/tmp/grep_out.txt
-printf '%s\n' (string join '' -- "  -w word match lines: " (begin
-wc -l </tmp/grep_out.txt
-end) " (expected 1)")
+printf '%s\n' (string join '' -- "  -w word match lines: " (wc -l </tmp/grep_out.txt) " (expected 1)")
 rm -f /tmp/grep_file.txt /tmp/grep_out.txt

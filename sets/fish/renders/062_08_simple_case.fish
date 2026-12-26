@@ -6,7 +6,7 @@
 # - 'math' for arithmetic (no $(( )))
 # - command substitution uses (cmd) not $(cmd)
 #
-printf '%s\n' 'Testing simple case patterns...'
+echo 'Testing simple case patterns...'
 switch "$argv[1]"
     case 'test'
         echo 'Matched test'

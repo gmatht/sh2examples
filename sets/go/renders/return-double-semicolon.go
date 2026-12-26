@@ -3,6 +3,7 @@ package main
 import (
     "fmt"
     "os"
+    "path/filepath"
 )
 
 var fArgs []string
@@ -19,13 +20,21 @@ func paramAt(i int) string {
     return ""
 }
 
+func globMatch(pattern, s string) bool {
+    ok, _ := filepath.Match(pattern, s)
+    return ok
+}
+
 func main() {
-    if (!(paramAt(1) != "foo")) {
-        return;
-    } else if (!(paramAt(1) != "bar")) {
-        return;
-    } else {
-        fmt.Println("unknown");
+    switch { // line 5
+        case paramAt(1) == "foo":
+            return;
+        case paramAt(1) == "bar":
+            return;
+        case globMatch("*", paramAt(1)):
+            fmt.Println("unknown");
+        default:
+            _ = 0;
     }
     return;
 }

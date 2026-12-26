@@ -7,8 +7,5 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 printf '%s\n' "$argv[1]" | cat
-set IFS '
-'
-printf '%s' 'IFS=[
-]
+printf '%s=[%s]\\n' IFS '
 '

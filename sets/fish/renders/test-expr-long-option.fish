@@ -7,5 +7,5 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 if string match -q -- '*--view*' "$argv"
-    printf '%s\n' 'view mode'
+    echo 'view mode'
 end

@@ -2,16 +2,9 @@
 use strict;
 use warnings;
 use feature 'say';
-
 my $lang;
 
-my $__sh_loop_rc0 = 0;  # line 2
-for my $__lang (("cs", "de", "es", "fi", "fr")) {
-    $lang = $__lang;
-    say $lang;
-    $? = 0 << 8;
-    $__sh_loop_rc0 = $? >> 8;
+for my $__loop_lang ("cs", "de", "es", "fi", "fr") {
+    $lang = $__loop_lang;
+    say join(' ', $lang);
 }
-$? = ($__sh_loop_rc0) << 8;
-
-exit $? >> 8;

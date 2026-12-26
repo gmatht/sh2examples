@@ -6,8 +6,6 @@
 # - 'math' for arithmetic (no $(( )))
 # - command substitution uses (cmd) not $(cmd)
 #
-set x hello
 set y "hello""world"
 printf '%s\n' (string join ' ' -- (string match -ar '[^ \t\n]+' -- $y))
-printf '%s' 'x=[hello]
-'
+printf '%s=[%s]\\n' x hello

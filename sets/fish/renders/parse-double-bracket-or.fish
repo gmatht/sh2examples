@@ -7,6 +7,6 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 if [ -d /path1 ] || [ -d /path2 ] || [ -d /path3 ]
-    printf '%s\n' found
+    echo found
 end
 printf '%s\n' "status: ok"

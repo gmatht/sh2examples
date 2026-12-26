@@ -1,428 +1,175 @@
-use std::sync::Mutex;
-use std::cell::{Cell, RefCell};
+use std::sync::atomic::Ordering;
 
-static __SH_OUT: Mutex<Option<Vec<u8>>> = Mutex::new(None);
+static __SH_RC: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
 
-fn __sh_q(s: &str) -> String { format!("'{}'", s.replace('\'', "'\\''")) }
-fn __sh_exec_child(mut c: std::process::Command) -> (Vec<u8>, i32) {
-    use std::io::Write;
-    use std::process::Stdio;
-    if __SH_OUT.lock().unwrap().is_some() { c.stdout(Stdio::piped()); } else { let _ = std::io::stdout().flush(); }
-    let Ok(mut ch) = c.spawn() else { return (Vec::new(), 1) };
-    ch.wait_with_output().map_or((Vec::new(), 1), |o| (o.stdout, o.status.code().unwrap_or(1)))
-}
-fn __sh_spawn(cmd: &str) -> i32 {
-    let mut c = std::process::Command::new("bash");
-    c.args(["-c", cmd]);
-    let (out, rc) = __sh_exec_child(c);
-    __sh_sink(&out);
-    rc
-}
-fn __sh_mktemp() -> String {
-    let t = format!("{}/tmp.XXXXXX", std::env::temp_dir().display());
-    let b = t.trim_end_matches('X'); let n = t.len() - b.len();
-    for i in 0..100000u64 { let s = format!("{}{:0w$x}", b, (std::process::id() as u64 + i * 0x9E37) & ((1u64 << (4 * n.min(16))) - 1), w = n);
-        if (std::fs::create_dir(&s)).is_ok() { return s; } }
-    String::new()
-}
-fn __sh_sink(b: &[u8]) {
-    if let Some(o) = __SH_OUT.lock().unwrap().as_mut() { o.extend_from_slice(b); return; }
-    let _ = std::io::Write::write_all(&mut std::io::stdout(), b);
+static __SH_OUT: std::sync::Mutex<Option<Vec<u8>>> = std::sync::Mutex::new(None);
+thread_local! { static __SH_OUTFILE_TL: std::cell::RefCell<Option<std::fs::File>> = const { std::cell::RefCell::new(None) }; }
+static __SH_STDIN: std::sync::Mutex<Option<Box<dyn std::io::Read + Send>>> = std::sync::Mutex::new(None);
+
+static __SH_RET: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
+
+thread_local! { #[allow(non_upper_case_globals)] static __SHV_d: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) }; }
+
+fn __sh_puts(s: &str) {
+    // constant-echo path for a program that DOES use a redirect/capture
+    // sink: the caller has already joined the words and applied -n/-e,
+    // so this only routes to the active sink before stdout. (A
+    // runtime-free program emits a bare print! instead and never calls
+    // this.)
+    let mut used = false;
+    __SH_OUTFILE_TL.with(|v| { if let Some(f) = v.borrow_mut().as_mut() { let _ = std::io::Write::write_all(f, s.as_bytes()); used = true; } });
+    if used { return; }
+    if let Some(b) = __SH_OUT.lock().unwrap().as_mut() {
+        b.extend_from_slice(s.as_bytes());
+        return;
+    }
+    print!("{}", s);
 }
 
-fn main() -> std::process::ExitCode {
-    let __SH_RC: Cell<i32> = Cell::new(0);
-    let __SHV_d: RefCell<String> = RefCell::new(String::new());
-    print!("=== File Manipulation Commands ===\n");
-    print!("=== cp command ===\n");
-    *__SHV_d.borrow_mut() = { let __sh_ch = __sh_mktemp(); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch };
-    { let __sh_buf = { let __sh_res = std::env::set_current_dir(__SHV_d.borrow().clone()); __sh_res.is_ok() }; __SH_RC.set(if __sh_buf { 0 } else { 1 }); if !__sh_buf {
-        {}
+type __ShCapState = (Option<Vec<u8>>, Option<Box<dyn std::io::Read + Send>>, Option<std::fs::File>);
+fn __sh_cap_begin() -> __ShCapState {
+    let oldout = __SH_OUTFILE_TL.with(|v| v.borrow_mut().take());
+    let old = __SH_OUT.lock().unwrap().take();
+    *__SH_OUT.lock().unwrap() = Some(Vec::new());
+    let oldin = __SH_STDIN.lock().unwrap().take();
+    (old, oldin, oldout)
+}
+
+fn __sh_cap_end(st: __ShCapState, via_ret: bool) -> String {
+    let (old, oldin, oldout) = st;
+    *__SH_STDIN.lock().unwrap() = oldin;
+    let cap_out = __SH_OUT.lock().unwrap().take().unwrap();
+    *__SH_OUT.lock().unwrap() = old;
+    __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = oldout);
+    let mut s = if !via_ret { String::from_utf8_lossy(&cap_out).to_string() } else {
+        let cap_ret = __SH_RET.lock().unwrap().clone();
+        *__SH_RET.lock().unwrap() = String::new();
+        if cap_out.is_empty() { cap_ret } else { String::from_utf8_lossy(&cap_out).to_string() }
+    };
+    // `$(...)` strips the trailing newlines
+    while s.ends_with('\n') { s.pop(); }
+    s
+}
+
+#[allow(non_upper_case_globals)]
+fn main() {
+    println!("{}", "=== File Manipulation Commands ===".to_string());
+    println!("{}", "=== cp command ===".to_string());
+    __SH_RC.store(0, Ordering::SeqCst);
+    __SHV_d.with(|v| *v.borrow_mut() = { let (__c, __r) = { let __sc = std::process::Command::new("mktemp").arg("-d").stdin(std::process::Stdio::inherit()).output(); match __sc { Ok(__sc) => { let mut __ss = String::from_utf8_lossy(&__sc.stdout).to_string(); while __ss.ends_with('\n') { __ss.pop(); } (__ss, __sc.status.code().unwrap_or(1)) }, Err(e) => (String::new(), if e.kind() == std::io::ErrorKind::NotFound { 127 } else { 126 }) } }; __SH_RC.store(__r, Ordering::SeqCst); __c });
+    if !{ let __d = __SHV_d.with(|v| v.borrow().clone()); let __r = std::env::set_current_dir(&__d); if __r.is_ok() { std::env::set_var("PWD", std::env::current_dir().map(|p| p.display().to_string()).unwrap_or_default()); } __SH_RC.store(if __r.is_ok() { 0 } else { 1 }, Ordering::SeqCst); __r.is_ok() } {
         std::process::exit(1);
     }
+    println!("{}", "".to_string());
+    {
+    __SH_RC.store(0, Ordering::SeqCst);
+    let _ = std::io::Write::write_all(&mut std::fs::File::create("test_file.txt").unwrap_or_else(|_| std::fs::File::open("/dev/null").unwrap()), "test content\n".as_bytes());
     }
-    println!();
-    let _ = std::fs::write("test_file.txt", "test content\n");
     let cp_result = {
-    let __sh_savedout = __SH_OUT.lock().unwrap().replace(Vec::new());
-    { let __sh_buf = {
-{
-    let __sh_src = "test_file.txt".to_string();
-    let __sh_dst = "test_file_copy.txt".to_string();
-    let __sh_target = if std::path::Path::new(&__sh_dst).is_dir() {
-        let __sh_name = std::path::Path::new(&__sh_src).file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-        std::path::Path::new(&__sh_dst).join(__sh_name)
-    } else {
-        std::path::PathBuf::from(&__sh_dst)
-    };
-    if std::path::Path::new(&__sh_src).is_dir() {
-    } else if let Err(_) = std::fs::copy(&__sh_src, &__sh_target) {
-    } else {
-        __SH_RC.set(0);
+    let __cap_state = __sh_cap_begin();
+    if { let __r = { let _ = std::io::Write::flush(&mut std::io::stdout()); match std::process::Command::new("cp").arg("test_file.txt").arg("test_file_copy.txt").stdout(std::process::Stdio::piped()).spawn() {Ok(mut __cc) => { let mut __co: Vec<u8> = Vec::new(); if let Some(mut __cs) = __cc.stdout.take() { let _ = std::io::Read::read_to_end(&mut __cs, &mut __co); } let __cr = __cc.wait().map(|s| s.code().unwrap_or(1)).unwrap_or(1); if !__co.is_empty() { let mut __cu = false; __SH_OUTFILE_TL.with(|v| { if let Some(f) = v.borrow_mut().as_mut() { let _ = std::io::Write::write_all(f, &__co); __cu = true; } }); if !__cu { if let Some(b) = __SH_OUT.lock().unwrap().as_mut() { b.extend_from_slice(&__co); } else { let _ = std::io::Write::write_all(&mut std::io::stdout(), &__co); } } } __cr }, Err(e) => if e.kind() == std::io::ErrorKind::NotFound { 127 } else { 126 } } }; __SH_RC.store(__r, Ordering::SeqCst); __r == 0 } {
+        __sh_puts("Copy successful\n");
+        __SH_RC.store(0, Ordering::SeqCst);
     }
-}
-__SH_RC.get() == 0
-}; __SH_RC.set(if __sh_buf { 0 } else { 1 }); if __sh_buf {
-        __sh_sink("Copy successful\n".as_bytes());
-    }
-    }
-    let __sh_captured = __SH_OUT.lock().unwrap().take().unwrap();
-    *__SH_OUT.lock().unwrap() = __sh_savedout;
-    let mut __sh_str = String::from_utf8_lossy(&__sh_captured).to_string();
-    while __sh_str.ends_with('\n') { __sh_str.pop(); }
-    __sh_str
+    let __s = __sh_cap_end(__cap_state, false);
+    __s
 };
-    println!("Copy result: {}", cp_result);
-    { let __sh_buf = {
-(__sh_spawn(&format!("{} 2> {}", "'ls' 'test_file.txt' 'test_file_copy.txt' 'test_file_moved.txt'", __sh_q("/dev/null")))) == 0
-}; __SH_RC.set(if __sh_buf { 0 } else { 1 }); if !__sh_buf {
-        print!("No test files found\n");
+    println!("{}", format!("Copy result: {}", cp_result.clone()));
+    __SH_RC.store(0, Ordering::SeqCst);
+    if !{
+__SH_RC.store({ let _ = std::io::Write::flush(&mut std::io::stdout()); match std::fs::File::create("/dev/null") { Ok(__rf) => match std::process::Command::new("ls").arg("test_file.txt").arg("test_file_copy.txt").arg("test_file_moved.txt").stderr(__rf).status() { Ok(s) => s.code().unwrap_or(1), Err(e) => if e.kind() == std::io::ErrorKind::NotFound { 127 } else { 126 } }, Err(_) => 1 } }, Ordering::SeqCst);
+__SH_RC.load(Ordering::SeqCst) == 0
+} {
+        print!("{}", "No test files found\n");
+        __SH_RC.store(0, Ordering::SeqCst);
     }
-    }
-    println!();
-    print!("=== mv command ===\n");
+    println!("{}", "".to_string());
+    println!("{}", "=== mv command ===".to_string());
+    __SH_RC.store(0, Ordering::SeqCst);
     let mv_result = {
-    let __sh_savedout = __SH_OUT.lock().unwrap().replace(Vec::new());
-    { let __sh_buf = {
-{
-    let __sh_src = "test_file_copy.txt".to_string();
-    let __sh_dst = "test_file_moved.txt".to_string();
-    let __sh_target = if std::path::Path::new(&__sh_dst).is_dir() {
-        let __sh_name = std::path::Path::new(&__sh_src).file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-        std::path::Path::new(&__sh_dst).join(__sh_name)
-    } else {
-        std::path::PathBuf::from(&__sh_dst)
-    };
-    let __sh_mv_st = match std::fs::rename(&__sh_src, &__sh_target) {
-        Ok(()) => 0,
-        Err(e) if e.kind() == std::io::ErrorKind::CrossesDevices => {
-            // EXDEV (cross-filesystem): fall back to copy+delete like GNU mv.
-            let __sh_st = std::process::Command::new("mv").arg(&__sh_src).arg(&__sh_target).status();
-            match __sh_st { Ok(s) if s.success() => 0, _ => 1 }
-        }
-        Err(_) => 1,
-    }; __SH_RC.set(__sh_mv_st);
-}
-__SH_RC.get() == 0
-}; __SH_RC.set(if __sh_buf { 0 } else { 1 }); if __sh_buf {
-        __sh_sink("Move successful\n".as_bytes());
+    let __cap_state = __sh_cap_begin();
+    if { let __r = { let _ = std::io::Write::flush(&mut std::io::stdout()); match std::process::Command::new("mv").arg("test_file_copy.txt").arg("test_file_moved.txt").stdout(std::process::Stdio::piped()).spawn() {Ok(mut __cc) => { let mut __co: Vec<u8> = Vec::new(); if let Some(mut __cs) = __cc.stdout.take() { let _ = std::io::Read::read_to_end(&mut __cs, &mut __co); } let __cr = __cc.wait().map(|s| s.code().unwrap_or(1)).unwrap_or(1); if !__co.is_empty() { let mut __cu = false; __SH_OUTFILE_TL.with(|v| { if let Some(f) = v.borrow_mut().as_mut() { let _ = std::io::Write::write_all(f, &__co); __cu = true; } }); if !__cu { if let Some(b) = __SH_OUT.lock().unwrap().as_mut() { b.extend_from_slice(&__co); } else { let _ = std::io::Write::write_all(&mut std::io::stdout(), &__co); } } } __cr }, Err(e) => if e.kind() == std::io::ErrorKind::NotFound { 127 } else { 126 } } }; __SH_RC.store(__r, Ordering::SeqCst); __r == 0 } {
+        __sh_puts("Move successful\n");
+        __SH_RC.store(0, Ordering::SeqCst);
     }
-    }
-    let __sh_captured = __SH_OUT.lock().unwrap().take().unwrap();
-    *__SH_OUT.lock().unwrap() = __sh_savedout;
-    let mut __sh_str = String::from_utf8_lossy(&__sh_captured).to_string();
-    while __sh_str.ends_with('\n') { __sh_str.pop(); }
-    __sh_str
+    let __s = __sh_cap_end(__cap_state, false);
+    __s
 };
-    println!("Move result: {}", mv_result);
-    { let __sh_buf = {
-(__sh_spawn(&format!("{} 2> {}", "'ls' 'test_file.txt' 'test_file_copy.txt' 'test_file_moved.txt'", __sh_q("/dev/null")))) == 0
-}; __SH_RC.set(if __sh_buf { 0 } else { 1 }); if !__sh_buf {
-        print!("No test files found\n");
+    println!("{}", format!("Move result: {}", mv_result.clone()));
+    __SH_RC.store(0, Ordering::SeqCst);
+    if !{
+__SH_RC.store({ let _ = std::io::Write::flush(&mut std::io::stdout()); match std::fs::File::create("/dev/null") { Ok(__rf) => match std::process::Command::new("ls").arg("test_file.txt").arg("test_file_copy.txt").arg("test_file_moved.txt").stderr(__rf).status() { Ok(s) => s.code().unwrap_or(1), Err(e) => if e.kind() == std::io::ErrorKind::NotFound { 127 } else { 126 } }, Err(_) => 1 } }, Ordering::SeqCst);
+__SH_RC.load(Ordering::SeqCst) == 0
+} {
+        print!("{}", "No test files found\n");
+        __SH_RC.store(0, Ordering::SeqCst);
     }
-    }
-    println!();
-    print!("=== rm command ===\n");
+    println!("{}", "".to_string());
+    println!("{}", "=== rm command ===".to_string());
+    __SH_RC.store(0, Ordering::SeqCst);
     let rm_result = {
-    let __sh_savedout = __SH_OUT.lock().unwrap().replace(Vec::new());
-    { let __sh_buf = {
-{
-    let mut __sh_status: i32 = 0;
-    let err_text = |__e: &std::io::Error| -> String { match __e.kind() {
-        std::io::ErrorKind::NotFound => "No such file or directory".into(),
-        std::io::ErrorKind::PermissionDenied => "Permission denied".into(),
-        std::io::ErrorKind::AlreadyExists => "File exists".into(),
-        std::io::ErrorKind::IsADirectory => "Is a directory".into(),
-        std::io::ErrorKind::NotADirectory => "Not a directory".into(),
-        _ => __e.to_string() } };
-    for __sh_path in &vec!["test_file.txt".to_string(), "test_file_moved.txt".to_string()] {
-        match std::fs::symlink_metadata(__sh_path) {
-            Ok(__sh_mapped) => {
-        if __sh_mapped.is_dir() {
-            eprintln!("rm: cannot remove '{}': Is a directory", __sh_path);
-            __sh_status = 1;
-            continue;
-        }
-        let __sh_res = std::fs::remove_file(__sh_path);
-                if let Err(__sh_err) = __sh_res {
-                    eprintln!("rm: cannot remove '{}': {}", __sh_path, err_text(&__sh_err));
-                    __sh_status = 1;
-                }
-            }
-            Err(__sh_err) => {
-                    eprintln!("rm: cannot remove '{}': {}", __sh_path, err_text(&__sh_err));
-                    __sh_status = 1;
-            }
-        }
+    let __cap_state = __sh_cap_begin();
+    if { let __r = { let _ = std::io::Write::flush(&mut std::io::stdout()); match std::process::Command::new("rm").arg("test_file.txt").arg("test_file_moved.txt").stdout(std::process::Stdio::piped()).spawn() {Ok(mut __cc) => { let mut __co: Vec<u8> = Vec::new(); if let Some(mut __cs) = __cc.stdout.take() { let _ = std::io::Read::read_to_end(&mut __cs, &mut __co); } let __cr = __cc.wait().map(|s| s.code().unwrap_or(1)).unwrap_or(1); if !__co.is_empty() { let mut __cu = false; __SH_OUTFILE_TL.with(|v| { if let Some(f) = v.borrow_mut().as_mut() { let _ = std::io::Write::write_all(f, &__co); __cu = true; } }); if !__cu { if let Some(b) = __SH_OUT.lock().unwrap().as_mut() { b.extend_from_slice(&__co); } else { let _ = std::io::Write::write_all(&mut std::io::stdout(), &__co); } } } __cr }, Err(e) => if e.kind() == std::io::ErrorKind::NotFound { 127 } else { 126 } } }; __SH_RC.store(__r, Ordering::SeqCst); __r == 0 } {
+        __sh_puts("Remove successful\n");
+        __SH_RC.store(0, Ordering::SeqCst);
     }
-    __SH_RC.set(__sh_status);
-}
-__SH_RC.get() == 0
-}; __SH_RC.set(if __sh_buf { 0 } else { 1 }); if __sh_buf {
-        __sh_sink("Remove successful\n".as_bytes());
-    }
-    }
-    let __sh_captured = __SH_OUT.lock().unwrap().take().unwrap();
-    *__SH_OUT.lock().unwrap() = __sh_savedout;
-    let mut __sh_str = String::from_utf8_lossy(&__sh_captured).to_string();
-    while __sh_str.ends_with('\n') { __sh_str.pop(); }
-    __sh_str
+    let __s = __sh_cap_end(__cap_state, false);
+    __s
 };
-    println!("Remove result: {}", rm_result);
-    { let __sh_buf = {
-(__sh_spawn(&format!("{} 2> {}", "'ls' 'test_file.txt' 'test_file_copy.txt' 'test_file_moved.txt'", __sh_q("/dev/null")))) == 0
-}; __SH_RC.set(if __sh_buf { 0 } else { 1 }); if !__sh_buf {
-        print!("No test files found\n");
+    println!("{}", format!("Remove result: {}", rm_result.clone()));
+    __SH_RC.store(0, Ordering::SeqCst);
+    if !{
+__SH_RC.store({ let _ = std::io::Write::flush(&mut std::io::stdout()); match std::fs::File::create("/dev/null") { Ok(__rf) => match std::process::Command::new("ls").arg("test_file.txt").arg("test_file_copy.txt").arg("test_file_moved.txt").stderr(__rf).status() { Ok(s) => s.code().unwrap_or(1), Err(e) => if e.kind() == std::io::ErrorKind::NotFound { 127 } else { 126 } }, Err(_) => 1 } }, Ordering::SeqCst);
+__SH_RC.load(Ordering::SeqCst) == 0
+} {
+        print!("{}", "No test files found\n");
+        __SH_RC.store(0, Ordering::SeqCst);
     }
-    }
-    println!();
-    print!("=== mkdir command ===\n");
+    println!("{}", "".to_string());
+    println!("{}", "=== mkdir command ===".to_string());
+    __SH_RC.store(0, Ordering::SeqCst);
     let mkdir_result = {
-    let __sh_savedout = __SH_OUT.lock().unwrap().replace(Vec::new());
-    { let __sh_buf = {
-{
-    let mut __sh_status: i32 = 0;
-    for __sh_path in &vec!["test_dir".to_string()] {
-        let __sh_res = if false { std::fs::create_dir_all(__sh_path) } else { std::fs::create_dir(__sh_path) };
-        match __sh_res {
-            Ok(_) => {
-                if false { println!("mkdir: created directory '{}'", __sh_path); }
-            }
-            Err(__sh_err) => {
-                // MEASURED shapes, which are NOT one format: this host's
-                // mkdir names the path on `File exists` and omits it on
-                // `Permission denied` / `No such file or directory`.
-                match __sh_err.kind() {
-                    std::io::ErrorKind::AlreadyExists => eprintln!("mkdir: {}: File exists", __sh_path),
-                    std::io::ErrorKind::PermissionDenied => eprintln!("mkdir: Permission denied"),
-                    std::io::ErrorKind::NotFound => eprintln!("mkdir: No such file or directory"),
-                    _ => eprintln!("mkdir: {}: {}", __sh_path, __sh_err),
-                }
-                __sh_status = 1;
-            }
-        }
+    let __cap_state = __sh_cap_begin();
+    if { let __r = { let _ = std::io::Write::flush(&mut std::io::stdout()); match std::process::Command::new("mkdir").arg("test_dir").stdout(std::process::Stdio::piped()).spawn() {Ok(mut __cc) => { let mut __co: Vec<u8> = Vec::new(); if let Some(mut __cs) = __cc.stdout.take() { let _ = std::io::Read::read_to_end(&mut __cs, &mut __co); } let __cr = __cc.wait().map(|s| s.code().unwrap_or(1)).unwrap_or(1); if !__co.is_empty() { let mut __cu = false; __SH_OUTFILE_TL.with(|v| { if let Some(f) = v.borrow_mut().as_mut() { let _ = std::io::Write::write_all(f, &__co); __cu = true; } }); if !__cu { if let Some(b) = __SH_OUT.lock().unwrap().as_mut() { b.extend_from_slice(&__co); } else { let _ = std::io::Write::write_all(&mut std::io::stdout(), &__co); } } } __cr }, Err(e) => if e.kind() == std::io::ErrorKind::NotFound { 127 } else { 126 } } }; __SH_RC.store(__r, Ordering::SeqCst); __r == 0 } {
+        __sh_puts("Directory created\n");
+        __SH_RC.store(0, Ordering::SeqCst);
     }
-    __SH_RC.set(__sh_status);
-}
-__SH_RC.get() == 0
-}; __SH_RC.set(if __sh_buf { 0 } else { 1 }); if __sh_buf {
-        __sh_sink("Directory created\n".as_bytes());
-    }
-    }
-    let __sh_captured = __SH_OUT.lock().unwrap().take().unwrap();
-    *__SH_OUT.lock().unwrap() = __sh_savedout;
-    let mut __sh_str = String::from_utf8_lossy(&__sh_captured).to_string();
-    while __sh_str.ends_with('\n') { __sh_str.pop(); }
-    __sh_str
+    let __s = __sh_cap_end(__cap_state, false);
+    __s
 };
-    println!("Mkdir result: {}", mkdir_result);
-    {
-        let mut __sh_status: i32 = 0;
-        let err_text = |__e: &std::io::Error| -> String { match __e.kind() {
-            std::io::ErrorKind::NotFound => "No such file or directory".into(),
-            std::io::ErrorKind::PermissionDenied => "Permission denied".into(),
-            std::io::ErrorKind::AlreadyExists => "File exists".into(),
-            std::io::ErrorKind::IsADirectory => "Is a directory".into(),
-            std::io::ErrorKind::NotADirectory => "Not a directory".into(),
-            _ => __e.to_string() } };
-        for __sh_path in &vec!["test_dir/file".to_string()] {
-            match std::fs::OpenOptions::new().create(true).append(true).open(__sh_path) {
-                Ok(__sh_field) => { let _ = __sh_field.set_modified(std::time::SystemTime::now()); }
-                // `touch DIR` is a legal time update: append-open refuses a
-                // directory, so the directory is opened read-only for the same
-                // `set_modified` (bash succeeds here; without this the arm would
-                // print a diagnostic bash never prints).
-                Err(__sh_err) if __sh_err.kind() == std::io::ErrorKind::IsADirectory => {
-                    match std::fs::File::open(__sh_path) {
-                        Ok(__sh_field) => { let _ = __sh_field.set_modified(std::time::SystemTime::now()); }
-                        Err(__sh_err) => {
-                            eprintln!("touch: cannot touch '{}': {}", __sh_path, err_text(&__sh_err));
-                            __sh_status = 1;
-                        }
-                    }
-                }
-                Err(__sh_err) => {
-                    eprintln!("touch: cannot touch '{}': {}", __sh_path, err_text(&__sh_err));
-                    __sh_status = 1;
-                }
-            }
-        }
+    println!("{}", format!("Mkdir result: {}", mkdir_result.clone()));
+    __SH_RC.store({ let _ = std::io::Write::flush(&mut std::io::stdout()); match std::process::Command::new("touch").arg("test_dir/file").status() { Ok(s) => s.code().unwrap_or(1), Err(e) => if e.kind() == std::io::ErrorKind::NotFound { 127 } else { 126 } } }, Ordering::SeqCst);
+    if !{
+__SH_RC.store({ let _ = std::io::Write::flush(&mut std::io::stdout()); match std::fs::File::create("/dev/null") { Ok(__rf) => match std::process::Command::new("ls").arg("test_dir").stderr(__rf).status() { Ok(s) => s.code().unwrap_or(1), Err(e) => if e.kind() == std::io::ErrorKind::NotFound { 127 } else { 126 } }, Err(_) => 1 } }, Ordering::SeqCst);
+__SH_RC.load(Ordering::SeqCst) == 0
+} {
+        print!("{}", "Directory not found\n");
+        __SH_RC.store(0, Ordering::SeqCst);
     }
-    { let __sh_buf = {
-(__sh_spawn(&format!("{} 2> {}", "'ls' 'test_dir'", __sh_q("/dev/null")))) == 0
-}; __SH_RC.set(if __sh_buf { 0 } else { 1 }); if !__sh_buf {
-        print!("Directory not found\n");
-    }
-    }
-    {
-        let mut __sh_status: i32 = 0;
-        let err_text = |__e: &std::io::Error| -> String { match __e.kind() {
-            std::io::ErrorKind::NotFound => "No such file or directory".into(),
-            std::io::ErrorKind::PermissionDenied => "Permission denied".into(),
-            std::io::ErrorKind::AlreadyExists => "File exists".into(),
-            std::io::ErrorKind::IsADirectory => "Is a directory".into(),
-            std::io::ErrorKind::NotADirectory => "Not a directory".into(),
-            _ => __e.to_string() } };
-        for __sh_path in &vec!["test_dir/file".to_string()] {
-            match std::fs::symlink_metadata(__sh_path) {
-                Ok(__sh_mapped) => {
-            if __sh_mapped.is_dir() {
-                eprintln!("rm: cannot remove '{}': Is a directory", __sh_path);
-                __sh_status = 1;
-                continue;
-            }
-            let __sh_res = std::fs::remove_file(__sh_path);
-                    if let Err(__sh_err) = __sh_res {
-                        eprintln!("rm: cannot remove '{}': {}", __sh_path, err_text(&__sh_err));
-                        __sh_status = 1;
-                    }
-                }
-                Err(__sh_err) => {
-                        eprintln!("rm: cannot remove '{}': {}", __sh_path, err_text(&__sh_err));
-                        __sh_status = 1;
-                }
-            }
-        }
-    }
-    {
-        let mut __sh_status: i32 = 0;
-        let err_text = |__e: &std::io::Error| -> String { match __e.kind() {
-            std::io::ErrorKind::NotFound => "No such file or directory".into(),
-            std::io::ErrorKind::PermissionDenied => "Permission denied".into(),
-            std::io::ErrorKind::NotADirectory => "Not a directory".into(),
-            std::io::ErrorKind::DirectoryNotEmpty => "Directory not empty".to_string(),
-            _ => __e.to_string() } };
-        for __sh_path in &vec!["test_dir".to_string()] {
-            if let Err(__sh_err) = std::fs::remove_dir(__sh_path) {
-                eprintln!("rmdir: failed to remove '{}': {}", __sh_path, err_text(&__sh_err));
-                __sh_status = 1;
-            }
-        }
-    }
-    println!();
-    print!("=== touch command ===\n");
+    __SH_RC.store({ let _ = std::io::Write::flush(&mut std::io::stdout()); match std::process::Command::new("rm").arg("test_dir/file").status() { Ok(s) => s.code().unwrap_or(1), Err(e) => if e.kind() == std::io::ErrorKind::NotFound { 127 } else { 126 } } }, Ordering::SeqCst);
+    __SH_RC.store({ let _ = std::io::Write::flush(&mut std::io::stdout()); match std::process::Command::new("rmdir").arg("test_dir").status() { Ok(s) => s.code().unwrap_or(1), Err(e) => if e.kind() == std::io::ErrorKind::NotFound { 127 } else { 126 } } }, Ordering::SeqCst);
+    println!("{}", "".to_string());
+    println!("{}", "=== touch command ===".to_string());
+    __SH_RC.store(0, Ordering::SeqCst);
     let touch_result = {
-    let __sh_savedout = __SH_OUT.lock().unwrap().replace(Vec::new());
-    { let __sh_buf = {
-{
-    let mut __sh_status: i32 = 0;
-    let err_text = |__e: &std::io::Error| -> String { match __e.kind() {
-        std::io::ErrorKind::NotFound => "No such file or directory".into(),
-        std::io::ErrorKind::PermissionDenied => "Permission denied".into(),
-        std::io::ErrorKind::AlreadyExists => "File exists".into(),
-        std::io::ErrorKind::IsADirectory => "Is a directory".into(),
-        std::io::ErrorKind::NotADirectory => "Not a directory".into(),
-        _ => __e.to_string() } };
-    for __sh_path in &vec!["test_file.txt".to_string()] {
-        match std::fs::OpenOptions::new().create(true).append(true).open(__sh_path) {
-            Ok(__sh_field) => { let _ = __sh_field.set_modified(std::time::SystemTime::now()); }
-            // `touch DIR` is a legal time update: append-open refuses a
-            // directory, so the directory is opened read-only for the same
-            // `set_modified` (bash succeeds here; without this the arm would
-            // print a diagnostic bash never prints).
-            Err(__sh_err) if __sh_err.kind() == std::io::ErrorKind::IsADirectory => {
-                match std::fs::File::open(__sh_path) {
-                    Ok(__sh_field) => { let _ = __sh_field.set_modified(std::time::SystemTime::now()); }
-                    Err(__sh_err) => {
-                        eprintln!("touch: cannot touch '{}': {}", __sh_path, err_text(&__sh_err));
-                        __sh_status = 1;
-                    }
-                }
-            }
-            Err(__sh_err) => {
-                eprintln!("touch: cannot touch '{}': {}", __sh_path, err_text(&__sh_err));
-                __sh_status = 1;
-            }
-        }
+    let __cap_state = __sh_cap_begin();
+    if { let __r = { let _ = std::io::Write::flush(&mut std::io::stdout()); match std::process::Command::new("touch").arg("test_file.txt").stdout(std::process::Stdio::piped()).spawn() {Ok(mut __cc) => { let mut __co: Vec<u8> = Vec::new(); if let Some(mut __cs) = __cc.stdout.take() { let _ = std::io::Read::read_to_end(&mut __cs, &mut __co); } let __cr = __cc.wait().map(|s| s.code().unwrap_or(1)).unwrap_or(1); if !__co.is_empty() { let mut __cu = false; __SH_OUTFILE_TL.with(|v| { if let Some(f) = v.borrow_mut().as_mut() { let _ = std::io::Write::write_all(f, &__co); __cu = true; } }); if !__cu { if let Some(b) = __SH_OUT.lock().unwrap().as_mut() { b.extend_from_slice(&__co); } else { let _ = std::io::Write::write_all(&mut std::io::stdout(), &__co); } } } __cr }, Err(e) => if e.kind() == std::io::ErrorKind::NotFound { 127 } else { 126 } } }; __SH_RC.store(__r, Ordering::SeqCst); __r == 0 } {
+        __sh_puts("File touched\n");
+        __SH_RC.store(0, Ordering::SeqCst);
     }
-    __SH_RC.set(__sh_status);
-}
-__SH_RC.get() == 0
-}; __SH_RC.set(if __sh_buf { 0 } else { 1 }); if __sh_buf {
-        __sh_sink("File touched\n".as_bytes());
-    }
-    }
-    let __sh_captured = __SH_OUT.lock().unwrap().take().unwrap();
-    *__SH_OUT.lock().unwrap() = __sh_savedout;
-    let mut __sh_str = String::from_utf8_lossy(&__sh_captured).to_string();
-    while __sh_str.ends_with('\n') { __sh_str.pop(); }
-    __sh_str
+    let __s = __sh_cap_end(__cap_state, false);
+    __s
 };
-    println!("Touch result: {}", touch_result);
-    println!();
-    {
-        let mut __sh_status: i32 = 0;
-        let err_text = |__e: &std::io::Error| -> String { match __e.kind() {
-            std::io::ErrorKind::NotFound => "No such file or directory".into(),
-            std::io::ErrorKind::PermissionDenied => "Permission denied".into(),
-            std::io::ErrorKind::AlreadyExists => "File exists".into(),
-            std::io::ErrorKind::IsADirectory => "Is a directory".into(),
-            std::io::ErrorKind::NotADirectory => "Not a directory".into(),
-            _ => __e.to_string() } };
-        for __sh_path in &vec!["test_file.txt".to_string(), "test_file_copy.txt".to_string(), "test_file_moved.txt".to_string()] {
-            match std::fs::symlink_metadata(__sh_path) {
-                Ok(__sh_mapped) => {
-            if __sh_mapped.is_dir() {
-                eprintln!("rm: cannot remove '{}': Is a directory", __sh_path);
-                __sh_status = 1;
-                continue;
-            }
-            let __sh_res = std::fs::remove_file(__sh_path);
-                    if let Err(__sh_err) = __sh_res {
-                        if __sh_err.kind() == std::io::ErrorKind::NotFound { /* -f: a missing path is not an error */ } else {
-                            eprintln!("rm: cannot remove '{}': {}", __sh_path, err_text(&__sh_err));
-                            __sh_status = 1;
-                        }
-                    }
-                }
-                Err(__sh_err) => {
-                        if __sh_err.kind() == std::io::ErrorKind::NotFound { /* -f: a missing path is not an error */ } else {
-                            eprintln!("rm: cannot remove '{}': {}", __sh_path, err_text(&__sh_err));
-                            __sh_status = 1;
-                        }
-                }
-            }
-        }
+    println!("{}", format!("Touch result: {}", touch_result.clone()));
+    println!("{}", "".to_string());
+    __SH_RC.store({ let _ = std::io::Write::flush(&mut std::io::stdout()); match std::process::Command::new("rm").arg("-f").arg("test_file.txt").arg("test_file_copy.txt").arg("test_file_moved.txt").status() { Ok(s) => s.code().unwrap_or(1), Err(e) => if e.kind() == std::io::ErrorKind::NotFound { 127 } else { 126 } } }, Ordering::SeqCst);
+    if !{
+__SH_RC.store({ let _ = std::io::Write::flush(&mut std::io::stdout()); match std::fs::File::create("/dev/null") { Ok(__rf) => match std::process::Command::new("rm").arg("-r").arg("-f").arg("test_dir").stderr(__rf).status() { Ok(s) => s.code().unwrap_or(1), Err(e) => if e.kind() == std::io::ErrorKind::NotFound { 127 } else { 126 } }, Err(_) => 1 } }, Ordering::SeqCst);
+__SH_RC.load(Ordering::SeqCst) == 0
+} {
+        __SH_RC.store(0, Ordering::SeqCst);
     }
-    { let __sh_buf = {
-(__sh_spawn(&format!("{} 2> {}", "'rm' '-r' '-f' 'test_dir'", __sh_q("/dev/null")))) == 0
-}; __SH_RC.set(if __sh_buf { 0 } else { 1 }); if !__sh_buf {
-    }
-    }
-    { let __sh_res = std::env::set_current_dir("/"); let _ = if __sh_res.is_ok() { 0 } else { 1 }; };
-    {
-        let mut __sh_status: i32 = 0;
-        let err_text = |__e: &std::io::Error| -> String { match __e.kind() {
-            std::io::ErrorKind::NotFound => "No such file or directory".into(),
-            std::io::ErrorKind::PermissionDenied => "Permission denied".into(),
-            std::io::ErrorKind::AlreadyExists => "File exists".into(),
-            std::io::ErrorKind::IsADirectory => "Is a directory".into(),
-            std::io::ErrorKind::NotADirectory => "Not a directory".into(),
-            _ => __e.to_string() } };
-        for __sh_path in &vec![__SHV_d.borrow().clone()] {
-            match std::fs::symlink_metadata(__sh_path) {
-                Ok(__sh_mapped) => {
-            let __sh_res = if __sh_mapped.is_dir() {
-                std::fs::remove_dir_all(__sh_path)
-            } else {
-                std::fs::remove_file(__sh_path)
-            };
-                    if let Err(__sh_err) = __sh_res {
-                        if __sh_err.kind() == std::io::ErrorKind::NotFound { /* -f: a missing path is not an error */ } else {
-                            eprintln!("rm: cannot remove '{}': {}", __sh_path, err_text(&__sh_err));
-                            __sh_status = 1;
-                        }
-                    }
-                }
-                Err(__sh_err) => {
-                        if __sh_err.kind() == std::io::ErrorKind::NotFound { /* -f: a missing path is not an error */ } else {
-                            eprintln!("rm: cannot remove '{}': {}", __sh_path, err_text(&__sh_err));
-                            __sh_status = 1;
-                        }
-                }
-            }
-        }
-        __SH_RC.set(__sh_status);
-    }
-    std::process::ExitCode::from(__SH_RC.get() as u8)
+    let _ = { let __d = "/".to_string(); let __r = std::env::set_current_dir(&__d); if __r.is_ok() { std::env::set_var("PWD", std::env::current_dir().map(|p| p.display().to_string()).unwrap_or_default()); } __SH_RC.store(if __r.is_ok() { 0 } else { 1 }, Ordering::SeqCst); __r.is_ok() };
+    __SH_RC.store({ let _ = std::io::Write::flush(&mut std::io::stdout()); match std::process::Command::new("rm").arg("-r").arg("-f").arg(__SHV_d.with(|v| v.borrow().clone())).status() { Ok(s) => s.code().unwrap_or(1), Err(e) => if e.kind() == std::io::ErrorKind::NotFound { 127 } else { 126 } } }, Ordering::SeqCst);
+    std::process::exit(__SH_RC.load(Ordering::SeqCst));
 }

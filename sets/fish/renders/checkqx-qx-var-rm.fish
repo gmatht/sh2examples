@@ -7,6 +7,5 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 rm --preserve-root testfile
-printf '%s' 'parsed OK
-'
+printf 'parsed OK\\n'
 printf '%s\n' "exit: $status"

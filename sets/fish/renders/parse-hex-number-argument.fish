@@ -6,6 +6,7 @@
 # - 'math' for arithmetic (no $(( )))
 # - command substitution uses (cmd) not $(cmd)
 #
-printf '%s\n' 0x1234
-printf '%s\n' "hex_val: 255"
+echo 0x1234
+set hex_val (math --scale 0 "255")
+printf '%s\n' "hex_val: $hex_val"
 printf '%s\n' "done: $status"

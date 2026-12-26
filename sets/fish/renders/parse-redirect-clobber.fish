@@ -12,12 +12,7 @@ function __sh2_setrc
 end
 
 :
-set tmpf (begin
-mktemp /tmp/clobber_test.XXXXXX
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
-printf '%s' '' >"$tmpf"
-printf '%s' "clobber file exists=$(begin
-[ -f "$tmpf" ] && echo yes || echo no
-end)
-"
+set tmpf (mktemp /tmp/clobber_test.XXXXXX | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+: >"$tmpf"
+printf 'clobber file exists=%s\\n' ([ -f "$tmpf" ] && echo yes || echo no)
 rm -f "$tmpf"

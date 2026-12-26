@@ -7,5 +7,5 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 if printf '%s\n' "$release" | grep -Eq 'bullseye|bookworm|jammy'
-    printf '%s\n' match
+    echo match
 end

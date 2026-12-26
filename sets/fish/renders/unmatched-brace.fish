@@ -7,6 +7,6 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 begin
-    printf '%s\n' hello
+    echo hello
 end
 printf '%s\n' "exit: $status"

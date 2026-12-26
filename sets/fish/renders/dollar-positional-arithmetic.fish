@@ -7,5 +7,4 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 set n (math --scale 0 "$argv[1] + 0") 2>/dev/null && test "$n" '=' "$argv[1]"
-printf '%s' "n=[$n]
-"
+printf '%s=[%s]\\n' n "$n"

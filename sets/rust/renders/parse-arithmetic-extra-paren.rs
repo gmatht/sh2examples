@@ -1,21 +1,16 @@
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::Ordering;
 
-static __SH_ARITH_ERR: AtomicBool = AtomicBool::new(false);
+static __SH_RC: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
 
-fn __sh_div(a: i64, b: i64) -> i64 {
-    if b == 0 { __SH_ARITH_ERR.store(true, Ordering::Relaxed); 0 } else { a / b }
-}
+static __SH_ARITH_ERR: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
-fn __sh_arith_str_norc(v: String) -> String {
-    if __SH_ARITH_ERR.swap(false, Ordering::Relaxed) { String::new() } else { v }
-}
+thread_local! { #[allow(non_upper_case_globals)] static __SHV_a: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) }; }
+thread_local! { #[allow(non_upper_case_globals)] static __SHV_b: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) }; }
+thread_local! { #[allow(non_upper_case_globals)] static __SHV_c: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) }; }
+thread_local! { #[allow(non_upper_case_globals)] static __SHV_d: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) }; }
 
-fn main() -> std::process::ExitCode {
-    let a = 0i64;
-    let b = 0i64;
-    let c = 0i64;
-    let d = 0i64;
-    let x = __sh_arith_str_norc((__sh_div(a + b,c + d)).to_string());
-    print!("x=[{}]\n", x);
-    std::process::ExitCode::SUCCESS
+#[allow(non_upper_case_globals)]
+fn main() {
+    let x = { let __v = ({ let __a = (__SHV_a.with(|v| v.borrow().clone()).trim().parse::<i64>().unwrap_or(0) + __SHV_b.with(|v| v.borrow().clone()).trim().parse::<i64>().unwrap_or(0)); let __b = (__SHV_c.with(|v| v.borrow().clone()).trim().parse::<i64>().unwrap_or(0) + __SHV_d.with(|v| v.borrow().clone()).trim().parse::<i64>().unwrap_or(0)); if __b == 0 { __SH_ARITH_ERR.store(true, Ordering::SeqCst); 0 } else { __a / __b } }).to_string(); let __e = __SH_ARITH_ERR.swap(false, Ordering::SeqCst); __SH_RC.store(if __e { 1 } else { 0 }, Ordering::SeqCst); if __e { String::new() } else { __v } };
+    print!("{}", format!("{}=[{}]\n", "x".to_string(), x.clone()));
 }

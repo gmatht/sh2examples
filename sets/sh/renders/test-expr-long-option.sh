@@ -7,5 +7,5 @@
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
 if case ""$*"" in *--view*) : ;; *) false ;; esac; then
-    printf '%s\n' 'view mode'
+    echo 'view mode'
 fi

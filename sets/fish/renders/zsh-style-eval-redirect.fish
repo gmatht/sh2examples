@@ -13,5 +13,4 @@ eval '
     fi
   }
 '
-printf '%s' "SHELLPROXY_URL=[$SHELLPROXY_URL]
-"
+printf '%s=[%s]\\n' SHELLPROXY_URL "$SHELLPROXY_URL"

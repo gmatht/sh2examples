@@ -7,8 +7,8 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 set u
-printf '%s\n' '== Advanced brace expansion =='
-printf '%s\n' 'a1 a2 a3 b1 b2 b3 c1 c2 c3'
-printf '%s\n' '1 3 5 7 9'
-printf '%s\n' 'a d g j m p s v y'
+echo '== Advanced brace expansion =='
+echo a1 a2 a3 b1 b2 b3 c1 c2 c3
+echo 1 3 5 7 9
+echo a d g j m p s v y
 printf '%s\n' "exit: $status"

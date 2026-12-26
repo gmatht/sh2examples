@@ -7,10 +7,9 @@
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
 tmpf="$(mktemp /tmp/heredoc_redirect_same_line.XXXXXX)"
-( printf '%s' hello ) 2>&1 >"$tmpf" <<EOF
+( printf hello ) 2>&1 >"$tmpf" <<EOF
 body
 EOF
 
-printf '%s' "heredoc+redirects output=["$(cat "$tmpf" 2>/dev/null || echo '(empty)')"]
-"
+printf 'heredoc+redirects output=[%s]\n' "$(cat "$tmpf" 2>/dev/null || echo '(empty)')"
 rm -f "$tmpf"

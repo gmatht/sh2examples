@@ -7,7 +7,7 @@
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
 set -e -u
-printf '%s\n' '== Advanced parameter expansion =='
-printf '%s\n' 025_param_expansion_file.txt
-printf '%s\n' /tmp
-printf '%s\n' aXXa
+echo '== Advanced parameter expansion =='
+echo 025_param_expansion_file.txt
+echo /tmp
+echo aXXa

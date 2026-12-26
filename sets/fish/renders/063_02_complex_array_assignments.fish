@@ -20,4 +20,4 @@ set matrix_0_0 (math --scale 0 "(($(_num $x) + $(_num $y)) * $(_num $z))"); set 
 set matrix_1_1 (set -l _i (math --scale 0 "$index + 1"); printf '%s\n' $array[$_i]); set matrix_len (math --scale 0 "$matrix_len + 1"); set -a matrix_keys 1_1
 set matrix_2_2 (seq 0 (math (count $prefix) - 1)); set matrix_len (math --scale 0 "$matrix_len + 1"); set -a matrix_keys 2_2
 set matrix_3_3 (count $array); set matrix_len (math --scale 0 "$matrix_len + 1"); set -a matrix_keys 3_3
-printf '%s\n' 'Matrix assignments completed'
+echo 'Matrix assignments completed'

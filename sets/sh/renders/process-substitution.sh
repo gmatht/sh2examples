@@ -8,11 +8,9 @@
 #
 {
     __ps_tmp0="$(mktemp)"
-    printf '%s' 'one
-' > $__ps_tmp0
+    echo one >$__ps_tmp0
     __ps_tmp1="$(mktemp)"
-    printf '%s' 'two
-' > $__ps_tmp1
+    echo two >$__ps_tmp1
     diff $__ps_tmp0 $__ps_tmp1
     rm -f $__ps_tmp0 $__ps_tmp1
 }

@@ -7,5 +7,5 @@
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
 if [ \(! -h "/path" ] && [ -d "/path" ] && [ -f "/path/file"\) ] || [ \( -h "/path" ] && case ""$(readlink "/path")"" in "target"\)) : ;; *) false ;; esac && dpkg --compare-versions -- 1.0 le 2.0; then
-    printf '%s\n' 'complex condition met'
+    echo 'complex condition met'
 fi

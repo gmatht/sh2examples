@@ -7,20 +7,19 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 set u
-printf '%s\n' '== Indexed arrays =='
+echo '== Indexed arrays =='
 set arr one two three
 printf '%s\n' "$arr[2]"
-printf '%s\n' (count $arr)
+echo (count $arr)
 for x in $arr
-    printf '%s' "$x"" "
+    printf '%s ' "$x"
 end
-printf '%s\n' ''
-printf '%s\n' '== Associative arrays =='
+echo
+echo '== Associative arrays =='
 :
 set map_foo bar; set map_len (math --scale 0 "$map_len + 1"); set -a map_keys foo
 set map_answer 42; set map_len (math --scale 0 "$map_len + 1"); set -a map_keys answer
 set map_two '1 + 1'; set map_len (math --scale 0 "$map_len + 1"); set -a map_keys two
 printf '%s\n' "$map_foo"
 printf '%s\n' "$map_answer"
-begin; for k in $map_keys; printf '%s\n' (string join '' -- $k " => " (set -l _nk map_"$k"; printf '%s\n' "$$_nk"))
-end; end | sort
+begin; for k in $map_keys; printf '%s\n' (string join '' -- $k " => " (set -l _nk map_"$k"; printf '%s\n' "$$_nk")); end; end | sort

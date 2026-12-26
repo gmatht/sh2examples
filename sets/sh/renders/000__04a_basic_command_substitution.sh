@@ -6,11 +6,11 @@
 # - '(( ))' arithmetic: required for integer comparison in conditions
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
-printf '%s\n' '=== Basic Command Substitution ==='
+echo '=== Basic Command Substitution ==='
 printf '%s\n' "Current date: "$(date +%Y)""
 printf '%s\n' "Current directory: "$(basename $(pwd))""
 current_date="$(date +%Y%m)"
 current_dir="$(basename $(pwd))"
 printf '%s\n' "Stored date: $current_date"
 printf '%s\n' "Stored directory: $current_dir"
-printf '%s\n' '=== Basic Command Substitution Complete ==='
+echo '=== Basic Command Substitution Complete ==='

@@ -15,5 +15,4 @@ _num() {
 }
 
 x=$(((($( _num "$a" ) + $( _num "$b" )) / ($( _num "$c" ) + $( _num "$d" )))))
-printf '%s' "x=["$x"]
-"
+printf '%s=[%s]\n' x "$x"

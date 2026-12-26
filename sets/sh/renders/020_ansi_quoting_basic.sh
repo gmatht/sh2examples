@@ -7,6 +7,6 @@
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
 set -e -u
-printf '%s\n' '== ANSI-C quoting =='
-printf '%s\n' 'line1
+echo '== ANSI-C quoting =='
+echo 'line1
 line2	Tabbed'

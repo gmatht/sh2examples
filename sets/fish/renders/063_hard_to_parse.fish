@@ -32,18 +32,10 @@ set matrix_0_0 (math --scale 0 "(($(_num $x) + $(_num $y)) * $(_num $z))"); set 
 set matrix_1_1 (set -l _i (math --scale 0 "$index + 1"); printf '%s\n' $array[$_i]); set matrix_len (math --scale 0 "$matrix_len + 1"); set -a matrix_keys 1_1
 set matrix_2_2 (seq 0 (math (count $prefix) - 1)); set matrix_len (math --scale 0 "$matrix_len + 1"); set -a matrix_keys 2_2
 set matrix_3_3 (count $array); set matrix_len (math --scale 0 "$matrix_len + 1"); set -a matrix_keys 3_3
-set output (begin
-printf '%s\n' (string join '' -- "Result: " (begin
-printf '%s\n' (string join '' -- "Nested: " (begin
-printf '%s\n' (string join '' -- "Deep: " (begin
-echo 'Level 4'
-end))
-end))
-end))
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+set output (printf '%s\n' (string join '' -- "Result: " (printf '%s\n' (string join '' -- "Nested: " (printf '%s\n' (string join '' -- "Deep: " (echo 'Level 4')))))) | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
 echo (test -n "$var"; and printf '%s' "$var"; or printf '%s' (test -n "$default"; and printf '%s' "$default"; or printf '%s' (test -n "$fallback"; and printf '%s' "$fallback"; or printf '%s' "computed")))
 echo (test -n "$(set -l _i (math --scale 0 "$index + 1"); printf '%s' $array[$_i])"; and printf '%s' "$(set -l _i (math --scale 0 "$index + 1"); printf '%s' $array[$_i])"; or printf '%s' "$default02")
-echo (set --names | string match 'prefix*')
+echo (string sub --start 1 --length 3 -- "$!prefix*")
 printf '%s\n' '# This is a comment' '$(echo "Command substitution")' '${var:-default}' '$(( 1 + 2 * 3 ))' | cat | grep -v ^# | sed 's/^/  /'
 fish -c 'begin
     sleep 1
@@ -54,17 +46,15 @@ fish -c 'begin
     echo Processing
 end' &
 wait
-printf '%s\n' 'All done'
+echo 'All done'
 if printf '%s\n' "$var" | grep -Eq '^[0-9]+$' && [ (math --scale 0 "$var") -gt (math --scale 0 "0") ] && [ -f "$file" ]
     if printf '%s\n' "$array" | grep -Eq '"value"' || [ (math --scale 0 "$(count $array)") -gt (math --scale 0 "5") ]
         if [ "$(echo "$var" | grep -q "pattern")" ]
-            printf '%s\n' 'Deeply nested condition met'
+            echo 'Deeply nested condition met'
         end
     end
 end
-switch (if __sh2_has begin; begin
-printf '%s\n' "$var" | tr '[:upper:]' '[:lower:]'
-end; end)
+switch (if __sh2_has printf; printf '%s\n' "$var" | tr '[:upper:]' '[:lower:]'; end)
     case '*[0-9]*'
         switch (if __sh2_has string; string lower -- "$var"; end)
             case '*pattern*'
@@ -124,21 +114,13 @@ end
 begin
     set __ps_tmp0 "$(mktemp)"
     grep -v ^# "$input_file" | head -n "$max_lines" >$__ps_tmp0
-    while begin; IFS='' true
-read line && [ -n "$line" ] && [ (math --scale 0 "$counter") -lt (math --scale 0 "$max_lines") ]; end
-if printf '%s\n' ""$line"" | grep -Eq '^[[:space:]]*#'; continue
-end
-if string match -rq '.*\\$\\(.*\\).*' -- "$line"; printf '%s\n' "Contains command substitution: $line"; else if string match -rq '.*\\$\\{[^}].*\\}.*' -- "$line"; printf '%s\n' "Contains parameter expansion: $line"; else if string match -rq '.*\\$\\(\\(.*\\)\\).*' -- "$line"; printf '%s\n' "Contains arithmetic expansion: $line"; end
-begin; set -l counter__sh2old $counter; set counter (math --scale 0 "$counter + 1"); test $counter__sh2old -ne 0; end
-end <$__ps_tmp0
+    while begin; IFS='' true; read line && [ -n "$line" ] && [ (math --scale 0 "$counter") -lt (math --scale 0 "$max_lines") ]; end; if printf '%s\n' ""$line"" | grep -Eq '^[[:space:]]*#'; continue; end; if string match -rq '.*\\$\\(.*\\).*' -- "$line"; printf '%s\n' "Contains command substitution: $line"; else if string match -rq '.*\\$\\{[^}].*\\}.*' -- "$line"; printf '%s\n' "Contains parameter expansion: $line"; else if string match -rq '.*\\$\\(\\(.*\\)\\).*' -- "$line"; printf '%s\n' "Contains arithmetic expansion: $line"; end; begin; set -l counter__sh2old $counter; set counter (math --scale 0 "$counter + 1"); test $counter__sh2old -ne 0; end; end <$__ps_tmp0
     set -l _ps_rc $status
     rm -f $__ps_tmp0
     test $_ps_rc -eq 0
 end
 eval 'result=$(( ${var:-0} + ${array[${index:-0}]:-0} ))'
-begin; begin; begin; begin; begin; begin; echo 'Level 3'
-begin; echo 'Level 4'
-echo 'Still level 4'; end; end; end | grep Level; end; end | sed s/Level/Depth/; end; end | wc -l
+begin; begin; begin; begin; begin; begin; echo 'Level 3'; begin; echo 'Level 4'; echo 'Still level 4'; end; end; end | grep Level; end; end | sed s/Level/Depth/; end; end | wc -l
 begin
     set __ps_tmp1 "$(mktemp)"
     sort file1.txt >$__ps_tmp1
@@ -150,22 +132,9 @@ begin
     test $_ps_rc -eq 0
 end
 if [ -n "$var" -a -f "$file" -o -d "$dir" ] && [ "$(wc -l < "$file")" -gt 10 ]
-    printf '%s\n' 'Complex test passed'
+    echo 'Complex test passed'
 end
-printf '%s\n' 'a1x a1y a1z a2x a2y a2z a3x a3y a3z b1x b1y b1z b2x b2y b2z b3x b3y b3z c1x c1y c1z c2x c2y c2z c3x c3y c3z'
-printf '%s\n' (begin
-printf '%s\n' (string join '' -- "UPPER: " (string upper -- "$var"))
-end) | tr '[:upper:]' '[:lower:]'
-echo (complex_function '--long-option=value with spaces' --array-option item1 item2 item3 --flag 'positional argument' (test -n "$var"; and printf '%s' "$var"; or printf '%s' "default") (begin
-echo computed
-end))
-begin; begin; begin; set __sh2_tc0 (begin
-printf '%s\n' "$var" | tr '[:upper:]' '[:lower:]'
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
-if printf '%s\n' ""$__sh2_tc0"" | grep -Eq '^[a-z]+$'; begin; set i (math --scale 0 "0")
-while [ (math --scale 0 "$i") -lt (math --scale 0 "$(count $array)") ]
-if [ (math --scale 0 "$array[$i]") -gt (math --scale 0 "$threshold") ] && [ -f "$filesi" ]; set result_i (false); set result_len (math --scale 0 "$result_len + 1"); set -a result_keys i
-end
-set -l i__sh2old $i; set i (math --scale 0 "$i + 1"); test $i__sh2old -ne 0
-end; end
-end; end; end; end | sort -n | tail -n 5 >final_result.txt
+echo a1x a1y a1z a2x a2y a2z a3x a3y a3z b1x b1y b1z b2x b2y b2z b3x b3y b3z c1x c1y c1z c2x c2y c2z c3x c3y c3z
+printf '%s\n' (printf '%s\n' (string join '' -- "UPPER: " (string upper -- "$var"))) | tr '[:upper:]' '[:lower:]'
+echo (complex_function '--long-option=value with spaces' --array-option item1 item2 item3 --flag 'positional argument' (test -n "$var"; and printf '%s' "$var"; or printf '%s' "default") (echo computed))
+begin; begin; begin; set __sh2_tc0 (printf '%s\n' "$var" | tr '[:upper:]' '[:lower:]' | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc; if printf '%s\n' ""$__sh2_tc0"" | grep -Eq '^[a-z]+$'; begin; set i (math --scale 0 "0"); while [ (math --scale 0 "$i") -lt (math --scale 0 "$(count $array)") ]; if [ (math --scale 0 "$array[$i]") -gt (math --scale 0 "$threshold") ] && [ -f "$filesi" ]; set result_i (false); set result_len (math --scale 0 "$result_len + 1"); set -a result_keys i; end; set -l i__sh2old $i; set i (math --scale 0 "$i + 1"); test $i__sh2old -ne 0; end; end; end; end; end; end | sort -n | tail -n 5 >final_result.txt

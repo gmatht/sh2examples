@@ -8,5 +8,5 @@
 #
 true
 if [ $? -eq 0 ]; then
-    printf '%s\n' ok
+    echo ok
 fi

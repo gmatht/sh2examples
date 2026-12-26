@@ -79,6 +79,19 @@ func capRun(script string, env []string) string {
     return strings.TrimRight(string(out), "\n")
 }
 
+func redirRun(script string, env []string) int64 {
+    c := exec.Command("bash", "-c", script)
+    c.Env = append(os.Environ(), env...)
+    c.Stdout = os.Stdout
+    c.Stderr = io.Discard
+    return runCmd(c)
+}
+
+func globMatch(pattern, s string) bool {
+    ok, _ := filepath.Match(pattern, s)
+    return ok
+}
+
 func globRe(pat string, greedy bool) string {
     var b strings.Builder
     for i := 0; i < len(pat); i++ {
@@ -341,15 +354,18 @@ func main() {
         fmt.Println("Not running as root");
         st = 0;
     }
-    if false {
-        fmt.Println("Running on Linux");
-        st = 0;
-    } else if true {
-        fmt.Println("Running on macOS");
-        st = 0;
-    } else {
-        fmt.Println("Running on other system");
-        st = 0;
+    switch {
+        case "Darwin" == "Linux":
+            fmt.Println("Running on Linux");
+            st = 0;
+        case "Darwin" == "Darwin":
+            fmt.Println("Running on macOS");
+            st = 0;
+        case globMatch("*", "Darwin"):
+            fmt.Println("Running on other system");
+            st = 0;
+        default:
+            _ = 0;
     }
     get_file_size = func() { // line 41
         file = paramAt(1); vars["file"] = file;
@@ -370,8 +386,8 @@ func main() {
         fmt.Println(fmt.Sprintf("  - %v", file));
         st = 0;
     }
-    os.WriteFile("file1.txt", []byte("apple\nbanana\ncherry\n"), 0644);
-    os.WriteFile("file2.txt", []byte("banana\ncherry\ndate\n"), 0644);
+    st = redirRun("( 'echo' '-e' 'apple\\nbanana\\ncherry' ) 1>file1.txt", []string{"count=" + s2s(count), "d=" + s2s(d), "file=" + s2s(file), "get_file_size=" + s2s(get_file_size), "here_string_result=" + s2s(here_string_result), "nested_result=" + s2s(nested_result), "perl_result=" + s2s(perl_result), "process_result=" + s2s(process_result), "size=" + s2s(size)});
+    st = redirRun("( 'echo' '-e' 'banana\\ncherry\\ndate' ) 1>file2.txt", []string{"count=" + s2s(count), "d=" + s2s(d), "file=" + s2s(file), "get_file_size=" + s2s(get_file_size), "here_string_result=" + s2s(here_string_result), "nested_result=" + s2s(nested_result), "perl_result=" + s2s(perl_result), "process_result=" + s2s(process_result), "size=" + s2s(size)});
     // TODO(unsupported): capture
     process_result = s2s(0); vars["process_result"] = process_result;
     st = 0;

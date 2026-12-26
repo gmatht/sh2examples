@@ -7,7 +7,7 @@
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
 if [ "${ZSH_VERSION-}" ]; then
-    printf '%s\n' zsh
+    echo zsh
 elif [ "${BASH_VERSION-}" ]; then
-    printf '%s\n' bash
+    echo bash
 fi

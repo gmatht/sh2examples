@@ -1,19 +1,15 @@
-use std::sync::Mutex;
+static __SH_RET: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
 
-static __SH_RET: Mutex<String> = Mutex::new(String::new());
+thread_local! { #[allow(non_upper_case_globals)] static __SHV_VAR: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) }; }
 
-fn main() -> std::process::ExitCode {
-    #[allow(non_snake_case)] let VAR = String::new();
-    { let __sh_buf = VAR.clone() != "";  if !__sh_buf {
-        { let __sh_value = "default".to_string(); let _ = "default".to_string(); __sh_value };
-    }
+#[allow(non_upper_case_globals)]
+fn main() {
+    if !(__SHV_VAR.with(|v| v.borrow().clone()) != "".to_string()) {
+        let _ = { let __v = "default".to_string(); __SHV_VAR.with(|v| *v.borrow_mut() = __v.clone()); __v };
     }
     println!("{}", my_func());
-    std::process::ExitCode::SUCCESS
 }
 
-#[allow(dead_code)]
 fn my_func() -> String {
-    let __sh_value = "hello".to_string(); *__SH_RET.lock().unwrap() = __sh_value.clone(); let _ = (match (&__sh_value).trim().parse::<i64>() { Ok(n) => (n & 0xff) as i32, Err(_) => 255 });
-    return __sh_value;
+    let __v = "hello".to_string(); *__SH_RET.lock().unwrap() = __v.clone(); return __v;
 }

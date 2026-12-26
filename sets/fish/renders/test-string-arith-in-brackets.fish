@@ -8,8 +8,8 @@
 #
 set a 10 20 30 40
 if [ 1 -lt (math --scale 0 "($a[2] + $a[3])") ]
-    printf '%s\n' arith-test-ok
+    echo arith-test-ok
 else
-    printf '%s\n' arith-test-bad
+    echo arith-test-bad
 end
-printf '%s\n' done
+echo done

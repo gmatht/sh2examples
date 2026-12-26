@@ -6,6 +6,4 @@
 # - 'math' for arithmetic (no $(( )))
 # - command substitution uses (cmd) not $(cmd)
 #
-set OPTIONS_SPEC '--branch=<newname> '
-printf '%s' 'OPTIONS_SPEC=[--branch=<newname> ]
-'
+printf '%s=[%s]\\n' OPTIONS_SPEC '--branch=<newname> '

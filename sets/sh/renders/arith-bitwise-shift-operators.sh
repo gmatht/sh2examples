@@ -6,9 +6,9 @@
 # - '(( ))' arithmetic: required for integer comparison in conditions
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
-printf '%s\n' $((((5 + 3) & 12)))
-printf '%s\n' $(((1 << 4)))
-printf '%s\n' $(((32 >> 2)))
-printf '%s\n' $(((7 | 8)))
-printf '%s\n' $(((12 ^ 5)))
-printf '%s\n' $(((~0)))
+echo $((((5 + 3) & 12)))
+echo $(((1 << 4)))
+echo $(((32 >> 2)))
+echo $(((7 | 8)))
+echo $(((12 ^ 5)))
+echo $(((~0)))

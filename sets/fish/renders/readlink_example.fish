@@ -11,11 +11,7 @@ function __sh2_setrc
     return $argv[1]
 end
 
-set target (begin
-readlink -f /usr/bin/vi
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+set target (readlink -f /usr/bin/vi | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
 printf '%s\n' "vi resolves to: $target"
-set target2 (begin
-readlink -f /usr/bin/python3
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+set target2 (readlink -f /usr/bin/python3 | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
 printf '%s\n' "python3 resolves to: $target2"

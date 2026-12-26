@@ -245,6 +245,6 @@ func main() {
     complex_function = func() {
         return;
     }
-    fmt.Println(fmt.Sprintf("%v", complex_function(&[_]string{ "--long-option=value with spaces", "--array-option", "item1", "item2", "item3", "--flag", "positional argument", s2s(pExp(":-", "var", "default")), "computed" })));
+    fmt.Println(fmt.Sprintf("%v", complex_function(&[_]string{ "--long-option=value with spaces", "--array-option", "item1", "item2", "item3", "--flag", "positional argument", s2s(pExp(":-", "var", "default")), s2s(capRun("'echo' 'computed'", []string{"complex_function=" + s2s(complex_function)})) })));
     return;
 }

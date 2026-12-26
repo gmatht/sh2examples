@@ -11,13 +11,9 @@ function __sh2_setrc
     return $argv[1]
 end
 
-set INTERPRETER_UNDER_TEST (begin
-command -v (test -n "$argv[1]"
-and printf '%s' "$argv[1]"
-or printf '%s' "python3")
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+set INTERPRETER_UNDER_TEST (command -v (test -n "$argv[1]"; and printf '%s' "$argv[1]"; or printf '%s' "python3") | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
 if ! [ "$INTERPRETER_UNDER_TEST" != "" ]
-    printf '%s\n' 'Interpreter must be the command line argument.'
+    echo 'Interpreter must be the command line argument.'
     exit 4
 end
 printf '%s\n' 'print(\'Hello from embedded Python\')' | "$INTERPRETER_UNDER_TEST" -E -

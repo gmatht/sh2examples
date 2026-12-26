@@ -80,4 +80,4 @@ matrix_0,0=$(((($( _num "$x" ) + $( _num "$y" )) * $( _num "$z" )))); matrix_len
 matrix_1,1=$(eval "printf '%s' \"\${array_${index}}\""); matrix_len=$(( ${matrix_len:-0} + 1 )); matrix_keys="${matrix_keys:-} 1,1"
 matrix_2,2=$(_arr_keys prefix); matrix_len=$(( ${matrix_len:-0} + 1 )); matrix_keys="${matrix_keys:-} 2,2"
 matrix_3,3=${array_len}; matrix_len=$(( ${matrix_len:-0} + 1 )); matrix_keys="${matrix_keys:-} 3,3"
-printf '%s\n' 'Matrix assignments completed'
+echo 'Matrix assignments completed'

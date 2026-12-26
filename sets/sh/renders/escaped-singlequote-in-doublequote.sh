@@ -9,9 +9,6 @@
 pkg=dummy
 conffile=test
 x="$(dpkg-query -W '-f=${Conffiles}' "$pkg" | sed -n -e "\\' $conffile ' { s/ obsolete\$//; s/.* //; p }")"
-printf '%s' "result=[$x]
-"
-printf '%s' 'pkg=[dummy]
-'
-printf '%s' 'conffile=[test]
-'
+printf 'result=[%s]\n' "$x"
+printf '%s=[%s]\n' pkg dummy
+printf '%s=[%s]\n' conffile test

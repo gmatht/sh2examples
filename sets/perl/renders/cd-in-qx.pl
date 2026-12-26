@@ -2,11 +2,9 @@
 use strict;
 use warnings;
 use feature 'say';
-
 my $result;
 
-$result = do { my $__sh_cap; if (chdir('/tmp')) { $__sh_cap = (require Cwd, Cwd::getcwd()); $? = 0 << 8; } else { $__sh_cap = q{}; warn "$0: line " . __LINE__ . ": cd: " . '/tmp' . ": $!\n"; $? = 1 << 8; } $__sh_cap =~ s/\n+\z// if defined $__sh_cap; $__sh_cap };  # line 4
-say $result;  # line 5
-$? = 0 << 8;
-
-exit $? >> 8;
+# TODO(unsupported): capture body stmt
+$result = qx{};
+say join(' ', $result);
+# 1 construct(s) lowered to TODO markers

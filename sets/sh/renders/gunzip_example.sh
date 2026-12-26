@@ -7,5 +7,5 @@
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
 gunzip </usr/share/man/uk/man1/w.1.gz >/tmp/w.1
-printf '%s\n' 'Decompressed man page'
+echo 'Decompressed man page'
 printf '%s\n' "exit: $?"

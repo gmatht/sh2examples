@@ -8,17 +8,14 @@
 #
 d="$(mktemp -d)"
 cd "$d" || exit 1
-printf '%s' 'alpha
-' > alpha
-printf '%s' 'beta
-' > beta
-printf '%s' 'gamma
-' > gamma
-printf '%s\n' 'File list:'
+printf 'alpha\n' >alpha
+printf 'beta\n' >beta
+printf 'gamma\n' >gamma
+echo 'File list:'
 ls -1 | sort | head -3
-printf '%s\n' ---
-printf '%s\n' Count:
+echo ---
+echo Count:
 ls | sort | wc -l
-printf '%s\n' done
+echo done
 cd /
 rm -r -f "$d"

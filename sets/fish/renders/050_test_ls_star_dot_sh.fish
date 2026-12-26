@@ -12,12 +12,10 @@ function __sh2_setrc
 end
 
 set u
-set d (begin
-mktemp -d
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+set d (mktemp -d | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
 cd "$d" || exit 1
 touch a.sh b.sh .sh
-printf '%s\n' 'Testing ls * .sh:'
+echo 'Testing ls * .sh:'
 ls * .sh | sort
 printf '%s\n' "exit: $status"
 cd /

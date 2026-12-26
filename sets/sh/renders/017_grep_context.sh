@@ -11,17 +11,14 @@ printf '%b\n' 'line1\nline2\nTARGET\nline4\nline5' | grep -B 2 TARGET
 printf '%b\n' 'line1\nline2\nTARGET\nline4\nline5' | grep -C 1 TARGET
 d="$(mktemp -d)"
 cd "$d" || exit 1
-printf '%s' 'pattern in file1
-' > temp_file1.txt
-printf '%s' 'no pattern in file2
-' > temp_file2.txt
-printf '%s' 'pattern in file3
-' > temp_file3.txt
-printf '%s\n' 'Recursive search results:'
+echo 'pattern in file1' >temp_file1.txt
+echo 'no pattern in file2' >temp_file2.txt
+echo 'pattern in file3' >temp_file3.txt
+echo 'Recursive search results:'
 -r pattern $(find . -name '*.txt')
-printf '%s\n' 'Result 2...'
+echo Result 2...
 grep -l pattern *.txt | sort
-printf '%s\n' 'Result 3...'
+echo Result 3...
 grep -L pattern *.txt
 cd /
 rm -r -f "$d"

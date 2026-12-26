@@ -11,7 +11,5 @@ function __sh2_setrc
     return $argv[1]
 end
 
-set result (begin
-sed -n 1p /some/file
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+set result (sed -n 1p /some/file | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
 printf '%s\n' "$result"

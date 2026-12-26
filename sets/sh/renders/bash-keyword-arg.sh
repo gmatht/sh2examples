@@ -7,5 +7,4 @@
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
 result="$(echo 'line1 pattern line2' | awk '{for(i=1;i<=NF;i++) if($i ~ /pattern/) print $i}')"
-printf '%s' "awk result=[$result]
-"
+printf 'awk result=[%s]\n' "$result"

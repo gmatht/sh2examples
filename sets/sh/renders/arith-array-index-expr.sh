@@ -8,6 +8,6 @@
 #
 arr_0=10; arr_1=20; arr_2=30; arr_len=3
 i=1
-printf '%s\n' $(((arr[i] * 2)))
-printf '%s\n' $(((arr[0] + arr[2])))
-printf '%s\n' $((((arr[1] + arr[2]) & 50)))
+echo $(((arr[i] * 2)))
+echo $(((arr[0] + arr[2])))
+echo $((((arr[1] + arr[2]) & 50)))

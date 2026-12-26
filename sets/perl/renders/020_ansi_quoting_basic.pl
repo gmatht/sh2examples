@@ -2,12 +2,7 @@
 use strict;
 use warnings;
 use feature 'say';
-
-
-$? = 0 << 8;  # line 4
-print "== ANSI-C quoting ==\n";
-$? = 0 << 8;
-print "line1\nline2\tTabbed\n";  # line 7
-$? = 0 << 8;
-
-exit $? >> 8;
+# TODO(unsupported): set options
+say join(' ', "== ANSI-C quoting ==");
+say join(' ', "line1\nline2\tTabbed");
+# 1 construct(s) lowered to TODO markers

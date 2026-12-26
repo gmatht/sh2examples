@@ -1,17 +1,5 @@
 #!/usr/bin/env perl
 use strict;
 use warnings;
-
-
 use feature 'say';
-
-sub __sh_str {
-    my $__v = shift();
-    return defined($__v) ? $__v : q{};
-}
-
-say "options: " . __sh_str(('hB'));  # line 3
-$? = 0 << 8;
-$? = 0 << 8;
-
-exit $? >> 8;
+say join(' ', "options: " . '');

@@ -1,224 +1,249 @@
-#![allow(non_upper_case_globals)]
-use std::sync::Mutex;
-use std::cell::RefCell;
+use std::sync::atomic::Ordering;
 
-static __SH_RET: Mutex<String> = Mutex::new(String::new());
+static __SH_RC: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
 
-thread_local! {
-static __SHV_tmp_stderr: RefCell<String> = const { RefCell::new(String::new()) };
-static __SHV_tmp_stdout: RefCell<String> = const { RefCell::new(String::new()) };
+static __SH_OUT: std::sync::Mutex<Option<Vec<u8>>> = std::sync::Mutex::new(None);
+thread_local! { static __SH_OUTFILE_TL: std::cell::RefCell<Option<std::fs::File>> = const { std::cell::RefCell::new(None) }; }
+static __SH_STDIN: std::sync::Mutex<Option<Box<dyn std::io::Read + Send>>> = std::sync::Mutex::new(None);
+static __SH_STDIN_PATH: std::sync::Mutex<Option<std::path::PathBuf>> = std::sync::Mutex::new(None);
+
+thread_local! { #[allow(non_upper_case_globals)] static __SHV_tmp_stderr: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) }; }
+thread_local! { #[allow(non_upper_case_globals)] static __SHV_tmp_stdout: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) }; }
+
+fn __sh_q(s: &str) -> String {
+    let mut o = String::with_capacity(s.len() + 8);
+    o.push('\'');
+    for c in s.chars() {
+        if c == '\'' { o.push_str("'\\''"); } else { o.push(c); }
+    }
+    o.push('\'');
+    o
 }
 
-fn __sh_q(s: &str) -> String { format!("'{}'", s.replace('\'', "'\\''")) }
-
-fn __sh_wq(ws: &[&str]) -> String {
-    ws.iter().map(|w| __sh_q(w)).collect::<Vec<_>>().join(" ")
+fn __sh_wq(ws: &[String]) -> String {
+    let mut o = String::new();
+    for (i, w) in ws.iter().enumerate() {
+        if i > 0 { o.push(' '); }
+        o.push_str(&__sh_q(w));
+    }
+    o
 }
 
-fn __sh_spawn(cmd: &str) -> i32 {
+fn __sh_capture_rc(cmd: &str) -> (String, i32) {
     let mut c = std::process::Command::new("bash");
-    c.args(["-c", cmd]);
-    let _ = std::io::Write::flush(&mut std::io::stdout()); (c).spawn().map_or(1, |mut ch| ch.wait().map_or(1, |s| s.code().unwrap_or(1)))
+    c.arg("-c").arg(cmd);
+    c.stdout(std::process::Stdio::piped());
+    c.stdin(std::process::Stdio::inherit());
+    let mut ch = match c.spawn() { Ok(x) => x, Err(_) => return (String::new(), 1) };
+    let mut out = Vec::new();
+    if let Some(mut so) = ch.stdout.take() {
+        let _ = std::io::Read::read_to_end(&mut so, &mut out);
+    }
+    let rc = ch.wait().map(|s| s.code().unwrap_or(1)).unwrap_or(1);
+    let mut s = String::from_utf8_lossy(&out).to_string();
+    while s.ends_with('\n') { s.pop(); }
+    (s, rc)
 }
 
-fn __sh_split_words(s: &str) -> Vec<String> {
-    s.split(|c: char| c == ' ' || c == '\t' || c == '\n').filter(|w| !w.is_empty()).map(str::to_string).collect()
-}
-
-fn __sh_catf(argv: &[String]) -> Option<String> {
-    let mut out = String::new();
-    for p in argv {
-        match std::fs::read(p) {
-            Ok(d) => out.push_str(&String::from_utf8_lossy(&d)),
-            Err(_) => return None,
+fn __sh_spawn(cmd: &str, input: Option<&[u8]>) -> i32 {
+    // a shell-out inside a native stage inherits the stage's stdin
+    // (`echo x | grep -f <(…)` — the grep reads the echo's buffer)
+    let mut input = input.map(|d| d.to_vec());
+    let stdin_path = __SH_STDIN_PATH.lock().unwrap().clone();
+    if input.is_none() && stdin_path.is_none() {
+        if let Some(mut r) = __SH_STDIN.lock().unwrap().take() {
+            let mut d = Vec::new();
+            let _ = std::io::Read::read_to_end(&mut r, &mut d);
+            input = Some(d);
         }
     }
-    while out.ends_with('\n') { out.pop(); }
-    Some(out)
+    let want_out = __SH_OUT.lock().unwrap().is_some() || __SH_OUTFILE_TL.with(|v| v.borrow().is_some());
+    let mut c = std::process::Command::new("bash");
+    c.arg("-c").arg(cmd);
+    if !want_out {
+        // the child inherits fd 1 raw — flush Rust's buffered stdout
+        // first so prints BEFORE the child hit the pipe first
+        let _ = std::io::Write::flush(&mut std::io::stdout());
+    }
+    if want_out { c.stdout(std::process::Stdio::piped()); }
+    if input.is_none() {
+        if let Some(p) = &stdin_path {
+            // the child must see the REAL device fd (`tty < /dev/pts/5`
+            // needs isatty, which a byte pipe lacks)
+            if let Ok(f) = std::fs::File::open(p) {
+                c.stdin(std::process::Stdio::from(f));
+            }
+        }
+    }
+    if input.is_some() { c.stdin(std::process::Stdio::piped()); }
+    let mut ch = match c.spawn() { Ok(x) => x, Err(_) => return 1 };
+    if let Some(data) = input {
+        if let Some(mut si) = ch.stdin.take() { let _ = std::io::Write::write_all(&mut si, &data); }
+    }
+    let mut out = Vec::new();
+    if let Some(mut so) = ch.stdout.take() {
+        let _ = std::io::Read::read_to_end(&mut so, &mut out);
+    }
+    let rc = ch.wait().map(|s| s.code().unwrap_or(1)).unwrap_or(1);
+    if !out.is_empty() {
+        let mut used = false;
+        __SH_OUTFILE_TL.with(|v| { if let Some(f) = v.borrow_mut().as_mut() { let _ = std::io::Write::write_all(f, &out); used = true; } });
+        if !used {
+            if let Some(b) = __SH_OUT.lock().unwrap().as_mut() {
+                b.extend_from_slice(&out);
+            } else {
+                let _ = std::io::Write::write_all(&mut std::io::stdout(), &out);
+            }
+        }
+    }
+    rc
 }
 
-fn __sh_mktemp(tmpl: &str) -> String {
-    let t = if tmpl.is_empty() { format!("{}/tmp.XXXXXX", std::env::temp_dir().display()) } else { tmpl.into() };
-    let b = t.trim_end_matches('X'); let n = t.len() - b.len();
-    for i in 0..100000u64 { let s = format!("{}{:0w$x}", b, (std::process::id() as u64 + i * 0x9E37) & ((1u64 << (4 * n.min(16))) - 1), w = n);
-        if (std::fs::File::create_new(&s).map(|_| ())).is_ok() { return s; } }
-    String::new()
+fn __sh_run(cmd: &str) -> i32 {
+    __sh_spawn(cmd, None)
 }
 
-macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
-
-#[allow(non_upper_case_globals)]
-fn main() -> std::process::ExitCode {
-    print!("============================================================\n");
-    print!(" SECTION 1: 'id' (default — current process)\n");
-    print!("============================================================\n");
-    __sh_fn_capture("01-default".to_string(), &["id".to_string()]);
-    print!("============================================================\n");
-    print!(" SECTION 2: id -u  (effective user ID, numeric)\n");
-    print!("============================================================\n");
-    __sh_fn_capture("02-u".to_string(), &["id".to_string(), "-u".to_string()]);
-    print!("============================================================\n");
-    print!(" SECTION 3: id -g  (effective group ID, numeric)\n");
-    print!("============================================================\n");
-    __sh_fn_capture("03-g".to_string(), &["id".to_string(), "-g".to_string()]);
-    print!("============================================================\n");
-    print!(" SECTION 4: id -G  (all group IDs, numeric)\n");
-    print!("============================================================\n");
-    __sh_fn_capture("04-G".to_string(), &["id".to_string(), "-G".to_string()]);
-    print!("============================================================\n");
-    print!(" SECTION 5: id -un  (effective user name)\n");
-    print!("============================================================\n");
-    __sh_fn_capture("05-un".to_string(), &["id".to_string(), "-un".to_string()]);
-    print!("============================================================\n");
-    print!(" SECTION 6: id -gn  (effective group name)\n");
-    print!("============================================================\n");
-    __sh_fn_capture("06-gn".to_string(), &["id".to_string(), "-gn".to_string()]);
-    print!("============================================================\n");
-    print!(" SECTION 7: id -Gn  (all group names)\n");
-    print!("============================================================\n");
-    __sh_fn_capture("07-Gn".to_string(), &["id".to_string(), "-Gn".to_string()]);
-    print!("============================================================\n");
-    print!(" SECTION 8: id -ru  (real user ID, numeric)\n");
-    print!("============================================================\n");
-    __sh_fn_capture("08-ru".to_string(), &["id".to_string(), "-ru".to_string()]);
-    print!("============================================================\n");
-    print!(" SECTION 9: id -rg  (real group ID, numeric)\n");
-    print!("============================================================\n");
-    __sh_fn_capture("09-rg".to_string(), &["id".to_string(), "-rg".to_string()]);
-    print!("============================================================\n");
-    print!(" SECTION 10: id -rG  (real group IDs, numeric)\n");
-    print!("============================================================\n");
-    __sh_fn_capture("10-rG".to_string(), &["id".to_string(), "-rG".to_string()]);
-    print!("============================================================\n");
-    print!(" SECTION 11: id -run  (real user name)\n");
-    print!("============================================================\n");
-    __sh_fn_capture("11-run".to_string(), &["id".to_string(), "-run".to_string()]);
-    print!("============================================================\n");
-    print!(" SECTION 12: id -rgn  (real group name)\n");
-    print!("============================================================\n");
-    __sh_fn_capture("12-rgn".to_string(), &["id".to_string(), "-rgn".to_string()]);
-    print!("============================================================\n");
-    print!(" SECTION 13: id -rGn  (real group names)\n");
-    print!("============================================================\n");
-    __sh_fn_capture("13-rGn".to_string(), &["id".to_string(), "-rGn".to_string()]);
-    print!("============================================================\n");
-    print!(" SECTION 14: id -u -n  (separate options, equivalent to -un)\n");
-    print!("============================================================\n");
-    __sh_fn_capture("14-u-n".to_string(), &["id".to_string(), "-u".to_string(), "-n".to_string()]);
-    print!("============================================================\n");
-    print!(" SECTION 15: id -r -u  (separate options, equivalent to -ru)\n");
-    print!("============================================================\n");
-    __sh_fn_capture("15-r-u".to_string(), &["id".to_string(), "-r".to_string(), "-u".to_string()]);
-    print!("============================================================\n");
-    print!(" SECTION 16: id -G -z  (group IDs delimited by NUL)\n");
-    print!("============================================================\n");
-    __sh_fn_capture("16-Gz".to_string(), &["bash".to_string(), "-c".to_string(), "id -G -z | cat -v".to_string()]);
-    print!("============================================================\n");
-    print!(" SECTION 17: id -Gn -z  (group names delimited by NUL)\n");
-    print!("============================================================\n");
-    __sh_fn_capture("17-Gnz".to_string(), &["bash".to_string(), "-c".to_string(), "id -Gn -z | cat -v".to_string()]);
-    print!("============================================================\n");
-    print!(" SECTION 18: id -un -z  (user name with NUL terminator)\n");
-    print!("============================================================\n");
-    __sh_fn_capture("18-unz".to_string(), &["bash".to_string(), "-c".to_string(), "id -un -z | cat -v".to_string()]);
-    print!("============================================================\n");
-    print!(" SECTION 19: id -Z  (security context — may not be available)\n");
-    print!("============================================================\n");
-    __sh_fn_capture("19-Z".to_string(), &["id".to_string(), "-Z".to_string()]);
-    print!("============================================================\n");
-    print!(" SECTION 20: id root  (default output for user 'root')\n");
-    print!("============================================================\n");
-    __sh_fn_capture("20-root".to_string(), &["id".to_string(), "root".to_string()]);
-    print!("============================================================\n");
-    print!(" SECTION 21: id -u root  (numeric UID of root)\n");
-    print!("============================================================\n");
-    __sh_fn_capture("21-u-root".to_string(), &["id".to_string(), "-u".to_string(), "root".to_string()]);
-    print!("============================================================\n");
-    print!(" SECTION 22: id -g root  (numeric GID of root)\n");
-    print!("============================================================\n");
-    __sh_fn_capture("22-g-root".to_string(), &["id".to_string(), "-g".to_string(), "root".to_string()]);
-    print!("============================================================\n");
-    print!(" SECTION 23: id -G root  (all group IDs of root, numeric)\n");
-    print!("============================================================\n");
-    __sh_fn_capture("23-G-root".to_string(), &["id".to_string(), "-G".to_string(), "root".to_string()]);
-    print!("============================================================\n");
-    print!(" SECTION 24: id -un root  (user name of root)\n");
-    print!("============================================================\n");
-    __sh_fn_capture("24-un-root".to_string(), &["id".to_string(), "-un".to_string(), "root".to_string()]);
-    print!("============================================================\n");
-    print!(" SECTION 25: id -ru root  (real user ID of root, numeric)\n");
-    print!("============================================================\n");
-    __sh_fn_capture("25-ru-root".to_string(), &["id".to_string(), "-ru".to_string(), "root".to_string()]);
-    print!("============================================================\n");
-    print!(" SECTION 26: id -a  (compatibility flag — same as default)\n");
-    print!("============================================================\n");
-    __sh_fn_capture("26-a".to_string(), &["id".to_string(), "-a".to_string()]);
-    println!();
-    print!("All id demo sections completed.\n");
-    {}
+fn main() {
+    println!("{}", "============================================================".to_string());
+    println!("{}", " SECTION 1: 'id' (default — current process)".to_string());
+    println!("{}", "============================================================".to_string());
+    { let __a: Vec<String> = vec!["01-default".to_string(), "id".to_string()]; __sh_fn_capture(__a.get(0).cloned().unwrap_or_default(), &__a[(1).min(__a.len())..]); }
+    println!("{}", "============================================================".to_string());
+    println!("{}", " SECTION 2: id -u  (effective user ID, numeric)".to_string());
+    println!("{}", "============================================================".to_string());
+    { let __a: Vec<String> = vec!["02-u".to_string(), "id".to_string(), "-u".to_string()]; __sh_fn_capture(__a.get(0).cloned().unwrap_or_default(), &__a[(1).min(__a.len())..]); }
+    println!("{}", "============================================================".to_string());
+    println!("{}", " SECTION 3: id -g  (effective group ID, numeric)".to_string());
+    println!("{}", "============================================================".to_string());
+    { let __a: Vec<String> = vec!["03-g".to_string(), "id".to_string(), "-g".to_string()]; __sh_fn_capture(__a.get(0).cloned().unwrap_or_default(), &__a[(1).min(__a.len())..]); }
+    println!("{}", "============================================================".to_string());
+    println!("{}", " SECTION 4: id -G  (all group IDs, numeric)".to_string());
+    println!("{}", "============================================================".to_string());
+    { let __a: Vec<String> = vec!["04-G".to_string(), "id".to_string(), "-G".to_string()]; __sh_fn_capture(__a.get(0).cloned().unwrap_or_default(), &__a[(1).min(__a.len())..]); }
+    println!("{}", "============================================================".to_string());
+    println!("{}", " SECTION 5: id -un  (effective user name)".to_string());
+    println!("{}", "============================================================".to_string());
+    { let __a: Vec<String> = vec!["05-un".to_string(), "id".to_string(), "-un".to_string()]; __sh_fn_capture(__a.get(0).cloned().unwrap_or_default(), &__a[(1).min(__a.len())..]); }
+    println!("{}", "============================================================".to_string());
+    println!("{}", " SECTION 6: id -gn  (effective group name)".to_string());
+    println!("{}", "============================================================".to_string());
+    { let __a: Vec<String> = vec!["06-gn".to_string(), "id".to_string(), "-gn".to_string()]; __sh_fn_capture(__a.get(0).cloned().unwrap_or_default(), &__a[(1).min(__a.len())..]); }
+    println!("{}", "============================================================".to_string());
+    println!("{}", " SECTION 7: id -Gn  (all group names)".to_string());
+    println!("{}", "============================================================".to_string());
+    { let __a: Vec<String> = vec!["07-Gn".to_string(), "id".to_string(), "-Gn".to_string()]; __sh_fn_capture(__a.get(0).cloned().unwrap_or_default(), &__a[(1).min(__a.len())..]); }
+    println!("{}", "============================================================".to_string());
+    println!("{}", " SECTION 8: id -ru  (real user ID, numeric)".to_string());
+    println!("{}", "============================================================".to_string());
+    { let __a: Vec<String> = vec!["08-ru".to_string(), "id".to_string(), "-ru".to_string()]; __sh_fn_capture(__a.get(0).cloned().unwrap_or_default(), &__a[(1).min(__a.len())..]); }
+    println!("{}", "============================================================".to_string());
+    println!("{}", " SECTION 9: id -rg  (real group ID, numeric)".to_string());
+    println!("{}", "============================================================".to_string());
+    { let __a: Vec<String> = vec!["09-rg".to_string(), "id".to_string(), "-rg".to_string()]; __sh_fn_capture(__a.get(0).cloned().unwrap_or_default(), &__a[(1).min(__a.len())..]); }
+    println!("{}", "============================================================".to_string());
+    println!("{}", " SECTION 10: id -rG  (real group IDs, numeric)".to_string());
+    println!("{}", "============================================================".to_string());
+    { let __a: Vec<String> = vec!["10-rG".to_string(), "id".to_string(), "-rG".to_string()]; __sh_fn_capture(__a.get(0).cloned().unwrap_or_default(), &__a[(1).min(__a.len())..]); }
+    println!("{}", "============================================================".to_string());
+    println!("{}", " SECTION 11: id -run  (real user name)".to_string());
+    println!("{}", "============================================================".to_string());
+    { let __a: Vec<String> = vec!["11-run".to_string(), "id".to_string(), "-run".to_string()]; __sh_fn_capture(__a.get(0).cloned().unwrap_or_default(), &__a[(1).min(__a.len())..]); }
+    println!("{}", "============================================================".to_string());
+    println!("{}", " SECTION 12: id -rgn  (real group name)".to_string());
+    println!("{}", "============================================================".to_string());
+    { let __a: Vec<String> = vec!["12-rgn".to_string(), "id".to_string(), "-rgn".to_string()]; __sh_fn_capture(__a.get(0).cloned().unwrap_or_default(), &__a[(1).min(__a.len())..]); }
+    println!("{}", "============================================================".to_string());
+    println!("{}", " SECTION 13: id -rGn  (real group names)".to_string());
+    println!("{}", "============================================================".to_string());
+    { let __a: Vec<String> = vec!["13-rGn".to_string(), "id".to_string(), "-rGn".to_string()]; __sh_fn_capture(__a.get(0).cloned().unwrap_or_default(), &__a[(1).min(__a.len())..]); }
+    println!("{}", "============================================================".to_string());
+    println!("{}", " SECTION 14: id -u -n  (separate options, equivalent to -un)".to_string());
+    println!("{}", "============================================================".to_string());
+    { let __a: Vec<String> = vec!["14-u-n".to_string(), "id".to_string(), "-u".to_string(), "-n".to_string()]; __sh_fn_capture(__a.get(0).cloned().unwrap_or_default(), &__a[(1).min(__a.len())..]); }
+    println!("{}", "============================================================".to_string());
+    println!("{}", " SECTION 15: id -r -u  (separate options, equivalent to -ru)".to_string());
+    println!("{}", "============================================================".to_string());
+    { let __a: Vec<String> = vec!["15-r-u".to_string(), "id".to_string(), "-r".to_string(), "-u".to_string()]; __sh_fn_capture(__a.get(0).cloned().unwrap_or_default(), &__a[(1).min(__a.len())..]); }
+    println!("{}", "============================================================".to_string());
+    println!("{}", " SECTION 16: id -G -z  (group IDs delimited by NUL)".to_string());
+    println!("{}", "============================================================".to_string());
+    { let __a: Vec<String> = vec!["16-Gz".to_string(), "bash".to_string(), "-c".to_string(), "id -G -z | cat -v".to_string()]; __sh_fn_capture(__a.get(0).cloned().unwrap_or_default(), &__a[(1).min(__a.len())..]); }
+    println!("{}", "============================================================".to_string());
+    println!("{}", " SECTION 17: id -Gn -z  (group names delimited by NUL)".to_string());
+    println!("{}", "============================================================".to_string());
+    { let __a: Vec<String> = vec!["17-Gnz".to_string(), "bash".to_string(), "-c".to_string(), "id -Gn -z | cat -v".to_string()]; __sh_fn_capture(__a.get(0).cloned().unwrap_or_default(), &__a[(1).min(__a.len())..]); }
+    println!("{}", "============================================================".to_string());
+    println!("{}", " SECTION 18: id -un -z  (user name with NUL terminator)".to_string());
+    println!("{}", "============================================================".to_string());
+    { let __a: Vec<String> = vec!["18-unz".to_string(), "bash".to_string(), "-c".to_string(), "id -un -z | cat -v".to_string()]; __sh_fn_capture(__a.get(0).cloned().unwrap_or_default(), &__a[(1).min(__a.len())..]); }
+    println!("{}", "============================================================".to_string());
+    println!("{}", " SECTION 19: id -Z  (security context — may not be available)".to_string());
+    println!("{}", "============================================================".to_string());
+    { let __a: Vec<String> = vec!["19-Z".to_string(), "id".to_string(), "-Z".to_string()]; __sh_fn_capture(__a.get(0).cloned().unwrap_or_default(), &__a[(1).min(__a.len())..]); }
+    println!("{}", "============================================================".to_string());
+    println!("{}", " SECTION 20: id root  (default output for user 'root')".to_string());
+    println!("{}", "============================================================".to_string());
+    { let __a: Vec<String> = vec!["20-root".to_string(), "id".to_string(), "root".to_string()]; __sh_fn_capture(__a.get(0).cloned().unwrap_or_default(), &__a[(1).min(__a.len())..]); }
+    println!("{}", "============================================================".to_string());
+    println!("{}", " SECTION 21: id -u root  (numeric UID of root)".to_string());
+    println!("{}", "============================================================".to_string());
+    { let __a: Vec<String> = vec!["21-u-root".to_string(), "id".to_string(), "-u".to_string(), "root".to_string()]; __sh_fn_capture(__a.get(0).cloned().unwrap_or_default(), &__a[(1).min(__a.len())..]); }
+    println!("{}", "============================================================".to_string());
+    println!("{}", " SECTION 22: id -g root  (numeric GID of root)".to_string());
+    println!("{}", "============================================================".to_string());
+    { let __a: Vec<String> = vec!["22-g-root".to_string(), "id".to_string(), "-g".to_string(), "root".to_string()]; __sh_fn_capture(__a.get(0).cloned().unwrap_or_default(), &__a[(1).min(__a.len())..]); }
+    println!("{}", "============================================================".to_string());
+    println!("{}", " SECTION 23: id -G root  (all group IDs of root, numeric)".to_string());
+    println!("{}", "============================================================".to_string());
+    { let __a: Vec<String> = vec!["23-G-root".to_string(), "id".to_string(), "-G".to_string(), "root".to_string()]; __sh_fn_capture(__a.get(0).cloned().unwrap_or_default(), &__a[(1).min(__a.len())..]); }
+    println!("{}", "============================================================".to_string());
+    println!("{}", " SECTION 24: id -un root  (user name of root)".to_string());
+    println!("{}", "============================================================".to_string());
+    { let __a: Vec<String> = vec!["24-un-root".to_string(), "id".to_string(), "-un".to_string(), "root".to_string()]; __sh_fn_capture(__a.get(0).cloned().unwrap_or_default(), &__a[(1).min(__a.len())..]); }
+    println!("{}", "============================================================".to_string());
+    println!("{}", " SECTION 25: id -ru root  (real user ID of root, numeric)".to_string());
+    println!("{}", "============================================================".to_string());
+    { let __a: Vec<String> = vec!["25-ru-root".to_string(), "id".to_string(), "-ru".to_string(), "root".to_string()]; __sh_fn_capture(__a.get(0).cloned().unwrap_or_default(), &__a[(1).min(__a.len())..]); }
+    println!("{}", "============================================================".to_string());
+    println!("{}", " SECTION 26: id -a  (compatibility flag — same as default)".to_string());
+    println!("{}", "============================================================".to_string());
+    { let __a: Vec<String> = vec!["26-a".to_string(), "id".to_string(), "-a".to_string()]; __sh_fn_capture(__a.get(0).cloned().unwrap_or_default(), &__a[(1).min(__a.len())..]); }
+    println!("{}", "".to_string());
+    println!("{}", "All id demo sections completed.".to_string());
     std::process::exit(0);
 }
 
-#[allow(dead_code)]
 fn __sh_fn_capture(p0: String, __rest: &[String]) {
-    let __sh_loc_tmp_stderr: std::cell::RefCell<Option<String>> = std::cell::RefCell::new(None);
-    let __sh_loc_tmp_stdout: std::cell::RefCell<Option<String>> = std::cell::RefCell::new(None);
     let label = p0.clone();
-        if __sh_loc_tmp_stdout.borrow().is_none() { *__sh_loc_tmp_stdout.borrow_mut() = Some(shv!(__SHV_tmp_stdout, |v| v.borrow().clone())); }
-        if __sh_loc_tmp_stderr.borrow().is_none() { *__sh_loc_tmp_stderr.borrow_mut() = Some(shv!(__SHV_tmp_stderr, |v| v.borrow().clone())); }
-    shv!(__SHV_tmp_stdout, |v| *v.borrow_mut() = { let __sh_ch = __sh_mktemp("/tmp/id_demo_stdout_XXXXXX"); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch });
-    shv!(__SHV_tmp_stderr, |v| *v.borrow_mut() = { let __sh_ch = __sh_mktemp("/tmp/id_demo_stderr_XXXXXX"); let _ = if __sh_ch.is_empty() { 1 } else { 0 }; __sh_ch });
-    let ec = (__sh_split_words(&(__sh_spawn(&format!("{} 2> {}", format!("{} > {}", __sh_wq(&__rest.to_vec().iter().map(String::as_str).collect::<Vec<_>>()), __sh_q(&shv!(__SHV_tmp_stdout, |v| v.borrow().clone()))), __sh_q(&shv!(__SHV_tmp_stderr, |v| v.borrow().clone()))))).to_string())).join(" ");
-    let so = { let __sh_ch = __sh_catf(&vec![shv!(__SHV_tmp_stdout, |v| v.borrow().clone())]); let _ = if __sh_ch.is_some() { 0 } else { 1 }; __sh_ch.unwrap_or_default() };
-    let se = { let __sh_ch = __sh_catf(&vec![shv!(__SHV_tmp_stderr, |v| v.borrow().clone())]); let _ = if __sh_ch.is_some() { 0 } else { 1 }; __sh_ch.unwrap_or_default() };
-    {
-        let mut __sh_status: i32 = 0;
-        let err_text = |__e: &std::io::Error| -> String { match __e.kind() {
-            std::io::ErrorKind::NotFound => "No such file or directory".into(),
-            std::io::ErrorKind::PermissionDenied => "Permission denied".into(),
-            std::io::ErrorKind::AlreadyExists => "File exists".into(),
-            std::io::ErrorKind::IsADirectory => "Is a directory".into(),
-            std::io::ErrorKind::NotADirectory => "Not a directory".into(),
-            _ => __e.to_string() } };
-        for __sh_path in &vec![shv!(__SHV_tmp_stdout, |v| v.borrow().clone()), shv!(__SHV_tmp_stderr, |v| v.borrow().clone())] {
-            match std::fs::symlink_metadata(__sh_path) {
-                Ok(__sh_mapped) => {
-            if __sh_mapped.is_dir() {
-                eprintln!("rm: cannot remove '{}': Is a directory", __sh_path);
-                __sh_status = 1;
-                continue;
-            }
-            let __sh_res = std::fs::remove_file(__sh_path);
-                    if let Err(__sh_err) = __sh_res {
-                        if __sh_err.kind() == std::io::ErrorKind::NotFound { /* -f: a missing path is not an error */ } else {
-                            eprintln!("rm: cannot remove '{}': {}", __sh_path, err_text(&__sh_err));
-                            __sh_status = 1;
-                        }
-                    }
-                }
-                Err(__sh_err) => {
-                        if __sh_err.kind() == std::io::ErrorKind::NotFound { /* -f: a missing path is not an error */ } else {
-                            eprintln!("rm: cannot remove '{}': {}", __sh_path, err_text(&__sh_err));
-                            __sh_status = 1;
-                        }
-                }
-            }
-        }
-            }
-    println!("--- [{}] ---", label);
-    println!("  cmd     : {}", __rest.to_vec().join(" "));
-    println!("  exitcode: {}", ec);
-        if so.clone() != "" {
-        println!("  stdout  : {}", so);
-            } else {
-            }
-    if se.clone() != "" {
-        println!("  stderr  : {}", se);
-            } else {
-            }
-    println!();
-    let __sh_value = ec.clone(); *__SH_RET.lock().unwrap() = __sh_value.clone(); let _ = (match (&__sh_value).trim().parse::<i64>() { Ok(n) => (n & 0xff) as i32, Err(_) => 255 });
-    if let Some(__sh_loc) = __sh_loc_tmp_stderr.take() { shv!(__SHV_tmp_stderr, |v| *v.borrow_mut() = __sh_loc); }
-    if let Some(__sh_loc) = __sh_loc_tmp_stdout.take() { shv!(__SHV_tmp_stdout, |v| *v.borrow_mut() = __sh_loc); }
-    return;
+    __SH_RC.store(0, Ordering::SeqCst);
+    __SHV_tmp_stdout.with(|v| *v.borrow_mut() = { let (__c, __r) = __sh_capture_rc("'mktemp' '/tmp/id_demo_stdout_XXXXXX'"); __SH_RC.store(__r, Ordering::SeqCst); __c });
+    __SHV_tmp_stderr.with(|v| *v.borrow_mut() = { let (__c, __r) = __sh_capture_rc("'mktemp' '/tmp/id_demo_stderr_XXXXXX'"); __SH_RC.store(__r, Ordering::SeqCst); __c });
+    __SH_RC.store(__sh_spawn(&format!("{} 2> {}", format!("{} > {}", __sh_wq(&[__rest.to_vec()].concat()), __sh_q(&__SHV_tmp_stdout.with(|v| v.borrow().clone()))), __sh_q(&__SHV_tmp_stderr.with(|v| v.borrow().clone()))), None), Ordering::SeqCst);
+    let ec = { let __si = __SH_RC.load(Ordering::SeqCst).to_string(); let __st = __si.strip_suffix('\n').unwrap_or(&__si); if __st.len() >= 6 && (__st.starts_with("list#") || __st.starts_with("obj#")) && __st[5..].parse::<usize>().is_ok() { vec![__si.to_string()] } else { __si.split(|c| c == ' ' || c == '\t' || c == '\n') .filter(|x| !x.is_empty()).map(|x| x.to_string()).collect::<Vec<String>>() } }.join(" ");
+    __SH_RC.store(0, Ordering::SeqCst);
+    let so = { let (__c, __r) = __sh_capture_rc(&format!("{}{}", "'cat' ", __sh_q(&__SHV_tmp_stdout.with(|v| v.borrow().clone())))); __SH_RC.store(__r, Ordering::SeqCst); __c };
+    __SH_RC.store(0, Ordering::SeqCst);
+    let se = { let (__c, __r) = __sh_capture_rc(&format!("{}{}", "'cat' ", __sh_q(&__SHV_tmp_stderr.with(|v| v.borrow().clone())))); __SH_RC.store(__r, Ordering::SeqCst); __c };
+    __SH_RC.store(__sh_run(&format!("{}{}", "'rm' '-f' ", vec![__sh_q(&__SHV_tmp_stdout.with(|v| v.borrow().clone())), __sh_q(&__SHV_tmp_stderr.with(|v| v.borrow().clone()))].join(" "))), Ordering::SeqCst);
+    println!("{}", format!("--- [{}] ---", label.clone()));
+    __SH_RC.store(0, Ordering::SeqCst);
+    println!("{}", format!("  cmd     : {}", __rest.to_vec().join(" ")));
+    __SH_RC.store(0, Ordering::SeqCst);
+    println!("{}", format!("  exitcode: {}", ec.clone()));
+    __SH_RC.store(0, Ordering::SeqCst);
+    if so.clone() != "".to_string() {
+        println!("{}", format!("  stdout  : {}", so.clone()));
+        __SH_RC.store(0, Ordering::SeqCst);
+    } else {
+        __SH_RC.store(0, Ordering::SeqCst);
+    }
+    if se.clone() != "".to_string() {
+        println!("{}", format!("  stderr  : {}", se.clone()));
+        __SH_RC.store(0, Ordering::SeqCst);
+    } else {
+        __SH_RC.store(0, Ordering::SeqCst);
+    }
+    print!("{}", "\n");
+    __SH_RC.store(0, Ordering::SeqCst);
+    __SH_RC.store((ec.clone().trim().parse::<i64>().unwrap_or(0)) as i32, Ordering::SeqCst); return;
 }

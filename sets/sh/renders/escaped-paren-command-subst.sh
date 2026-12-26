@@ -7,5 +7,4 @@
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
 x="$(grep 'foo\(bar' /dev/null)"
-printf '%s' "x=["$x"]
-"
+printf '%s=[%s]\n' x "$x"

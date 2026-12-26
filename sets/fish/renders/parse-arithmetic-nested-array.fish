@@ -10,5 +10,4 @@ set j 0
 set arr a b c
 set j (math --scale 0 "$j+(100/$(count $arr))")
 printf '%s\n' "$j"
-printf '%s' "arr=["$(test -n "$arr[1]"; and printf '%s' "$arr[1]"; or printf '%s' "")"]
-"
+printf '%s=[%s]\\n' arr (test -n "$arr[1]"; and printf '%s' "$arr[1]"; or printf '%s' "")

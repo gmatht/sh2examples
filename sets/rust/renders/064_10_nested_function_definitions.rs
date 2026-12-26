@@ -1,30 +1,26 @@
+use std::sync::atomic::Ordering;
 
-use std::cell::Cell;
+static __SH_RC: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
 
 thread_local! { #[allow(non_upper_case_globals)] static __SHV_outer_var: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) }; }
 
-macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
-
-#[allow(non_upper_case_globals)]
-fn main() -> std::process::ExitCode {
+fn main() {
     outer_func();
-    std::process::ExitCode::from(0 as u8)
+    std::process::exit(__SH_RC.load(Ordering::SeqCst));
 }
 
-#[allow(dead_code)]
 fn outer_func() {
-    let __sh_loc_outer_var: std::cell::RefCell<Option<String>> = std::cell::RefCell::new(None);
-    shv!(__SHV_outer_var, |v| *v.borrow_mut() = "outer".to_string());
-    
+    __SHV_outer_var.with(|v| *v.borrow_mut() = "outer".to_string());
+    __SH_RC.store(0, Ordering::SeqCst);
     inner_func();
-    if let Some(__sh_loc) = __sh_loc_outer_var.take() { shv!(__SHV_outer_var, |v| *v.borrow_mut() = __sh_loc); }
 }
 
-#[allow(dead_code)]
 fn inner_func() {
     let inner_var = "inner".to_string();
-    println!("Outer: {}, Inner: {}", shv!(__SHV_outer_var, |v| v.borrow().clone()), inner_var);
-    let result = shv!(__SHV_outer_var, |v| v.borrow().trim().parse::<i64>().unwrap_or(0)) + inner_var.trim().parse::<i64>().unwrap_or(0);
-    println!("Result: {}", result);
-    
+    __SH_RC.store(0, Ordering::SeqCst);
+    println!("{}", format!("Outer: {}, Inner: {}", __SHV_outer_var.with(|v| v.borrow().clone()), inner_var.clone()));
+    let result = __SHV_outer_var.with(|v| v.borrow().clone()).trim().parse::<i64>().unwrap_or(0) + inner_var.clone().trim().parse::<i64>().unwrap_or(0);
+    __SH_RC.store(0, Ordering::SeqCst);
+    println!("{}", format!("Result: {}", result));
+    __SH_RC.store(0, Ordering::SeqCst);
 }

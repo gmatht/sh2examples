@@ -1,5 +1,5 @@
-fn main() -> std::process::ExitCode {
+fn main() {
     print!("Testing ambiguous operators...\n");
-    println!("2**3**2 = {}", 512);
-    std::process::ExitCode::SUCCESS
+    let result = 512;
+    println!("{}", format!("2**3**2 = {}", result));
 }

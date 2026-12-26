@@ -15,7 +15,7 @@ function _num --argument val
     end
 end
 
-printf '%s\n' '=== Number Factorization Examples ==='
+echo '=== Number Factorization Examples ==='
 function factorize
     set -l n "$argv[1]"
     set -l divisor 2
@@ -48,4 +48,4 @@ factorize 12
 factorize 28
 factorize 100
 factorize 12345
-printf '%s\n' 'Factorization complete!'
+echo 'Factorization complete!'

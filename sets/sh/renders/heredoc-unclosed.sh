@@ -11,5 +11,5 @@ first line
 second line
 EOF
 
-printf '%s\n' after
+echo after
 printf '%s\n' "done: $?"

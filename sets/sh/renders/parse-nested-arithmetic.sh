@@ -15,5 +15,4 @@ _num() {
 }
 
 x=$(( ($( _num "$n" ) + 1) % 3 ))
-printf '%s' "x=["$x"]
-"
+printf '%s=[%s]\n' x "$x"

@@ -6,7 +6,5 @@
 # - 'math' for arithmetic (no $(( )))
 # - command substitution uses (cmd) not $(cmd)
 #
-begin; begin; begin; begin; begin; begin; echo 'Level 3'
-begin; echo 'Level 4'
-echo 'Still level 4'; end; end; end | grep Level; end; end | sed s/Level/Depth/; end; end | wc -l
+begin; begin; begin; begin; begin; begin; echo 'Level 3'; begin; echo 'Level 4'; echo 'Still level 4'; end; end; end | grep Level; end; end | sed s/Level/Depth/; end; end | wc -l
 printf '%s\n' "status: ok"

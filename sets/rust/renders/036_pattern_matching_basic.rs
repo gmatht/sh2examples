@@ -1,25 +1,28 @@
-use std::cell::Cell;
+use std::sync::atomic::Ordering;
 
+static __SH_RC: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
 
-fn __sh_regex(text: &str, pat: &str, flags: &str) -> Option<bool> {
-    let pat = if flags.contains('i') { format!("(?i){pat}") } else { pat.to_string() };
-    match regex::Regex::new(&pat) {
-        Ok(re) => Some(re.is_match(text)),
-        Err(_) => None,
-    }
+fn __sh_regex(text: &str, pat: &str, flags: &str) -> bool {
+    let cmd = if flags.contains('i') {
+        "shopt -s nocasematch; [[ $1 =~ $2 ]]"
+    } else {
+        "[[ $1 =~ $2 ]]"
+    };
+    let mut c = std::process::Command::new("bash");
+    c.arg("-c").arg(cmd).arg("sh").arg(text).arg(pat);
+    c.status().map(|s| s.success()).unwrap_or(false)
 }
 
-fn main() -> std::process::ExitCode {
-    let __SH_RC: Cell<i32> = Cell::new(0);
-    print!("== [[ pattern and regex ]]\n");
-    { let __sh_buf = "file.txt".to_string().ends_with(".txt"); __SH_RC.set(if __sh_buf { 0 } else { 1 }); if __sh_buf {
-        print!("pattern-match\n");
+fn main() {
+    println!("{}", "== [[ pattern and regex ]]".to_string());
+    __SH_RC.store(0, Ordering::SeqCst);
+    if !(if "file.txt".to_string().ends_with(".txt") { "1" } else { "0" }).to_string().is_empty() {
+        print!("{}", "pattern-match\n");
+        __SH_RC.store(0, Ordering::SeqCst);
     }
+    if { let __b = __sh_regex("file.txt", "^file\\.[a-z]+$", ""); __SH_RC.store(if __b { 0 } else { 1 }, Ordering::SeqCst); __b } {
+        print!("{}", "regex-match\n");
+        __SH_RC.store(0, Ordering::SeqCst);
     }
-    { let __sh_buf = { let __sh_mapped = __sh_regex("file.txt", "^file\\.[a-z]+$", ""); match __sh_mapped { Some(__sh_mapped) => __sh_mapped, None => { __SH_RC.set(2); false } } }; __SH_RC.set(if __sh_buf { 0 } else { 1 }); if __sh_buf {
-        print!("regex-match\n");
-        __SH_RC.set(0);
-    }
-    }
-    std::process::ExitCode::from(__SH_RC.get() as u8)
+    std::process::exit(__SH_RC.load(Ordering::SeqCst));
 }

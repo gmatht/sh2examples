@@ -6,14 +6,10 @@
 # - '(( ))' arithmetic: required for integer comparison in conditions
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
-VAR=hello
-VAR2=world
 true
 cat <<EOF
-${VAR} more ${VAR2} text
+hello more world text
 EOF
 
-printf '%s' 'VAR=[hello]
-'
-printf '%s' 'VAR2=[world]
-'
+printf '%s=[%s]\n' VAR hello
+printf '%s=[%s]\n' VAR2 world

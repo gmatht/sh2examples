@@ -6,6 +6,5 @@
 # - 'math' for arithmetic (no $(( )))
 # - command substitution uses (cmd) not $(cmd)
 #
-printf '%s' 'parsed single-quotes in comments OK
-'
+printf 'parsed single-quotes in comments OK\\n'
 printf '%s\n' "done: $status"

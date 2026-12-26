@@ -3,15 +3,8 @@ use strict;
 use warnings;
 my $var;
 
-my $__sh_loop_rc0 = 0;  # line 4
-for my $__var (("BASH_ENV", "ENV", "MAIL")) {
-    $var = $__var;
-    if (defined $var) { $ENV{'var'} = $var; } else { delete $ENV{'var'}; }
-    system('bash', '-c', q('eval' 'test' "\\${$var+y}" && 'unset' "$var" || ':'));
-    $__sh_loop_rc0 = $? >> 8;
+for my $__loop_var ("BASH_ENV", "ENV", "MAIL") {
+    $var = $__loop_var;
+    ((((system("eval", "test", "\\\${" . $var . "+y}")) == 0) && ((system("unset", join(' ', split(' ', $var)))) == 0)) || ((system(":")) == 0));
 }
-$? = ($__sh_loop_rc0) << 8;
-print("parsed OK\n");
-$? = 0 << 8;
-
-exit $? >> 8;
+printf("parsed OK\n", );

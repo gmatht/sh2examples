@@ -1,4 +1,4 @@
-fn main() -> std::process::ExitCode {
+fn main() {
     print!("== ANSI-C quoting ==\n");
     print!("line1\nline2\tTabbed\n");
     print!("== Escape sequences ==\n");
@@ -13,8 +13,7 @@ fn main() -> std::process::ExitCode {
     print!("Hello\n");
     print!("Hello\n");
     print!("== Practical examples ==\n");
-    print!("Name       Age        City\n");
-    print!("John       25         NYC\n");
-    print!("Jane       30         LA\n");
-    std::process::ExitCode::SUCCESS
+    print!("{}", format!("{:<10} {:<10} {}\n", "Name".to_string(), "Age".to_string(), "City".to_string()));
+    print!("{}", format!("{:<10} {:<10} {}\n", "John".to_string(), "25".to_string(), "NYC".to_string()));
+    print!("{}", format!("{:<10} {:<10} {}\n", "Jane".to_string(), "30".to_string(), "LA".to_string()));
 }

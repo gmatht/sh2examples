@@ -9,6 +9,5 @@
 set -e
 export LANG=C
 test a '=' a
-printf '%s' 'parsed OK
-'
+printf 'parsed OK\n'
 printf '%s\n' "done: $?"

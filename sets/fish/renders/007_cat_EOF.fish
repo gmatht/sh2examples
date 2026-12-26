@@ -14,5 +14,5 @@ printf '%s' 'oyster
 snapper
 salmon
 '
-printf '%s\n' 'Fin. That is all folks.'
+echo 'Fin. That is all folks.'
 printf '%s\n' "exit: $status"

@@ -7,7 +7,7 @@
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
 g() {
-    printf '%s\n' hi 2>/dev/null
+    echo hi 2>/dev/null
 }
 f() {
     g

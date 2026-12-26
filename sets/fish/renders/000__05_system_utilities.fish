@@ -11,13 +11,9 @@ function __sh2_setrc
     return $argv[1]
 end
 
-printf '%s\n' '=== System Utilities ==='
-set formatted_date (begin
-date +%Y-%m-%d
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+echo '=== System Utilities ==='
+set formatted_date (date +%Y-%m-%d | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
 printf '%s\n' "Formatted date: $formatted_date"
-set yes_result (begin
-yes Hello | head -3
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
-printf '%s\n' 'Yes command result:'
+set yes_result (yes Hello | head -3 | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+echo 'Yes command result:'
 printf '%s\n' "$yes_result"

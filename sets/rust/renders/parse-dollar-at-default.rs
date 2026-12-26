@@ -1,6 +1,6 @@
-fn main() -> std::process::ExitCode {
-    let __sh_argv = || -> Vec<String> { std::env::args().skip(1).collect() };
-    let opts = { let __sh_value = __sh_argv().join(" "); if __sh_value.is_empty() { "--help".to_string() } else { __sh_value.to_string() } };
+static __SH_ARGV: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());
+
+fn main() {
+    let opts = { let __v = __SH_ARGV.lock().unwrap().join(" "); if __v.is_empty() { "--help".to_string() } else { __v.to_string() } };
     println!("{}", opts);
-    std::process::ExitCode::SUCCESS
 }

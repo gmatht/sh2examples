@@ -19,22 +19,14 @@ function capture
         set -l tmp_stdout
         set -l tmp_stderr
     end
-    set tmp_stdout (begin
-mktemp /tmp/readonly_demo_stdout_XXXXXX
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
-    set tmp_stderr (begin
-mktemp /tmp/readonly_demo_stderr_XXXXXX
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+    set tmp_stdout (mktemp /tmp/readonly_demo_stdout_XXXXXX | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+    set tmp_stderr (mktemp /tmp/readonly_demo_stderr_XXXXXX | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
     $argv >"$tmp_stdout" 2>"$tmp_stderr"
     set -l ec (string match -ar '[^ \t\n]+' -- $status)
     set -l so
-    set so (begin
-cat "$tmp_stdout"
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+    set so (cat "$tmp_stdout" | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
     set -l se
-    set se (begin
-cat "$tmp_stderr"
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+    set se (cat "$tmp_stderr" | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
     rm -f "$tmp_stdout" "$tmp_stderr"
     printf '%s\n' "--- [$label] ---"
     printf '%s\n' "  cmd     : $argv"
@@ -45,12 +37,12 @@ end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or 
     if [ "$se" != "" ]
         printf '%s\n' "  stderr  : $se"
     end
-    printf '%s\n' ''
+    echo ''
     return "$ec"
 end
-printf '%s\n' '============================================================'
-printf '%s\n' ' SECTION 1: Basic readonly variable'
-printf '%s\n' '============================================================'
+echo '============================================================'
+echo ' SECTION 1: Basic readonly variable'
+echo '============================================================'
 capture 01-readonly-var bash -c '
         readonly MY_VAR="hello_world"
         echo "MY_VAR=${MY_VAR}"
@@ -58,17 +50,17 @@ capture 01-readonly-var bash -c '
         MY_VAR="changed" 2>/dev/null || echo "Assignment denied: $?"
         echo "MY_VAR after attempted change=${MY_VAR}"
     '
-printf '%s\n' '============================================================'
-printf '%s\n' ' SECTION 2: readonly -p  (print readonly variables)'
-printf '%s\n' '============================================================'
+echo '============================================================'
+echo ' SECTION 2: readonly -p  (print readonly variables)'
+echo '============================================================'
 capture 02-readonly-p bash -c '
         readonly FOO=alpha
         readonly BAR=beta
         readonly -p | head -5
     '
-printf '%s\n' '============================================================'
-printf '%s\n' ' SECTION 3: readonly -f  (readonly functions)'
-printf '%s\n' '============================================================'
+echo '============================================================'
+echo ' SECTION 3: readonly -f  (readonly functions)'
+echo '============================================================'
 capture 03-readonly-f bash -c '
         myfunc() { echo "Hello from myfunc"; }
         readonly -f myfunc
@@ -78,9 +70,9 @@ capture 03-readonly-f bash -c '
         # Verify function still exists
         myfunc
     '
-printf '%s\n' '============================================================'
-printf '%s\n' ' SECTION 4: readonly -a  (indexed array)'
-printf '%s\n' '============================================================'
+echo '============================================================'
+echo ' SECTION 4: readonly -a  (indexed array)'
+echo '============================================================'
 capture 04-readonly-a bash -c '
         declare -a MY_ARR=(zero one two)
         readonly -a MY_ARR
@@ -90,9 +82,9 @@ capture 04-readonly-a bash -c '
         MY_ARR[0]=ZERO 2>/dev/null || echo "Array assignment denied"
         echo "MY_ARR[0] after attempt=${MY_ARR[0]}"
     '
-printf '%s\n' '============================================================'
-printf '%s\n' ' SECTION 5: readonly -A  (associative array)'
-printf '%s\n' '============================================================'
+echo '============================================================'
+echo ' SECTION 5: readonly -A  (associative array)'
+echo '============================================================'
 capture 05-readonly-A bash -c '
         declare -A MY_ASSOC=([key1]=val1 [key2]=val2)
         readonly -A MY_ASSOC
@@ -102,9 +94,9 @@ capture 05-readonly-A bash -c '
         MY_ASSOC[key1]=CHANGED 2>/dev/null || echo "Assoc assignment denied"
         echo "MY_ASSOC[key1] after attempt=${MY_ASSOC[key1]}"
     '
-printf '%s\n' '============================================================'
-printf '%s\n' ' SECTION 6: readonly --  (no more options)'
-printf '%s\n' '============================================================'
+echo '============================================================'
+echo ' SECTION 6: readonly --  (no more options)'
+echo '============================================================'
 capture 06a-readonly-dash-ok bash -c '
         readonly -- MYVAR=hello
         echo "MYVAR=${MYVAR}"
@@ -114,21 +106,21 @@ capture 06a-readonly-dash-ok bash -c '
 capture 06b-readonly-dash-invalid bash -c '
         readonly -- -notvalid 2>&1 || true
     '
-printf '%s\n' '============================================================'
-printf '%s\n' ' SECTION 7: Invalid variable name (error case)'
-printf '%s\n' '============================================================'
+echo '============================================================'
+echo ' SECTION 7: Invalid variable name (error case)'
+echo '============================================================'
 capture 07-invalid-name bash -c '
         readonly 123invalid 2>&1 || true
     '
-printf '%s\n' '============================================================'
-printf '%s\n' ' SECTION 8: readonly -f -p  (list readonly functions)'
-printf '%s\n' '============================================================'
+echo '============================================================'
+echo ' SECTION 8: readonly -f -p  (list readonly functions)'
+echo '============================================================'
 capture 08-readonly-f-p bash -c '
         f1() { :; }
         f2() { :; }
         readonly -f f1 f2
         readonly -f -p | head -5
     '
-printf '%s\n' ''
-printf '%s\n' 'All readonly demo sections completed.'
+echo ''
+echo 'All readonly demo sections completed.'
 exit 0

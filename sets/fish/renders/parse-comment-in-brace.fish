@@ -13,7 +13,5 @@ switch "$opt"
     case '*'
         echo default
 end
-printf '%s' "tmp=[$tmp]
-"
-printf '%s' "configfile=[$configfile]
-"
+printf '%s=[%s]\\n' tmp "$tmp"
+printf '%s=[%s]\\n' configfile "$configfile"

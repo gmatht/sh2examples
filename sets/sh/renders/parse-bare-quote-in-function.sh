@@ -7,8 +7,7 @@
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
 test() {
-    printf '%s\n' 'hello world'
-    RESULT=test
+    echo 'hello world'
+    RESULT="$(echo test)"
 }
-printf '%s' "RESULT=["$RESULT"]
-"
+printf '%s=[%s]\n' RESULT "$RESULT"

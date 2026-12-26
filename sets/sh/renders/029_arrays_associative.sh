@@ -68,7 +68,7 @@ _arr_slice() {
 }
 
 set -e -u
-printf '%s\n' '== Associative arrays =='
+echo '== Associative arrays =='
 :
 map_foo=bar; map_len=$(( ${map_len:-0} + 1 )); map_keys="${map_keys:-} foo"
 map_answer=42; map_len=$(( ${map_len:-0} + 1 )); map_keys="${map_keys:-} answer"

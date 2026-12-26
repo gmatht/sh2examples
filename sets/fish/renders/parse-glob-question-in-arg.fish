@@ -6,9 +6,7 @@
 # - 'math' for arithmetic (no $(( )))
 # - command substitution uses (cmd) not $(cmd)
 #
-set f /var/lib/foo
 if [ -d "/var/lib/foo" ]
     rm -f "/var/lib/foo""/??\\:??\\:??"
 end
-printf '%s' 'f=[/var/lib/foo]
-'
+printf '%s=[%s]\\n' f /var/lib/foo

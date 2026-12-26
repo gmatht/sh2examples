@@ -8,5 +8,5 @@
 #
 set MAXWAIT '20 10'
 if [ (string match -rg -- '^(.*) .*$' "$MAXWAIT"; or printf '%s' "$MAXWAIT") -gt (string match -rg -- '^.*? (.*)$' "$MAXWAIT"; or printf '%s' "$MAXWAIT") ]
-    printf '%s\n' 'compare done'
+    echo 'compare done'
 end

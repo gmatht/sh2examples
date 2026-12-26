@@ -7,6 +7,5 @@
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
 rm --preserve-root testfile
-printf '%s' 'parsed OK
-'
+printf 'parsed OK\n'
 printf '%s\n' "exit: $?"

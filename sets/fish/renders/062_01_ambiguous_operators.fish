@@ -6,5 +6,6 @@
 # - 'math' for arithmetic (no $(( )))
 # - command substitution uses (cmd) not $(cmd)
 #
-printf '%s\n' 'Testing ambiguous operators...'
-printf '%s\n' "2**3**2 = 512"
+echo 'Testing ambiguous operators...'
+set result (math --scale 0 "512")
+printf '%s\n' "2**3**2 = $result"

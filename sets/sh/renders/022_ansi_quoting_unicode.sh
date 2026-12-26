@@ -7,6 +7,6 @@
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
 set -e -u
-printf '%s\n' '== Unicode and hex =='
-printf '%s\n' Hello
-printf '%s\n' Hello
+echo '== Unicode and hex =='
+echo Hello
+echo Hello

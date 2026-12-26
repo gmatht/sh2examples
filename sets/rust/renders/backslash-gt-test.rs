@@ -1,11 +1,7 @@
-fn main() -> std::process::ExitCode {
-    let _ = 5;
-    let _ = 10;
+fn main() {
     if "5".to_string() > "10".to_string() {
         print!("a > b\n");
-    } else {
     }
-    print!("a=[5]\n");
-    print!("b=[10]\n");
-    std::process::ExitCode::SUCCESS
+    print!("{}", format!("{}=[{}]\n", "a".to_string(), "5".to_string()));
+    print!("{}", format!("{}=[{}]\n", "b".to_string(), "10".to_string()));
 }

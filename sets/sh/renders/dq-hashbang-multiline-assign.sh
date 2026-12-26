@@ -8,5 +8,4 @@
 #
 config="$(printf '%s\n' "#!/bin/sh
 exec '"$(which cmd)"' --option \"\$@\"" >/tmp/config.sh)"
-printf '%s' "config=["$config"]
-"
+printf '%s=[%s]\n' config "$config"

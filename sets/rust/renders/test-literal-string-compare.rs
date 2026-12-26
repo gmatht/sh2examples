@@ -1,4 +1,4 @@
-fn main() -> std::process::ExitCode {
+fn main() {
     if "a" == "a" {
         print!("eq\n");
     }
@@ -26,5 +26,4 @@ fn main() -> std::process::ExitCode {
     } else {
         print!("num-string-distinct\n");
     }
-    std::process::ExitCode::SUCCESS
 }

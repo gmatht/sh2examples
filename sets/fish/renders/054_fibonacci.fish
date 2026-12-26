@@ -6,10 +6,10 @@
 # - 'math' for arithmetic (no $(( )))
 # - command substitution uses (cmd) not $(cmd)
 #
-printf '%s\n' '=== Fibonacci Sequence (first 20 numbers) ==='
+echo '=== Fibonacci Sequence (first 20 numbers) ==='
 set a 0
 set b 1
-printf '%s\n' 'Fibonacci numbers:'
+echo 'Fibonacci numbers:'
 printf '%s' "$a"" $b "
 for i in 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20
     set temp (math --scale 0 "($a + $b)")
@@ -17,5 +17,5 @@ for i in 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20
     set a "$b"
     set b "$temp"
 end
-printf '%s\n' ''
-printf '%s\n' Done!
+echo ''
+echo Done!

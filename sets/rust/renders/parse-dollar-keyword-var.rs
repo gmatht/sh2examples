@@ -1,11 +1,11 @@
-fn main() -> std::process::ExitCode {
-    let exec = "/usr/sbin/dkms".to_string();
-    let prog = { let __sh_str: String = exec.clone().to_string(); let __sh_delim: &str = "/"; match __sh_str.rfind(__sh_delim) { Some(__sh_begin) => __sh_str[__sh_begin + __sh_delim.len()..].to_string(), None => __sh_str } };
-    { let __sh_buf = std::path::Path::new("/usr/sbin/dkms").is_file();  if !__sh_buf {
-        {}
+use std::sync::atomic::Ordering;
+
+static __SH_RC: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
+
+fn main() {
+    let prog = "dkms";
+    if !{ let __b = std::path::Path::new("/usr/sbin/dkms").is_file(); __SH_RC.store(if __b { 0 } else { 1 }, Ordering::SeqCst); __b } {
         std::process::exit(0);
     }
-    }
-    print!("prog=[{}]\n", prog);
-    std::process::ExitCode::SUCCESS
+    print!("{}", format!("{}=[{}]\n", "prog".to_string(), prog));
 }

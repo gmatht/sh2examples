@@ -7,6 +7,6 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 if [ -d /run/systemd/system ]
-    printf '%s\n' systemd
+    echo systemd
 end
 printf '%s\n' "exit: $status"

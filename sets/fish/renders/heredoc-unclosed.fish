@@ -7,5 +7,5 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 printf '%s\n' 'first line' 'second line' | begin; echo test; end 2>&1 >/dev/null
-printf '%s\n' after
+echo after
 printf '%s\n' "done: $status"

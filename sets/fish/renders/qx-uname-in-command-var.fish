@@ -11,7 +11,5 @@ function __sh2_setrc
     return $argv[1]
 end
 
-set system (begin
-uname -s
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+set system (uname -s | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
 printf '%s\n' "$system"

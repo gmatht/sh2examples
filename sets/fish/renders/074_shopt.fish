@@ -7,5 +7,5 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 :
-printf '%s\n' 'Shopt set'
+echo 'Shopt set'
 printf '%s\n' "exit: $status"

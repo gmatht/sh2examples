@@ -7,7 +7,7 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 set u
-printf '%s\n' '== Default values =='
+echo '== Default values =='
 set -e maybe
 echo (test -n "$maybe"; and printf '%s' "$maybe"; or printf '%s' "default")
 echo (test -n "$maybe"; and printf '%s' "$maybe"; or begin; set maybe default; printf '%s' default; end)

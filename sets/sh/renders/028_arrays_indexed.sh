@@ -68,11 +68,11 @@ _arr_slice() {
 }
 
 set -e -u
-printf '%s\n' '== Indexed arrays =='
+echo '== Indexed arrays =='
 arr_0=one; arr_1=two; arr_2=three; arr_len=3
 printf '%s\n' "${arr_1}"
-printf '%s\n' ${arr_len}
+echo ${arr_len}
 for x in $(_arr_expand arr); do
-    printf '%s' "$x"" "
+    printf '%s ' "$x"
 done
-printf '%s\n' ''
+echo

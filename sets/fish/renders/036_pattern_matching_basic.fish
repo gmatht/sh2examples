@@ -7,6 +7,6 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 set u
-printf '%s\n' '== [[ pattern and regex ]]'
+echo '== [[ pattern and regex ]]'
 string match -qr -- '\.txt$' file.txt && echo pattern-match
 printf '%s\n' "file.txt" | grep -Eq '^file\.[a-z]+$' && echo regex-match

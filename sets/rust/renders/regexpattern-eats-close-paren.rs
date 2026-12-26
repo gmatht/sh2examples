@@ -1,20 +1,17 @@
+use std::sync::atomic::Ordering;
 
+static __SH_RC: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
 
-fn __sh_capture_rc_argv(argv: &[&str]) -> String {
-    if argv.is_empty() { String::new()} else {
-    let mut c = std::process::Command::new(argv[0]);
-    c.args(&argv[1..]);
-    c.stdout(std::process::Stdio::piped());
-    c.spawn().map_or(String::new(), |mut ch| ch.wait_with_output().map_or(String::new(), |o| String::from_utf8_lossy(&o.stdout).trim_end_matches('\n').to_string())) }
-}
+thread_local! { #[allow(non_upper_case_globals)] static __SHV___sh2_tc0_: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) }; }
 
-fn main() -> std::process::ExitCode {
-    let __sh2_tc0_: String;
-    __sh2_tc0_ = __sh_capture_rc_argv(&["apt-cache", "--names-only", "search", "^libssl"]);
-    if __sh2_tc0_.clone().is_empty() {
-        print!("not found\n");
+#[allow(non_upper_case_globals)]
+fn main() {
+    __SHV___sh2_tc0_.with(|v| *v.borrow_mut() = { let (__c, __r) = { let __sc = std::process::Command::new("apt-cache").arg("--names-only").arg("search").arg("^libssl").stdin(std::process::Stdio::inherit()).output(); match __sc { Ok(__sc) => { let mut __ss = String::from_utf8_lossy(&__sc.stdout).to_string(); while __ss.ends_with('\n') { __ss.pop(); } (__ss, __sc.status.code().unwrap_or(1)) }, Err(e) => (String::new(), if e.kind() == std::io::ErrorKind::NotFound { 127 } else { 126 }) } }; __SH_RC.store(__r, Ordering::SeqCst); __c });
+    if __SHV___sh2_tc0_.with(|v| v.borrow().clone()).is_empty() {
+        println!("{}", "not found".to_string());
+        __SH_RC.store(0, Ordering::SeqCst);
     } else {
-        
+        __SH_RC.store(0, Ordering::SeqCst);
     }
-    std::process::ExitCode::from(0 as u8)
+    std::process::exit(__SH_RC.load(Ordering::SeqCst));
 }

@@ -8,7 +8,7 @@
 #
 set i 0
 while [ "$i" -lt 10 ]
-    printf '%s' "$i"
+    printf %s "$i"
     set i (math --scale 0 "($i + 1)")
 end
-printf '%s\n' ''
+echo ''

@@ -11,30 +11,20 @@ function __sh2_setrc
     return $argv[1]
 end
 
-printf '%s\n' '=== File and Directory Operations ==='
-set d (begin
-mktemp -d
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+echo '=== File and Directory Operations ==='
+set d (mktemp -d | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
 cd "$d" || exit 1
-printf '%s' 'a
-' > a.sh
-printf '%s' 'b
-' > b.txt
+printf 'a\\n' >a.sh
+printf 'b\\n' >b.txt
 mkdir sub
-printf '%s' 'c
-' > sub/c.sh
-printf '%s' 'x
-' > .hidden
-set file_list (begin
-ls -A | sort
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
-printf '%s\n' 'File listing:'
+printf 'c\\n' >sub/c.sh
+printf 'x\\n' >.hidden
+set file_list (ls -A | sort | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+echo 'File listing:'
 printf '%s\n' "$file_list"
-set found_files (begin
-find . -name '*.sh' -type f
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
-printf '%s\n' 'Found shell scripts:'
+set found_files (find . -name '*.sh' -type f | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+echo 'Found shell scripts:'
 printf '%s\n' "$found_files"
 cd /
 rm -r -f "$d"
-printf '%s\n' '=== File and Directory Operations Complete ==='
+echo '=== File and Directory Operations Complete ==='

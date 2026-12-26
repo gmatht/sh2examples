@@ -6,5 +6,5 @@
 # - 'math' for arithmetic (no $(( )))
 # - command substitution uses (cmd) not $(cmd)
 #
-printf '%s\n' 'the price is $'
-printf '%s\n' '$'
+echo 'the price is $'
+echo '$'

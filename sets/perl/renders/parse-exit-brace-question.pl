@@ -1,9 +1,5 @@
 #!/usr/bin/env perl
 use strict;
 use warnings;
-
-exit ($? >> 8);  # line 3
-print("parsed OK\n");
-$? = 0 << 8;
-
-exit $? >> 8;
+exit join(' ', split(' ', (($? >> 8))));
+printf("parsed OK\n", );

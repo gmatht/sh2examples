@@ -8,8 +8,7 @@
 #
 set var hello
 if [ "source" = "$var" ]
-    printf '%s\n' 'source matched'
+    echo 'source matched'
 end
 . /etc/profile
-printf '%s' "var=[$var]
-"
+printf '%s=[%s]\\n' var "$var"

@@ -12,10 +12,8 @@ function __sh2_setrc
 end
 
 begin
-    set __sh2_tc0 (begin
-apt-cache --names-only search ^libssl
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+    set __sh2_tc0 (apt-cache --names-only search ^libssl | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
     if [ -z $__sh2_tc0 ]
-        printf '%s\n' 'not found'
+        echo 'not found'
     end
 end

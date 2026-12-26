@@ -10,6 +10,6 @@ d="$(mktemp -d)"
 mkdir -p "$d""/sub"
 touch "$d""/a.sh" "$d""/b.sh" "$d""/sub/c.sh" "$d""/data.txt"
 found_files="$(cd "$d" && find . -name '*.sh' -type f | sort)"
-printf '%s\n' 'Found shell scripts:'
+echo 'Found shell scripts:'
 printf '%s\n' "$found_files"
 rm -r -f "$d"

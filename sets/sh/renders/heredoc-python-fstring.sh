@@ -12,5 +12,4 @@ name = "world"
 print(f'Hello, {name}!')
 EOF
 )"
-printf '%s' "heredoc content=[$result]
-"
+printf 'heredoc content=[%s]\n' "$result"

@@ -12,9 +12,7 @@ function __sh2_has
     type -q -- $argv[1]
 end
 
-switch (if __sh2_has begin; begin
-printf '%s\n' "$var" | tr '[:upper:]' '[:lower:]'
-end; end)
+switch (if __sh2_has printf; printf '%s\n' "$var" | tr '[:upper:]' '[:lower:]'; end)
     case '*[0-9]*'
         switch (if __sh2_has string; string lower -- "$var"; end)
             case '*pattern*'

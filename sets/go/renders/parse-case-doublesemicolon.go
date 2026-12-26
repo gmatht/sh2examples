@@ -34,13 +34,16 @@ func runCmd(c *exec.Cmd) int64 {
 func main() {
     var st int64
 
-    if ((!(paramAt(1) != "-h")) || (!(paramAt(1) != "--help"))) {
-        st = runCmd(exec.Command("usage"));
-        os.Exit(int(0));
-    } else if (!(paramAt(1) != "--version")) {
-        fmt.Println(fmt.Sprintf("%v", os.Getenv("VERSION")));
-        st = 0;
-        os.Exit(int(0));
+    switch { // line 2
+        case paramAt(1) == "-h" || paramAt(1) == "--help":
+            st = runCmd(exec.Command("usage"));
+            os.Exit(int(0));
+        case paramAt(1) == "--version":
+            fmt.Println(fmt.Sprintf("%v", os.Getenv("VERSION")));
+            st = 0;
+            os.Exit(int(0));
+        default:
+            _ = 0;
     }
     _ = st
     return;

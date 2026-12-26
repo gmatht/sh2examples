@@ -9,5 +9,4 @@
 for var in BASH_ENV ENV MAIL
     eval test "\\\${$var+y}" && : || :
 end
-printf '%s' 'parsed OK
-'
+printf 'parsed OK\\n'

@@ -11,16 +11,11 @@ function __sh2_setrc
     return $argv[1]
 end
 
-set pretty_name (begin
-awk -F '=' '$1 ~ /PATTERN/ {print $2}' /dev/null | sed 's/"//g'
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+set pretty_name (awk -F '=' '$1 ~ /PATTERN/ {print $2}' /dev/null | sed 's/"//g' | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
 for iface in $(cmd | awk '{print $1}')
     if [ "$iface" != "" ]
-        set ip (begin
-cmd | awk '{print$3}' | sed 's|\\(.*\\)/.*|\\1|'
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
-        printf '%s' "pretty_name=[$pretty_name]
-"
+        set ip (cmd | awk '{print$3}' | sed 's|\\(.*\\)/.*|\\1|' | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+        printf 'pretty_name=[%s]\\n' "$pretty_name"
         printf '%s\n' "$ip"
     end
 end

@@ -6,10 +6,10 @@
 # - 'math' for arithmetic (no $(( )))
 # - command substitution uses (cmd) not $(cmd)
 #
-printf '%s\n' 'Testing simple test expressions...'
+echo 'Testing simple test expressions...'
 if [ -f "file.txt" ]
-    printf '%s\n' 'File exists'
+    echo 'File exists'
 else
-    printf '%s\n' 'File does not exist'
+    echo 'File does not exist'
 end
 printf '%s\n' "done: $status"

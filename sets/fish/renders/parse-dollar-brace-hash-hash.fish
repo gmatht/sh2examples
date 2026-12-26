@@ -8,5 +8,5 @@
 #
 set p /usr/local/bin/example
 if [ "$(string match -rg -- '^.*/(.*)$' "$p"; or printf '%s' "$p")"=="example" ]
-    printf '%s\n' 'it is example'
+    echo 'it is example'
 end

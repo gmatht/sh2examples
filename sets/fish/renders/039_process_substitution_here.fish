@@ -7,7 +7,7 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 set u
-printf '%s\n' '== Here-string with grep -o =='
+echo '== Here-string with grep -o =='
 echo "$(printf '%s
 ' 'some pattern here' | grep -o pattern)"
 printf '%s\n' "exit: $status"

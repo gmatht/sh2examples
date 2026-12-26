@@ -63,8 +63,11 @@ func main() {
     V1 = s2s(capRun("'grep' 'VERSION' '/some/file' | 'awk' '{ print $1 }' | 'sed' 's/\"//g'", []string{"V1=" + s2s(V1), "V2=" + s2s(V2)})); // line 3
     if (!(V1 != "")) {
         if fileTest("f", s2s("/etc/lsb-release")) {
-            if (!(os.Getenv("DISTRIB_ID") != "Ubuntu")) {
-                V2 = s2s(capRun("'dpkg' '-l' 'somepkg' | 'tail' '-1' | 'awk' '{ print $3 }' | 'cut' '-f' '1' '-d' '-'", []string{"V1=" + s2s(V1), "V2=" + s2s(V2)}));
+            switch {
+                case os.Getenv("DISTRIB_ID") == "Ubuntu":
+                    V2 = s2s(capRun("'dpkg' '-l' 'somepkg' | 'tail' '-1' | 'awk' '{ print $3 }' | 'cut' '-f' '1' '-d' '-'", []string{"V1=" + s2s(V1), "V2=" + s2s(V2)}));
+                default:
+                    _ = 0;
             }
         }
     }

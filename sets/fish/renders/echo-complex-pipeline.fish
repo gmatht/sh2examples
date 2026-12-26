@@ -11,7 +11,5 @@ function __sh2_setrc
     return $argv[1]
 end
 
-set result (begin
-echo test | tr a-z A-Z
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+set result (echo test | tr a-z A-Z | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
 printf '%s\n' "$result"

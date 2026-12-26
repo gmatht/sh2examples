@@ -12,10 +12,8 @@ function __sh2_setrc
 end
 
 rm -f /tmp/dead-store-elim-probe
-set dead (begin
-python3 -c 'open("/tmp/dead-store-elim-probe", "w").write("side-effect\\\\n")'
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+set dead (python3 -c 'open("/tmp/dead-store-elim-probe", "w").write("side-effect\\\\n")' | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
 if [ -e /tmp/dead-store-elim-probe ]
-    printf '%s\n' side-effect
+    echo side-effect
 end
 rm -f /tmp/dead-store-elim-probe

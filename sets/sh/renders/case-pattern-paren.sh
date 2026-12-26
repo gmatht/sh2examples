@@ -15,8 +15,7 @@ case "$arch" in
         cpu=unknown
     ;;
 esac
-printf '%s' "cpu=["$cpu"]
-"
+printf '%s=[%s]\n' cpu "$cpu"
 arch=arm64
 case "$arch" in
     i*86 | x86_64)
@@ -26,5 +25,4 @@ case "$arch" in
         cpu=unknown
     ;;
 esac
-printf '%s' "unknown: cpu=["$cpu"]
-"
+printf 'unknown: %s=[%s]\n' cpu "$cpu"

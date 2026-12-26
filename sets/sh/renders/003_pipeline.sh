@@ -8,21 +8,17 @@
 #
 d="$(mktemp -d)"
 cd "$d" || exit 1
-printf '%s' 'apple
-apple
-' > file.txt
-printf '%s' 'hello.txt
-' > note.txt
-printf '%s' 'function f() { echo hi; }
-' > s.sh
+printf 'apple\napple\n' >file.txt
+printf 'hello.txt\n' >note.txt
+printf 'function f() { echo hi; }\n' >s.sh
 ls | sort | grep '\.txt$' | wc -l
-printf '%s\n' ''
+echo
 cat file.txt | sort | uniq -c | sort -n -r
-printf '%s\n' ''
+echo
 find . -name '*.sh' | xargs grep -l function | tr -d '\\/'
-printf '%s\n' ''
+echo
 cat file.txt | tr a b | grep hello
-printf '%s\n' ''
+echo
 cat file.txt | sort | grep hello
 cd /
 rm -r -f "$d"

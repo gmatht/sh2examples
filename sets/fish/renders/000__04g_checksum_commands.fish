@@ -11,27 +11,18 @@ function __sh2_setrc
     return $argv[1]
 end
 
-printf '%s\n' '=== Checksum Commands ==='
-set d (begin
-mktemp -d
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+echo '=== Checksum Commands ==='
+set d (mktemp -d | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
 cd "$d" || exit 1
-printf '%s' 'test content
-' > test_checksum.txt
-set sha256_result (begin
-sha256sum test_checksum.txt
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+echo 'test content' >test_checksum.txt
+set sha256_result (sha256sum test_checksum.txt | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
 printf '%s\n' "SHA256 result: $sha256_result"
-set sha512_result (begin
-sha512sum test_checksum.txt
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+set sha512_result (sha512sum test_checksum.txt | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
 printf '%s\n' "SHA512 result: $sha512_result"
-set strings_result (begin
-strings target/debug/debashc.exe | head -3
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
-printf '%s\n' 'Strings result:'
+set strings_result (strings target/debug/debashc.exe | head -3 | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+echo 'Strings result:'
 printf '%s\n' "$strings_result"
 rm -f test_checksum.txt
-printf '%s\n' '=== Checksum Commands Complete ==='
+echo '=== Checksum Commands Complete ==='
 cd /
 rm -r -f "$d"

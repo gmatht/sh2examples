@@ -7,5 +7,5 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 if string match -q -- '5.4.*' $(uname -r)
-    printf '%s\n' match
+    echo match
 end

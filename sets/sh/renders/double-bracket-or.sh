@@ -7,6 +7,6 @@
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
 if [ -d /tmp ] || [ -d /var ]; then
-    printf '%s\n' ok
+    echo ok
 fi
 printf '%s\n' "exit: $?"

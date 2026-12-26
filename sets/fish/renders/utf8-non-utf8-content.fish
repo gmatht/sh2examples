@@ -6,6 +6,6 @@
 # - 'math' for arithmetic (no $(( )))
 # - command substitution uses (cmd) not $(cmd)
 #
-printf '%s\n' 'Test non-UTF-8:'
-printf '%s\n' accnt
+echo 'Test non-UTF-8:'
+echo accnt
 printf '%s\n' "exit: $status"

@@ -7,16 +7,12 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 set u
-printf '%s\n' '== Process substitution with comm =='
+echo '== Process substitution with comm =='
 begin
     set __ps_tmp0 "$(mktemp)"
-    printf '%s' 'a
-b
-' > $__ps_tmp0
+    printf 'a\\nb\\n' >$__ps_tmp0
     set __ps_tmp1 "$(mktemp)"
-    printf '%s' 'b
-c
-' > $__ps_tmp1
+    printf 'b\\nc\\n' >$__ps_tmp1
     comm -12 $__ps_tmp0 $__ps_tmp1
     set -l _ps_rc $status
     rm -f $__ps_tmp0 $__ps_tmp1

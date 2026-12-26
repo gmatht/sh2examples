@@ -19,22 +19,14 @@ function capture
         set -l tmp_stdout
         set -l tmp_stderr
     end
-    set tmp_stdout (begin
-mktemp /tmp/tty_demo_stdout_XXXXXX
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
-    set tmp_stderr (begin
-mktemp /tmp/tty_demo_stderr_XXXXXX
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+    set tmp_stdout (mktemp /tmp/tty_demo_stdout_XXXXXX | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+    set tmp_stderr (mktemp /tmp/tty_demo_stderr_XXXXXX | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
     $argv >"$tmp_stdout" 2>"$tmp_stderr"
     set -l ec (string match -ar '[^ \t\n]+' -- $status)
     set -l so
-    set so (begin
-cat "$tmp_stdout"
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+    set so (cat "$tmp_stdout" | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
     set -l se
-    set se (begin
-cat "$tmp_stderr"
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+    set se (cat "$tmp_stderr" | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
     rm -f "$tmp_stdout" "$tmp_stderr"
     printf '%s\n' "--- [$label] ---"
     printf '%s\n' "  cmd     : $argv"
@@ -42,12 +34,12 @@ end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or 
     if [ "$so" != "" ]
         printf '%s\n' "  stdout  : $so"
     else
-        printf '%s\n' '  stdout  : (empty)'
+        echo '  stdout  : (empty)'
     end
     if [ "$se" != "" ]
         printf '%s\n' "  stderr  : $se"
     end
-    printf '%s\n' ''
+    echo ''
     return "$ec"
 end
 set TTY_DEV ''
@@ -66,83 +58,83 @@ if ! [ "$TTY_DEV" != "" ]
     end
 end
 printf '%s\n' (string join '' -- "Using terminal device: " (test -n "$TTY_DEV"; and printf '%s' "$TTY_DEV"; or printf '%s' "NONE"))
-printf '%s\n' ''
-printf '%s\n' '============================================================'
-printf '%s\n' ' SECTION 1: tty (default) — with a real terminal'
-printf '%s\n' '============================================================'
+echo ''
+echo '============================================================'
+echo ' SECTION 1: tty (default) — with a real terminal'
+echo '============================================================'
 if [ "$TTY_DEV" != "" ]
     capture 01-default-terminal tty <"$TTY_DEV"
 else
-    printf '%s\n' '  (skipped — no terminal device available)'
-    printf '%s\n' ''
+    echo '  (skipped — no terminal device available)'
+    echo ''
 end
-printf '%s\n' '============================================================'
-printf '%s\n' ' SECTION 2: tty (default) — stdin from /dev/null'
-printf '%s\n' '============================================================'
+echo '============================================================'
+echo ' SECTION 2: tty (default) — stdin from /dev/null'
+echo '============================================================'
 capture 02-not-a-tty tty </dev/null
-printf '%s\n' '============================================================'
-printf '%s\n' ' SECTION 3: tty (default) — piped input'
-printf '%s\n' '============================================================'
+echo '============================================================'
+echo ' SECTION 3: tty (default) — piped input'
+echo '============================================================'
 capture 03-pipe-notty bash -c 'echo "dummy" | tty'
-printf '%s\n' '============================================================'
-printf '%s\n' ' SECTION 4: tty -s — with a real terminal (silent)'
-printf '%s\n' '============================================================'
+echo '============================================================'
+echo ' SECTION 4: tty -s — with a real terminal (silent)'
+echo '============================================================'
 if [ "$TTY_DEV" != "" ]
     capture 04-silent-terminal tty -s <"$TTY_DEV"
 else
-    printf '%s\n' '  (skipped — no terminal device available)'
-    printf '%s\n' ''
+    echo '  (skipped — no terminal device available)'
+    echo ''
 end
-printf '%s\n' '============================================================'
-printf '%s\n' ' SECTION 5: tty -s — stdin from /dev/null (silent, not a tty)'
-printf '%s\n' '============================================================'
+echo '============================================================'
+echo ' SECTION 5: tty -s — stdin from /dev/null (silent, not a tty)'
+echo '============================================================'
 capture 05-silent-notty tty -s </dev/null
-printf '%s\n' '============================================================'
-printf '%s\n' ' SECTION 6: tty -s — piped input (silent, not a tty)'
-printf '%s\n' '============================================================'
+echo '============================================================'
+echo ' SECTION 6: tty -s — piped input (silent, not a tty)'
+echo '============================================================'
 capture 06-silent-pipe bash -c 'echo "dummy" | tty -s'
-printf '%s\n' '============================================================'
-printf '%s\n' ' SECTION 7: tty --silent — long form, with a real terminal'
-printf '%s\n' '============================================================'
+echo '============================================================'
+echo ' SECTION 7: tty --silent — long form, with a real terminal'
+echo '============================================================'
 if [ "$TTY_DEV" != "" ]
     capture 07-long-silent tty --silent <"$TTY_DEV"
 else
-    printf '%s\n' '  (skipped — no terminal device available)'
-    printf '%s\n' ''
+    echo '  (skipped — no terminal device available)'
+    echo ''
 end
-printf '%s\n' '============================================================'
-printf '%s\n' ' SECTION 8: tty --quiet — long form, with a real terminal'
-printf '%s\n' '============================================================'
+echo '============================================================'
+echo ' SECTION 8: tty --quiet — long form, with a real terminal'
+echo '============================================================'
 if [ "$TTY_DEV" != "" ]
     capture 08-long-quiet tty --quiet <"$TTY_DEV"
 else
-    printf '%s\n' '  (skipped — no terminal device available)'
-    printf '%s\n' ''
+    echo '  (skipped — no terminal device available)'
+    echo ''
 end
-printf '%s\n' '============================================================'
-printf '%s\n' ' SECTION 9: tty --silent — stdin from /dev/null (not a tty)'
-printf '%s\n' '============================================================'
+echo '============================================================'
+echo ' SECTION 9: tty --silent — stdin from /dev/null (not a tty)'
+echo '============================================================'
 capture 09-long-silent-notty tty --silent </dev/null
-printf '%s\n' '============================================================'
-printf '%s\n' ' SECTION 10: tty --quiet — stdin from /dev/null (not a tty)'
-printf '%s\n' '============================================================'
+echo '============================================================'
+echo ' SECTION 10: tty --quiet — stdin from /dev/null (not a tty)'
+echo '============================================================'
 capture 10-long-quiet-notty tty --quiet </dev/null
-printf '%s\n' '============================================================'
-printf '%s\n' ' SECTION 11: tty (default) — inheriting stdin from the script'
-printf '%s\n' '============================================================'
+echo '============================================================'
+echo ' SECTION 11: tty (default) — inheriting stdin from the script'
+echo '============================================================'
 capture 11-inherited tty
-printf '%s\n' '============================================================'
-printf '%s\n' ' SECTION 12: tty -s — inheriting stdin from the script'
-printf '%s\n' '============================================================'
+echo '============================================================'
+echo ' SECTION 12: tty -s — inheriting stdin from the script'
+echo '============================================================'
 capture 12-inherited-silent tty -s
-printf '%s\n' '============================================================'
-printf '%s\n' ' SECTION 13: tty -s -s — repeated silent flag'
-printf '%s\n' '============================================================'
+echo '============================================================'
+echo ' SECTION 13: tty -s -s — repeated silent flag'
+echo '============================================================'
 if [ "$TTY_DEV" != "" ]
     capture 13-double-silent tty -s -s <"$TTY_DEV"
 else
-    printf '%s\n' '  (skipped — no terminal device available)'
-    printf '%s\n' ''
+    echo '  (skipped — no terminal device available)'
+    echo ''
 end
-printf '%s\n' ''
-printf '%s\n' 'All tty demo sections completed.'
+echo ''
+echo 'All tty demo sections completed.'

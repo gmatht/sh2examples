@@ -7,5 +7,5 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 if [ -n "$var" -a -f "$file" -o -d "$dir" ] && [ "$(wc -l < "$file")" -gt 10 ]
-    printf '%s\n' 'Complex test passed'
+    echo 'Complex test passed'
 end

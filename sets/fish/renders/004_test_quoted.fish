@@ -6,8 +6,8 @@
 # - 'math' for arithmetic (no $(( )))
 # - command substitution uses (cmd) not $(cmd)
 #
-printf '%s\n' 'Hello, World!'
-printf '%s\n' 'Single quoted'
-printf '%s\n' 'String with "escaped" quotes'
+echo 'Hello, World!'
+echo 'Single quoted'
+echo 'String with "escaped" quotes'
 printf '%s\n' 'String with \'single\' quotes'
 printf '%s\n' "exit: $status"

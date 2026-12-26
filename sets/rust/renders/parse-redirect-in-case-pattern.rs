@@ -1,29 +1,15 @@
-use std::sync::Mutex;
-use std::cell::RefCell;
+static __SH_RET: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
 
-static __SH_RET: Mutex<String> = Mutex::new(String::new());
+thread_local! { #[allow(non_upper_case_globals)] static __SHV___sh2_casepat_0_: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) }; }
+thread_local! { #[allow(non_upper_case_globals)] static __SHV_words: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) }; }
 
 fn __sh_fnmatch(pat: &str, s: &str) -> bool {
+    // bash's pattern matcher treats the pattern as a C string — a NUL
+    // truncates it (so `*$'\x00'*` is effectively just `*` and always
+    // matches)
     let pat = pat.split('\0').next().unwrap_or(pat);
     let p: Vec<char> = pat.chars().collect();
     let t: Vec<char> = s.chars().collect();
-    fn class_pred(n: &str) -> Option<fn(char) -> bool> {
-        Some(match n {
-            "alnum" => |c: char| c.is_alphanumeric(),
-            "alpha" => |c: char| c.is_alphabetic(),
-            "blank" => |c: char| c == ' ' || c == '\t',
-            "cntrl" => |c: char| c.is_control(),
-            "digit" => |c: char| c.is_ascii_digit(),
-            "graph" => |c: char| !c.is_whitespace() && !c.is_control(),
-            "lower" => |c: char| c.is_lowercase(),
-            "print" => |c: char| !c.is_control(),
-            "punct" => |c: char| c.is_ascii_punctuation(),
-            "space" => |c: char| c.is_whitespace(),
-            "upper" => |c: char| c.is_uppercase(),
-            "xdigit" => |c: char| c.is_ascii_hexdigit(),
-            _ => return None,
-        })
-    }
     fn m(p: &[char], t: &[char]) -> bool {
         if p.is_empty() { return t.is_empty(); }
         match p[0] {
@@ -36,21 +22,11 @@ fn __sh_fnmatch(pat: &str, s: &str) -> bool {
                 if t.is_empty() { return false; }
                 let mut j = 1;
                 let neg = j < p.len() && (p[j] == '!' || p[j] == '^');
-                j += neg as usize;
+                if neg { j += 1; }
                 let mut matched = false;
                 let mut first = true;
                 while j < p.len() && (p[j] != ']' || first) {
                     first = false;
-                    if p[j] == '[' && j + 1 < p.len() && p[j + 1] == ':' {
-                        if let Some(rel) = p[j + 2..].windows(2).position(|w| w == [':', ']']) {
-                            let name: String = p[j + 2..j + 2 + rel].iter().collect();
-                            if let Some(pred) = class_pred(&name) {
-                                if pred(t[0]) { matched = true; }
-                                j += rel + 4;
-                                continue;
-                            }
-                        }
-                    }
                     if j + 2 < p.len() && p[j + 1] == '-' && p[j + 2] != ']' {
                         if t[0] >= p[j] && t[0] <= p[j + 2] { matched = true; }
                         j += 3;
@@ -65,6 +41,7 @@ fn __sh_fnmatch(pat: &str, s: &str) -> bool {
             '\\' => p.len() > 1 && !t.is_empty() && t[0] == p[1] && m(&p[2..], &t[1..]),
             c if (c == '@' || c == '?' || c == '*' || c == '+' || c == '!')
                 && p.len() > 1 && p[1] == '(' => {
+                // extglob: parse the group's alternatives
                 let mut depth = 1;
                 let mut j = 2;
                 let mut alts: Vec<Vec<char>> = Vec::new();
@@ -104,6 +81,7 @@ fn __sh_fnmatch(pat: &str, s: &str) -> bool {
                         false
                     }
                     '*' => {
+                        // *(alts)rest  =  rest  |  a ++ *(alts)rest  (some alt a)
                         if m(rest, t) { return true; }
                         for a in &alts {
                             for i in 1..=t.len() {
@@ -113,6 +91,7 @@ fn __sh_fnmatch(pat: &str, s: &str) -> bool {
                         false
                     }
                     '+' => {
+                        // +(alts)rest  =  a ++ *(alts)rest  (at least one alt a)
                         for a in &alts {
                             for i in 1..=t.len() {
                                 if m(a, &t[..i]) && m(p, &t[i..]) { return true; }
@@ -121,6 +100,8 @@ fn __sh_fnmatch(pat: &str, s: &str) -> bool {
                         false
                     }
                     _ => {
+                        // !(alts)rest: t = t1 ++ t2 with t2 matching rest
+                        // and t1 matching NO alternative
                         for i in 0..=t.len() {
                             if m(rest, &t[i..]) {
                                 let mut ok = true;
@@ -140,21 +121,16 @@ fn __sh_fnmatch(pat: &str, s: &str) -> bool {
     m(&p, &t)
 }
 
-fn main() -> std::process::ExitCode {
-    let __SHV___sh2_casepat_0_: RefCell<String> = RefCell::new(String::new());
-    let __SHV_words: RefCell<Vec<String>> = RefCell::new(Vec::new());
-    let counter = 0i64;
-    *__SHV___sh2_casepat_0_.borrow_mut() = _docker_to_extglob(std::env::var("subcommands").unwrap_or_default());
-    let __sh_case0 = { let __sh_idx = counter; let __sh_num = __SHV_words.borrow().len() as i64; let __sh_pos = if __sh_idx < 0 { __sh_num + __sh_idx } else { __sh_idx }; if __sh_pos >= 0 && __sh_pos < __sh_num { __SHV_words.borrow()[__sh_pos as usize].clone() } else { String::new() } };
-    if __sh_fnmatch(&(__SHV___sh2_casepat_0_.borrow().clone()), &__sh_case0) {
-        print!("match\n");
+#[allow(non_upper_case_globals)]
+fn main() {
+    __SHV___sh2_casepat_0_.with(|v| *v.borrow_mut() = _docker_to_extglob(std::env::var("subcommands").unwrap_or_default().to_string()));
+    let __sh_case0 = { let __k: i64 = std::env::var("counter").unwrap_or_default().trim().parse::<i64>().unwrap_or(0); let __n = __SHV_words.with(|v| v.borrow().len()) as i64; let __idx = if __k < 0 { __n + __k } else { __k }; __SHV_words.with(|v| v.borrow().get(__idx as usize).cloned().unwrap_or_default()) };
+    if __sh_fnmatch(&(format!("{}", __SHV___sh2_casepat_0_.with(|v| v.borrow().clone()))), &__sh_case0) {
+        print!("{}", "match\n");
     } else {
     }
-    std::process::ExitCode::SUCCESS
 }
 
-#[allow(dead_code)]
 fn _docker_to_extglob(p0: String) -> String {
-    let __sh_value = p0.clone(); *__SH_RET.lock().unwrap() = __sh_value.clone(); let _ = (match (&__sh_value).trim().parse::<i64>() { Ok(n) => (n & 0xff) as i32, Err(_) => 255 });
-    return __sh_value;
+    let __v = p0.clone(); *__SH_RET.lock().unwrap() = __v.clone(); return __v;
 }

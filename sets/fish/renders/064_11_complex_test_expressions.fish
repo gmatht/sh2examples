@@ -7,5 +7,5 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 if printf '%s\n' ""42"" | grep -Eq '^[0-9]+$' && [ "debug" = "test" ] || [ "debug" = "debug" ]
-    printf '%s\n' 'Valid input'
+    echo 'Valid input'
 end

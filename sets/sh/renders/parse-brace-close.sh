@@ -6,8 +6,8 @@
 # - '(( ))' arithmetic: required for integer comparison in conditions
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
-printf '%s\n' '1 2 3 4 5'
-printf '%s\n' 'file.txt file.bak'
+echo 1 2 3 4 5
+echo file.txt file.bak
 for i in 1 2 3; do
     printf '%s\n' "$i"
 done

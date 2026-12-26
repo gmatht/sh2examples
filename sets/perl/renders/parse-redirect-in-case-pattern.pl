@@ -1,34 +1,17 @@
 #!/usr/bin/env perl
 use strict;
 use warnings;
-
-sub __sh_str {
-    my $__v = shift();
-    return defined($__v) ? $__v : q{};
-}
-
-our @__sh_args;
-our $__sh_args_n;
-@__sh_args = @ARGV;
-$__sh_args_n = scalar(@__sh_args);
-my $__argc = @ARGV;
+use feature 'say';
 my $__sh2_casepat_0;
-my $subcommands;
-my %words;
 my $counter;
-my $words;
+my %words;
 
 sub _docker_to_extglob {
-    local @__sh_args = @_;
-    my $__argc = @__sh_args;
-    return $__sh_args[0];
+    return $_[0];
 }
-$__sh2_casepat_0 = _docker_to_extglob(($subcommands // ''));
-$? = 0 << 8;
-if ((__sh_str($words{($counter // '')})) =~ /^(?:\Q$__sh2_casepat_0\E)$/) {
-    print "match\n";
-    $? = 0 << 8;
-    $? = 0 << 8;
+# TODO(unsupported): call fnValue
+$__sh2_casepat_0 = 0;
+if (($words{$counter}) =~ m{^(?:\$__sh2_casepat_0)$}) {
+    say join(' ', "match");
 }
-
-exit $? >> 8;
+# 1 construct(s) lowered to TODO markers

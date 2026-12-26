@@ -11,5 +11,4 @@ indented content
 with tabs
 EOF
 )"
-printf '%s' "heredoc content=[$result]
-"
+printf 'heredoc content=[%s]\n' "$result"

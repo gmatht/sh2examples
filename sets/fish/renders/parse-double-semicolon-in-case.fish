@@ -15,5 +15,4 @@ switch "$argv[1]"
     case 'b'
         set dryrun t
 end
-printf '%s' 'parsed OK
-'
+printf 'parsed OK\\n'

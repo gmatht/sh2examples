@@ -7,10 +7,10 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 if [ "$never_set" = "" ]
-    printf '%s\n' unset-is-empty
+    echo unset-is-empty
 else
-    printf '%s\n' unset-not-empty
+    echo unset-not-empty
 end
 if ! [ "$never_set2" != "" ]
-    printf '%s\n' zero-len
+    echo zero-len
 end

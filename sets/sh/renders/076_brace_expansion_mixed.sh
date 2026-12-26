@@ -6,7 +6,7 @@
 # - '(( ))' arithmetic: required for integer comparison in conditions
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
-printf '%s\n' '1 2 3 4 5'
-printf '%s\n' 'a b c d e'
-printf '%s\n' '1..3 7..9'
+echo 1 2 3 4 5
+echo a b c d e
+echo 1..3 7..9
 printf '%s\n' "exit: $?"

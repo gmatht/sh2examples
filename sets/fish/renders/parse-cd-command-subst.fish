@@ -6,10 +6,5 @@
 # - 'math' for arithmetic (no $(( )))
 # - command substitution uses (cmd) not $(cmd)
 #
-cd "$(begin
-dirname (set -q SH2_ARGV0
-and printf '%s' "$SH2_ARGV0"
-or status filename)
-end)""/../.." || die 'Could not cd'
-printf '%s' 'parsed OK
-'
+cd "$(dirname (set -q SH2_ARGV0; and printf '%s' "$SH2_ARGV0"; or status filename))""/../.." || die 'Could not cd'
+printf 'parsed OK\\n'

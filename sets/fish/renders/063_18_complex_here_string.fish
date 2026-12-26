@@ -6,6 +6,4 @@
 # - 'math' for arithmetic (no $(( )))
 # - command substitution uses (cmd) not $(cmd)
 #
-printf '%s\n' (begin
-printf '%s\n' (string join '' -- "UPPER: " (string upper -- "$var"))
-end) | tr '[:upper:]' '[:lower:]'
+printf '%s\n' (printf '%s\n' (string join '' -- "UPPER: " (string upper -- "$var"))) | tr '[:upper:]' '[:lower:]'

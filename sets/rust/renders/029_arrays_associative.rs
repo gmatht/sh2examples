@@ -1,53 +1,76 @@
-use std::sync::{atomic::{AtomicBool, Ordering}, Mutex};
-use std::cell::RefCell;
-use std::collections::BTreeMap;
+use std::sync::atomic::Ordering;
 
-static __SH_OUT: Mutex<Option<Vec<u8>>> = Mutex::new(None);
-static __SH_ARITH_WORD_FAIL: AtomicBool = AtomicBool::new(false);
+static __SH_RC: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
 
-fn __sh_print_words(ws: &[Vec<String>], nl: bool) {
-    if __SH_ARITH_WORD_FAIL.swap(false, Ordering::Relaxed) { return; }
-    let mut s = ws.iter().flatten().map(String::as_str).collect::<Vec<_>>().join(" ");
+static __SH_OUT: std::sync::Mutex<Option<Vec<u8>>> = std::sync::Mutex::new(None);
+thread_local! { static __SH_OUTFILE_TL: std::cell::RefCell<Option<std::fs::File>> = const { std::cell::RefCell::new(None) }; }
+
+static __SH_PIPESTATUS: std::sync::Mutex<Vec<i32>> = std::sync::Mutex::new(Vec::new());
+
+static __SH_ARITH_WORD_FAIL: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+thread_local! { #[allow(non_upper_case_globals)] static __SHV_k: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) }; }
+thread_local! { #[allow(non_upper_case_globals)] static __SHV_map: std::cell::RefCell<std::collections::BTreeMap<String, String>> = const { std::cell::RefCell::new(std::collections::BTreeMap::new()) }; }
+
+fn __sh_print_words(ws: &[Vec<String>], nl: bool, esc: bool) {
+    // no echo in this program used -e, so `esc` is always false — the
+    // unescape arm (and its __sh_echo_esc dependency) is compiled out.
+    let _ = esc;
+    // a word's `$((…))` arith expansion FAILED (an empty positional
+    // makes the expanded text a syntax error) — bash suppresses the
+    // WHOLE simple command, not just the word
+    if __SH_ARITH_WORD_FAIL.swap(false, Ordering::SeqCst) { return; }
+    let mut s = String::new();
+    let mut first = true;
+    for w in ws {
+        for x in w {
+            if !first { s.push(' '); }
+            first = false;
+            s.push_str(x);
+        }
+    }
     if nl { s.push('\n'); }
-    __sh_sink(s.as_bytes());
-}
-fn __sh_sink(b: &[u8]) {
-    if let Some(o) = __SH_OUT.lock().unwrap().as_mut() { o.extend_from_slice(b); return; }
-    let _ = std::io::Write::write_all(&mut std::io::stdout(), b);
-}
-fn __sh_native_sort(neg: bool, input: Option<&[u8]>, file: &str) -> (Vec<u8>, i32) {
-    let data: Vec<u8> = match input { Some(b) => b.to_vec(), None => match std::fs::read(file) { Ok(b) => b, Err(e) => { let es = e.to_string(); eprint!("sort: cannot read: {}: {}\n", file, es.split(" (os error").next().unwrap_or(&es)); return (Vec::new(), 2); } } };
-    let mut lines: Vec<&[u8]> = data.split(|&b| b == b'\n').collect();
-    if let Some(l) = lines.last() { if l.is_empty() { lines.pop(); } }
-    if neg {
-        let key = |l: &[u8]| -> f64 { let mut i = 0; while i < l.len() && (l[i] == b' ' || l[i] == b'\t') { i += 1; } let st = i; if i < l.len() && l[i] == b'-' { i += 1; } while i < l.len() && l[i].is_ascii_digit() { i += 1; } if i < l.len() && l[i] == b'.' { i += 1; while i < l.len() && l[i].is_ascii_digit() { i += 1; } } std::str::from_utf8(&l[st..i]).ok().and_then(|t| t.parse::<f64>().ok()).unwrap_or(0.0) };
-        lines.sort_by(|x, y| key(x).partial_cmp(&key(y)).unwrap_or(std::cmp::Ordering::Equal).then_with(|| x.cmp(y)));
-    } else { lines.sort(); }
-    let mut out = Vec::new(); for l in lines { out.extend_from_slice(l); out.push(b'\n'); } (out, 0)
+    let mut used = false;
+    __SH_OUTFILE_TL.with(|v| { if let Some(f) = v.borrow_mut().as_mut() { let _ = std::io::Write::write_all(f, s.as_bytes()); used = true; } });
+    if used { return; }
+    if let Some(b) = __SH_OUT.lock().unwrap().as_mut() {
+        b.extend_from_slice(s.as_bytes());
+        return;
+    }
+    print!("{}", s);
 }
 
-fn main() -> std::process::ExitCode {
-    let __SHV_k: RefCell<String> = RefCell::new(String::new());
-    let __SHV_map: RefCell<BTreeMap<String, String>> = RefCell::new(BTreeMap::new());
-    print!("== Associative arrays ==\n");
-    { __SHV_map.borrow_mut().insert("foo".to_string(), "bar".to_string()); };
-    { __SHV_map.borrow_mut().insert("answer".to_string(), "42".to_string()); };
-    { __SHV_map.borrow_mut().insert("two".to_string(), "1 + 1".to_string()); };
-    println!("{}", __SHV_map.borrow().get("foo").cloned().unwrap_or_default());
-    println!("{}", __SHV_map.borrow().get("answer").cloned().unwrap_or_default());
+#[allow(non_upper_case_globals)]
+fn main() {
+    println!("{}", "== Associative arrays ==".to_string());
+    __SHV_map.with(|v| { v.borrow_mut().insert("foo".to_string(), "bar".to_string()); });
+    __SH_RC.store(0, Ordering::SeqCst);
+    __SHV_map.with(|v| { v.borrow_mut().insert("answer".to_string(), "42".to_string()); });
+    __SH_RC.store(0, Ordering::SeqCst);
+    __SHV_map.with(|v| { v.borrow_mut().insert("two".to_string(), "1 + 1".to_string()); });
+    println!("{}", __SHV_map.with(|v| v.borrow().get(&("foo".to_string())).cloned().unwrap_or_default()));
+    println!("{}", __SHV_map.with(|v| v.borrow().get(&("answer".to_string())).cloned().unwrap_or_default()));
     let mut __sh_pbuf0: Vec<u8> = Vec::new();
+    __SH_PIPESTATUS.lock().unwrap().clear();
     {
-    let __sh_savedout = __SH_OUT.lock().unwrap().replace(Vec::new());
-    let __sh_items2 = __SHV_map.borrow().keys().cloned().collect::<Vec<String>>();
-    let mut __sh_index3: usize = 0;
+    let __sh_oldout1 = __SH_OUTFILE_TL.with(|v| v.borrow_mut().take());
+    let __old = __SH_OUT.lock().unwrap().take();
+    *__SH_OUT.lock().unwrap() = Some(Vec::new());
+    let __sh_items2 = [__SHV_map.with(|v| v.borrow().keys().cloned().collect::<Vec<String>>())].concat();
+    let mut __sh_i3: usize = 0;
     loop {
-    if !(__sh_index3 < __sh_items2.len()) { break; }
-        *__SHV_k.borrow_mut() = __sh_items2[__sh_index3].clone();
-        __sh_print_words(&[vec![format!("{} => {}", __SHV_k.borrow().clone(), __SHV_map.borrow().get(&__SHV_k.borrow().clone()).cloned().unwrap_or_default())]], true);
-    __sh_index3 += 1;
+    if !(__sh_i3 < __sh_items2.len()) { break; }
+        __SHV_k.with(|v| *v.borrow_mut() = __sh_items2[__sh_i3].clone());
+        __sh_print_words(&[vec![format!("{} => {}", __SHV_k.with(|v| v.borrow().clone()), __SHV_map.with(|v| v.borrow().get(&(__SHV_k.with(|v| v.borrow().clone()))).cloned().unwrap_or_default()))]], true, false);
+        __SH_RC.store(0, Ordering::SeqCst);
+    __sh_i3 += 1;
     }
     __sh_pbuf0 = __SH_OUT.lock().unwrap().take().unwrap();
-    *__SH_OUT.lock().unwrap() = __sh_savedout;
+    *__SH_OUT.lock().unwrap() = __old;
+    __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = __sh_oldout1);
+    __SH_PIPESTATUS.lock().unwrap().push(__SH_RC.load(Ordering::SeqCst));
 }
-    std::process::ExitCode::from(({ let __sh_nb = __sh_native_sort(false, Some(&__sh_pbuf0), ""); __sh_sink(&__sh_nb.0); __sh_nb.1 }) as u8)
+    __SH_RC.store({ let _ = std::io::Write::flush(&mut std::io::stdout()); match std::process::Command::new("sort").stdin(std::process::Stdio::piped()).spawn() { Ok(mut __cc) => { if let Some(mut __ci) = __cc.stdin.take() { let _ = std::io::Write::write_all(&mut __ci, &__sh_pbuf0); } __cc.wait().map(|s| s.code().unwrap_or(1)).unwrap_or(1) }, Err(e) => if e.kind() == std::io::ErrorKind::NotFound { 127 } else { 126 } } }, Ordering::SeqCst);
+    __SH_PIPESTATUS.lock().unwrap().push(__SH_RC.load(Ordering::SeqCst));
+    std::process::exit(__SH_RC.load(Ordering::SeqCst));
 }

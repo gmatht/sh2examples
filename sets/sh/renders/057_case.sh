@@ -6,7 +6,7 @@
 # - '(( ))' arithmetic: required for integer comparison in conditions
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
-printf '%s\n' '=== Basic Case Statement Example ==='
+echo '=== Basic Case Statement Example ==='
 case "$1" in
     "start")
         echo 'Starting the service...'
@@ -22,7 +22,7 @@ case "$1" in
         exit 1
     ;;
 esac
-printf '%s\n' '=== Case Statement with Pattern Matching ==='
+echo '=== Case Statement with Pattern Matching ==='
 filename="$2"
 case "$filename" in
     *.txt)
@@ -38,7 +38,7 @@ case "$filename" in
         printf '%s\n' "Unknown file type: $filename"
     ;;
 esac
-printf '%s\n' '=== Case Statement with Multiple Patterns ==='
+echo '=== Case Statement with Multiple Patterns ==='
 case "$3" in
     "help" | "h" | "-h" | "--help")
         echo 'Help information:'
@@ -53,7 +53,7 @@ case "$3" in
         printf '%s\n' "Unknown option: $3"
     ;;
 esac
-printf '%s\n' '=== Case Statement with Character Classes ==='
+echo '=== Case Statement with Character Classes ==='
 case "$4" in
     [0-9])
         printf '%s\n' "Single digit: $4"
@@ -71,7 +71,7 @@ case "$4" in
         printf '%s\n' "Other character: $4"
     ;;
 esac
-printf '%s\n' '=== Case Statement with Default Action ==='
+echo '=== Case Statement with Default Action ==='
 case "$5" in
     "red")
         echo 'Color is red'
@@ -83,7 +83,7 @@ case "$5" in
         echo 'Color is blue'
     ;;
 esac
-printf '%s\n' '=== Case Statement with Commands ==='
+echo '=== Case Statement with Commands ==='
 case "$6" in
     "ls")
         ls -l -a

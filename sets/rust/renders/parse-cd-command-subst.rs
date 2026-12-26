@@ -1,41 +1,10 @@
-fn __sh_dirname_args(argv: &[String]) -> Option<String> {
-    if argv.is_empty() {
-        eprintln!("dirname: missing operand\nTry 'dirname --help' for more information.");
-        return None;
-    }
-    let mut out: Vec<String> = Vec::new();
-    for p in argv {
-        if p.is_empty() {
-            out.push(".".to_string());
-            continue;
-        }
-        let t = p.trim_end_matches('/');
-        if t.is_empty() {
-            out.push("/".to_string());
-            continue;
-        }
-        out.push(match t.rfind('/') {
-            None => ".".to_string(),
-            Some(i) => {
-                let d = t[..i].trim_end_matches('/');
-                if d.is_empty() { "/".to_string() } else { d.to_string() }
-            }
-        });
-    }
-    Some(out.join("\n"))
-}
+use std::sync::atomic::Ordering;
 
-fn main() -> std::process::ExitCode {
-    { let __sh_buf = { let __sh_res = std::env::set_current_dir(format!("{}/../..", match __sh_dirname_args(&vec![std::env::args().next().unwrap_or_default()]) { Some(__sh_ch) => {  __sh_ch } None => {  String::new() } })); __sh_res.is_ok() };  if !__sh_buf {
-        let _ = 's:{let a=&["die","Could not cd"];
-        let mut c=std::process::Command::new(a[0]);
-        c.args(&a[1..]);
-        let Ok(mut ch)=c.spawn()else{break 's 127
-        };
-        ch.wait().map_or(1,|s|s.code().unwrap_or(1))
-        };
+static __SH_RC: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
+
+fn main() {
+    if !{ let __d = format!("{}/../..", { let (__c, __r) = { let __sc = std::process::Command::new("dirname").arg(std::env::args().next().unwrap_or_default()).stdin(std::process::Stdio::inherit()).output(); match __sc { Ok(__sc) => { let mut __ss = String::from_utf8_lossy(&__sc.stdout).to_string(); while __ss.ends_with('\n') { __ss.pop(); } (__ss, __sc.status.code().unwrap_or(1)) }, Err(e) => (String::new(), if e.kind() == std::io::ErrorKind::NotFound { 127 } else { 126 }) } }; __SH_RC.store(__r, Ordering::SeqCst); __c }); let __r = std::env::set_current_dir(&__d); if __r.is_ok() { std::env::set_var("PWD", std::env::current_dir().map(|p| p.display().to_string()).unwrap_or_default()); } __SH_RC.store(if __r.is_ok() { 0 } else { 1 }, Ordering::SeqCst); __r.is_ok() } {
+        __SH_RC.store({ let _ = std::io::Write::flush(&mut std::io::stdout()); match std::process::Command::new("die").arg("Could not cd").status() { Ok(s) => s.code().unwrap_or(1), Err(e) => if e.kind() == std::io::ErrorKind::NotFound { 127 } else { 126 } } }, Ordering::SeqCst);
     }
-    }
-    print!("parsed OK\n");
-    std::process::ExitCode::SUCCESS
+    print!("{}", "parsed OK\n".to_string());
 }

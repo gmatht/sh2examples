@@ -2,11 +2,8 @@
 use strict;
 use warnings;
 use feature 'say';
+my $result;
 
-
-print "Testing ambiguous operators...\n";
-$? = 0 << 8;
-say "2**3**2 = " . (512);
-$? = 0 << 8;
-
-exit $? >> 8;
+say join(' ', "Testing ambiguous operators...");
+$result = 512;
+say join(' ', "2**3**2 = " . $result);

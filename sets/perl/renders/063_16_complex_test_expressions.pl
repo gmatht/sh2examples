@@ -2,22 +2,11 @@
 use strict;
 use warnings;
 use feature 'say';
-
-
-sub __sh_str {
-    my $__v = shift();
-    return defined($__v) ? $__v : q{};
+# TODO(unsupported): test shape ["-n", "\"$var\"", "-a", "-f", "\"$file\"", "-o", "-d", "\"$dir\""]
+# TODO(unsupported): test shape ["\"$(wc -l < \"", "$file\")\"", "-gt", "10"]
+# TODO(unsupported): test shape ["-n", "\"$var\"", "-a", "-f", "\"$file\"", "-o", "-d", "\"$dir\""]
+# TODO(unsupported): test shape ["\"$(wc -l < \"", "$file\")\"", "-gt", "10"]
+if ((0 && 0)) {
+    say join(' ', "Complex test passed");
 }
-
-my $var;
-my $file;
-my $dir;
-
-if ((((length(__sh_str(($var // ''))) && -f __sh_str(($file // ''))) || -d __sh_str(($dir // ''))) && length("$(wc -l <"))) {
-    print "Complex test passed\n";
-    $? = 0 << 8;
-} else {
-    $? = 0 << 8;
-}
-
-exit $? >> 8;
+# 4 construct(s) lowered to TODO markers

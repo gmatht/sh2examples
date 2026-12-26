@@ -6,9 +6,9 @@
 # - 'math' for arithmetic (no $(( )))
 # - command substitution uses (cmd) not $(cmd)
 #
-printf '%s\n' 'Hello, World!'
+echo 'Hello, World!'
 if [ -f "test.txt" ]
-    printf '%s\n' 'File exists'
+    echo 'File exists'
 end
 for i in 1 2 3 4 5
     printf '%s\n' (string join ' ' -- (string match -ar '[^ \t\n]+' -- $i))

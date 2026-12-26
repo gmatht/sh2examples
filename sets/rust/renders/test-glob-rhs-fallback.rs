@@ -1,4 +1,4 @@
-fn main() -> std::process::ExitCode {
+fn main() {
     if "abc" == "a*" {
         print!("bad\n");
     } else {
@@ -24,5 +24,4 @@ fn main() -> std::process::ExitCode {
     } else {
         print!("bracket-literal-nomatch\n");
     }
-    std::process::ExitCode::SUCCESS
 }

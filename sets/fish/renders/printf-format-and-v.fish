@@ -6,9 +6,7 @@
 # - 'math' for arithmetic (no $(( )))
 # - command substitution uses (cmd) not $(cmd)
 #
-printf '%s' 'hi 42
-'
-printf '%s' 'a	b
-'
+printf '%s %d\\n' hi 42
+printf %b 'a\\tb\\n'
 set name (printf %s-%s foo bar | string collect)
 printf '%s\n' "name=$name"

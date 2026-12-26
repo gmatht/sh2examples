@@ -6,10 +6,10 @@
 # - '(( ))' arithmetic: required for integer comparison in conditions
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
-printf '%s\n' '== Subshell =='
+echo '== Subshell =='
 (
     echo inside-subshell
 )
-printf '%s\n' '== Simple pipeline =='
+echo '== Simple pipeline =='
 case 'alpha beta' in *beta*) true;; *) false;; esac
 printf '%s\n' "exit: $?"

@@ -1,91 +1,84 @@
-#![allow(non_upper_case_globals)]
-use std::sync::{atomic::{AtomicBool, Ordering}, Mutex};
-use std::cell::{Cell, RefCell};
-use std::collections::BTreeMap;
+use std::sync::atomic::Ordering;
 
+static __SH_RC: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
 
-static __SH_ARITH_ERR: AtomicBool = AtomicBool::new(false);
+static __SH_ARITH_ERR: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
-static __SH_RET: Mutex<String> = Mutex::new(String::new());
+static __SH_RET: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
 
-thread_local! {
-static __SH_RC: Cell<i32> = Cell::new(0);
-static __SHV___sh2_casesubj_0_: RefCell<String> = const { RefCell::new(String::new()) };
-static __SHV_args: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
-static __SHV_flags: RefCell<String> = const { RefCell::new(String::new()) };
-static __SHV_options: RefCell<BTreeMap<String, String>> = const { RefCell::new(BTreeMap::new()) };
-}
+thread_local! { #[allow(non_upper_case_globals)] static __SHV_args: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) }; }
+thread_local! { #[allow(non_upper_case_globals)] static __SHV_flags: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) }; }
+thread_local! { #[allow(non_upper_case_globals)] static __SHV_i: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) }; }
+thread_local! { #[allow(non_upper_case_globals)] static __SHV_j: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) }; }
+thread_local! { #[allow(non_upper_case_globals)] static __SHV_key: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) }; }
+thread_local! { #[allow(non_upper_case_globals)] static __SHV_options: std::cell::RefCell<std::collections::BTreeMap<String, String>> = const { std::cell::RefCell::new(std::collections::BTreeMap::new()) }; }
+thread_local! { #[allow(non_upper_case_globals)] static __SHV_value: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) }; }
 
 fn __sh_substr(s: &str, off: i64, len: i64) -> String {
-    let n = s.chars().count() as i64;
-    let o = (if off < 0 { n + off } else { off }).clamp(0, n);
-    let l = if len < 0 { (n + len).saturating_sub(o) } else { len };
-    s.chars().skip(o as usize).take(l.clamp(0, n - o) as usize).collect()
+    let ch: Vec<char> = s.chars().collect();
+    let n = ch.len() as i64;
+    let mut o = if off < 0 { n + off } else { off };
+    if o < 0 { o = 0; }
+    if o > n { return String::new(); }
+    let mut l = if len == i64::MIN { n - o } else if len < 0 { n + len - o } else { len };
+    if l < 0 { l = 0; }
+    if o + l > n { l = n - o; }
+    ch[o as usize..(o + l) as usize].iter().collect()
 }
 
-fn __sh_ret_rc(v: &str) -> i32 {
-    match v.trim().parse::<i64>() { Ok(n) => (n & 0xff) as i32, Err(_) => 255 }
+fn main() {
+    println!("{}", { let __a: Vec<String> = vec!["--flag1".to_string(), "--option1=value1".to_string(), "-abc".to_string()]; complex_function(&__a) });
 }
 
-fn __sh_aindex_slice(v: &[String], k: i64) -> String {
-    let n = v.len() as i64;
-    let p = if k < 0 { n + k } else { k };
-    if p >= 0 && p < n { v[p as usize].clone() } else { String::new() }
-}
-
-macro_rules! shv { ($m:expr, $f:expr) => { $m.with($f) }; }
-
-#[allow(non_upper_case_globals)]
-fn main() -> std::process::ExitCode {
-    println!("{}", { let __sh_operand: Vec<String> = vec!["--flag1".to_string(), "--option1=value1".to_string(), "-abc".to_string()]; complex_function(&__sh_operand) });
-    std::process::ExitCode::SUCCESS
-}
-
-#[allow(dead_code)]
 fn complex_function(__argv: &[String]) -> String {
-    let __sh_loc_flags: std::cell::RefCell<Option<String>> = std::cell::RefCell::new(None);
-    shv!(__SHV_args, |v| *v.borrow_mut() = __argv.to_vec());
-    { let __words = Vec::<String>::new(); shv!(__SHV_options, |v| { let mut __sh_mapped = v.borrow_mut(); __sh_mapped.clear(); for __sh_word in __words { if let Some(rest) = __sh_word.strip_prefix('[') { if let Some(eq) = rest.find(']') { let __sh_key = rest[..eq].to_string(); let __sh_value = rest[eq + 2..].to_string(); __sh_mapped.insert(__sh_key, __sh_value); } } } }); }
-    let mut i = 0;
-    __SH_RC.set(0);
-    let mut __sh_while_ran10 = false;
-    let mut __sh_while_last11 = 0;
-    while i < shv!(__SHV_args, |v| v.borrow().len() as i64) {
-        __sh_while_ran10 = true;
-        shv!(__SHV___sh2_casesubj_0_, |v| *v.borrow_mut() = format!("{}", { let __sh_k = i; shv!(__SHV_args, |v| __sh_aindex_slice(&v.borrow(), __sh_k)) }));
-        __SH_RC.set(0);
-        if shv!(__SHV___sh2_casesubj_0_, |v| v.borrow().clone()).starts_with("--") {
-            let key = { let __sh_str: String = { let __sh_k = i; shv!(__SHV_args, |v| __sh_aindex_slice(&v.borrow(), __sh_k)) }.to_string(); if let Some(__sh_res) = __sh_str.strip_prefix("--") { __sh_res.to_string() } else { __sh_str } };
-            let value = { let __sh_k = i + 1; shv!(__SHV_args, |v| __sh_aindex_slice(&v.borrow(), __sh_k)) };
-            shv!(__SHV_options, |v| { v.borrow_mut().insert(format!("{}", key.to_string()), value.to_string()); });
-            let __sh_arith_value12 = { i = i + 2; i };
-            let __sh_num13 = if __SH_ARITH_ERR.swap(false, Ordering::Relaxed) { 0 } else { __sh_arith_value12 };
-            __SH_RC.set(if __sh_num13 != 0 { 0 } else { 1 });
-        } else if shv!(__SHV___sh2_casesubj_0_, |v| v.borrow().clone()).starts_with("-") {
-            shv!(__SHV_flags, |v| *v.borrow_mut() = { let __sh_str: String = { let __sh_k = i; shv!(__SHV_args, |v| __sh_aindex_slice(&v.borrow(), __sh_k)) }.to_string(); if let Some(__sh_res) = __sh_str.strip_prefix("-") { __sh_res.to_string() } else { __sh_str } });
-            let mut j = 0;
-            __SH_RC.set(0);
-            let mut __sh_while_ran14 = false;
-            let mut __sh_while_last15 = 0;
-            while j < shv!(__SHV_flags, |v| v.borrow().clone()).chars().count() as i64 {
-                __sh_while_ran14 = true;
-                shv!(__SHV_options, |v| { v.borrow_mut().insert(format!("{}", __sh_substr(&(shv!(__SHV_flags, |v| v.borrow().clone())), j, 1)), "true".to_string()); });
-                let __sh_arith_value16 = { let __sh_out = j; j = j +1; __sh_out };
-                let __sh_num17 = if __SH_ARITH_ERR.swap(false, Ordering::Relaxed) { 0 } else { __sh_arith_value16 };
-                __sh_while_last15 = (if __sh_num17 != 0 { 0 } else { 1 });
+    __SHV_args.with(|v| *v.borrow_mut() = [__argv.to_vec()].concat());
+    __SH_RC.store(0, Ordering::SeqCst);
+    { let __words = Vec::<String>::new(); __SHV_options.with(|v| { let mut __m = v.borrow_mut(); __m.clear(); for __w in __words { if let Some(rest) = __w.strip_prefix('[') { if let Some(eq) = rest.find(']') { let __k = rest[..eq].to_string(); let __v = rest[eq + 2..].to_string(); __m.insert(__k, __v); } } } }); }
+    __SHV_i.with(|v| *v.borrow_mut() = "0".to_string());
+    __SH_RC.store(0, Ordering::SeqCst);
+    let mut __sh_while_ran11 = false;
+    let mut __sh_while_last12 = 0;
+    while __SHV_i.with(|v| v.borrow().clone()).trim().parse::<i64>().unwrap_or(0) < __SHV_args.with(|v| v.borrow().len() as i64) {
+        __sh_while_ran11 = true;
+        let __sh_case13 = { let __k: i64 = __SHV_i.with(|v| v.borrow().clone()).trim().parse::<i64>().unwrap_or(0); let __n = __SHV_args.with(|v| v.borrow().len()) as i64; let __idx = if __k < 0 { __n + __k } else { __k }; __SHV_args.with(|v| v.borrow().get(__idx as usize).cloned().unwrap_or_default()) };
+        if __sh_case13.starts_with("--") {
+            __SHV_key.with(|v| *v.borrow_mut() = { let __sp = { let __k: i64 = __SHV_i.with(|v| v.borrow().clone()).trim().parse::<i64>().unwrap_or(0); let __n = __SHV_args.with(|v| v.borrow().len()) as i64; let __idx = if __k < 0 { __n + __k } else { __k }; __SHV_args.with(|v| v.borrow().get(__idx as usize).cloned().unwrap_or_default()) }; __sp.strip_prefix("--").unwrap_or(&__sp).to_string() });
+            __SH_RC.store(0, Ordering::SeqCst);
+            __SHV_value.with(|v| *v.borrow_mut() = { let __k: i64 = (__SHV_i.with(|v| v.borrow().clone()).trim().parse::<i64>().unwrap_or(0) + 1); let __n = __SHV_args.with(|v| v.borrow().len()) as i64; let __idx = if __k < 0 { __n + __k } else { __k }; __SHV_args.with(|v| v.borrow().get(__idx as usize).cloned().unwrap_or_default()) });
+            __SH_RC.store(0, Ordering::SeqCst);
+            __SHV_options.with(|v| { v.borrow_mut().insert(format!("{}", __SHV_key.with(|v| v.borrow().clone())), __SHV_value.with(|v| v.borrow().clone())); });
+            __SH_RC.store(0, Ordering::SeqCst);
+            let __sh_arith_v14 = { __SHV_i.with(|v| *v.borrow_mut() = (__SHV_i.with(|v| v.borrow().clone()).trim().parse::<i64>().unwrap_or(0) + 2).to_string()); __SHV_i.with(|v| v.borrow().clone()).trim().parse::<i64>().unwrap_or(0) };
+            let __n15 = if __SH_ARITH_ERR.swap(false, Ordering::SeqCst) { 0 } else { __sh_arith_v14 };
+            __SH_RC.store(if __n15 != 0 { 0 } else { 1 }, Ordering::SeqCst);
+        } else if (__sh_case13.starts_with("-")) {
+            __SHV_flags.with(|v| *v.borrow_mut() = { let __sp = { let __k: i64 = __SHV_i.with(|v| v.borrow().clone()).trim().parse::<i64>().unwrap_or(0); let __n = __SHV_args.with(|v| v.borrow().len()) as i64; let __idx = if __k < 0 { __n + __k } else { __k }; __SHV_args.with(|v| v.borrow().get(__idx as usize).cloned().unwrap_or_default()) }; __sp.strip_prefix("-").unwrap_or(&__sp).to_string() });
+            __SHV_j.with(|v| *v.borrow_mut() = "0".to_string());
+            __SH_RC.store(0, Ordering::SeqCst);
+            let mut __sh_while_ran16 = false;
+            let mut __sh_while_last17 = 0;
+            while __SHV_j.with(|v| v.borrow().clone()).trim().parse::<i64>().unwrap_or(0) < __SHV_flags.with(|v| v.borrow().clone()).chars().count() as i64 {
+                __sh_while_ran16 = true;
+                __SHV_options.with(|v| { v.borrow_mut().insert(format!("{}", __sh_substr(&__SHV_flags.with(|v| v.borrow().clone()), __SHV_j.with(|v| v.borrow().clone()).trim().parse::<i64>().unwrap_or(0), 1)), "true".to_string()); });
+                __SH_RC.store(0, Ordering::SeqCst);
+                let __sh_arith_v18 = { let __o = __SHV_j.with(|v| v.borrow().clone()).trim().parse::<i64>().unwrap_or(0); __SHV_j.with(|v| *v.borrow_mut() = (__SHV_j.with(|v| v.borrow().clone()).trim().parse::<i64>().unwrap_or(0) +1).to_string()); __o };
+                let __n19 = if __SH_ARITH_ERR.swap(false, Ordering::SeqCst) { 0 } else { __sh_arith_v18 };
+                __SH_RC.store(if __n19 != 0 { 0 } else { 1 }, Ordering::SeqCst);
+                __sh_while_last17 = __SH_RC.load(Ordering::SeqCst);
             }
-            if !__sh_while_ran14 { __SH_RC.set(0); } else { __SH_RC.set(__sh_while_last15); }
-            let __sh_arith_value18 = { let __sh_out = i; i = i +1; __sh_out };
-            let __sh_num19 = if __SH_ARITH_ERR.swap(false, Ordering::Relaxed) { 0 } else { __sh_arith_value18 };
-            __SH_RC.set(if __sh_num19 != 0 { 0 } else { 1 });
-        } else {
-            __sh_while_last11 = (0);
+            if !__sh_while_ran16 { __SH_RC.store(0, Ordering::SeqCst); } else { __SH_RC.store(__sh_while_last17, Ordering::SeqCst); }
+            let __sh_arith_v20 = { let __o = __SHV_i.with(|v| v.borrow().clone()).trim().parse::<i64>().unwrap_or(0); __SHV_i.with(|v| *v.borrow_mut() = (__SHV_i.with(|v| v.borrow().clone()).trim().parse::<i64>().unwrap_or(0) +1).to_string()); __o };
+            let __n21 = if __SH_ARITH_ERR.swap(false, Ordering::SeqCst) { 0 } else { __sh_arith_v20 };
+            __SH_RC.store(if __n21 != 0 { 0 } else { 1 }, Ordering::SeqCst);
+        } else if true {
+            __SH_RC.store(0, Ordering::SeqCst);
+            __sh_while_last12 = __SH_RC.load(Ordering::SeqCst);
             break;
+        } else {
+            __SH_RC.store(0, Ordering::SeqCst);
         }
-        __sh_while_last11 = __SH_RC.get();
+        __sh_while_last12 = __SH_RC.load(Ordering::SeqCst);
     }
-    if !__sh_while_ran10 { __SH_RC.set(0); } else { __SH_RC.set(__sh_while_last11); }
-    let __sh_value = format!("Processed {} options", (shv!(__SHV_options, |v| v.borrow().len() as i64)).to_string()); *__SH_RET.lock().unwrap() = __sh_value.clone(); __SH_RC.set(__sh_ret_rc(&__sh_value));
-    if let Some(__sh_loc) = __sh_loc_flags.take() { shv!(__SHV_flags, |v| *v.borrow_mut() = __sh_loc); }
-    return __sh_value;
+    if !__sh_while_ran11 { __SH_RC.store(0, Ordering::SeqCst); } else { __SH_RC.store(__sh_while_last12, Ordering::SeqCst); }
+    let __v = format!("Processed {} options", __SHV_options.with(|v| v.borrow().len() as i64).to_string()); *__SH_RET.lock().unwrap() = __v.clone(); return __v;
 }

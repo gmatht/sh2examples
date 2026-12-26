@@ -7,6 +7,6 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 set u
-printf '%s\n' '== ANSI-C quoting =='
-printf '%s\n' 'line1
+echo '== ANSI-C quoting =='
+echo 'line1
 line2	Tabbed'

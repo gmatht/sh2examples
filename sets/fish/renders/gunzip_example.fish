@@ -7,5 +7,5 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 gunzip </usr/share/man/uk/man1/w.1.gz >/tmp/w.1
-printf '%s\n' 'Decompressed man page'
+echo 'Decompressed man page'
 printf '%s\n' "exit: $status"

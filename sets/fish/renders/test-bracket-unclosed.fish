@@ -7,5 +7,5 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 if [ -f "$file" ] && [ -r "$file" ]
-    printf '%s\n' readable
+    echo readable
 end

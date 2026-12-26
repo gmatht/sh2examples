@@ -11,50 +11,27 @@ function __sh2_setrc
     return $argv[1]
 end
 
-printf '%s\n' '=== File Manipulation Commands ==='
-set d (begin
-mktemp -d
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+echo '=== File Manipulation Commands ==='
+set d (mktemp -d | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
 cd "$d" || exit 1
-printf '%s' 'test content
-' > test_file.txt
-set cp_result (begin
-begin 
-cp test_file.txt test_file_copy.txt && echo 'Copy successful'
-end
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+echo 'test content' >test_file.txt
+set cp_result (begin; cp test_file.txt test_file_copy.txt && echo 'Copy successful'; end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
 printf '%s\n' "Copy result: $cp_result"
 ls test_file.txt test_file_copy.txt test_file_moved.txt 2>/dev/null | sort; test $pipestatus[1] -eq 0 || echo 'No test files found'
-set mv_result (begin
-begin 
-mv test_file_copy.txt test_file_moved.txt && echo 'Move successful'
-end
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+set mv_result (begin; mv test_file_copy.txt test_file_moved.txt && echo 'Move successful'; end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
 printf '%s\n' "Move result: $mv_result"
 ls test_file.txt test_file_copy.txt test_file_moved.txt 2>/dev/null | sort; test $pipestatus[1] -eq 0 || echo 'No test files found'
-set rm_result (begin
-begin 
-rm test_file.txt test_file_moved.txt && echo 'Remove successful'
-end
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+set rm_result (begin; rm test_file.txt test_file_moved.txt && echo 'Remove successful'; end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
 printf '%s\n' "Remove result: $rm_result"
 ls test_file.txt test_file_copy.txt test_file_moved.txt 2>/dev/null | sort; test $pipestatus[1] -eq 0 || echo 'No test files found'
-set mkdir_result (begin
-begin 
-mkdir test_dir && echo 'Directory created'
-end
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+set mkdir_result (begin; mkdir test_dir && echo 'Directory created'; end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
 printf '%s\n' "Mkdir result: $mkdir_result"
 touch test_dir/file
 ls test_dir 2>/dev/null | sort; test $pipestatus[1] -eq 0 || echo 'Directory not found'
-set touch_result (begin
-begin 
-touch test_file.txt && echo 'File touched'
-end
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+set touch_result (begin; touch test_file.txt && echo 'File touched'; end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
 printf '%s\n' "Touch result: $touch_result"
 rm -f test_file.txt test_file_copy.txt test_file_moved.txt
 rm -r -f test_dir 2>/dev/null || true
-printf '%s\n' '=== File Manipulation Commands Complete ==='
+echo '=== File Manipulation Commands Complete ==='
 cd /
 rm -r -f "$d"

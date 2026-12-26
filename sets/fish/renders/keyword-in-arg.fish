@@ -11,12 +11,7 @@ function __sh2_setrc
     return $argv[1]
 end
 
-set tmpf (begin
-mktemp /tmp/dd_test.XXXXXX
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+set tmpf (mktemp /tmp/dd_test.XXXXXX | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
 dd 'if=/dev/zero' "of=$tmpf" 'bs=1k' 'count=1' 2>/dev/null
-printf '%s' "dd output file size=$(begin
-stat -c%s "$tmpf" 2>/dev/null || wc -c <"$tmpf"
-end)
-"
+printf 'dd output file size=%s\\n' (stat -c%s "$tmpf" 2>/dev/null || wc -c <"$tmpf")
 rm -f "$tmpf"

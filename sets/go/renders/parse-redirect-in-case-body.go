@@ -41,11 +41,14 @@ func redirRun(script string, env []string) int64 {
 func main() {
     var st int64
 
-    if (!(paramAt(1) != "test")) {
-        st = redirRun("( 'cmd' ) >/dev/null", []string{});
-        if st == 0 {
-            st = runCmd(exec.Command("echo", "ok"));
-        }
+    switch { // line 2
+        case paramAt(1) == "test":
+            st = redirRun("( 'cmd' ) >/dev/null", []string{});
+            if st == 0 {
+                st = runCmd(exec.Command("echo", "ok"));
+            }
+        default:
+            _ = 0;
     }
     _ = st
     return;

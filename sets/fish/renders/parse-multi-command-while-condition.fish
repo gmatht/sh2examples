@@ -6,9 +6,8 @@
 # - 'math' for arithmetic (no $(( )))
 # - command substitution uses (cmd) not $(cmd)
 #
-while begin; echo checking...
-test -f /tmp/somefile; end
-    printf '%s\n' 'file exists'
+while begin; echo checking...; test -f /tmp/somefile; end
+    echo 'file exists'
     break
 end
 printf '%s\n' "exit: $status"

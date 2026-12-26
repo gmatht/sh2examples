@@ -9,11 +9,7 @@
 input_file="$(mktemp)"
 max_lines=3
 counter=0
-printf '%s' '# comment
-has $(sub) here
-plain line
-${param} line
-' >"$input_file"
+printf '# comment\nhas $(sub) here\nplain line\n${param} line\n' >"$input_file"
 {
     __ps_tmp0="$(mktemp)"
     grep -v ^# "$input_file" | head -n 3 >$__ps_tmp0

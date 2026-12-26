@@ -7,16 +7,12 @@
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
 set -e -u
-printf '%s\n' '== Process substitution with comm =='
+echo '== Process substitution with comm =='
 {
     __ps_tmp0="$(mktemp)"
-    printf '%s' 'a
-b
-' > $__ps_tmp0
+    printf 'a\nb\n' >$__ps_tmp0
     __ps_tmp1="$(mktemp)"
-    printf '%s' 'b
-c
-' > $__ps_tmp1
+    printf 'b\nc\n' >$__ps_tmp1
     comm -12 $__ps_tmp0 $__ps_tmp1
     rm -f $__ps_tmp0 $__ps_tmp1
 }

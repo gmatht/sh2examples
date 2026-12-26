@@ -8,4 +8,4 @@
 #
 echo (test -n "$var"; and printf '%s' "$var"; or printf '%s' (test -n "$default"; and printf '%s' "$default"; or printf '%s' (test -n "$fallback"; and printf '%s' "$fallback"; or printf '%s' "computed")))
 echo (test -n "$(set -l _i (math --scale 0 "$index + 1"); printf '%s' $array[$_i])"; and printf '%s' "$(set -l _i (math --scale 0 "$index + 1"); printf '%s' $array[$_i])"; or printf '%s' "$default02")
-echo (set --names | string match 'prefix*')
+echo (string sub --start 1 --length 3 -- "$!prefix*")

@@ -11,10 +11,8 @@ function __sh2_setrc
     return $argv[1]
 end
 
-printf '%s\n' 'Testing simple pipeline...'
-set d (begin
-mktemp -d
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+echo 'Testing simple pipeline...'
+set d (mktemp -d | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
 mkdir -p "$d""/dir1" "$d""/dir2" "$d""/dir3"
 touch "$d""/file1" "$d""/file2"
 cd "$d"

@@ -67,30 +67,30 @@ _arr_slice() {
     printf '\n'
 }
 
-printf '%s\n' 'Testing ambiguous operators...'
+echo 'Testing ambiguous operators...'
 result=$((512))
 printf '%s\n' "2**3**2 = $result"
-printf '%s\n' 'Testing complex parameter expansions...'
+echo 'Testing complex parameter expansions...'
 complex_var='hello world'
 printf '%s\n' "${complex_var#*o}"
 printf '%s\n' "${complex_var##*o}"
 printf '%s\n' "${complex_var%o*}"
 printf '%s\n' "${complex_var%%o*}"
-printf '%s\n' 'Testing complex here-documents...'
+echo 'Testing complex here-documents...'
 printf '%s' 'This is a test line
 This is not a test line
 This is another test line
 '
-printf '%s\n' 'Testing nested arithmetic...'
+echo 'Testing nested arithmetic...'
 result=$((40))
 printf '%s\n' "Complex arithmetic: $result"
-printf '%s\n' 'Testing nested command substitution...'
+echo 'Testing nested command substitution...'
 printf '%s\n' "Current dir: ${PWD:-$(pwd)}"
 printf '%s\n' "User: ${USER:-$(whoami)}"
-printf '%s\n' 'Testing process substitution...'
-printf '%s\n' 'Testing complex brace expansion...'
-printf '%s\n' 'a1x a1y a1z a2x a2y a2z a3x a3y a3z b1x b1y b1z b2x b2y b2z b3x b3y b3z c1x c1y c1z c2x c2y c2z c3x c3y c3z'
-printf '%s\n' 'Testing simple case patterns...'
+echo 'Testing process substitution...'
+echo 'Testing complex brace expansion...'
+echo a1x a1y a1z a2x a2y a2z a3x a3y a3z b1x b1y b1z b2x b2y b2z b3x b3y b3z c1x c1y c1z c2x c2y c2z c3x c3y c3z
+echo 'Testing simple case patterns...'
 case "$1" in
     "test")
         echo 'Matched test'
@@ -109,21 +109,21 @@ complex_function() {
     local result=$(printf '%s\n' "$param1" | sed s/old/new/g)
     printf '%s\n' "Result: $result"
 }
-printf '%s\n' 'Testing simple pipeline...'
+echo 'Testing simple pipeline...'
 ls -l -a | grep ^d | head -5
-printf '%s\n' 'Testing mixed arithmetic...'
+echo 'Testing mixed arithmetic...'
 result=$((776))
 printf '%s\n' "Mixed base result: $result"
-printf '%s\n' 'Testing complex string interpolation...'
+echo 'Testing complex string interpolation...'
 message="Hello, ${USER:-$(whoami)}! Your home is ${HOME:-$(echo ~)}"
 printf '%s\n' "$message"
-printf '%s\n' 'Testing simple test expressions...'
+echo 'Testing simple test expressions...'
 if [ -f "file.txt" ]; then
-    printf '%s\n' 'File exists'
+    echo 'File exists'
 else
-    printf '%s\n' 'File does not exist'
+    echo 'File does not exist'
 fi
-printf '%s\n' 'Testing complex array operations...'
+echo 'Testing complex array operations...'
 array_0=item1; array_1=item2; array_2=item3; array_len=3
 eval "array_${array_len}=\"item4\""; array_len=$((array_len + 1))
 printf '%s\n' "Array: $(_arr_expand array)"

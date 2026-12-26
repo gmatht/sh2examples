@@ -9,9 +9,7 @@
 function test_locals
     set -l var1 "$argv[1]"
     set -l var2 (test -n "$argv[2]"; and printf '%s' "$argv[2]"; or printf '%s' "default_value")
-    set -l var3 (begin
-printf '%s\n' "$var1" | tr '[:lower:]' '[:upper:]'
-end)
+    set -l var3 (printf '%s\n' "$var1" | tr '[:lower:]' '[:upper:]')
     printf '%s\n' "Var1: $var1"
     printf '%s\n' "Var2: $var2"
     printf '%s\n' "Var3: $var3"

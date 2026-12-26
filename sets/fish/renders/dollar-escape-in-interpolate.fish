@@ -7,4 +7,4 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 printf '%s\n' "id: \$42"
-printf '%s\n' 'price: $5.00'
+echo 'price: $5.00'

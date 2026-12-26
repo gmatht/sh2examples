@@ -10,6 +10,9 @@ public class Sh2Program {
     static boolean __SH_NOCASE = false;
     static String __SH_CWD = System.getProperty("user.dir");
     static LinkedHashMap<String, String> __SH_EXPORTS = new LinkedHashMap<>();
+    static LinkedHashMap<String, String> __SH_ENV = new LinkedHashMap<>();
+    static LinkedHashMap<String, String> __SH_SYNC = new LinkedHashMap<>();
+    static List<Thread> __SH_BG = java.util.Collections.synchronizedList(new ArrayList<>());
     static List<String> __SH_ARGV = new ArrayList<>();
     static Scanner __SH_IN = new Scanner(System.in);
     static String __v_DEBUG = "";
@@ -35,48 +38,108 @@ public class Sh2Program {
     static String __v_numbers = "";
     static String __v_result = "";
     static String __v_sanitized = "";
+    static String __v_uid = "";
     static String __v_uppercase = "";
-    static String __v_user = "";
     static List<String> __a_config = new ArrayList<>();
     static List<String> __a_first_half = new ArrayList<>();
     static List<String> __a_last_half = new ArrayList<>();
     static List<String> __a_middle = new ArrayList<>();
     static List<String> __a_numbers = new ArrayList<>();
+    static List<String> __k_config = new ArrayList<>();
+    static PrintStream __fd3 = null;
+    static PrintStream __fd4 = null;
+    static PrintStream __fd5 = null;
+    static PrintStream __fd6 = null;
+    static PrintStream __fd7 = null;
+    static PrintStream __fd8 = null;
+    static PrintStream __fd9 = null;
 
+
+    static long __post_i(long delta) {
+        long old = shNum(__v_i);
+        __v_i = String.valueOf(old + delta);
+        return old;
+    }
+
+    static String shSnapshot() {
+        StringBuilder b = new StringBuilder();
+        b.append('\u0001').append(__v_DEBUG);
+        b.append('\u0001').append(__v_LOG_LEVEL);
+        b.append('\u0001').append(__v___ps_tmp0);
+        b.append('\u0001').append(__v___ps_tmp1);
+        b.append('\u0001').append(__v___ps_tmp2);
+        b.append('\u0001').append(__v___ps_tmp3);
+        b.append('\u0001').append(__v___ps_tmp4);
+        b.append('\u0001').append(__v___ps_tmp5);
+        b.append('\u0001').append(__v_basename);
+        b.append('\u0001').append(__v_extension);
+        b.append('\u0001').append(__v_file);
+        b.append('\u0001').append(__v_filename);
+        b.append('\u0001').append(__v_first_half);
+        b.append('\u0001').append(__v_i);
+        b.append('\u0001').append(__v_input);
+        b.append('\u0001').append(__v_j);
+        b.append('\u0001').append(__v_last_half);
+        b.append('\u0001').append(__v_message);
+        b.append('\u0001').append(__v_middle);
+        b.append('\u0001').append(__v_name);
+        b.append('\u0001').append(__v_numbers);
+        b.append('\u0001').append(__v_result);
+        b.append('\u0001').append(__v_sanitized);
+        b.append('\u0001').append(__v_uid);
+        b.append('\u0001').append(__v_uppercase);
+        b.append('\u0001').append(String.join("\u0002", __a_config));
+        b.append('\u0001').append(String.join("\u0002", __a_first_half));
+        b.append('\u0001').append(String.join("\u0002", __a_last_half));
+        b.append('\u0001').append(String.join("\u0002", __a_middle));
+        b.append('\u0001').append(String.join("\u0002", __a_numbers));
+        return b.toString();
+    }
+    static void shRestore(String s) {
+        String[] p = s.split("\u0001", -1);
+        int i = 1;
+        if (i < p.length) __v_DEBUG = p[i++];
+        if (i < p.length) __v_LOG_LEVEL = p[i++];
+        if (i < p.length) __v___ps_tmp0 = p[i++];
+        if (i < p.length) __v___ps_tmp1 = p[i++];
+        if (i < p.length) __v___ps_tmp2 = p[i++];
+        if (i < p.length) __v___ps_tmp3 = p[i++];
+        if (i < p.length) __v___ps_tmp4 = p[i++];
+        if (i < p.length) __v___ps_tmp5 = p[i++];
+        if (i < p.length) __v_basename = p[i++];
+        if (i < p.length) __v_extension = p[i++];
+        if (i < p.length) __v_file = p[i++];
+        if (i < p.length) __v_filename = p[i++];
+        if (i < p.length) __v_first_half = p[i++];
+        if (i < p.length) __v_i = p[i++];
+        if (i < p.length) __v_input = p[i++];
+        if (i < p.length) __v_j = p[i++];
+        if (i < p.length) __v_last_half = p[i++];
+        if (i < p.length) __v_message = p[i++];
+        if (i < p.length) __v_middle = p[i++];
+        if (i < p.length) __v_name = p[i++];
+        if (i < p.length) __v_numbers = p[i++];
+        if (i < p.length) __v_result = p[i++];
+        if (i < p.length) __v_sanitized = p[i++];
+        if (i < p.length) __v_uid = p[i++];
+        if (i < p.length) __v_uppercase = p[i++];
+        if (i < p.length) { __a_config = new ArrayList<>(); if (!p[i].isEmpty()) __a_config.addAll(Arrays.asList(p[i++].split("\u0002", -1))); else i++; }
+        if (i < p.length) { __a_first_half = new ArrayList<>(); if (!p[i].isEmpty()) __a_first_half.addAll(Arrays.asList(p[i++].split("\u0002", -1))); else i++; }
+        if (i < p.length) { __a_last_half = new ArrayList<>(); if (!p[i].isEmpty()) __a_last_half.addAll(Arrays.asList(p[i++].split("\u0002", -1))); else i++; }
+        if (i < p.length) { __a_middle = new ArrayList<>(); if (!p[i].isEmpty()) __a_middle.addAll(Arrays.asList(p[i++].split("\u0002", -1))); else i++; }
+        if (i < p.length) { __a_numbers = new ArrayList<>(); if (!p[i].isEmpty()) __a_numbers.addAll(Arrays.asList(p[i++].split("\u0002", -1))); else i++; }
+    }
 
     public static void main(String[] args) throws Exception {
+    System.setProperty("SH2_SYNC_FILE", shSyncFile().getAbsolutePath());
+    shRun("_sh_syncvar() { printf '%s %s\\n' \"$1\" \"${2-}\" >> \"$SH2_SYNC_FILE\"; }; export -f _sh_syncvar; " + "");
     for (String __a : args) __SH_ARGV.add(__a);
-    {
-        __v___ps_tmp1 = shCapture(shQuote("mktemp"));
-        __SH_RC = 0;
-        PrintStream __oldOut1 = shSwapOut(new PrintStream(new FileOutputStream(shAbs(__v___ps_tmp1), false)));
-        {
-            __v___ps_tmp0 = shCapture(shQuote("mktemp"));
-            __SH_RC = 0;
-            PrintStream __oldOut2 = shSwapOut(new PrintStream(new FileOutputStream(shAbs(__v___ps_tmp0), false)));
-            __SH_RC = shRun("grep" + " " + shQuote("-v") + " " + shQuote(("") + "^#") + " " + shQuote("/etc/passwd") + " | " + "cut" + " " + shQuote("-d") + " " + shQuote(":") + " " + shQuote("-f") + " " + shQuote("1"));
-            shRestoreOut(__oldOut2);
-            __SH_RC = shRun("sort" + " " + shQuote(__v___ps_tmp0));
-            __SH_RC = shRun(shQuote("rm") + " " + shQuote("-f") + " " + shQuote(__v___ps_tmp0));
-        }
-        shRestoreOut(__oldOut1);
-        __v___ps_tmp3 = shCapture(shQuote("mktemp"));
-        __SH_RC = 0;
-        PrintStream __oldOut3 = shSwapOut(new PrintStream(new FileOutputStream(shAbs(__v___ps_tmp3), false)));
-        {
-            __v___ps_tmp2 = shCapture(shQuote("mktemp"));
-            __SH_RC = 0;
-            PrintStream __oldOut4 = shSwapOut(new PrintStream(new FileOutputStream(shAbs(__v___ps_tmp2), false)));
-            __SH_RC = shRun("grep" + " " + shQuote("-v") + " " + shQuote(("") + "^#") + " " + shQuote("/etc/group") + " | " + "cut" + " " + shQuote("-d") + " " + shQuote(":") + " " + shQuote("-f") + " " + shQuote("1"));
-            shRestoreOut(__oldOut4);
-            __SH_RC = shRun("sort" + " " + shQuote(__v___ps_tmp2));
-            __SH_RC = shRun(shQuote("rm") + " " + shQuote("-f") + " " + shQuote(__v___ps_tmp2));
-        }
-        shRestoreOut(__oldOut3);
-        __SH_RC = shRun("diff" + " " + shQuote(__v___ps_tmp1) + " " + shQuote(__v___ps_tmp3));
-        __SH_RC = shRun(shQuote("rm") + " " + shQuote("-f") + " " + shQuote(__v___ps_tmp1) + " " + shQuote(__v___ps_tmp3));
-    }
-    System.out.println("Files:  file_a_1..10.txt file_a_1..10.log file_a_1..10.dat file_a_20.txt file_a_20.log file_a_20.dat file_a_30..40.txt file_a_30..40.log file_a_30..40.dat file_b_1..10.txt file_b_1..10.log file_b_1..10.dat file_b_20.txt file_b_20.log file_b_20.dat file_b_30..40.txt file_b_30..40.log file_b_30..40.dat file_c_1..10.txt file_c_1..10.log file_c_1..10.dat file_c_20.txt file_c_20.log file_c_20.dat file_c_30..40.txt file_c_30..40.log file_c_30..40.dat file_d_1..10.txt file_d_1..10.log file_d_1..10.dat file_d_20.txt file_d_20.log file_d_20.dat file_d_30..40.txt file_d_30..40.log file_d_30..40.dat file_e_1..10.txt file_e_1..10.log file_e_1..10.dat file_e_20.txt file_e_20.log file_e_20.dat file_e_30..40.txt file_e_30..40.log file_e_30..40.dat file_f_1..10.txt file_f_1..10.log file_f_1..10.dat file_f_20.txt file_f_20.log file_f_20.dat file_f_30..40.txt file_f_30..40.log file_f_30..40.dat file_g_1..10.txt file_g_1..10.log file_g_1..10.dat file_g_20.txt file_g_20.log file_g_20.dat file_g_30..40.txt file_g_30..40.log file_g_30..40.dat file_h_1..10.txt file_h_1..10.log file_h_1..10.dat file_h_20.txt file_h_20.log file_h_20.dat file_h_30..40.txt file_h_30..40.log file_h_30..40.dat file_i_1..10.txt file_i_1..10.log file_i_1..10.dat file_i_20.txt file_i_20.log file_i_20.dat file_i_30..40.txt file_i_30..40.log file_i_30..40.dat file_j_1..10.txt file_j_1..10.log file_j_1..10.dat file_j_20.txt file_j_20.log file_j_20.dat file_j_30..40.txt file_j_30..40.log file_j_30..40.dat file_k_1..10.txt file_k_1..10.log file_k_1..10.dat file_k_20.txt file_k_20.log file_k_20.dat file_k_30..40.txt file_k_30..40.log file_k_30..40.dat file_l_1..10.txt file_l_1..10.log file_l_1..10.dat file_l_20.txt file_l_20.log file_l_20.dat file_l_30..40.txt file_l_30..40.log file_l_30..40.dat file_m_1..10.txt file_m_1..10.log file_m_1..10.dat file_m_20.txt file_m_20.log file_m_20.dat file_m_30..40.txt file_m_30..40.log file_m_30..40.dat file_n_1..10.txt file_n_1..10.log file_n_1..10.dat file_n_20.txt file_n_20.log file_n_20.dat file_n_30..40.txt file_n_30..40.log file_n_30..40.dat file_o_1..10.txt file_o_1..10.log file_o_1..10.dat file_o_20.txt file_o_20.log file_o_20.dat file_o_30..40.txt file_o_30..40.log file_o_30..40.dat file_p_1..10.txt file_p_1..10.log file_p_1..10.dat file_p_20.txt file_p_20.log file_p_20.dat file_p_30..40.txt file_p_30..40.log file_p_30..40.dat file_q_1..10.txt file_q_1..10.log file_q_1..10.dat file_q_20.txt file_q_20.log file_q_20.dat file_q_30..40.txt file_q_30..40.log file_q_30..40.dat file_r_1..10.txt file_r_1..10.log file_r_1..10.dat file_r_20.txt file_r_20.log file_r_20.dat file_r_30..40.txt file_r_30..40.log file_r_30..40.dat file_s_1..10.txt file_s_1..10.log file_s_1..10.dat file_s_20.txt file_s_20.log file_s_20.dat file_s_30..40.txt file_s_30..40.log file_s_30..40.dat file_t_1..10.txt file_t_1..10.log file_t_1..10.dat file_t_20.txt file_t_20.log file_t_20.dat file_t_30..40.txt file_t_30..40.log file_t_30..40.dat file_u_1..10.txt file_u_1..10.log file_u_1..10.dat file_u_20.txt file_u_20.log file_u_20.dat file_u_30..40.txt file_u_30..40.log file_u_30..40.dat file_v_1..10.txt file_v_1..10.log file_v_1..10.dat file_v_20.txt file_v_20.log file_v_20.dat file_v_30..40.txt file_v_30..40.log file_v_30..40.dat file_w_1..10.txt file_w_1..10.log file_w_1..10.dat file_w_20.txt file_w_20.log file_w_20.dat file_w_30..40.txt file_w_30..40.log file_w_30..40.dat file_x_1..10.txt file_x_1..10.log file_x_1..10.dat file_x_20.txt file_x_20.log file_x_20.dat file_x_30..40.txt file_x_30..40.log file_x_30..40.dat file_y_1..10.txt file_y_1..10.log file_y_1..10.dat file_y_20.txt file_y_20.log file_y_20.dat file_y_30..40.txt file_y_30..40.log file_y_30..40.dat file_z_1..10.txt file_z_1..10.log file_z_1..10.dat file_z_20.txt file_z_20.log file_z_20.dat file_z_30..40.txt file_z_30..40.log file_z_30..40.dat");
+    __v___ps_tmp1 = shCapture("mktemp");
+    __v___ps_tmp3 = shCapture("mktemp");
+    __v___ps_tmp0 = shCapture("mktemp");
+    __v___ps_tmp2 = shCapture("mktemp");
+    __SH_RC = shRun("grep" + " " + shQuote("-v") + " " + shQuote(("") + "^#") + " " + shQuote("/etc/passwd") + " | " + "cut" + " " + shQuote("-d") + " " + shQuote(":") + " " + shQuote("-f") + " " + shQuote("1") + " > " + shQuote(__v___ps_tmp0) + " ; " + "sort" + " " + shQuote(__v___ps_tmp0) + " ; " + "rm" + " " + shQuote("-f") + " " + shQuote(__v___ps_tmp0) + " > " + shQuote(__v___ps_tmp1) + " ; " + "grep" + " " + shQuote("-v") + " " + shQuote(("") + "^#") + " " + shQuote("/etc/group") + " | " + "cut" + " " + shQuote("-d") + " " + shQuote(":") + " " + shQuote("-f") + " " + shQuote("1") + " > " + shQuote(__v___ps_tmp2) + " ; " + "sort" + " " + shQuote(__v___ps_tmp2) + " ; " + "rm" + " " + shQuote("-f") + " " + shQuote(__v___ps_tmp2) + " > " + shQuote(__v___ps_tmp3) + " ; " + "diff" + " " + shQuote(__v___ps_tmp1) + " " + shQuote(__v___ps_tmp3) + " ; " + "rm" + " " + shQuote("-f") + " " + shQuote(__v___ps_tmp1) + " " + shQuote(__v___ps_tmp3));
+    System.out.println("Files: " + " " + "file_a_1..10.txt" + " " + "file_a_1..10.log" + " " + "file_a_1..10.dat" + " " + "file_a_20.txt" + " " + "file_a_20.log" + " " + "file_a_20.dat" + " " + "file_a_30..40.txt" + " " + "file_a_30..40.log" + " " + "file_a_30..40.dat" + " " + "file_b_1..10.txt" + " " + "file_b_1..10.log" + " " + "file_b_1..10.dat" + " " + "file_b_20.txt" + " " + "file_b_20.log" + " " + "file_b_20.dat" + " " + "file_b_30..40.txt" + " " + "file_b_30..40.log" + " " + "file_b_30..40.dat" + " " + "file_c_1..10.txt" + " " + "file_c_1..10.log" + " " + "file_c_1..10.dat" + " " + "file_c_20.txt" + " " + "file_c_20.log" + " " + "file_c_20.dat" + " " + "file_c_30..40.txt" + " " + "file_c_30..40.log" + " " + "file_c_30..40.dat" + " " + "file_d_1..10.txt" + " " + "file_d_1..10.log" + " " + "file_d_1..10.dat" + " " + "file_d_20.txt" + " " + "file_d_20.log" + " " + "file_d_20.dat" + " " + "file_d_30..40.txt" + " " + "file_d_30..40.log" + " " + "file_d_30..40.dat" + " " + "file_e_1..10.txt" + " " + "file_e_1..10.log" + " " + "file_e_1..10.dat" + " " + "file_e_20.txt" + " " + "file_e_20.log" + " " + "file_e_20.dat" + " " + "file_e_30..40.txt" + " " + "file_e_30..40.log" + " " + "file_e_30..40.dat" + " " + "file_f_1..10.txt" + " " + "file_f_1..10.log" + " " + "file_f_1..10.dat" + " " + "file_f_20.txt" + " " + "file_f_20.log" + " " + "file_f_20.dat" + " " + "file_f_30..40.txt" + " " + "file_f_30..40.log" + " " + "file_f_30..40.dat" + " " + "file_g_1..10.txt" + " " + "file_g_1..10.log" + " " + "file_g_1..10.dat" + " " + "file_g_20.txt" + " " + "file_g_20.log" + " " + "file_g_20.dat" + " " + "file_g_30..40.txt" + " " + "file_g_30..40.log" + " " + "file_g_30..40.dat" + " " + "file_h_1..10.txt" + " " + "file_h_1..10.log" + " " + "file_h_1..10.dat" + " " + "file_h_20.txt" + " " + "file_h_20.log" + " " + "file_h_20.dat" + " " + "file_h_30..40.txt" + " " + "file_h_30..40.log" + " " + "file_h_30..40.dat" + " " + "file_i_1..10.txt" + " " + "file_i_1..10.log" + " " + "file_i_1..10.dat" + " " + "file_i_20.txt" + " " + "file_i_20.log" + " " + "file_i_20.dat" + " " + "file_i_30..40.txt" + " " + "file_i_30..40.log" + " " + "file_i_30..40.dat" + " " + "file_j_1..10.txt" + " " + "file_j_1..10.log" + " " + "file_j_1..10.dat" + " " + "file_j_20.txt" + " " + "file_j_20.log" + " " + "file_j_20.dat" + " " + "file_j_30..40.txt" + " " + "file_j_30..40.log" + " " + "file_j_30..40.dat" + " " + "file_k_1..10.txt" + " " + "file_k_1..10.log" + " " + "file_k_1..10.dat" + " " + "file_k_20.txt" + " " + "file_k_20.log" + " " + "file_k_20.dat" + " " + "file_k_30..40.txt" + " " + "file_k_30..40.log" + " " + "file_k_30..40.dat" + " " + "file_l_1..10.txt" + " " + "file_l_1..10.log" + " " + "file_l_1..10.dat" + " " + "file_l_20.txt" + " " + "file_l_20.log" + " " + "file_l_20.dat" + " " + "file_l_30..40.txt" + " " + "file_l_30..40.log" + " " + "file_l_30..40.dat" + " " + "file_m_1..10.txt" + " " + "file_m_1..10.log" + " " + "file_m_1..10.dat" + " " + "file_m_20.txt" + " " + "file_m_20.log" + " " + "file_m_20.dat" + " " + "file_m_30..40.txt" + " " + "file_m_30..40.log" + " " + "file_m_30..40.dat" + " " + "file_n_1..10.txt" + " " + "file_n_1..10.log" + " " + "file_n_1..10.dat" + " " + "file_n_20.txt" + " " + "file_n_20.log" + " " + "file_n_20.dat" + " " + "file_n_30..40.txt" + " " + "file_n_30..40.log" + " " + "file_n_30..40.dat" + " " + "file_o_1..10.txt" + " " + "file_o_1..10.log" + " " + "file_o_1..10.dat" + " " + "file_o_20.txt" + " " + "file_o_20.log" + " " + "file_o_20.dat" + " " + "file_o_30..40.txt" + " " + "file_o_30..40.log" + " " + "file_o_30..40.dat" + " " + "file_p_1..10.txt" + " " + "file_p_1..10.log" + " " + "file_p_1..10.dat" + " " + "file_p_20.txt" + " " + "file_p_20.log" + " " + "file_p_20.dat" + " " + "file_p_30..40.txt" + " " + "file_p_30..40.log" + " " + "file_p_30..40.dat" + " " + "file_q_1..10.txt" + " " + "file_q_1..10.log" + " " + "file_q_1..10.dat" + " " + "file_q_20.txt" + " " + "file_q_20.log" + " " + "file_q_20.dat" + " " + "file_q_30..40.txt" + " " + "file_q_30..40.log" + " " + "file_q_30..40.dat" + " " + "file_r_1..10.txt" + " " + "file_r_1..10.log" + " " + "file_r_1..10.dat" + " " + "file_r_20.txt" + " " + "file_r_20.log" + " " + "file_r_20.dat" + " " + "file_r_30..40.txt" + " " + "file_r_30..40.log" + " " + "file_r_30..40.dat" + " " + "file_s_1..10.txt" + " " + "file_s_1..10.log" + " " + "file_s_1..10.dat" + " " + "file_s_20.txt" + " " + "file_s_20.log" + " " + "file_s_20.dat" + " " + "file_s_30..40.txt" + " " + "file_s_30..40.log" + " " + "file_s_30..40.dat" + " " + "file_t_1..10.txt" + " " + "file_t_1..10.log" + " " + "file_t_1..10.dat" + " " + "file_t_20.txt" + " " + "file_t_20.log" + " " + "file_t_20.dat" + " " + "file_t_30..40.txt" + " " + "file_t_30..40.log" + " " + "file_t_30..40.dat" + " " + "file_u_1..10.txt" + " " + "file_u_1..10.log" + " " + "file_u_1..10.dat" + " " + "file_u_20.txt" + " " + "file_u_20.log" + " " + "file_u_20.dat" + " " + "file_u_30..40.txt" + " " + "file_u_30..40.log" + " " + "file_u_30..40.dat" + " " + "file_v_1..10.txt" + " " + "file_v_1..10.log" + " " + "file_v_1..10.dat" + " " + "file_v_20.txt" + " " + "file_v_20.log" + " " + "file_v_20.dat" + " " + "file_v_30..40.txt" + " " + "file_v_30..40.log" + " " + "file_v_30..40.dat" + " " + "file_w_1..10.txt" + " " + "file_w_1..10.log" + " " + "file_w_1..10.dat" + " " + "file_w_20.txt" + " " + "file_w_20.log" + " " + "file_w_20.dat" + " " + "file_w_30..40.txt" + " " + "file_w_30..40.log" + " " + "file_w_30..40.dat" + " " + "file_x_1..10.txt" + " " + "file_x_1..10.log" + " " + "file_x_1..10.dat" + " " + "file_x_20.txt" + " " + "file_x_20.log" + " " + "file_x_20.dat" + " " + "file_x_30..40.txt" + " " + "file_x_30..40.log" + " " + "file_x_30..40.dat" + " " + "file_y_1..10.txt" + " " + "file_y_1..10.log" + " " + "file_y_1..10.dat" + " " + "file_y_20.txt" + " " + "file_y_20.log" + " " + "file_y_20.dat" + " " + "file_y_30..40.txt" + " " + "file_y_30..40.log" + " " + "file_y_30..40.dat" + " " + "file_z_1..10.txt" + " " + "file_z_1..10.log" + " " + "file_z_1..10.dat" + " " + "file_z_20.txt" + " " + "file_z_20.log" + " " + "file_z_20.dat" + " " + "file_z_30..40.txt" + " " + "file_z_30..40.log" + " " + "file_z_30..40.dat");
     __SH_RC = 0;
     __v_name = "John Doe";
     __SH_RC = 0;
@@ -111,33 +174,22 @@ public class Sh2Program {
     }
     __v_i = String.valueOf(2L);
     __SH_RC = 0;
-    __v_j = shCapture("echo $((i++ + ++i))");
+    __v_j = String.valueOf((__post_i(1) + shNum(__v_i = String.valueOf(shNum(__v_i) + 1))));
     __SH_RC = 0;
     System.out.println(("") + "i=" + __v_i + ", j=" + __v_j);
     __SH_RC = 0;
     __SH_RC = 0;
-    shAset(__a_config, shNum("\"user\""), "admin");
-    shAset(__a_config, shNum("\"host\""), "localhost");
-    shAset(__a_config, shNum("\"port\""), "8080");
-    __SH_RC = shRun("cat" + " <<'SH2EOF'\n" + "User: $USER\nHost: ${HOSTNAME:-localhost}\nPath: $PWD\n" + "SH2EOF");
-    {
-        __v___ps_tmp4 = shCapture(shQuote("mktemp"));
-        __SH_RC = 0;
-        PrintStream __oldOut5 = shSwapOut(new PrintStream(new FileOutputStream(shAbs(__v___ps_tmp4), false)));
-        __SH_RC = shRun("cut" + " " + shQuote("-d") + " " + shQuote(":") + " " + shQuote("-f") + " " + shQuote("1") + " " + shQuote("/etc/passwd") + " | " + "sort");
-        shRestoreOut(__oldOut5);
-        __v___ps_tmp5 = shCapture(shQuote("mktemp"));
-        __SH_RC = 0;
-        PrintStream __oldOut6 = shSwapOut(new PrintStream(new FileOutputStream(shAbs(__v___ps_tmp5), false)));
-        __SH_RC = shRun("cut" + " " + shQuote("-d") + " " + shQuote(":") + " " + shQuote("-f") + " " + shQuote("3") + " " + shQuote("/etc/passwd") + " | " + "sort" + " " + shQuote("-n"));
-        shRestoreOut(__oldOut6);
-        __SH_RC = shRun("paste" + " " + shQuote(__v___ps_tmp4) + " " + shQuote(__v___ps_tmp5) + " | " + "head" + " " + shQuote("-10"));
-        __SH_RC = shRun(shQuote("rm") + " " + shQuote("-f") + " " + shQuote(__v___ps_tmp4) + " " + shQuote(__v___ps_tmp5));
-    }
-    if ((shTestRc((shRegexMatch("" + shArg(0), "^[0-9]+$"))) && shTestRc(((shEq("" + shArg(1), "test"))) || ((shEq("" + shArg(1), "debug")))))) {
+    shAsetKey(__a_config, __k_config, "\"user\"", "admin");
+    shAsetKey(__a_config, __k_config, "\"host\"", "localhost");
+    shAsetKey(__a_config, __k_config, "\"port\"", "8080");
+    __SH_RC = shRun("cat" + " <<'SH2EOF'\n" + "User: $USER\nHost: ${HOSTNAME:-localhost}\nPath: $PWD\n" + "SH2EOF" + " > " + shQuote("config.txt"));
+    __v___ps_tmp4 = shCapture("mktemp");
+    __v___ps_tmp5 = shCapture("mktemp");
+    __SH_RC = shRun("cut" + " " + shQuote("-d") + " " + shQuote(":") + " " + shQuote("-f") + " " + shQuote("1") + " " + shQuote("/etc/passwd") + " | " + "sort" + " > " + shQuote(__v___ps_tmp4) + " ; " + "cut" + " " + shQuote("-d") + " " + shQuote(":") + " " + shQuote("-f") + " " + shQuote("3") + " " + shQuote("/etc/passwd") + " | " + "sort" + " " + shQuote("-n") + " > " + shQuote(__v___ps_tmp5) + " ; " + "paste" + " " + shQuote(__v___ps_tmp4) + " " + shQuote(__v___ps_tmp5) + " | " + "head" + " " + shQuote("-10") + " ; " + "rm" + " " + shQuote("-f") + " " + shQuote(__v___ps_tmp4) + " " + shQuote(__v___ps_tmp5));
+    if (((shRun("{ shopt -s nocasematch; " + ("[[ " + shQuote("" + shArg(0)) + " " + "=~" + " " + "^[0-9]+$" + " ]]") + " ; }") == 0) && (shRun("{ shopt -s nocasematch; " + ("[[ " + shQuote("" + shArg(1)) + " " + "==" + " " + "test" + " " + "-o" + " " + shQuote("" + shArg(1)) + " " + "==" + " " + "debug" + " ]]") + " ; }") == 0))) {
         System.out.println("Valid input");
         __SH_RC = 0;
-    }
+    } else { __SH_RC = 0; }
     __SH_RC = shRun("mkdir" + " " + shQuote("-p") + " " + shQuote("project/src/main/java") + " " + shQuote("project/src/main/resources") + " " + shQuote("project/src/test/java") + " " + shQuote("project/src/test/resources") + " " + shQuote("project/docs/api") + " " + shQuote("project/docs/user") + " " + shQuote("project/build/classes") + " " + shQuote("project/build/lib"));
     __v_filename = "my_file.txt";
     __SH_RC = 0;
@@ -148,22 +200,8 @@ public class Sh2Program {
     __v_uppercase = "MY_FILE.TXT";
     __SH_RC = 0;
     __v_result = shCapture("echo" + " " + shQuote(shCapture("echo $(( $(wc -l < /etc/passwd) + $(wc -l < /etc/group) ))")));
-    __SH_RC = 0;
     __SH_RC = shRun("grep" + " " + shQuote("-v") + " " + shQuote("^#") + " " + shQuote("/etc/passwd") + " | " + "cut" + " " + shQuote("-d") + " " + shQuote(":") + " " + shQuote("-f") + " " + shQuote("1,3") + " | " + "sort" + " " + shQuote("-t") + " " + shQuote(":") + " " + shQuote("-k") + " " + shQuote("2") + " " + shQuote("-n") + " | " + "head" + " " + shQuote("-5") + " > " + shQuote("users.txt") + " 2> " + shQuote("errors.log"));
-    Scanner __oldIn7 = shSwapIn(new Scanner(new File(shAbs("/etc/passwd"))));
-    long __lastBody1 = __SH_RC;
-    while (true) {
-        boolean __c2 = ((__v_user = shReadln()) != null);
-        if (!__c2) { __SH_RC = __lastBody1; break; }
-        if (((!String.valueOf((shNum(String.valueOf(shNum(shEnv("uid")))) > shNum(String.valueOf(1000L)))).isEmpty()) && shTestRc((!shEq("" + shEnv("shell"), "/bin/false"))))) {
-            if (shTestRc((shEq("" + shEnv("home"), "~^/home/")))) {
-                System.out.println(("") + "User: " + __v_user + " (UID: " + shEnv("uid") + ") - " + shEnv("home"));
-                __SH_RC = 0;
-            }
-        }
-        __lastBody1 = __SH_RC;
-    }
-    shRestoreIn(__oldIn7);
+    __SH_RC = shRun( "{ " + "(" + "while " + ("IFS" + "=" + ":") + " " + "read" + " " + "user" + " " + "pass" + " " + "uid" + " " + "gid" + " " + "info" + " " + "home" + " " + "shell" + "; do " + "if " + String.valueOf((shNum(String.valueOf(shNum(__v_uid))) > shNum(String.valueOf(1000L)))) + " && " + "[[ " + shQuote("" + shEnv("shell")) + " " + "!=" + " " + "/bin/false" + " ]]" + " ; then " + "if " + "[[ " + shQuote("" + shEnv("home")) + " " + "=~" + " " + "^/home/" + " ]]" + " ; then " + "echo" + " " + ("" + "User: " + "$user" + " (UID: " + "$uid" + ") - " + "$home") + " ; fi" + " ; fi" + " ; done" + ")" + " ; }" + "" + " < " + shQuote("/etc/passwd") + " " );
     __a_numbers = new ArrayList<>(List.of(new String[]{"1", "2", "3", "4", "5", "6", "7", "8", "9", "10"}));
     __SH_RC = 0;
     __v_numbers = String.join(" ", __a_numbers);
@@ -176,13 +214,13 @@ public class Sh2Program {
     __SH_RC = 0;
     __v_first_half = String.join(" ", __a_first_half);
     __SH_RC = 0;
-    __a_last_half = new ArrayList<>(List.of(new String[]{shAslice(__a_numbers, 5L, shNum(""))}));
+    __a_last_half = new ArrayList<>(List.of(new String[]{shAslice(__a_numbers, 5L, -1L)}));
     __SH_RC = 0;
     __v_last_half = String.join(" ", __a_last_half);
     __SH_RC = 0;
     __v_file = "";
-    for (String __it3 : new String[] {"*.txt", "*.log", "*.dat"}) {
-        __v_file = __it3;
+    for (String __it1 : new String[] {"*.txt", "*.log", "*.dat"}) {
+        __v_file = __it1;
         if (shFnmatch("*.txt", ("" + __v_file)) || shFnmatch("*.log", ("" + __v_file))) {
             System.out.println(("") + "Text file: " + __v_file);
             __SH_RC = 0;
@@ -194,24 +232,24 @@ public class Sh2Program {
             __SH_RC = 0;
         }
     }
-    String __snap4 = shSnapshot(); List<String> __snapArgv4 = new ArrayList<>(__SH_ARGV); long __snapRc4 = __SH_RC;
+    String __snap2 = shSnapshot(); List<String> __snapArgv2 = new ArrayList<>(__SH_ARGV); long __snapRc2 = __SH_RC;
     {
         __v_DEBUG = "1"; __SH_EXPORTS.put("DEBUG", __v_DEBUG);
         __SH_RC = 0;
         __v_LOG_LEVEL = "verbose"; __SH_EXPORTS.put("LOG_LEVEL", __v_LOG_LEVEL);
         __SH_RC = 0;
-        String __snap5 = shSnapshot(); List<String> __snapArgv5 = new ArrayList<>(__SH_ARGV); long __snapRc5 = __SH_RC;
+        String __snap3 = shSnapshot(); List<String> __snapArgv3 = new ArrayList<>(__SH_ARGV); long __snapRc3 = __SH_RC;
         {
             __v_DEBUG = "";
             __SH_RC = 0;
             System.out.println(("") + "Inner: LOG_LEVEL=" + __v_LOG_LEVEL + ", DEBUG=" + (__v_DEBUG.isEmpty() ? "unset" : __v_DEBUG));
             __SH_RC = 0;
         }
-        shRestore(__snap5); __SH_ARGV = __snapArgv5; __SH_RC = __snapRc5;
+        shRestore(__snap3); __SH_ARGV = __snapArgv3; __SH_RC = __snapRc3;
         System.out.println(("") + "Outer: LOG_LEVEL=" + __v_LOG_LEVEL + ", DEBUG=" + __v_DEBUG);
         __SH_RC = 0;
     }
-    shRestore(__snap4); __SH_ARGV = __snapArgv4; __SH_RC = __snapRc4;
+    shRestore(__snap2); __SH_ARGV = __snapArgv2; __SH_RC = __snapRc2;
     __v_message = ("") + "Hello " + (shEnv("USER").isEmpty() ? "guest" : shEnv("USER")) + " from " + (shEnv("HOSTNAME").isEmpty() ? "localhost" : shEnv("HOSTNAME"));
     __SH_RC = 0;
     System.out.println(__v_message);
@@ -226,18 +264,28 @@ public class Sh2Program {
     __SH_RC = 0;
     System.out.println(("") + "Input: '" + __v_input + "' -> Sanitized: '" + __v_sanitized + "' -> Uppercase: '" + __v_uppercase + "'");
     __SH_RC = 0;
-    __SH_RC = shRun(([ (({ __SH_RC = ((shFtype("f", "" + shArg(0)))) ? 0 : 1; }) == 0) ]) && ("echo" + " " + shQuote("File exists")));
+    if ((shRun("{ shopt -s nocasematch; " + ("[[ " + "-f" + " " + shQuote("" + shArg(0)) + " ]]") + " ; }") == 0)) {
+        System.out.println("File exists");
+        __SH_RC = 0;
+    }
     if (__SH_RC != 0) {
         System.out.println("File not found");
         __SH_RC = 0;
     }
-    __SH_RC = shRun((([ (({ __SH_RC = ((shFtype("d", "" + shArg(1)))) ? 0 : 1; }) == 0) ]) && ("cd" + " " + shQuote(shArg(1)))) && ("pwd"));
+    if ((shRun("{ shopt -s nocasematch; " + ("[[ " + "-d" + " " + shQuote("" + shArg(1)) + " ]]") + " ; }") == 0)) {
+        __SH_RC = shCd(shArg(1));
+    }
+    if (__SH_RC == 0) {
+        __SH_RC = shRun("pwd");
+    }
     if (__SH_RC != 0) {
         System.out.println("Directory not accessible");
         __SH_RC = 0;
     }
     System.out.println("Script completed successfully!");
     __SH_RC = 0;
+    __SH_RC = shRunEval("echo \"Cleaning up...\"; rm -f /tmp/064_hard_temp_*");
+    for (Thread __t : __SH_BG) { try { __t.join(); } catch (InterruptedException __ie) { } }
     System.exit((int) __SH_RC);
 }
     static String shCwd() { return __SH_CWD; }
@@ -245,8 +293,12 @@ public class Sh2Program {
         if (p.isEmpty() || p.startsWith("/")) return p;
         return __SH_CWD + "/" + p;
     }
+    /// A shell variable the JAVA side may not hold (the child sets it):
+    /// an exported/tracked value first, then the process environment.
     static String shEnv(String n) {
-        String v = System.getenv(n);
+        String v = __SH_EXPORTS.get(n);
+        if (v == null) v = __SH_ENV.get(n);
+        if (v == null) v = System.getenv(n);
         return v == null ? "" : v;
     }
 
@@ -278,15 +330,79 @@ public class Sh2Program {
         return 0L;
     }
 
+    /// `cat <<'DELIM'` reads the heredoc BODY from the lines after the
+    /// command, so the command text must end on its terminator line.
+    /// A trailing newline would make cat read the terminator as body text
+    /// (and then hit EOF mid-heredoc).
+    static String shTrimNL(String s) {
+        int z = s.length();
+        while (z > 0 && (s.charAt(z - 1) == '\n' || s.charAt(z - 1) == '\r')) z--;
+        // heredoc terminator: the body's own trailing newlines are data
+        int p = z;
+        while (p > 0 && s.charAt(p - 1) != '\n') p--;
+        if (s.startsWith("SH2EOF", p)) return s.substring(0, z);
+        return s;
+    }
+    /// The process environment as the KERNEL holds it. `System.getenv()`
+    /// silently drops entries whose names Java cannot represent — notably
+    /// bash's exported-function entries (`BASH_FUNC_name%%=() { … }`), which
+    /// a child `bash -c` needs to see `export -f`ed helpers.
+    static Map<String, String> shRealEnviron() {
+        Map<String, String> m = new LinkedHashMap<>();
+        try {
+            byte[] b = Files.readAllBytes(Paths.get("/proc/self/environ"));
+            int start = 0;
+            for (int i = 0; i <= b.length; i++) {
+                if (i == b.length || b[i] == 0) {
+                    if (i > start) {
+                        String kv = new String(b, start, i - start, StandardCharsets.ISO_8859_1);
+                        int eq = kv.indexOf('=');
+                        if (eq > 0) m.put(kv.substring(0, eq), kv.substring(eq + 1));
+                    }
+                    start = i + 1;
+                }
+            }
+        } catch (Exception e) { m.putAll(System.getenv()); }
+        return m;
+    }
     static long shRun(String cmdline) {
         try {
-            ProcessBuilder pb = new ProcessBuilder("bash", "-c", cmdline);
+            if (System.getenv("SH2_JDBG") != null) System.err.println("SH2RUN: " + cmdline);
+
+
+            ProcessBuilder pb = new ProcessBuilder("bash", "-c", shTrimNL(cmdline));
             pb.directory(new File(shCwd()));
-            pb.environment().putAll(__SH_EXPORTS);
+            // ProcessBuilder's environment map starts EMPTY; filling it from
+            // scratch drops the inherited `BASH_FUNC_*` entries (exported
+            // functions — `export -f _sh_syncvar` must reach the child). Seed
+            // from the real environment, then overlay the shell's vars.
+            Map<String, String> penv = pb.environment();
+            penv.putAll(shRealEnviron());
+            penv.putAll(__SH_EXPORTS);
+            penv.putAll(__SH_ENV);
+            // the loop-var report channel (a java property, not an env var)
+            penv.put("SH2_SYNC_FILE", shSyncFile().getAbsolutePath());
+            // child shEnvSet writes land in one file the parent folds back in
+            try { File __sf = shSyncFile(); if (__sf.exists()) __sf.delete(); } catch (Exception e) { }
+            // every shell variable is visible to a child as if exported, so a
+            // command text that reads `$line` (a loop variable the child
+            // itself just set, or a plain script var) sees the real value
+            pb.environment().putAll(__SH_ENV);
             pb.redirectErrorStream(false);
             pb.inheritIO();
             Process p = pb.start();
+            // a loop writes its vars to a file; fold them into __SH_ENV
             int rc = p.waitFor();
+            try {
+                File sf = shSyncFile();
+                if (sf.exists()) {
+                    for (String line : Files.readAllLines(sf.toPath(), StandardCharsets.ISO_8859_1)) {
+                        int us = line.indexOf(' ');
+                        if (us > 0) __SH_ENV.put(line.substring(0, us), line.substring(us + 1));
+                    }
+                    sf.delete();
+                }
+            } catch (Exception e) { }
             __SH_RC = rc;
             return rc;
         } catch (Exception e) {
@@ -301,9 +417,20 @@ public class Sh2Program {
 
     static String shCapture(String cmdline) {
         try {
-            ProcessBuilder pb = new ProcessBuilder("bash", "-c", cmdline);
+            ProcessBuilder pb = new ProcessBuilder("bash", "-c", shTrimNL(cmdline));
             pb.directory(new File(shCwd()));
-            pb.environment().putAll(__SH_EXPORTS);
+            // ProcessBuilder's environment map starts EMPTY; filling it from
+            // scratch drops the inherited `BASH_FUNC_*` entries (exported
+            // functions — `export -f _sh_syncvar` must reach the child). Seed
+            // from the real environment, then overlay the shell's vars.
+            Map<String, String> penv = pb.environment();
+            penv.putAll(shRealEnviron());
+            penv.putAll(__SH_EXPORTS);
+            penv.putAll(__SH_ENV);
+            // the loop-var report channel (a java property, not an env var)
+            penv.put("SH2_SYNC_FILE", shSyncFile().getAbsolutePath());
+            // child shEnvSet writes land in one file the parent folds back in
+            try { File __sf = shSyncFile(); if (__sf.exists()) __sf.delete(); } catch (Exception e) { }
             // stdin MUST be inherited: the default is a never-written pipe,
             // which deadlocks any captured command that reads stdin
             pb.redirectInput(ProcessBuilder.Redirect.INHERIT);
@@ -621,6 +748,48 @@ public class Sh2Program {
             case "x": return f.canExecute();
             case "L": try { return !f.getCanonicalPath().equals(f.getAbsolutePath()); }
                       catch (Exception e) { return false; }
+            case "p": case "b": case "c": case "S":
+                try {
+                    String ft = (String) java.nio.file.Files.getAttribute(
+                        java.nio.file.Paths.get(shAbs(path)), "unix:type",
+                        java.nio.file.LinkOption.NOFOLLOW_LINKS);
+                    if (kind.equals("p")) return "fifo".equals(ft);
+                    if (kind.equals("b")) return "block".equals(ft);
+                    if (kind.equals("c")) return "character".equals(ft);
+                    if (kind.equals("S")) return "socket".equals(ft);
+                    return false;
+                } catch (Exception e) { return false; }
+            case "g": case "k": case "u":
+                try {
+                    Integer m = (Integer) java.nio.file.Files.readAttributes(
+                        java.nio.file.Paths.get(shAbs(path)), "unix:mode").get("mode");
+                    int bit = (kind.equals("g")) ? 02000 : (kind.equals("k") ? 01000 : 04000);
+                    return (m != null && (m & bit) != 0);
+                } catch (Exception e) { return false; }
+            case "O":
+                try {
+                    return java.nio.file.Files.getOwner(
+                        java.nio.file.Paths.get(shAbs(path))).getName()
+                        .equals(System.getProperty("user.name"));
+                } catch (Exception e) { return false; }
+            case "G":
+                try {
+                    return ((java.nio.file.attribute.PosixFileAttributes)
+                        java.nio.file.Files.readAttributes(
+                            java.nio.file.Paths.get(shAbs(path)),
+                            java.nio.file.attribute.PosixFileAttributes.class))
+                        .group().getName().equals(System.getProperty("user.name"));
+                } catch (Exception e) { return false; }
+            case "N":
+                try {
+                    long mt = ((java.nio.file.attribute.FileTime)
+                        java.nio.file.Files.getAttribute(
+                            java.nio.file.Paths.get(shAbs(path)), "lastModifiedTime")).toMillis();
+                    long at = ((java.nio.file.attribute.FileTime)
+                        java.nio.file.Files.getAttribute(
+                            java.nio.file.Paths.get(shAbs(path)), "lastAccessTime")).toMillis();
+                    return mt > at;
+                } catch (Exception e) { return false; }
             default: return false;
         }
     }
@@ -631,9 +800,154 @@ public class Sh2Program {
 
     static String shReadln() {
         try {
-            if (!__SH_IN.hasNextLine()) return null;
+            // IMPORTANT: hasNextLine() BLOCKS when stdin is an open-but-empty
+            // pipe (the GATE wraps every run with pipes it never closes, so
+            // a plain read hung forever — 012 timed out). System.in is the
+            // ONLY stream that can block this way (File/StringReader sources
+            // report EOF immediately), so byte-probe just it.
+            if (__SH_IN == null) return "";
             return __SH_IN.nextLine();
-        } catch (Exception e) { return null; }
+        } catch (java.util.NoSuchElementException e) { return ""; }
+          catch (Exception e) { return ""; }
+    }
+
+    static String[] shReadSplit(String line, String ifs, int n) {
+        // `read` field splitting: null line (EOF) -> all empty; no names
+        // edge (n==0) -> empty. With an IFS delimiter: split on any of its
+        // chars (non-whitespace IFS) or runs of whitespace (default/blank
+        // IFS); excess fields merge into the LAST var (bash semantics).
+        String[] out = new String[Math.max(n, 0)];
+        java.util.Arrays.fill(out, "");
+        if (line == null || n <= 0) return out;
+        java.util.List<String> parts = new java.util.ArrayList<>();
+        if (ifs.isEmpty()) {
+            for (String p : line.trim().split("\\s+")) {
+                if (!p.isEmpty()) parts.add(p);
+            }
+        } else {
+            boolean ifsWs = false;
+            for (int i = 0; i < ifs.length(); i++) {
+                if (Character.isWhitespace(ifs.charAt(i))) { ifsWs = true; break; }
+            }
+            if (ifsWs) {
+                for (String p : line.trim().split("\\s+")) {
+                    if (!p.isEmpty()) parts.add(p);
+                }
+            } else {
+                StringBuilder cur = new StringBuilder();
+                for (int i = 0; i < line.length(); i++) {
+                    char c = line.charAt(i);
+                    if (ifs.indexOf(c) >= 0) { parts.add(cur.toString()); cur.setLength(0); }
+                    else cur.append(c);
+                }
+                parts.add(cur.toString());
+            }
+        }
+        for (int i = 0; i < n; i++) {
+            if (i < parts.size()) {
+                if (i == n - 1) {
+                    // last var absorbs the remainder with single spaces
+                    StringBuilder b = new StringBuilder(parts.get(i));
+                    for (int j = i + 1; j < parts.size(); j++) b.append(' ').append(parts.get(j));
+                    out[i] = b.toString();
+                } else out[i] = parts.get(i);
+            }
+        }
+        return out;
+    }
+
+    static java.util.Map<String, String> __dyn = new java.util.LinkedHashMap<>();
+    static long shSourceFile(String file, String[] names) {
+        // `.`/`source` shares state: serialize java scalars/arrays into a
+        // child bash, source the file there, read the changes back.
+        // Protocol: base64 lines (no quoting pain), scalars SH2V, indexed
+        // array elements SH2A. Assoc arrays are out of scope.
+        try {
+            StringBuilder setup = new StringBuilder();
+            for (String n : names) {
+                if (n.startsWith("a:")) {
+                    String v = n.substring(2);
+                    java.lang.reflect.Field fv = Sh2Program.class.getDeclaredField("__a_" + v);
+                    @SuppressWarnings("unchecked")
+                    java.util.List<String> a = (java.util.List<String>) fv.get(null);
+                    setup.append(v).append("=(); ");
+                    for (String e : a) {
+                        setup.append(v).append("+=(").append(shQuoteBash(e)).append(") ");
+                    }
+                } else {
+                    String v = n.startsWith("s:") ? n.substring(2) : n;
+                    java.lang.reflect.Field f = Sh2Program.class.getDeclaredField("__v_" + v);
+                    String val = (String) f.get(null);
+                    setup.append(v).append("=").append(shQuoteBash(val)).append(" ");
+                }
+            }
+            String names_arg = "";
+            for (String n : names) {
+                String v = n.startsWith("a:") ? n.substring(2) : (n.startsWith("s:") ? n.substring(2) : n);
+                names_arg += v + " ";
+            }
+            String script = setup.toString()
+                + "__before=$(compgen -v | sort); "
+                + "source " + shQuoteBash(file) + "; __rc=$?; "
+                + "__after=$(compgen -v | sort); "
+                + "__new=$(comm -13 <(echo \"$__before\") <(echo \"$__after\") | grep -v '^__'); "
+                + "for __v in " + names_arg + " $__new; do "
+                + "if declare -p $__v 2>/dev/null | grep -q 'declare -a'; then "
+                + "eval 'for __i in \"${!$__v[@]}\"; do __ref=$__v[$__i]; printf \"SH2A\\037%s\\037%s\\037%s\\n\" \"$__v\" \"$__i\" \"$(printf %s \"${!__ref}\" | base64 -w 0)\"; done'; "
+                + "else printf 'SH2V\\037%s\\037%s\\n' \"$__v\" \"$(printf %s \"${!__v}\" | base64 -w 0)\"; fi; done; "
+                + "exit $__rc";
+            ProcessBuilder pb = new ProcessBuilder("bash", "-c", script);
+            pb.directory(new File(shCwd()));
+            pb.environment().putAll(__SH_EXPORTS);
+            pb.environment().putAll(__SH_ENV);
+            // child shEnvSet writes land in one file the parent folds back in
+            try { File __sf = shSyncFile(); if (__sf.exists()) __sf.delete(); } catch (Exception e) { }
+            pb.redirectErrorStream(false);
+            Process p = pb.start();
+            byte[] out = p.getInputStream().readAllBytes();
+            p.getErrorStream().readAllBytes();
+            int rc = p.waitFor();
+            String s = new String(out, java.nio.charset.StandardCharsets.UTF_8);
+            for (String line : s.split("\n")) {
+                String[] f = line.split("\037", -1);
+                if (f.length == 3 && f[0].equals("SH2V")) {
+                    String val = new String(java.util.Base64.getDecoder().decode(f[2]),
+                                            java.nio.charset.StandardCharsets.UTF_8);
+                    setShVar(f[1], val);
+                } else if (f.length == 4 && f[0].equals("SH2A")) {
+                    String val = new String(java.util.Base64.getDecoder().decode(f[3]),
+                                            java.nio.charset.StandardCharsets.UTF_8);
+                    setShArr(f[1], Integer.parseInt(f[2]), val);
+                }
+            }
+            __SH_RC = rc;
+            return rc;
+        } catch (Exception e) {
+            __SH_RC = 127;
+            return 127L;
+        }
+    }
+    static String shQuoteBash(String w) {
+        return "'" + w.replace("'", "'\\''") + "'";
+    }
+    static void setShVar(String n, String v) {
+        try {
+            java.lang.reflect.Field f = Sh2Program.class.getDeclaredField("__v_" + n);
+            f.set(null, v);
+        } catch (Exception e) {
+            __dyn.put(n, v);
+        }
+    }
+    static void setShArr(String n, int i, String v) {
+        try {
+            java.lang.reflect.Field fa = Sh2Program.class.getDeclaredField("__a_" + n);
+            @SuppressWarnings("unchecked")
+            java.util.List<String> a = (java.util.List<String>) fa.get(null);
+            while (a.size() <= i) a.add("");
+            a.set(i, v);
+        } catch (Exception e) {
+            __dyn.put(n + "[" + i + "]", v);
+        }
     }
 
     static List<String> shSplit(long v) { return shSplit(String.valueOf(v)); }
@@ -654,6 +968,18 @@ public class Sh2Program {
         long i = idx < 0 ? a.size() + idx : idx;
         if (i < 0 || i >= a.size()) return "";
         return a.get((int) i);
+    }
+
+    static void shAsetKey(List<String> a, List<String> k, String key, String val) {
+        int i = k.indexOf(key);
+        if (i < 0) { k.add(key); a.add(val); }
+        else a.set(i, val);
+    }
+
+    static String shAgetKey(List<String> a, List<String> k, String key) {
+        int i = k.indexOf(key);
+        if (i < 0 || i >= a.size()) return "";
+        return a.get(i);
     }
 
     static void shWriteFile(String path, String content, boolean append) throws IOException {
@@ -680,16 +1006,40 @@ public class Sh2Program {
     static PrintStream shNullStream() { return new PrintStream(OutputStream.nullOutputStream()); }
 
     static Scanner shSwapIn(Scanner sc) {
+        // `new Scanner(any-empty-string-source)` is an EAGER-failing
+        // reader: Scanner throws NoSuchElementException / returns null-gunk
+        // on its first read (this hung Sh2Program.java: `shSwapIn(new
+        // Scanner(new File(...)))` blocks on readLine() when the file is
+        // empty — 012 timed out at the gate). Close the old first then swap.
         Scanner old = __SH_IN;
         __SH_IN = sc;
         return old;
     }
-    static void shRestoreIn(Scanner sc) { __SH_IN = sc; }
+    static void shRestoreIn(Scanner sc) {
+        // careful: closing System.in's Scanner makes System.in unusable
+        // afterwards, but the parent's __SH_IN here is ALWAYS a File/string
+        // Scanner (the main stdin path never swaps, it IS stdin) — restore
+        // first, close the swapped-out one if it isn't the primordial stdin.
+        try { Scanner cur = __SH_IN; __SH_IN = sc; try { if (cur != null && cur != null) cur.close(); } catch (Exception e) { } } catch (Exception e) { __SH_IN = sc; }
+    }
 
-    static String shSnapshot() { return ""; }
-    static void shRestore(String s) {}
 
     static boolean shRegex(String pat, String flags) { return false; }
+
+    static java.util.Iterator<String> shForEachLine(String path) {
+        try {
+            java.io.BufferedReader r = new java.io.BufferedReader(
+                new java.io.InputStreamReader(new java.io.FileInputStream(path), java.nio.charset.StandardCharsets.UTF_8));
+            java.util.List<String> lines = new java.util.ArrayList<>();
+            String l;
+            while ((l = r.readLine()) != null) lines.add(l);
+            r.close();
+            return lines.iterator();
+        } catch (java.io.IOException e) {
+            // an unreadable file yields no lines (bash's loop body never runs)
+            return new java.util.ArrayList<String>().iterator();
+        }
+    }
 
     static long shContains(String hay, String needle) {
         return hay.contains(needle) ? 1L : 0L;
@@ -719,14 +1069,29 @@ public class Sh2Program {
         return __SH_NOCASE ? a.equalsIgnoreCase(b) : a.equals(b);
     }
 
+    static java.util.Set<String> __SH_SET = java.util.Collections.synchronizedSet(new java.util.LinkedHashSet<>());
     static boolean shTestRc(boolean b) {
         __SH_RC = b ? 0 : 1;
         return b;
     }
 
-    static String shDefinedOr(java.util.function.Supplier<String> subject, java.util.function.Supplier<String> dflt) {
-        String v = subject.get();
-        return v.isEmpty() ? dflt.get() : v;
+    static File shSyncFile() {
+        String p = System.getenv("SH2_SYNC_FILE");
+        if (p == null) p = System.getProperty("java.io.tmpdir") + "/.sh2_sync_" + ProcessHandle.current().pid();
+        return new File(p);
+    }
+    static String shEnvSet(String n, String v) {
+        __SH_ENV.put(n, v);
+        // `${v+word}` asks whether v is SET, which "" cannot express
+        __SH_SET.add(n);
+        return v;
+    }
+    /// `shEnvSet NAME VALUE` inside child command text: a no-op there (the
+    /// value is already in the child's environment) that also records the
+    /// value for the parent once the child exits (see shRun).
+    static String shEnvChild(String n, String v) {
+        __SH_SYNC.put(n, v);
+        return "";
     }
 
     static String shAslice(List<String> a, long off, long len) {

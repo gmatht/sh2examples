@@ -7,7 +7,7 @@
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
 set -e -u
-printf '%s\n' '== Default values =='
+echo '== Default values =='
 unset maybe
 printf '%s\n' "${maybe:-default}"
 printf '%s\n' "${maybe:=default}"

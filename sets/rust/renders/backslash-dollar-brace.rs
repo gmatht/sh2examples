@@ -1,25 +1,81 @@
-use std::cell::Cell;
+use std::sync::atomic::Ordering;
 
+static __SH_RC: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
 
-fn __sh_spawn(cmd: &str) -> i32 {
-    let mut c = std::process::Command::new("bash");
-    c.args(["-c", cmd]);
-    let _ = std::io::Write::flush(&mut std::io::stdout()); (c).spawn().map_or(1, |mut ch| ch.wait().map_or(1, |s| s.code().unwrap_or(1)))
-}
+static __SH_OUT: std::sync::Mutex<Option<Vec<u8>>> = std::sync::Mutex::new(None);
+thread_local! { static __SH_OUTFILE_TL: std::cell::RefCell<Option<std::fs::File>> = const { std::cell::RefCell::new(None) }; }
+static __SH_STDIN: std::sync::Mutex<Option<Box<dyn std::io::Read + Send>>> = std::sync::Mutex::new(None);
+static __SH_STDIN_PATH: std::sync::Mutex<Option<std::path::PathBuf>> = std::sync::Mutex::new(None);
 
-fn main() -> std::process::ExitCode {
-    let __SH_RC: Cell<i32> = Cell::new(0);
-    for var in ["BASH_ENV", "ENV", "MAIL"] {
-        { let __sh_buf = {
-__SH_RC.set(__sh_spawn(&format!("test \\{}", { let __sh_value = std::env::var("$var").unwrap_or_default(); if __sh_value.is_empty() { String::new() } else { "y".to_string() } })));
-__SH_RC.get() == 0
-} && {
-(0) == 0
-}; __SH_RC.set(if __sh_buf { 0 } else { 1 }); if !__sh_buf {
-            __SH_RC.set(0);
-        }
+fn __sh_spawn(cmd: &str, input: Option<&[u8]>) -> i32 {
+    // a shell-out inside a native stage inherits the stage's stdin
+    // (`echo x | grep -f <(…)` — the grep reads the echo's buffer)
+    let mut input = input.map(|d| d.to_vec());
+    let stdin_path = __SH_STDIN_PATH.lock().unwrap().clone();
+    if input.is_none() && stdin_path.is_none() {
+        if let Some(mut r) = __SH_STDIN.lock().unwrap().take() {
+            let mut d = Vec::new();
+            let _ = std::io::Read::read_to_end(&mut r, &mut d);
+            input = Some(d);
         }
     }
-    print!("parsed OK\n");
-    std::process::ExitCode::SUCCESS
+    let want_out = __SH_OUT.lock().unwrap().is_some() || __SH_OUTFILE_TL.with(|v| v.borrow().is_some());
+    let mut c = std::process::Command::new("bash");
+    c.arg("-c").arg(cmd);
+    if !want_out {
+        // the child inherits fd 1 raw — flush Rust's buffered stdout
+        // first so prints BEFORE the child hit the pipe first
+        let _ = std::io::Write::flush(&mut std::io::stdout());
+    }
+    if want_out { c.stdout(std::process::Stdio::piped()); }
+    if input.is_none() {
+        if let Some(p) = &stdin_path {
+            // the child must see the REAL device fd (`tty < /dev/pts/5`
+            // needs isatty, which a byte pipe lacks)
+            if let Ok(f) = std::fs::File::open(p) {
+                c.stdin(std::process::Stdio::from(f));
+            }
+        }
+    }
+    if input.is_some() { c.stdin(std::process::Stdio::piped()); }
+    let mut ch = match c.spawn() { Ok(x) => x, Err(_) => return 1 };
+    if let Some(data) = input {
+        if let Some(mut si) = ch.stdin.take() { let _ = std::io::Write::write_all(&mut si, &data); }
+    }
+    let mut out = Vec::new();
+    if let Some(mut so) = ch.stdout.take() {
+        let _ = std::io::Read::read_to_end(&mut so, &mut out);
+    }
+    let rc = ch.wait().map(|s| s.code().unwrap_or(1)).unwrap_or(1);
+    if !out.is_empty() {
+        let mut used = false;
+        __SH_OUTFILE_TL.with(|v| { if let Some(f) = v.borrow_mut().as_mut() { let _ = std::io::Write::write_all(f, &out); used = true; } });
+        if !used {
+            if let Some(b) = __SH_OUT.lock().unwrap().as_mut() {
+                b.extend_from_slice(&out);
+            } else {
+                let _ = std::io::Write::write_all(&mut std::io::stdout(), &out);
+            }
+        }
+    }
+    rc
+}
+
+fn __sh_run(cmd: &str) -> i32 {
+    __sh_spawn(cmd, None)
+}
+
+fn main() {
+    for var in ["BASH_ENV", "ENV", "MAIL"] {
+        if !({
+__SH_RC.store(__sh_run(&format!("test \\{}", { let __v = std::env::var("$var").unwrap_or_default(); if __v.is_empty() { String::new() } else { "y".to_string() } })), Ordering::SeqCst);
+__SH_RC.load(Ordering::SeqCst) == 0
+} && {
+__SH_RC.store(0, Ordering::SeqCst);
+__SH_RC.load(Ordering::SeqCst) == 0
+}) {
+        }
+    }
+    print!("{}", "parsed OK\n".to_string());
+    __SH_RC.store(0, Ordering::SeqCst);
 }

@@ -8,5 +8,4 @@
 #
 r=hello || { x="$?"; }
 printf '%s\n' "$r"
-printf '%s' "x=["$x"]
-"
+printf '%s=[%s]\n' x "$x"

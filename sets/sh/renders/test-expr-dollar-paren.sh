@@ -7,5 +7,5 @@
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
 if case "$(uname -r)" in 5.4.*) : ;; *) false ;; esac; then
-    printf '%s\n' match
+    echo match
 fi

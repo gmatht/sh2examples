@@ -1,25 +1,24 @@
-use std::cell::Cell;
+use std::sync::atomic::Ordering;
 
-fn main() -> std::process::ExitCode {
-    let __SH_RC: Cell<i32> = Cell::new(0);
-    let __sh_arg = |i: usize| std::env::args().nth(i + 1).unwrap_or_default();
-    if __sh_arg(0) == "test" {
-        { let __sh_buf = {
-__SH_RC.set('__b:{let mut c=std::process::Command::new(["cmd"][0]);
-        c.args(&["cmd"][1..]);
-        match std::fs::File::create("/dev/null"){Ok(f)=>{c.stdout(std::process::Stdio::from(f));
-        },Err(_)=>break '__b 1
-        }let Ok(mut ch)=c.spawn()else{break '__b 127
-        };
-        ch.wait().map_or(1,|s|s.code().unwrap_or(1))
-        });
-__SH_RC.get() == 0
-}; __SH_RC.set(if __sh_buf { 0 } else { 1 }); if __sh_buf {
-            print!("ok\n");
-        }
+static __SH_RC: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
+static __SH_ARGV: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());
+
+fn __sh_arg(i: usize) -> String {
+    __SH_ARGV.lock().unwrap().get(i).cloned().unwrap_or_default()
+}
+
+fn main() {
+    let __sh_case0 = __sh_arg(0);
+    if (__sh_case0 == "test") {
+        if {
+__SH_RC.store({ let _ = std::io::Write::flush(&mut std::io::stdout()); match std::fs::File::create("/dev/null") { Ok(__rf) => match std::process::Command::new("cmd").stdout(__rf).status() { Ok(s) => s.code().unwrap_or(1), Err(e) => if e.kind() == std::io::ErrorKind::NotFound { 127 } else { 126 } }, Err(_) => 1 } }, Ordering::SeqCst);
+__SH_RC.load(Ordering::SeqCst) == 0
+} {
+            print!("{}", "ok\n");
+            __SH_RC.store(0, Ordering::SeqCst);
         }
     } else {
-        __SH_RC.set(0);
+        __SH_RC.store(0, Ordering::SeqCst);
     }
-    std::process::ExitCode::from(__SH_RC.get() as u8)
+    std::process::exit(__SH_RC.load(Ordering::SeqCst));
 }

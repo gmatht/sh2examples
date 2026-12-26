@@ -6,11 +6,7 @@
 # - 'math' for arithmetic (no $(( )))
 # - command substitution uses (cmd) not $(cmd)
 #
-set VAR hello
-set VAR2 world
 true
-printf '%s\n' "$VAR more $VAR2 text" | cat
-printf '%s' 'VAR=[hello]
-'
-printf '%s' 'VAR2=[world]
-'
+printf '%s\n' 'hello more world text' | cat
+printf '%s=[%s]\\n' VAR hello
+printf '%s=[%s]\\n' VAR2 world

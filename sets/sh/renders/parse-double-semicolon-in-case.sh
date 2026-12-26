@@ -18,5 +18,4 @@ case "$1" in
         dryrun=t
     ;;
 esac
-printf '%s' 'parsed OK
-'
+printf 'parsed OK\n'

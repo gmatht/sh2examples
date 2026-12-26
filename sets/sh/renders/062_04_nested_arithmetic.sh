@@ -6,5 +6,6 @@
 # - '(( ))' arithmetic: required for integer comparison in conditions
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
-printf '%s\n' 'Testing nested arithmetic...'
-printf '%s\n' "Complex arithmetic: 40"
+echo 'Testing nested arithmetic...'
+result=$((40))
+printf '%s\n' "Complex arithmetic: $result"

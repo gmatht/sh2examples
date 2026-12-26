@@ -53,34 +53,6 @@ static inline long long _sh_atoi(const char *s) {
 }
 #define atoll _sh_atoi
 
-/* fast long long -> decimal: byte-for-byte what snprintf("%lld")
- * writes for every long long (incl. LLONG_MIN) — no format parse,
- * no locale machinery (SH2_NO_ITOA=1 restores snprintf). */
-/* The per-digit `u / 10` is this helper's whole cost under tcc: `%`
- * and `/` each lower to a 64-bit `div` — two of them per digit, in
- * the hottest function of the MIMEcroft render.  One `mulq` by
- * 0xCCCC...CD >> 3 does both jobs (the remainder follows from
- * `u - q*10`). SH2_NO_ITOA_FASTDIV=1 restores the plain spelling. */
-#ifndef _SH_DIV10
-#if defined(__x86_64__) && (defined(__GNUC__) || defined(__clang__) || defined(__TINYC__))
-#define _SH_DIV10(u, q) \
-  do { unsigned long long _d10_u = (unsigned long long)(u), \
-       _d10_m = 14757395258967641293ull, _d10_lo, _d10_hi; \
-       __asm__("mulq %3" : "=a"(_d10_lo), "=d"(_d10_hi) : "a"(_d10_u), "r"(_d10_m) : "cc"); \
-       (q) = _d10_hi >> 3; } while (0)
-#else
-#define _SH_DIV10(u, q) do { (q) = (unsigned long long)(u) / 10; } while (0)
-#endif
-#endif
-static inline void _sh_ll2s(char *d, long long v) {
-  char t[24]; int i = 24; int neg = (v < 0);
-  unsigned long long u = neg ? (unsigned long long)(-(v + 1)) + 1 : (unsigned long long)v;
-  do { unsigned long long _d10_q; _SH_DIV10(u, _d10_q);
-       t[--i] = (char)('0' + (u - _d10_q * 10)); u = _d10_q; } while (u);
-  if (neg) t[--i] = '-';
-  { size_t n = (size_t)(24 - i); memcpy(d, t + i, n); d[n] = 0; }
-}
-
 
 char IFS[256] = " \t\n"; /* bash's startup IFS */
 typedef struct { char *p; size_t cap; } _sh_vbuf;
@@ -543,11 +515,18 @@ static inline void _sh_sorted_inti64_join(_sh_vbuf *d, long long *a, size_t n) {
   }
   _sh_vgrow(d, dn + 1); d->p[dn] = 0;
 }
-/* wrap the built command as `bash -c '<cmd>'` (single-quote escaped) */
+/* wrap the built command as `bash -c '<cmd>'` (single-quote escaped).
+   Seed the child's `$?` from `_sh_rc`: a fresh `bash -c` starts at 0,
+   but the logical shell's status is the parent's, so a shell-out
+   after `false` must see 1 (`(exit N);` sets `$?` for the child's
+   first command, as in the same shell) */
 static inline void _sh_wrap_cmd(const char *cmd) {
-  size_t n = strlen(cmd), need = n * 2 + 16;
+  char _rcpre[32];
+  snprintf(_rcpre, sizeof _rcpre, "(exit %d); ", _sh_rc);
+  size_t n = strlen(cmd), pn = strlen(_rcpre), need = (n + pn) * 2 + 16;
   _sh_grow(&_sh_wrap, &_sh_wrapcap, need);
   char *p = _sh_wrap; strcpy(p, "bash -c '"); p += 9;
+  memcpy(p, _rcpre, pn); p += pn;
   for (const char *c = cmd; *c; c++) {
     if (*c == '\'') { memcpy(p, "'\"'\"'", 5); p += 5; }
     else *p++ = *c;
@@ -1037,6 +1016,12 @@ static inline void _sh_export(const char *name, const char *val) {
   memcpy(_xe[k].blk + ln + 1, v, lv + 1);
   putenv(_xe[k].blk);
 }
+static const char *_sh_env(const char *name) {
+  if (name && name[0] == 'I' && strcmp(name, "IFS") == 0) return IFS;
+  const char *v = getenv(name);
+  return v ? v : "";
+}
+/* `read` builtin: one line from stdin into a static buffer */
 static char *_sh_readline(void) {
   static _sh_vbuf _sh_rd = {0, 0};
   size_t n = 0;
@@ -1252,14 +1237,12 @@ _sh_addraw("\"$tmpf\"");
 int main(void) {
   freopen("/dev/null", "w", stderr);
   setvbuf(stdout, 0, _IONBF, 0);
-    static char _s0[32];
-    _sh_ll2s(_s0, (long long)(getpid()));
-    static _sh_vbuf _v1 = {0, 0};
-    { const char *_a2_0 = (_s0); size_t _l2_0 = strlen(_a2_0); _sh_vgrow(&_v1, 5 + _l2_0 + 4 + 1); char *_w2 = _v1.p; memcpy(_w2, "/tmp/", 5); _w2 += 5; memcpy(_w2, _a2_0, _l2_0); _w2 += _l2_0; memcpy(_w2, ".txt", 4); _w2 += 4; _w2[0] = 0; }
-    _sh_sset(&tmpf, (char*)(_v1.p));
+    static _sh_vbuf _v0 = {0, 0};
+    { const char *_a1_0 = (_sh_env("$")); size_t _l1_0 = strlen(_a1_0); _sh_vgrow(&_v0, 5 + _l1_0 + 4 + 1); char *_w1 = _v0.p; memcpy(_w1, "/tmp/", 5); _w1 += 5; memcpy(_w1, _a1_0, _l1_0); _w1 += _l1_0; memcpy(_w1, ".txt", 4); _w1 += 4; _w1[0] = 0; }
+    _sh_sset(&tmpf, (char*)(_v0.p));
     _sh_site_0();
-    char *_sh_uu_av3[] = {"cat", (char *)((tmpf ? tmpf : "")), 0};
-    _sh_rc = _sh_uu_run((int)(sizeof _sh_uu_av3 / sizeof _sh_uu_av3[0]) - 1, _sh_uu_av3);
+    char *_sh_uu_av2[] = {"cat", (char *)((tmpf ? tmpf : "")), 0};
+    _sh_rc = _sh_uu_run((int)(sizeof _sh_uu_av2 / sizeof _sh_uu_av2[0]) - 1, _sh_uu_av2);
     _sh_site_1();
     free(tmpf);
     return _sh_rc;

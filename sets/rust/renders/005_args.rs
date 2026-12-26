@@ -1,16 +1,18 @@
-fn main() -> std::process::ExitCode {
-    let __SHV_a: std::cell::RefCell<String> = std::cell::RefCell::new(String::new());
-    let __sh_argv = || -> Vec<String> { std::env::args().skip(1).collect() };
-    print!("== Argument count ==\n");
-    println!("{}", __sh_argv().len() as i64);
-    print!("== Arguments ==\n");
-    let __sh_items0 = __sh_argv();
-    let mut __sh_index1: usize = 0;
+static __SH_ARGV: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());
+
+thread_local! { #[allow(non_upper_case_globals)] static __SHV_a: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) }; }
+
+#[allow(non_upper_case_globals)]
+fn main() {
+    println!("{}", "== Argument count ==".to_string());
+    println!("{}", __SH_ARGV.lock().unwrap().len().to_string());
+    println!("{}", "== Arguments ==".to_string());
+    let __sh_items0 = [__SH_ARGV.lock().unwrap().clone()].concat();
+    let mut __sh_i1: usize = 0;
     loop {
-    if !(__sh_index1 < __sh_items0.len()) { break; }
-        *__SHV_a.borrow_mut() = __sh_items0[__sh_index1].clone();
-        println!("Arg: {}", &*__SHV_a.borrow());
-    __sh_index1 += 1;
+    if !(__sh_i1 < __sh_items0.len()) { break; }
+        __SHV_a.with(|v| *v.borrow_mut() = __sh_items0[__sh_i1].clone());
+        println!("{}", format!("Arg: {}", __SHV_a.with(|v| v.borrow().clone())));
+    __sh_i1 += 1;
     }
-    std::process::ExitCode::SUCCESS
 }

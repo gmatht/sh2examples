@@ -6,9 +6,9 @@
 # - '(( ))' arithmetic: required for integer comparison in conditions
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
-printf '%s\n' 'Hello, World!'
+echo 'Hello, World!'
 if [ -f "test.txt" ]; then
-    printf '%s\n' 'File exists'
+    echo 'File exists'
 fi
 for i in 1 2 3 4 5; do
     echo $i

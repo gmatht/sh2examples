@@ -17,9 +17,10 @@ end
 
 set s HELLOWORLD
 set i 0
-while [ "$i" -lt 10 ]
+set len 10
+while [ "$i" -lt "$len" ]
     set ch (string sub --start (math --scale 0 "$i + 1") --length 1 -- "$s")
-    printf '%s' "$ch"
+    printf %s "$ch"
     set i (math --scale 0 "($(_num $i) + 1)")
 end
-printf '%s\n' ''
+echo ''

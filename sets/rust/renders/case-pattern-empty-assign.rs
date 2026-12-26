@@ -1,7 +1,8 @@
-fn main() -> std::process::ExitCode {
-    if std::env::var("x").unwrap_or_default() == "a" {
+fn main() {
+    let __sh_case0 = std::env::var("x").unwrap_or_default();
+    if (__sh_case0 == "a") {
+    } else if true {
     } else {
     }
-    print!("parsed OK\n");
-    std::process::ExitCode::SUCCESS
+    print!("{}", "parsed OK\n".to_string());
 }

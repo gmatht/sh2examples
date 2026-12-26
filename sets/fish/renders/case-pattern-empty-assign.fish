@@ -10,5 +10,4 @@ switch "$x"
     case 'a'
     case '*'
 end
-printf '%s' 'parsed OK
-'
+printf 'parsed OK\\n'

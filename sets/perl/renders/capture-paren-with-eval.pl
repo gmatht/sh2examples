@@ -2,9 +2,7 @@
 use strict;
 use warnings;
 use feature 'say';
+my $result;
 
-
-say 3;
-$? = 0 << 8;
-
-exit $? >> 8;
+$result = 3;
+say join(' ', $result);

@@ -1,10 +1,10 @@
-fn main() -> std::process::ExitCode {
-    let __SHV_n: std::cell::RefCell<String> = std::cell::RefCell::new(String::new());
-    *__SHV_n.borrow_mut() = "5".to_string();
-    if __SHV_n.borrow().trim().parse::<i64>().unwrap_or(0) == 5 {
+thread_local! { #[allow(non_upper_case_globals)] static __SHV_n: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) }; }
+
+#[allow(non_upper_case_globals)]
+fn main() {
+    __SHV_n.with(|v| *v.borrow_mut() = "5".to_string());
+    if __SHV_n.with(|v| v.borrow().clone()).trim().parse::<i64>().unwrap_or(0) == 5 {
         print!("equal\n");
-    } else {
     }
-    print!("n=[{}]\n", &*__SHV_n.borrow());
-    std::process::ExitCode::SUCCESS
+    print!("{}", format!("{}=[{}]\n", "n".to_string(), __SHV_n.with(|v| v.borrow().clone())));
 }

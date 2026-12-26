@@ -11,11 +11,6 @@ function __sh2_setrc
     return $argv[1]
 end
 
-set config (begin
-printf '%s\n' (string join '' -- "#!/bin/sh
-exec '" (begin
-which cmd
-end) "' --option \"\$@\"") >/tmp/config.sh
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
-printf '%s' "config=[$config]
-"
+set config (printf '%s\n' (string join '' -- "#!/bin/sh
+exec '" (which cmd) "' --option \"\$@\"") >/tmp/config.sh | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+printf '%s=[%s]\\n' config "$config"

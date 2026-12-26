@@ -1,4 +1,3 @@
-fn main() -> std::process::ExitCode {
-    println!("{}", { let __sh_str: String = std::env::var("HOME").unwrap_or_default().to_string(); if let Some(__sh_res) = __sh_str.strip_suffix("/") { __sh_res.to_string() } else { __sh_str } });
-    std::process::ExitCode::SUCCESS
+fn main() {
+    println!("{}", { let __sp = std::env::var("HOME").unwrap_or_default(); __sp.strip_suffix("/").unwrap_or(&__sp).to_string() });
 }

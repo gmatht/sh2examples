@@ -6,5 +6,5 @@
 # - 'math' for arithmetic (no $(( )))
 # - command substitution uses (cmd) not $(cmd)
 #
-printf '%s\n' 'rmdir /tmp/emptydir'
+echo 'rmdir /tmp/emptydir'
 printf '%s\n' "exit: $status"

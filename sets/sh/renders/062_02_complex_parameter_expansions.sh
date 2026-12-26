@@ -6,7 +6,7 @@
 # - '(( ))' arithmetic: required for integer comparison in conditions
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
-printf '%s\n' 'Testing complex parameter expansions...'
+echo 'Testing complex parameter expansions...'
 complex_var='hello world'
 printf '%s\n' "${complex_var#*o}"
 printf '%s\n' "${complex_var##*o}"

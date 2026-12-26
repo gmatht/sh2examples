@@ -7,5 +7,5 @@
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
 if printf '%s\n' ""abc"" | grep -Eq '^[a-z]{1,3}$'; then
-    printf '%s\n' match
+    echo match
 fi

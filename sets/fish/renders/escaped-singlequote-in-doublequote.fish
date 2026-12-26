@@ -13,14 +13,7 @@ end
 
 set pkg dummy
 set conffile test
-set x (begin
-dpkg-query -W '-f=${Conffiles}' "$pkg" | sed -n -e "\\' $conffile ' { s/ obsolete\$//
-s/.* //
-p }"
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
-printf '%s' "result=[$x]
-"
-printf '%s' 'pkg=[dummy]
-'
-printf '%s' 'conffile=[test]
-'
+set x (dpkg-query -W '-f=${Conffiles}' "$pkg" | sed -n -e "\\' $conffile ' { s/ obsolete\$//; s/.* //; p }" | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+printf 'result=[%s]\\n' "$x"
+printf '%s=[%s]\\n' pkg dummy
+printf '%s=[%s]\\n' conffile test

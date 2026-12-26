@@ -7,9 +7,7 @@
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
 set -e -u
-printf '%s\n' '== extglob =='
+echo '== extglob =='
 :
-f1=file.js
-f2=thing.min.js
 case "file.js" in *.js) case "file.js" in *.min.js) false ;; *) : ;; esac ;; *) false ;; esac && echo f1-ok
 case "thing.min.js" in *.js) case "thing.min.js" in *.min.js) false ;; *) : ;; esac ;; *) false ;; esac || echo f2-filtered

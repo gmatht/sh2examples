@@ -266,16 +266,11 @@ _cmp() {
         exit 1
     )
 }
-printf '%s' 'abcdefghij
-' > /tmp/cmp_a.txt
-printf '%s' 'abcdefghij
-' > /tmp/cmp_same.txt
-printf '%s' 'abcdeZghij
-' > /tmp/cmp_diff.txt
-printf '%s' 'xyzdefghij
-' > /tmp/cmp_diff2.txt
-printf '%s' 'abc
-' > /tmp/cmp_short.txt
+echo abcdefghij >/tmp/cmp_a.txt
+echo abcdefghij >/tmp/cmp_same.txt
+echo abcdeZghij >/tmp/cmp_diff.txt
+echo xyzdefghij >/tmp/cmp_diff2.txt
+echo abc >/tmp/cmp_short.txt
 touch /tmp/cmp_empty.txt
 _cmp /tmp/cmp_a.txt /tmp/cmp_same.txt
 printf '%s\n' "exit: $?"
@@ -309,22 +304,18 @@ _cmp -i 5:0 /tmp/cmp_a.txt /tmp/cmp_diff2.txt
 printf '%s\n' "-i 5:0 exit: $?"
 {
     __ps_tmp0="$(mktemp)"
-    printf '%s' 'a
-' > $__ps_tmp0
+    echo a >$__ps_tmp0
     __ps_tmp1="$(mktemp)"
-    printf '%s' 'a
-' > $__ps_tmp1
+    echo a >$__ps_tmp1
     _cmp -s $__ps_tmp0 $__ps_tmp1
     rm -f $__ps_tmp0 $__ps_tmp1
 }
 printf '%s\n' "aa -s exit: $?"
 {
     __ps_tmp2="$(mktemp)"
-    printf '%s' 'b
-' > $__ps_tmp2
+    echo b >$__ps_tmp2
     __ps_tmp3="$(mktemp)"
-    printf '%s' 'c
-' > $__ps_tmp3
+    echo c >$__ps_tmp3
     _cmp -s $__ps_tmp2 $__ps_tmp3
     rm -f $__ps_tmp2 $__ps_tmp3
 }

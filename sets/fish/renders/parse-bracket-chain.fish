@@ -7,5 +7,5 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 if ! [ "$VAR1" != "" ] && ! [ "$VAR2" != "" ]
-    printf '%s\n' 'Both empty'
+    echo 'Both empty'
 end

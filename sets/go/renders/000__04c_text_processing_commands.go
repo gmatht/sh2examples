@@ -39,6 +39,14 @@ func capRun(script string, env []string) string {
     return strings.TrimRight(string(out), "\n")
 }
 
+func redirRun(script string, env []string) int64 {
+    c := exec.Command("bash", "-c", script)
+    c.Env = append(os.Environ(), env...)
+    c.Stdout = os.Stdout
+    c.Stderr = io.Discard
+    return runCmd(c)
+}
+
 func main() {
     var awk_result string
     var comm_result string
@@ -86,14 +94,17 @@ func main() {
     fmt.Println(fmt.Sprintf("Last 3 numbers: %v", tail_result)); // line 57
     cut_result = s2s(capRun("'echo' 'apple:banana:cherry' | 'cut' '-d' ':' '-f' '2'", []string{"awk_result=" + s2s(awk_result), "comm_result=" + s2s(comm_result), "cut_result=" + s2s(cut_result), "d=" + s2s(d), "diff_result=" + s2s(diff_result), "file_content=" + s2s(file_content), "grep_result=" + s2s(grep_result), "head_result=" + s2s(head_result), "line_count=" + s2s(line_count), "paste_result=" + s2s(paste_result), "sed_result=" + s2s(sed_result), "sort_result=" + s2s(sort_result), "tail_result=" + s2s(tail_result), "tr_result=" + s2s(tr_result), "uniq_result=" + s2s(uniq_result), "word_count=" + s2s(word_count), "xargs_result=" + s2s(xargs_result)}));
     fmt.Println(fmt.Sprintf("Second field: %v", cut_result)); // line 62
-    os.WriteFile("temp1.txt", []byte("1\n2\n3\n"), 0644);
-    os.WriteFile("temp2.txt", []byte("a\nb\nc\n"), 0644);
+    st = redirRun("( 'echo' '-e' '1\\n2\\n3' ) 1>temp1.txt", []string{"awk_result=" + s2s(awk_result), "comm_result=" + s2s(comm_result), "cut_result=" + s2s(cut_result), "d=" + s2s(d), "diff_result=" + s2s(diff_result), "file_content=" + s2s(file_content), "grep_result=" + s2s(grep_result), "head_result=" + s2s(head_result), "line_count=" + s2s(line_count), "paste_result=" + s2s(paste_result), "sed_result=" + s2s(sed_result), "sort_result=" + s2s(sort_result), "tail_result=" + s2s(tail_result), "tr_result=" + s2s(tr_result), "uniq_result=" + s2s(uniq_result), "word_count=" + s2s(word_count), "xargs_result=" + s2s(xargs_result)});
+    st = redirRun("( 'echo' '-e' 'a\\nb\\nc' ) 1>temp2.txt", []string{"awk_result=" + s2s(awk_result), "comm_result=" + s2s(comm_result), "cut_result=" + s2s(cut_result), "d=" + s2s(d), "diff_result=" + s2s(diff_result), "file_content=" + s2s(file_content), "grep_result=" + s2s(grep_result), "head_result=" + s2s(head_result), "line_count=" + s2s(line_count), "paste_result=" + s2s(paste_result), "sed_result=" + s2s(sed_result), "sort_result=" + s2s(sort_result), "tail_result=" + s2s(tail_result), "tr_result=" + s2s(tr_result), "uniq_result=" + s2s(uniq_result), "word_count=" + s2s(word_count), "xargs_result=" + s2s(xargs_result)});
     paste_result = s2s(capCmd(exec.Command("paste", "temp1.txt", "temp2.txt"))); // line 68
+    st = 0;
     fmt.Println("Pasted columns:");
+    st = 0;
     fmt.Println(fmt.Sprintf("%v", paste_result)); // line 70
+    st = 0;
     st = runCmd(exec.Command("rm", "-f", "temp1.txt", "temp2.txt")); // line 71
-    os.WriteFile("file1.txt", []byte("apple\nbanana\ncherry\n"), 0644);
-    os.WriteFile("file2.txt", []byte("banana\ncherry\ndate\n"), 0644);
+    st = redirRun("( 'echo' '-e' 'apple\\nbanana\\ncherry' ) 1>file1.txt", []string{"awk_result=" + s2s(awk_result), "comm_result=" + s2s(comm_result), "cut_result=" + s2s(cut_result), "d=" + s2s(d), "diff_result=" + s2s(diff_result), "file_content=" + s2s(file_content), "grep_result=" + s2s(grep_result), "head_result=" + s2s(head_result), "line_count=" + s2s(line_count), "paste_result=" + s2s(paste_result), "sed_result=" + s2s(sed_result), "sort_result=" + s2s(sort_result), "tail_result=" + s2s(tail_result), "tr_result=" + s2s(tr_result), "uniq_result=" + s2s(uniq_result), "word_count=" + s2s(word_count), "xargs_result=" + s2s(xargs_result)});
+    st = redirRun("( 'echo' '-e' 'banana\\ncherry\\ndate' ) 1>file2.txt", []string{"awk_result=" + s2s(awk_result), "comm_result=" + s2s(comm_result), "cut_result=" + s2s(cut_result), "d=" + s2s(d), "diff_result=" + s2s(diff_result), "file_content=" + s2s(file_content), "grep_result=" + s2s(grep_result), "head_result=" + s2s(head_result), "line_count=" + s2s(line_count), "paste_result=" + s2s(paste_result), "sed_result=" + s2s(sed_result), "sort_result=" + s2s(sort_result), "tail_result=" + s2s(tail_result), "tr_result=" + s2s(tr_result), "uniq_result=" + s2s(uniq_result), "word_count=" + s2s(word_count), "xargs_result=" + s2s(xargs_result)});
     comm_result = s2s(capCmd(exec.Command("comm", "-12", "file1.txt", "file2.txt"))); // line 77
     st = 0;
     fmt.Println("Common lines:");

@@ -6,19 +6,18 @@
 # - '(( ))' arithmetic: required for integer comparison in conditions
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
-printf '%s\n' '=== Checksum Commands ==='
+echo '=== Checksum Commands ==='
 d="$(mktemp -d)"
 cd "$d" || exit 1
-printf '%s' 'test content
-' > test_checksum.txt
+echo 'test content' >test_checksum.txt
 sha256_result="$(sha256sum test_checksum.txt)"
 printf '%s\n' "SHA256 result: $sha256_result"
 sha512_result="$(sha512sum test_checksum.txt)"
 printf '%s\n' "SHA512 result: $sha512_result"
 strings_result="$(strings target/debug/debashc.exe | head -3)"
-printf '%s\n' 'Strings result:'
+echo 'Strings result:'
 printf '%s\n' "$strings_result"
 rm -f test_checksum.txt
-printf '%s\n' '=== Checksum Commands Complete ==='
+echo '=== Checksum Commands Complete ==='
 cd /
 rm -r -f "$d"

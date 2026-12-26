@@ -85,9 +85,9 @@ func main() {
     if st != 0 {
         st = runCmd(exec.Command("exit", "1"));
     }
-    os.WriteFile("temp_file1.txt", []byte("pattern in file1\n"), 0644);
-    os.WriteFile("temp_file2.txt", []byte("no pattern in file2\n"), 0644);
-    os.WriteFile("temp_file3.txt", []byte("pattern in file3\n"), 0644);
+    st = redirRun("( 'echo' 'pattern in file1' ) 1>temp_file1.txt", []string{"d=" + s2s(d), "matched=" + s2s(matched)});
+    st = redirRun("( 'echo' 'no pattern in file2' ) 1>temp_file2.txt", []string{"d=" + s2s(d), "matched=" + s2s(matched)});
+    st = redirRun("( 'echo' 'pattern in file3' ) 1>temp_file3.txt", []string{"d=" + s2s(d), "matched=" + s2s(matched)});
     fmt.Println("Recursive search results:");
     st = 0;
     st = runCmd(exec.Command("grep", "-r", "pattern", ".", globArgs("--include=*.txt")...));

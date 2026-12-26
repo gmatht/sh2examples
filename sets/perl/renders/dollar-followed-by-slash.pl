@@ -2,9 +2,4 @@
 use strict;
 use warnings;
 use feature 'say';
-
-
-print "s/.flf\$//\n";  # line 3
-$? = 0 << 8;
-
-exit $? >> 8;
+say join(' ', "s/.flf\$//");

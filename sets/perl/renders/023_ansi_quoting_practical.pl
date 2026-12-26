@@ -2,16 +2,9 @@
 use strict;
 use warnings;
 use feature 'say';
-
-
-$? = 0 << 8;  # line 4
-print "== Practical examples ==\n";
-$? = 0 << 8;
-print("Name       Age        City\n");
-$? = 0 << 8;
-print("John       25         NYC\n");
-$? = 0 << 8;
-print("Jane       30         LA\n");
-$? = 0 << 8;
-
-exit $? >> 8;
+# TODO(unsupported): set options
+say join(' ', "== Practical examples ==");
+printf("%-10s %-10s %s\n", "Name", "Age", "City");
+printf("%-10s %-10s %s\n", "John", "25", "NYC");
+printf("%-10s %-10s %s\n", "Jane", "30", "LA");
+# 1 construct(s) lowered to TODO markers

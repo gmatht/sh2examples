@@ -1,5 +1,4 @@
-fn main() -> std::process::ExitCode {
-    println!("id: ${}", "42");
+fn main() {
+    println!("{}", format!("id: ${}", "42".to_string()));
     print!("price: $5.00\n");
-    std::process::ExitCode::SUCCESS
 }

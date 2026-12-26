@@ -2,13 +2,6 @@
 use strict;
 use warnings;
 use feature 'say';
-
-
-if ((!(($ENV{VAR1} // '') ne "") && !(($ENV{VAR2} // '') ne ""))) {
-    print "Both empty\n";
-    $? = 0 << 8;
-} else {
-    $? = 0 << 8;
+if (((!($ENV{VAR1} != "")) && (!($ENV{VAR2} != "")))) {
+    say join(' ', "Both empty");
 }
-
-exit $? >> 8;

@@ -2,22 +2,22 @@
 use strict;
 use warnings;
 use feature 'say';
-
-
-
-sub __sh_str {
-    my $__v = shift();
-    return defined($__v) ? $__v : q{};
+{
+        open(my $__sv0, "<&", \*STDIN) or die;
+        open(my $__sv2, ">&", \*STDERR) or die;
+        open(my $__sv1, ">&", \*STDOUT) or die;
+        my $__hs = "first line\nsecond line\n";
+        open(STDIN, "<", \$__hs) or die;
+        open(STDERR, ">", "&1") or die;
+        open(STDOUT, ">", "/dev/null") or die;
+    # TODO(unsupported): subshell
+    {
+        say join(' ', "test");
+    };
+        open(STDIN, "<&", $__sv0);
+        open(STDERR, ">&", $__sv2);
+        open(STDOUT, ">&", $__sv1);
 }
-
-system('bash', '-c', q{( echo 'test' ) <<_SH2DOC_ 2>&1 > '/dev/null'
-first line
-second line
-_SH2DOC_});  # line 4
-print "after\n";
-$? = 0 << 8;
-say "done: " . __sh_str((($? >> 8)));  # line 10
-$? = 0 << 8;
-$? = 0 << 8;
-
-exit $? >> 8;
+say join(' ', "after");
+say join(' ', "done: " . (($? >> 8)));
+# 1 construct(s) lowered to TODO markers

@@ -18,5 +18,4 @@ j=0
 arr_0=a; arr_1=b; arr_2=c; arr_len=3
 j=$(($( _num "$j" )+(100/${#$( _num "$arr" )[@]})))
 printf '%s\n' "$j"
-printf '%s' "arr=[$([ "${arr_len:-0}" -gt 0 ] && eval "printf '%s' \"\${arr_0}\"" || printf '%s' )]
-"
+printf '%s=[%s]\n' arr "$([ "${arr_len:-0}" -gt 0 ] && eval "printf '%s' \"\${arr_0}\"" || printf '%s' )"

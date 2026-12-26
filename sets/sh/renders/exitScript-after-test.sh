@@ -12,5 +12,4 @@
         exitScript 1
     fi
 }
-printf '%s' 'parsed OK
-'
+printf 'parsed OK\n'

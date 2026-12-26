@@ -6,7 +6,7 @@
 # - 'math' for arithmetic (no $(( )))
 # - command substitution uses (cmd) not $(cmd)
 #
-printf '%s\n' 'Testing complex parameter expansions...'
+echo 'Testing complex parameter expansions...'
 set complex_var 'hello world'
 echo (string match -rg -- '^.*?o(.*)$' "$complex_var"; or printf '%s' "$complex_var")
 echo (string match -rg -- '^.*o(.*)$' "$complex_var"; or printf '%s' "$complex_var")

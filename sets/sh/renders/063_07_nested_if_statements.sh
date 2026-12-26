@@ -17,7 +17,7 @@ _num() {
 if printf '%s\n' "$var" | grep -Eq '^[0-9]+$' && [ "$(($( _num "$var" ) > 0))" -ne 0 ] && [ -f "$file" ]; then
     if printf '%s\n' "${array[@]}" | grep -Eq '"value"' || [ "$((${#$( _num "$array" )[@]} > 5))" -ne 0 ]; then
         if [ "$(echo "$var" | grep -q "pattern")" ]; then
-            printf '%s\n' 'Deeply nested condition met'
+            echo 'Deeply nested condition met'
         fi
     fi
 fi

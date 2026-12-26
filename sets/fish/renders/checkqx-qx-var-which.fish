@@ -7,5 +7,4 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 which uname
-printf '%s' 'parsed OK
-'
+printf 'parsed OK\\n'

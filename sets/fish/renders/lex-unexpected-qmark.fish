@@ -7,5 +7,5 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 if string match -q -- '?*' $var
-    printf '%s\n' 'has chars'
+    echo 'has chars'
 end

@@ -2,12 +2,5 @@
 use strict;
 use warnings;
 use feature 'say';
-
-my $UMASK;
-
-$UMASK = ((defined($UMASK) ? $UMASK : "0640") // '');  # line 3
-$ENV{UMASK} = ${UMASK} if exists $ENV{UMASK};
-say $UMASK;  # line 4
-$? = 0 << 8;
-
-exit $? >> 8;
+$ENV{UMASK} = (defined($ENV{UMASK}) ? $ENV{UMASK} : "0640");
+say join(' ', $ENV{UMASK});

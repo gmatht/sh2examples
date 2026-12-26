@@ -2,12 +2,8 @@
 use strict;
 use warnings;
 use feature 'say';
-
-my $x;
 my $foo;
+my $x;
 
-$x = (((defined($foo) && length($foo)) ? $foo : "bar\nbaz") // '');  # line 3
-say $x;  # line 5
-$? = 0 << 8;
-
-exit $? >> 8;
+$x = ((($foo // "") ne "") ? $foo : "bar\nbaz");
+say join(' ', $x);

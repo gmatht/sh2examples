@@ -7,5 +7,4 @@
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
 which uname
-printf '%s' 'parsed OK
-'
+printf 'parsed OK\n'

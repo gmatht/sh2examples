@@ -2,18 +2,14 @@
 use strict;
 use warnings;
 use feature 'say';
-
-my $DEST;
-
-$DEST = ("/path/to/file" // '');
-$ENV{DEST} = ${DEST} if exists $ENV{DEST};
-if (1) {
-    print "failed\n";
-    $? = 0 << 8;
-} else {
-    $? = 0 << 8;
+$ENV{DEST} = "/path/to/file";
+# TODO(unsupported): redirect specs
+# TODO(unsupported): redirect specs
+# TODO(unsupported): redirect specs
+if ((!do {
+    system("command");
+})) {
+    say join(' ', "failed");
 }
-print("DEST=[/path/to/file]\n");
-$? = 0 << 8;
-
-exit $? >> 8;
+printf("%s=[%s]\n", "DEST", "/path/to/file");
+# 3 construct(s) lowered to TODO markers

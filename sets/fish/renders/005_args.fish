@@ -6,9 +6,9 @@
 # - 'math' for arithmetic (no $(( )))
 # - command substitution uses (cmd) not $(cmd)
 #
-printf '%s\n' '== Argument count =='
+echo '== Argument count =='
 echo (count $argv)
-printf '%s\n' '== Arguments =='
+echo '== Arguments =='
 for a in $argv
     printf '%s\n' "Arg: $a"
 end

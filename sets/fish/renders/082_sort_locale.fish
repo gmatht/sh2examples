@@ -6,8 +6,5 @@
 # - 'math' for arithmetic (no $(( )))
 # - command substitution uses (cmd) not $(cmd)
 #
-printf '%s' 'c
-a
-b
-' | sort
+printf 'c\\na\\nb\\n' | sort
 printf '%s\n' "exit: $status"

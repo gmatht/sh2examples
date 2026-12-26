@@ -7,4 +7,4 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 printf '%s\n' 'User: $USER' 'Host: ${HOSTNAME:-localhost}' 'Path: $PWD' | cat >config.txt
-printf '%s\n' 'Config file created'
+echo 'Config file created'

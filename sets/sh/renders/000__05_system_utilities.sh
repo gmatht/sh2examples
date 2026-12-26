@@ -6,9 +6,9 @@
 # - '(( ))' arithmetic: required for integer comparison in conditions
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
-printf '%s\n' '=== System Utilities ==='
+echo '=== System Utilities ==='
 formatted_date="$(date +%Y-%m-%d)"
 printf '%s\n' "Formatted date: $formatted_date"
 yes_result="$(yes Hello | head -3)"
-printf '%s\n' 'Yes command result:'
+echo 'Yes command result:'
 printf '%s\n' "$yes_result"

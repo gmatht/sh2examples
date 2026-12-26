@@ -6,11 +6,7 @@
 # - 'math' for arithmetic (no $(( )))
 # - command substitution uses (cmd) not $(cmd)
 #
-printf '%s\n' (begin
-for d in $argv
-printf '%s\n' "$d"
-end
-end) | set -e files
+printf '%s\n' (for d in $argv; printf '%s\n' "$d"; end) | set -e files
 while read -l _mf_line
     set -a files $_mf_line
 end

@@ -2,15 +2,9 @@
 use strict;
 use warnings;
 use feature 'say';
-
-my $var;
 my $other;
+my $var;
 
-if ((($var // '') ne "" && !(($other // '') ne ""))) {
-    print "test\n";
-    $? = 0 << 8;
-} else {
-    $? = 0 << 8;
+if ((($var != "") && (!($other != "")))) {
+    say join(' ', "test");
 }
-
-exit $? >> 8;

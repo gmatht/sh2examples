@@ -6,11 +6,10 @@
 # - '(( ))' arithmetic: required for integer comparison in conditions
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
-printf '%s\n' '=== File Manipulation Commands ==='
+echo '=== File Manipulation Commands ==='
 d="$(mktemp -d)"
 cd "$d" || exit 1
-printf '%s' 'test content
-' > test_file.txt
+echo 'test content' >test_file.txt
 cp_result="$(cp test_file.txt test_file_copy.txt && echo 'Copy successful')"
 printf '%s\n' "Copy result: $cp_result"
 ls test_file.txt test_file_copy.txt test_file_moved.txt | sort 2>/dev/null || echo 'No test files found'
@@ -28,6 +27,6 @@ touch_result="$(touch test_file.txt && echo 'File touched')"
 printf '%s\n' "Touch result: $touch_result"
 rm -f test_file.txt test_file_copy.txt test_file_moved.txt
 rm -r -f test_dir 2>/dev/null || true
-printf '%s\n' '=== File Manipulation Commands Complete ==='
+echo '=== File Manipulation Commands Complete ==='
 cd /
 rm -r -f "$d"

@@ -1,7 +1,3 @@
-fn main() -> std::process::ExitCode {
-    print!(r#"
-  s/'/'\\''/g
-
-"#);
-    std::process::ExitCode::SUCCESS
+fn main() {
+    print!("\n  s/'/'\\\\''/g\n\n");
 }

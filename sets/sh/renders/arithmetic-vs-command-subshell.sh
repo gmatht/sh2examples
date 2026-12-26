@@ -7,5 +7,4 @@
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
 result=$(false)
-printf '%s' "result=${result:-empty}
-"
+printf 'result=%s\n' "${result:-empty}"

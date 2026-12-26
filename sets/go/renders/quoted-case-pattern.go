@@ -20,8 +20,11 @@ func paramAt(i int) string {
 }
 
 func main() {
-    if (!(paramAt(1) != "test-pattern")) {
-        fmt.Println("match");
+    switch { // line 1
+        case paramAt(1) == "test-pattern":
+            fmt.Println("match");
+        default:
+            _ = 0;
     }
     return;
 }

@@ -8,6 +8,5 @@
 #
 :
 :
-printf '%s' 'parsed OK
-'
+printf 'parsed OK\\n'
 printf '%s\n' "done: $status"

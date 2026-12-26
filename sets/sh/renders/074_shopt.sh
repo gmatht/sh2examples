@@ -7,5 +7,5 @@
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
 :
-printf '%s\n' 'Shopt set'
+echo 'Shopt set'
 printf '%s\n' "exit: $?"

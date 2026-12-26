@@ -1,18 +1,12 @@
 #!/usr/bin/env perl
 use strict;
 use warnings;
-
-
 use feature 'say';
-
-sub __sh_str {
-    my $__v = shift();
-    return defined($__v) ? $__v : q{};
+{
+        open(my $__sv0, "<&", \*STDIN) or die;
+        my $__hs = "hello world";
+        open(STDIN, "<", \$__hs) or die;
+    system("grep", "-q", "hello");
+        open(STDIN, "<&", $__sv0);
 }
-
-$? = 0 << 8;  # line 3
-say "exit: " . __sh_str((($? >> 8)));  # line 5
-$? = 0 << 8;
-$? = 0 << 8;
-
-exit $? >> 8;
+say join(' ', "exit: " . (($? >> 8)));

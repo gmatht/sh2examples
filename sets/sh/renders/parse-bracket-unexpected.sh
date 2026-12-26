@@ -7,5 +7,5 @@
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
 if [ -f "${CONF}" ]; then
-    printf '%s\n' exists
+    echo exists
 fi

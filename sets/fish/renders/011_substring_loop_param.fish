@@ -21,9 +21,9 @@ function print_chars
     set -g len "$argv[2]"
     while [ "$i" -lt "$len" ]
         set -g ch (string sub --start (math --scale 0 "$i + 1") --length 1 -- "$s")
-        printf '%s' "$ch"
+        printf %s "$ch"
         set -g i (math --scale 0 "($(_num $i) + 1)")
     end
-    printf '%s\n' ''
+    echo ''
 end
 print_chars HELLOWORLD 10

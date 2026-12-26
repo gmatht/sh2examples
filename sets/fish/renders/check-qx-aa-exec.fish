@@ -7,6 +7,6 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 if aa-exec --help >/dev/null 2>&1
-    printf '%s\n' 'aa-exec works'
+    echo 'aa-exec works'
 end
 printf '%s\n' "exit: $status"

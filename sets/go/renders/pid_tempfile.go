@@ -35,7 +35,7 @@ func main() {
     var st int64
 
     tmpf = fmt.Sprintf("/tmp/%v.txt", int64(os.Getpid())); // line 3
-    st = redirRun("( echo hello ) 1>${tmpf}", []string{"tmpf=" + s2s(tmpf)});
+    st = redirRun("( 'echo' 'hello' ) 1>${tmpf}", []string{"tmpf=" + s2s(tmpf)});
     st = runCmd(exec.Command("cat", tmpf)); // line 5
     st = runCmd(exec.Command("rm", tmpf)); // line 6
     _ = st

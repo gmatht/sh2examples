@@ -9,6 +9,6 @@
 {
     __sh2_tc0="$(apt-cache --names-only search ^libssl)"
     if [ -z "${__sh2_tc0}" ]; then
-        printf '%s\n' 'not found'
+        echo 'not found'
     fi
 }

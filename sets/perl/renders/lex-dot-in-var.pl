@@ -2,13 +2,12 @@
 use strict;
 use warnings;
 use feature 'say';
-
-
-if (1) {  # line 3
-    print "failed\n";
-    $? = 0 << 8;
-} else {
-    $? = 0 << 8;
+# TODO(unsupported): redirect specs
+# TODO(unsupported): redirect specs
+# TODO(unsupported): redirect specs
+if ((!do {
+    system("command");
+})) {
+    say join(' ', "failed");
 }
-
-exit $? >> 8;
+# 3 construct(s) lowered to TODO markers

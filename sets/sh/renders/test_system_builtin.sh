@@ -6,19 +6,16 @@
 # - '(( ))' arithmetic: required for integer comparison in conditions
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
-printf '%s\n' 'Testing system calls with builtin commands'
+echo 'Testing system calls with builtin commands'
 d="$(mktemp -d)"
 cd "$d" || exit 1
-printf '%s' 'a
-' > a.txt
-printf '%s' 'b
-' > b.txt
+printf 'a\n' >a.txt
+printf 'b\n' >b.txt
 mkdir sub
-printf '%s' 'c
-' > sub/c.txt
+printf 'c\n' >sub/c.txt
 result1="$(ls -A | sort)"
 result2="$(find . -name '*.txt')"
-printf '%s\n' Results:
+echo Results:
 printf '%s\n' "$result1"
 printf '%s\n' "$result2"
 cd /

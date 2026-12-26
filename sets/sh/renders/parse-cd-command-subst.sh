@@ -7,5 +7,4 @@
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
 cd ""$(dirname "$0")"""/../.." || die 'Could not cd'
-printf '%s' 'parsed OK
-'
+printf 'parsed OK\n'

@@ -2,16 +2,12 @@
 use strict;
 use warnings;
 use feature 'say';
-
 my $maybe;
 
-print "== Default values ==\n";
-$? = 0 << 8;
-do {  undef $maybe; delete $ENV{maybe};  # line 7
-$? = 0 << 8; };
-say ((defined($maybe) && length($maybe)) ? $maybe : "default");  # line 8
-say ((defined($maybe) && length($maybe)) ? $maybe : ($maybe = "default"));  # line 9
-say ($maybe // '');  # line 10
-$? = 0 << 8;
-
-exit $? >> 8;
+# TODO(unsupported): set options
+say join(' ', "== Default values ==");
+# TODO(unsupported): builtin unset
+say join(' ', ((($maybe // "") ne "") ? $maybe : "default"));
+say join(' ', ((($maybe // "") ne "") ? $maybe : ($maybe = "default")));
+say join(' ', ((($maybe // "") ne "") ? $maybe : die "error"));
+# 2 construct(s) lowered to TODO markers

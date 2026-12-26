@@ -67,5 +67,5 @@ _arr_slice() {
     printf '\n'
 }
 
-printf '%s\n' '1 2 3 4 5'
+echo 1 2 3 4 5
 echo $(_arr_keys var)

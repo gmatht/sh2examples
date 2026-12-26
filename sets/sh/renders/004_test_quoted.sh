@@ -6,8 +6,8 @@
 # - '(( ))' arithmetic: required for integer comparison in conditions
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
-printf '%s\n' 'Hello, World!'
-printf '%s\n' 'Single quoted'
-printf '%s\n' 'String with "escaped" quotes'
+echo 'Hello, World!'
+echo 'Single quoted'
+echo 'String with "escaped" quotes'
 printf '%s\n' 'String with '\''single'\'' quotes'
 printf '%s\n' "exit: $?"

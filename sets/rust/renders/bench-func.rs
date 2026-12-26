@@ -1,15 +1,10 @@
-use std::sync::Mutex;
+static __SH_RET: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
 
-static __SH_RET: Mutex<String> = Mutex::new(String::new());
-
-fn main() -> std::process::ExitCode {
+fn main() {
     println!("{}", f());
     println!("{}", f());
-    std::process::ExitCode::SUCCESS
 }
 
-#[allow(dead_code)]
 fn f() -> String {
-    let __sh_value = "f-called".to_string(); *__SH_RET.lock().unwrap() = __sh_value.clone(); let _ = (match (&__sh_value).trim().parse::<i64>() { Ok(n) => (n & 0xff) as i32, Err(_) => 255 });
-    return __sh_value;
+    let __v = "f-called".to_string(); *__SH_RET.lock().unwrap() = __v.clone(); return __v;
 }

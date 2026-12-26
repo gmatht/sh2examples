@@ -8,5 +8,5 @@
 #
 p=/usr/local/bin/example
 if case ""${p##*/}"" in "example") : ;; *) false ;; esac; then
-    printf '%s\n' 'it is example'
+    echo 'it is example'
 fi

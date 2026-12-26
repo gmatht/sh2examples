@@ -1,29 +1,17 @@
-use std::sync::Mutex;
-use std::cell::Cell;
+use std::sync::atomic::Ordering;
 
-static __SH_ARGV: Mutex<Vec<String>> = Mutex::new(Vec::new());
+static __SH_RC: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
+static __SH_ARGV: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());
+
+thread_local! { #[allow(non_upper_case_globals)] static __SHV_n: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) }; }
 
 fn __sh_fnmatch(pat: &str, s: &str) -> bool {
+    // bash's pattern matcher treats the pattern as a C string — a NUL
+    // truncates it (so `*$'\x00'*` is effectively just `*` and always
+    // matches)
     let pat = pat.split('\0').next().unwrap_or(pat);
     let p: Vec<char> = pat.chars().collect();
     let t: Vec<char> = s.chars().collect();
-    fn class_pred(n: &str) -> Option<fn(char) -> bool> {
-        Some(match n {
-            "alnum" => |c: char| c.is_alphanumeric(),
-            "alpha" => |c: char| c.is_alphabetic(),
-            "blank" => |c: char| c == ' ' || c == '\t',
-            "cntrl" => |c: char| c.is_control(),
-            "digit" => |c: char| c.is_ascii_digit(),
-            "graph" => |c: char| !c.is_whitespace() && !c.is_control(),
-            "lower" => |c: char| c.is_lowercase(),
-            "print" => |c: char| !c.is_control(),
-            "punct" => |c: char| c.is_ascii_punctuation(),
-            "space" => |c: char| c.is_whitespace(),
-            "upper" => |c: char| c.is_uppercase(),
-            "xdigit" => |c: char| c.is_ascii_hexdigit(),
-            _ => return None,
-        })
-    }
     fn m(p: &[char], t: &[char]) -> bool {
         if p.is_empty() { return t.is_empty(); }
         match p[0] {
@@ -36,21 +24,11 @@ fn __sh_fnmatch(pat: &str, s: &str) -> bool {
                 if t.is_empty() { return false; }
                 let mut j = 1;
                 let neg = j < p.len() && (p[j] == '!' || p[j] == '^');
-                j += neg as usize;
+                if neg { j += 1; }
                 let mut matched = false;
                 let mut first = true;
                 while j < p.len() && (p[j] != ']' || first) {
                     first = false;
-                    if p[j] == '[' && j + 1 < p.len() && p[j + 1] == ':' {
-                        if let Some(rel) = p[j + 2..].windows(2).position(|w| w == [':', ']']) {
-                            let name: String = p[j + 2..j + 2 + rel].iter().collect();
-                            if let Some(pred) = class_pred(&name) {
-                                if pred(t[0]) { matched = true; }
-                                j += rel + 4;
-                                continue;
-                            }
-                        }
-                    }
                     if j + 2 < p.len() && p[j + 1] == '-' && p[j + 2] != ']' {
                         if t[0] >= p[j] && t[0] <= p[j + 2] { matched = true; }
                         j += 3;
@@ -65,6 +43,7 @@ fn __sh_fnmatch(pat: &str, s: &str) -> bool {
             '\\' => p.len() > 1 && !t.is_empty() && t[0] == p[1] && m(&p[2..], &t[1..]),
             c if (c == '@' || c == '?' || c == '*' || c == '+' || c == '!')
                 && p.len() > 1 && p[1] == '(' => {
+                // extglob: parse the group's alternatives
                 let mut depth = 1;
                 let mut j = 2;
                 let mut alts: Vec<Vec<char>> = Vec::new();
@@ -104,6 +83,7 @@ fn __sh_fnmatch(pat: &str, s: &str) -> bool {
                         false
                     }
                     '*' => {
+                        // *(alts)rest  =  rest  |  a ++ *(alts)rest  (some alt a)
                         if m(rest, t) { return true; }
                         for a in &alts {
                             for i in 1..=t.len() {
@@ -113,6 +93,7 @@ fn __sh_fnmatch(pat: &str, s: &str) -> bool {
                         false
                     }
                     '+' => {
+                        // +(alts)rest  =  a ++ *(alts)rest  (at least one alt a)
                         for a in &alts {
                             for i in 1..=t.len() {
                                 if m(a, &t[..i]) && m(p, &t[i..]) { return true; }
@@ -121,6 +102,8 @@ fn __sh_fnmatch(pat: &str, s: &str) -> bool {
                         false
                     }
                     _ => {
+                        // !(alts)rest: t = t1 ++ t2 with t2 matching rest
+                        // and t1 matching NO alternative
                         for i in 0..=t.len() {
                             if m(rest, &t[i..]) {
                                 let mut ok = true;
@@ -139,6 +122,7 @@ fn __sh_fnmatch(pat: &str, s: &str) -> bool {
     }
     m(&p, &t)
 }
+
 fn __sh_glob_like(s: &str) -> bool {
     let ch: Vec<char> = s.chars().collect();
     for i in 0..ch.len() {
@@ -149,24 +133,22 @@ fn __sh_glob_like(s: &str) -> bool {
     }
     false
 }
+
 fn __sh_arg(i: usize) -> String {
     __SH_ARGV.lock().unwrap().get(i).cloned().unwrap_or_default()
 }
 
-fn main() -> std::process::ExitCode {
-    let __SH_RC: Cell<i32> = Cell::new(0);
-    let __SHV_n: std::cell::RefCell<String> = std::cell::RefCell::new(String::new());
-    *__SH_ARGV.lock().unwrap() = std::env::args().skip(1).collect();
-    { let __sh_buf = {
+#[allow(non_upper_case_globals)]
+fn main() {
+    if {
 {
-    { let __sh_value = (__sh_arg(0).trim().parse::<i64>().unwrap_or(0) + 0).to_string(); *__SHV_n.borrow_mut() = (__sh_arg(0).trim().parse::<i64>().unwrap_or(0) + 0).to_string(); __sh_value };
-    __SH_RC.set(0);
+    let _ = { let __v = (__sh_arg(0).trim().parse::<i64>().unwrap_or(0) + 0).to_string(); __SHV_n.with(|v| *v.borrow_mut() = __v.clone()); __v };
+    __SH_RC.store(0, Ordering::SeqCst);
 }
-__SH_RC.get() == 0
-}; __SH_RC.set(if __sh_buf { 0 } else { 1 }); if __sh_buf {
-        { let __sh_buf = { let __sh_res = __sh_arg(0); let __sh_pattern = __SHV_n.borrow().clone(); if __sh_glob_like(&__sh_res) { __sh_fnmatch(&__sh_res, &__sh_pattern) } else { __sh_pattern == __sh_res } }; let _ = if __sh_buf { 0 } else { 1 }; __sh_buf };
+__SH_RC.load(Ordering::SeqCst) == 0
+} {
+        let _ = { let __b = { let __r = __sh_arg(0); if __sh_glob_like(&__r) { __sh_fnmatch(&__r, &__SHV_n.with(|v| v.borrow().clone())) } else { __SHV_n.with(|v| v.borrow().clone()) == __r } }; __SH_RC.store(if __b { 0 } else { 1 }, Ordering::SeqCst); __b };
     }
-    }
-    print!("n=[{}]\n", &*__SHV_n.borrow());
-    std::process::ExitCode::SUCCESS
+    print!("{}", format!("{}=[{}]\n", "n".to_string(), __SHV_n.with(|v| v.borrow().clone())));
+    __SH_RC.store(0, Ordering::SeqCst);
 }

@@ -1,28 +1,11 @@
-fn main() -> std::process::ExitCode {
-    {
-        let mut __sh_status: i32 = 0;
-        for __sh_path in &vec!["project/src/main/java".to_string(), "project/src/main/resources".to_string(), "project/src/test/java".to_string(), "project/src/test/resources".to_string(), "project/docs/api".to_string(), "project/docs/user".to_string(), "project/build/classes".to_string(), "project/build/lib".to_string()] {
-            let __sh_res = if true { std::fs::create_dir_all(__sh_path) } else { std::fs::create_dir(__sh_path) };
-            match __sh_res {
-                Ok(_) => {
-                    if false { println!("mkdir: created directory '{}'", __sh_path); }
-                }
-                Err(__sh_err) => {
-                    // MEASURED shapes, which are NOT one format: this host's
-                    // mkdir names the path on `File exists` and omits it on
-                    // `Permission denied` / `No such file or directory`.
-                    match __sh_err.kind() {
-                        std::io::ErrorKind::AlreadyExists => eprintln!("mkdir: {}: File exists", __sh_path),
-                        std::io::ErrorKind::PermissionDenied => eprintln!("mkdir: Permission denied"),
-                        std::io::ErrorKind::NotFound => eprintln!("mkdir: No such file or directory"),
-                        _ => eprintln!("mkdir: {}: {}", __sh_path, __sh_err),
-                    }
-                    __sh_status = 1;
-                }
-            }
-        }
-    }
+use std::sync::atomic::Ordering;
+
+static __SH_RC: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
+
+fn main() {
+    __SH_RC.store({ let _ = std::io::Write::flush(&mut std::io::stdout()); match std::process::Command::new("mkdir").arg("-p").arg("project/src/main/java").arg("project/src/main/resources").arg("project/src/test/java").arg("project/src/test/resources").arg("project/docs/api").arg("project/docs/user").arg("project/build/classes").arg("project/build/lib").status() { Ok(s) => s.code().unwrap_or(1), Err(e) => if e.kind() == std::io::ErrorKind::NotFound { 127 } else { 126 } } }, Ordering::SeqCst);
     print!("Project structure created\n");
-    println!("done: {}", (0));
-    std::process::ExitCode::SUCCESS
+    __SH_RC.store(0, Ordering::SeqCst);
+    println!("{}", format!("done: {}", __SH_RC.load(Ordering::SeqCst).to_string()));
+    __SH_RC.store(0, Ordering::SeqCst);
 }

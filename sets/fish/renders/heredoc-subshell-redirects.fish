@@ -8,7 +8,5 @@
 #
 set var test
 printf '%s\n' 'the body' | begin; eval "$var"; end 2>&1 >/dev/null
-printf '%s' 'heredoc+subshell+redirect ran OK
-'
-printf '%s' "var=[$var]
-"
+printf 'heredoc+subshell+redirect ran OK\\n'
+printf '%s=[%s]\\n' var "$var"

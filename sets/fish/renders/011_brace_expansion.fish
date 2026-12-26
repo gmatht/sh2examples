@@ -7,15 +7,15 @@
 # - command substitution uses (cmd) not $(cmd)
 #
 set u
-printf '%s\n' '== Basic brace expansion =='
-printf '%s\n' '1 2 3 4 5'
-printf '%s\n' 'a b c'
-printf '%s\n' '00 02 04'
-printf '%s\n' '== Advanced brace expansion =='
-printf '%s\n' 'a1 a2 a3 b1 b2 b3 c1 c2 c3'
-printf '%s\n' '1 3 5 7 9'
-printf '%s\n' 'a d g j m p s v y'
-printf '%s\n' '== Practical examples =='
+echo '== Basic brace expansion =='
+echo 1 2 3 4 5
+echo a b c
+echo 00 02 04
+echo '== Advanced brace expansion =='
+echo a1 a2 a3 b1 b2 b3 c1 c2 c3
+echo 1 3 5 7 9
+echo a d g j m p s v y
+echo '== Practical examples =='
 touch file_001.txt file_002.txt file_003.txt file_004.txt file_005.txt
 ls file_*.txt | sort
 rm file_*.txt

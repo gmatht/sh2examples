@@ -1,0 +1,1089 @@
+diff --git a/src/c_backend.rs b/src/c_backend.rs
+index 670159f9..d42844e8 100644
+--- a/src/c_backend.rs
++++ b/src/c_backend.rs
+@@ -38804,6 +38804,7 @@ mod tests {
+             var_nospace: vec![],
+             var_storage: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+         };
+         let out = shir_to_c(&prog);
+         for pat in [
+@@ -38845,6 +38846,7 @@ mod tests {
+             var_nospace: vec![],
+             var_storage: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+         };
+         let out = shir_to_c(&prog);
+         for name in ["tfn_a", "tfn_b"] {
+@@ -38886,6 +38888,7 @@ mod tests {
+             var_nospace: vec![],
+             var_storage: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+         }
+     }
+ 
+@@ -39071,6 +39074,7 @@ mod tests {
+             var_nospace: vec![],
+             var_storage: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+         };
+         let out = shir_to_c(&prog);
+         // tfn_a is defined FIRST here, so even the mention needs no
+@@ -39189,6 +39193,7 @@ mod tests {
+             var_nospace: vec![],
+             var_storage: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+         }
+     }
+ 
+@@ -39885,6 +39890,7 @@ mod tests {
+             var_nospace: vec![],
+             var_storage: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+         };
+         let out = shir_to_c(&prog);
+         assert!(
+@@ -39956,6 +39962,7 @@ mod tests {
+             var_nospace: vec![],
+             var_storage: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+         };
+         let out = shir_to_c(&prog);
+         assert!(
+@@ -40037,6 +40044,7 @@ mod tests {
+             var_nospace: vec![],
+             var_storage: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+         };
+         let out = shir_to_c(&prog);
+         assert!(
+@@ -40117,6 +40125,7 @@ mod tests {
+             var_nospace: vec![],
+             var_storage: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+         };
+         let out = shir_to_c(&prog);
+         assert!(out.contains("mpz_add"), "X+1 must stay an add:\n{out}");
+@@ -40164,6 +40173,7 @@ mod tests {
+             var_nospace: vec![],
+             var_storage: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+         };
+         let out = shir_to_c(&prog);
+         assert!(
+@@ -40216,6 +40226,7 @@ mod tests {
+             var_nospace: vec![],
+             var_storage: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+         };
+         let out = shir_to_c(&prog);
+         assert!(out.contains("_sh_mpz_str"), "helper trimmed while referenced:\n{out}");
+@@ -40277,6 +40288,7 @@ mod tests {
+                 var_nospace: vec![],
+                 var_storage: vec![],
+                 var_bash_env: vec![],
++                var_int_widths: vec![],
+             };
+             let out = shir_to_c(&prog);
+             let helper = if want_mpz {
+@@ -40342,6 +40354,7 @@ mod tests {
+             var_nospace: vec![],
+             var_storage: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+         };
+         let out = shir_to_c(&prog);
+         assert!(out.contains("uint8_t a["), "int array not narrowed uint8_t[]:\n{out}");
+@@ -40408,6 +40421,7 @@ mod tests {
+             var_nospace: vec![],
+             var_storage: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+         };
+         let out = shir_to_c(&prog);
+         assert!(out.contains("char *a["), "bigint array not char*[]:\n{out}");
+@@ -40460,6 +40474,7 @@ mod tests {
+             var_nospace: vec![],
+             var_storage: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+         };
+         let out = shir_to_c(&prog);
+         assert!(out.contains("fnmatch("), "caseMatch not native:\n{out}");
+@@ -40518,6 +40533,7 @@ mod tests {
+             var_nospace: vec![],
+             var_storage: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+         };
+         let out = shir_to_c(&prog);
+         assert!(out.contains("x[x_len++]"), "ArrayComp no append:\n{out}");
+@@ -40557,6 +40573,7 @@ mod tests {
+             var_nospace: vec![],
+             var_storage: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+         };
+         let out = shir_to_c(&prog);
+         assert!(
+@@ -40629,6 +40646,7 @@ mod tests {
+             var_nospace: vec![],
+             var_storage: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+         };
+         let out = shir_to_c(&prog);
+         assert!(out.contains("long long n"), "n not homed numeric:\n{out}");
+@@ -40707,6 +40725,7 @@ mod tests {
+             var_nospace: vec![],
+             var_storage: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+         };
+         fold_hoist_pairs(&mut prog);
+         assert_eq!(prog.stmts.len(), 3, "pair folded despite extra read");
+@@ -40778,6 +40797,7 @@ mod tests {
+             var_nospace: vec![],
+             var_storage: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+         }
+     }
+ 
+@@ -40950,6 +40970,7 @@ mod tests {
+             var_nospace: vec![],
+             var_storage: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+         }
+     }
+ 
+@@ -41073,6 +41094,7 @@ mod tests {
+             var_nospace: vec![],
+             var_storage: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+         };
+         let out = shir_to_c(&prog);
+         assert!(
+@@ -41157,6 +41179,7 @@ mod tests {
+             var_nospace: vec![],
+             var_storage: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+         };
+         let native = analyze_native_num_fns(&prog);
+         assert!(native.contains("add"), "add not native-numeric: {native:?}");
+@@ -41218,6 +41241,7 @@ mod tests {
+             var_nospace: vec![],
+             var_storage: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+         };
+         let big = analyze_bigint_param_fns(&prog);
+         assert!(big.contains("f"), "f not bigint-param: {big:?}");
+@@ -41281,6 +41305,7 @@ mod tests {
+             var_nospace: vec![],
+             var_storage: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+         };
+         let arr = analyze_array_return_fns(&prog);
+         assert_eq!(arr.get("f").map(|s| s.as_str()), Some("f"), "f not array-return: {arr:?}");
+@@ -41336,6 +41361,7 @@ mod tests {
+             var_nospace: vec![],
+             var_storage: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+         };
+         // the array must exist as a plain array for the trigger
+         // (registered via setArray assigns, like the frontend emits)
+@@ -41496,6 +41522,7 @@ mod tests {
+             var_nospace: vec![],
+             var_storage: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+         };
+         let out = shir_to_c(&prog);
+         assert!(out.contains("uint32_t _hv"), "bound temp not narrowed:\n{out}");
+@@ -41578,6 +41605,7 @@ mod tests {
+                 var_nospace: vec![],
+                 var_storage: vec![],
+                 var_bash_env: vec![],
++                var_int_widths: vec![],
+             }
+         }
+         // positive: isqrt bound + init/step only → uint32_t i.
+@@ -41653,6 +41681,7 @@ mod tests {
+             var_nospace: vec![],
+             var_storage: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+         };
+         let out = shir_to_c(&prog);
+         assert!(out.contains("uint16_t xs["), "len() forced string storage:\n{out}");
+@@ -41716,6 +41745,7 @@ mod tests {
+                 var_nospace: vec![],
+                 var_storage: vec![],
+                 var_bash_env: vec![],
++                var_int_widths: vec![],
+             }
+         }
+         let out = shir_to_c(&prog_of(vec![
+@@ -41811,6 +41841,7 @@ mod tests {
+             var_nospace: vec![],
+             var_storage: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+         };
+         let out = shir_to_c(&prog);
+         assert!(
+@@ -41864,6 +41895,7 @@ mod tests {
+             var_nospace: vec![],
+             var_storage: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+         };
+         let out = shir_to_c(&prog);
+         // indexed store in either form: the legacy `_sh_arr_set` string
+@@ -41918,6 +41950,7 @@ mod tests {
+             var_nospace: vec![],
+             var_storage: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+         };
+         let out = shir_to_c(&prog);
+         assert!(
+@@ -41963,6 +41996,7 @@ mod tests {
+             var_nospace: vec![],
+             var_storage: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+         }
+     }
+ 
+@@ -42196,6 +42230,7 @@ mod tests {
+             var_nospace: vec![],
+             var_storage: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+         }
+     }
+ 
+@@ -42841,6 +42876,7 @@ mod tests {
+             var_nospace: vec![],
+             var_storage: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+         }
+     }
+ 
+@@ -43161,6 +43197,7 @@ mod tests {
+                 var_nospace: vec![],
+                 var_storage: vec![],
+                 var_bash_env: vec![],
++                var_int_widths: vec![],
+             }
+         }
+         // _t assigned+read only at top level → main local. (Two
+@@ -43229,6 +43266,7 @@ mod tests {
+                 var_nospace: vec![],
+                 var_storage: vec![],
+                 var_bash_env: vec![],
++                var_int_widths: vec![],
+             }
+         }
+         let out = shir_to_c(&prog_of(test_call("-f somefile")));
+@@ -43350,6 +43388,7 @@ mod tests {
+                 var_nospace: vec![],
+                 var_storage: vec![],
+                 var_bash_env: vec![],
++                var_int_widths: vec![],
+             }
+         }
+         let out = shir_to_c(&prog_of(
+@@ -43656,6 +43695,7 @@ mod tests {
+             var_nospace: vec![],
+             var_storage: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+         };
+         let vt = HashMap::new();
+         let big = BTreeSet::new();
+@@ -43726,6 +43766,7 @@ mod tests {
+                 var_nospace: vec![],
+                 var_storage: vec![],
+                 var_bash_env: vec![],
++                var_int_widths: vec![],
+             }
+         }
+         // three STRING literals, no appends → exact small decl (not
+@@ -43832,6 +43873,7 @@ mod tests {
+                 var_nospace: vec![],
+                 var_storage: vec![],
+                 var_bash_env: vec![],
++                var_int_widths: vec![],
+             }
+         }
+         fn echo_expr(e: IrExpr) -> IrStmt {
+@@ -43992,6 +44034,7 @@ mod tests {
+             var_nospace: vec![],
+             var_storage: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+         };
+         let out = shir_to_c(&prog);
+         assert!(out.contains("capacity exceeded: big"), "no cap refusal:\n{out}");
+@@ -44121,6 +44164,7 @@ mod tests {
+                 var_nospace: vec![],
+                 var_storage: vec![],
+                 var_bash_env: vec![],
++                var_int_widths: vec![],
+             }
+         }
+         // proven literal assign → guard dropped.
+@@ -44393,6 +44437,7 @@ mod tests {
+                 var_nospace: vec![],
+                 var_storage: vec![],
+                 var_bash_env: vec![],
++                var_int_widths: vec![],
+             };
+             let out = shir_to_c(&prog);
+             assert!(
+diff --git a/src/ir.rs b/src/ir.rs
+index 1ce31aed..5c9cd9bb 100644
+--- a/src/ir.rs
++++ b/src/ir.rs
+@@ -898,6 +898,9 @@ pub struct IrProgram {
+     /// backends that ignore it are unaffected.  Sorted for deterministic
+     /// serialization.
+     pub var_bash_env: Vec<String>,
++    /// Decoupled integer-width annotation (advisory): (var name, width string
++    /// like i8/i16/i32/i64/i128/u8/.../u128). Never consulted by arithmetic.
++    pub var_int_widths: Vec<(String, String)>,
+ }
+ 
+ // ── Backend: IR → Perl text ─────────────────────────────────────────
+@@ -11509,6 +11512,7 @@ impl IrProgram {
+             var_nospace: vec![],
+             var_storage: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+         }
+     }
+ }
+@@ -11759,6 +11763,7 @@ mod tests {
+             var_nospace: vec![],
+             var_storage: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+         };
+         let perl = shir_to_perl(&prog);
+         assert!(perl.contains("use Carp;"), "{perl}");
+diff --git a/src/render_ext_estree/handlers/mod.rs b/src/render_ext_estree/handlers/mod.rs
+index 032d7cd4..99253cae 100644
+--- a/src/render_ext_estree/handlers/mod.rs
++++ b/src/render_ext_estree/handlers/mod.rs
+@@ -1,14 +1,14 @@
+ // @generated by build.rs — do not edit.
+-    pub(crate) mod deref;
+-    pub(crate) mod regexp_find;
+     pub(crate) mod address_of;
+     pub(crate) mod affix_strip;
+-    pub(crate) mod spread;
+-    pub(crate) mod type_assert;
+-    pub(crate) mod map_literal;
+-    pub(crate) mod cutset_trim;
++    pub(crate) mod cgo_call;
+     pub(crate) mod clone_deep;
++    pub(crate) mod cutset_trim;
++    pub(crate) mod deref;
+     pub(crate) mod element_read;
+-    pub(crate) mod cgo_call;
+     pub(crate) mod field_read;
++    pub(crate) mod map_literal;
++    pub(crate) mod regexp_find;
++    pub(crate) mod spread;
++    pub(crate) mod type_assert;
+ 
+diff --git a/src/render_ext_expr/handlers/mod.rs b/src/render_ext_expr/handlers/mod.rs
+index 7c8107ec..1b979b80 100644
+--- a/src/render_ext_expr/handlers/mod.rs
++++ b/src/render_ext_expr/handlers/mod.rs
+@@ -1,25 +1,25 @@
+ // @generated by build.rs — do not edit.
+     pub(crate) mod all_nodes;
+-    pub(crate) mod array_len;
+-    pub(crate) mod string_trim;
+-    pub(crate) mod path_name;
+-    pub(crate) mod regexp_find;
+-    pub(crate) mod str_len;
+     pub(crate) mod affix_strip;
++    pub(crate) mod array_len;
+     pub(crate) mod case_transform;
+-    pub(crate) mod repeat_str;
+-    pub(crate) mod field_extract;
++    pub(crate) mod cgo_call;
++    pub(crate) mod char_extract;
+     pub(crate) mod char_translate;
+-    pub(crate) mod word_count;
+-    pub(crate) mod reg_count;
+-    pub(crate) mod string_contains;
+-    pub(crate) mod cutset_trim;
+     pub(crate) mod clone_deep;
+-    pub(crate) mod take_lines;
+-    pub(crate) mod reg_sub;
+-    pub(crate) mod string_affix;
+-    pub(crate) mod char_extract;
+-    pub(crate) mod cgo_call;
++    pub(crate) mod cutset_trim;
++    pub(crate) mod field_extract;
+     pub(crate) mod field_read;
++    pub(crate) mod path_name;
++    pub(crate) mod reg_count;
++    pub(crate) mod reg_sub;
++    pub(crate) mod regexp_find;
++    pub(crate) mod repeat_str;
+     pub(crate) mod split;
++    pub(crate) mod str_len;
++    pub(crate) mod string_affix;
++    pub(crate) mod string_contains;
++    pub(crate) mod string_trim;
++    pub(crate) mod take_lines;
++    pub(crate) mod word_count;
+ 
+diff --git a/src/rust_backend.rs b/src/rust_backend.rs
+index a2607cde..f3280558 100644
+--- a/src/rust_backend.rs
++++ b/src/rust_backend.rs
+@@ -17836,6 +17836,7 @@ mod tests {
+             var_nospace: vec![],
+             var_storage: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+         };
+         let out = shir_to_rust(&prog);
+         assert!(!out.contains("__SH_RC"), "dead rc kept:\n{out}");
+@@ -17987,6 +17988,7 @@ mod tests {
+             var_nospace: vec![],
+             var_storage: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+         };
+         let out = shir_to_rust(&prog);
+         // A runtime-free program (setArray + direct output) lowers the
+@@ -18055,6 +18057,7 @@ mod tests {
+             var_nospace: vec![],
+             var_storage: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+         };
+         let out = shir_to_rust(&prog);
+         assert!(
+@@ -18185,6 +18188,7 @@ mod tests {
+             var_nospace: vec![],
+             var_storage: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+         };
+         let out = shir_to_rust(&prog);
+         assert!(!out.contains("__sh_puts"), "sink helper kept:\n{out}");
+diff --git a/src/shir.rs b/src/shir.rs
+index 83a0a290..62cbf1fc 100644
+--- a/src/shir.rs
++++ b/src/shir.rs
+@@ -6300,6 +6300,7 @@ pub fn ast_to_ir_with_lines(commands: &[Command], lines: &[usize]) -> IrProgram
+         var_nospace: vec![],
+         var_storage: vec![],
+         var_bash_env: vec![],
++        var_int_widths: vec![],
+     }
+ }
+ 
+@@ -6325,6 +6326,7 @@ pub fn ast_to_ir_raw(commands: &[Command]) -> IrProgram {
+         var_nospace: vec![],
+         var_storage: vec![],
+         var_bash_env: vec![],
++        var_int_widths: vec![],
+     }
+ }
+ 
+@@ -56671,6 +56673,7 @@ if printf "%s\n" "$x" | grep world > /dev/null; then echo yes; fi"#;
+             var_lifetimes: vec![],
+             var_nospace: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+         };
+         // bare try/except: TryStatement + CatchClause + instanceof ladder
+         // + signal guard + rethrow
+@@ -56764,6 +56767,7 @@ if printf "%s\n" "$x" | grep world > /dev/null; then echo yes; fi"#;
+             var_lifetimes: vec![],
+             var_nospace: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+         };
+         let json = serde_json::to_string(&shir_to_estree(&prog)).unwrap();
+         assert!(json.contains("\"name\":\"mye\""), "as-binding read kept: {json}");
+@@ -56923,6 +56927,7 @@ if printf "%s\n" "$x" | grep world > /dev/null; then echo yes; fi"#;
+             var_nospace: vec![],
+             var_storage: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+         };
+         let r = analyze_var_ranges(&prog);
+         assert!(!r.contains_key("flag"));
+@@ -57414,6 +57419,7 @@ mod sink_context_tests {
+             var_nospace: vec![],
+             var_storage: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+         };
+         assert_eq!(
+             analyze_fn_sink_contexts(&prog).get("f").copied(),
+@@ -57452,6 +57458,7 @@ mod sink_context_tests {
+             var_nospace: vec![],
+             var_storage: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+         };
+         assert_eq!(
+             analyze_fn_sink_contexts(&prog).get("f").copied(),
+@@ -57723,6 +57730,7 @@ mod bigint_hoist_tests {
+             var_nospace: vec![],
+             var_storage: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+         }
+     }
+ 
+@@ -58555,6 +58563,7 @@ mod static_word_list_tests {
+                 var_nospace: vec![],
+                 var_storage: vec![],
+                 var_bash_env: vec![],
++                var_int_widths: vec![],
+             }
+         };
+         let v = analyze_loop_var_escapes(&mk(vec![]));
+@@ -58616,6 +58625,7 @@ mod static_word_list_tests {
+             var_nospace: vec![],
+             var_storage: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+         };
+         let v = analyze_static_arrays(&prog);
+         assert_eq!(
+@@ -58660,6 +58670,7 @@ mod static_word_list_tests {
+             var_nospace: vec![],
+             var_storage: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+         };
+         let v = analyze_static_arrays(&prog);
+         assert!(v.get("xs").is_none(), "appended array marked static: {v:?}");
+@@ -58692,6 +58703,7 @@ mod static_word_list_tests {
+             var_nospace: vec![],
+             var_storage: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+         };
+         // the old position-keyed verdict is gone; a For over a NAMED
+         // static array is covered by analyze_static_arrays (below). This
+@@ -58727,6 +58739,7 @@ mod const_len_array_tests {
+             var_nospace: vec![],
+             var_storage: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+         }
+     }
+ 
+@@ -58922,6 +58935,7 @@ mod unread_status_tests {
+             var_nospace: vec![],
+             var_storage: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+         }
+     }
+ 
+@@ -58998,6 +59012,7 @@ mod whole_argv_tests {
+             var_nospace: vec![],
+             var_storage: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+         }
+     }
+ 
+@@ -59088,6 +59103,7 @@ mod shift_offset_tests {
+             var_nospace: vec![],
+             var_storage: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+         }
+     }
+ 
+diff --git a/src/shir_json_in.rs b/src/shir_json_in.rs
+index 5b80c86e..3470dc2b 100644
+--- a/src/shir_json_in.rs
++++ b/src/shir_json_in.rs
+@@ -144,6 +144,17 @@ fn program_from_value(v: &Value) -> Result<IrProgram, String> {
+             .collect(),
+         _ => vec![],
+     };
++    let var_int_widths = match obj.get("var_int_widths") {
++        Some(Value::Array(a)) => a
++            .iter()
++            .filter_map(|v| {
++                let n = v.get("name")?.as_str()?.to_string();
++                let w = v.get("width")?.as_str()?.to_string();
++                Some((n, w))
++            })
++            .collect(),
++        _ => vec![],
++    };
+     Ok(IrProgram {
+         imports,
+         requires,
+@@ -156,6 +167,7 @@ fn program_from_value(v: &Value) -> Result<IrProgram, String> {
+         var_lifetimes,
+         var_nospace,
+         var_bash_env,
++        var_int_widths,
+         var_storage: Vec::new(),
+     })
+ }
+@@ -1459,6 +1471,7 @@ mod tests {
+             var_nospace: vec![],
+             var_storage: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+         };
+         let json = crate::shir_json::shir_to_shir_json_raw(&prog);
+         assert!(json.contains("\"kind\":\"Float\""), "json: {json}");
+@@ -1505,6 +1518,7 @@ mod tests {
+                 var_nospace: vec![],
+                 var_storage: vec![],
+                 var_bash_env: vec![],
++                var_int_widths: vec![],
+             };
+             let json = crate::shir_json::shir_to_shir_json_raw(&prog);
+             assert!(
+@@ -1583,6 +1597,7 @@ mod tests {
+             var_nospace: vec![],
+             var_storage: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+         };
+         let json = crate::shir_json::shir_to_shir_json_raw(&prog);
+         assert!(json.contains("\"type\":\"ForInit\""), "json: {json}");
+@@ -1727,6 +1742,7 @@ mod tests {
+             var_nospace: vec![],
+             var_storage: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+         };
+         let json = shir_to_shir_json(&prog);
+         // valid
+@@ -1814,6 +1830,7 @@ mod tests {
+                 var_nospace: vec![],
+                 var_storage: vec![],
+                 var_bash_env: vec![],
++                var_int_widths: vec![],
+             }
+         }
+         let json = crate::shir_json::shir_to_shir_json_raw(&mk());
+@@ -1997,6 +2014,7 @@ mod tests {
+             var_nospace: vec![],
+             var_storage: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+         };
+         let json = crate::shir_json::shir_to_shir_json_raw(&prog);
+         assert!(json.contains("\"type\":\"Asm\""), "json: {json}");
+@@ -2061,6 +2079,7 @@ mod tests {
+             var_nospace: vec![],
+             var_storage: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+         };
+         let json = crate::shir_json::shir_to_shir_json_raw(&prog);
+         assert!(json.contains("\"asm\":{\"clobbers\":[],\"inputs\":[],\"outputs\":[],\"template\":\"myx\""), "json: {json}");
+diff --git a/src/shir_nodes/mod.rs b/src/shir_nodes/mod.rs
+index 65a8b500..448f637d 100644
+--- a/src/shir_nodes/mod.rs
++++ b/src/shir_nodes/mod.rs
+@@ -197,6 +197,7 @@ mod tests {
+             var_lifetimes: vec![],
+             var_nospace: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+         };
+         let json = crate::shir_json::shir_to_shir_json(&prog);
+         let back = crate::shir_json_in::shir_json_to_ir(&json).expect("re-import");
+@@ -249,6 +250,7 @@ mod tests {
+             var_lifetimes: vec![],
+             var_nospace: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+         };
+         let perl = crate::ir::shir_to_perl(&prog);
+         assert!(
+diff --git a/src/shir_passes/analysis.rs b/src/shir_passes/analysis.rs
+index 9bb6da7e..0ba7ece0 100644
+--- a/src/shir_passes/analysis.rs
++++ b/src/shir_passes/analysis.rs
+@@ -531,6 +531,7 @@ mod tests {
+             var_storage: vec![],
+             var_nospace: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+             imports: vec![],
+             requires: vec![],
+             stmts: vec![],
+@@ -624,6 +625,7 @@ mod tests {
+             var_storage: vec![],
+             var_nospace: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+             imports: vec![],
+             requires: vec![],
+             stmts: vec![
+diff --git a/src/shir_passes/lifetime.rs b/src/shir_passes/lifetime.rs
+index 02952d59..0f596d8c 100644
+--- a/src/shir_passes/lifetime.rs
++++ b/src/shir_passes/lifetime.rs
+@@ -924,6 +924,7 @@ mod tests {
+             var_storage: vec![],
+             var_nospace: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+             imports: vec![],
+             requires: vec![],
+             stmts: vec![],
+diff --git a/src/shir_passes/list_profile/census.rs b/src/shir_passes/list_profile/census.rs
+index ec738409..172777c8 100644
+--- a/src/shir_passes/list_profile/census.rs
++++ b/src/shir_passes/list_profile/census.rs
+@@ -1525,6 +1525,7 @@ mod tests {
+             var_nospace: vec![],
+             var_storage: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+         }
+     }
+ 
+diff --git a/src/shir_passes/list_profile/scopes.rs b/src/shir_passes/list_profile/scopes.rs
+index 73084bb4..6224c6a4 100644
+--- a/src/shir_passes/list_profile/scopes.rs
++++ b/src/shir_passes/list_profile/scopes.rs
+@@ -917,6 +917,7 @@ mod tests {
+             var_nospace: vec![],
+             var_storage: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+         }
+     }
+ 
+@@ -1110,6 +1111,7 @@ mod exec_tests {
+             var_nospace: vec![],
+             var_storage: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+         }
+     }
+ 
+@@ -1185,6 +1187,7 @@ mod local_decl_tests {
+             var_nospace: vec![],
+             var_storage: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+         }
+     }
+ 
+diff --git a/src/shir_passes/loop_opt.rs b/src/shir_passes/loop_opt.rs
+index 953dc303..ad68e4bc 100644
+--- a/src/shir_passes/loop_opt.rs
++++ b/src/shir_passes/loop_opt.rs
+@@ -972,6 +972,7 @@ mod tests {
+             var_storage: vec![],
+             var_nospace: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+             imports: vec![],
+             requires: vec![],
+             stmts,
+diff --git a/src/shir_passes/metric.rs b/src/shir_passes/metric.rs
+index 5d66e88e..c2fa1944 100644
+--- a/src/shir_passes/metric.rs
++++ b/src/shir_passes/metric.rs
+@@ -419,6 +419,7 @@ mod tests {
+             var_storage: vec![],
+             var_nospace: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+             imports: vec![],
+             requires: vec![],
+             stmts,
+diff --git a/src/shir_passes/mod.rs b/src/shir_passes/mod.rs
+index 9f06bdfc..aeba7ac0 100644
+--- a/src/shir_passes/mod.rs
++++ b/src/shir_passes/mod.rs
+@@ -391,6 +391,7 @@ mod tests {
+             var_storage: vec![],
+             var_nospace: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+             imports: vec![],
+             requires: vec![],
+             stmts: vec![],
+@@ -428,6 +429,7 @@ mod tests {
+             var_storage: vec![],
+             var_nospace: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+             imports: vec![],
+             requires: vec![],
+             stmts: vec![IrStmt::Expr(crate::ir::IrExpr::Int(42))],
+@@ -461,6 +463,7 @@ mod tests {
+             var_storage: vec![],
+             var_nospace: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+             imports: vec![],
+             requires: vec![],
+             stmts: vec![IrStmt::Expr(IrExpr::Call {
+@@ -491,6 +494,7 @@ mod tests {
+             var_storage: vec![],
+             var_nospace: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+             imports: vec![],
+             requires: vec![],
+             stmts: vec![IrStmt::Assign {
+@@ -529,6 +533,7 @@ mod tests {
+                 var_storage: vec![],
+                 var_nospace: vec![],
+                 var_bash_env: vec![],
++                var_int_widths: vec![],
+                 imports: vec![],
+                 requires: vec![],
+                 stmts,
+@@ -586,6 +591,7 @@ mod tests {
+                 var_storage: vec![],
+                 var_nospace: vec![],
+                 var_bash_env: vec![],
++                var_int_widths: vec![],
+                 imports: vec![],
+                 requires: vec![],
+                 stmts,
+@@ -685,6 +691,7 @@ mod tests {
+             var_storage: vec![],
+             var_nospace: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+             imports: vec![],
+             requires: vec![],
+             stmts: vec![IrStmt::Expr(IrExpr::Call {
+diff --git a/src/shir_passes/optimize.rs b/src/shir_passes/optimize.rs
+index f1e15bb6..91b36bed 100644
+--- a/src/shir_passes/optimize.rs
++++ b/src/shir_passes/optimize.rs
+@@ -2149,6 +2149,7 @@ mod tests {
+             var_storage: vec![],
+             var_nospace: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+             imports: vec![],
+             requires: vec![],
+             stmts: vec![IrStmt::Assign {
+@@ -2185,6 +2186,7 @@ mod tests {
+             var_storage: vec![],
+             var_nospace: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+             imports: vec![],
+             requires: vec![],
+             stmts: vec![IrStmt::Assign {
+@@ -2221,6 +2223,7 @@ mod tests {
+             var_storage: vec![],
+             var_nospace: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+             imports: vec![],
+             requires: vec![],
+             stmts: vec![IrStmt::Assign {
+@@ -2268,6 +2271,7 @@ mod tests {
+             var_storage: vec![],
+             var_nospace: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+             imports: vec![],
+             requires: vec![],
+             stmts,
+diff --git a/src/shir_passes/pattern/mod.rs b/src/shir_passes/pattern/mod.rs
+index 22b0305f..fca36d1b 100644
+--- a/src/shir_passes/pattern/mod.rs
++++ b/src/shir_passes/pattern/mod.rs
+@@ -74,6 +74,7 @@ mod tests {
+             var_storage: vec![],
+             var_nospace: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+             imports: vec![],
+             requires: vec![],
+             stmts: vec![],
+@@ -97,6 +98,7 @@ mod tests {
+             var_storage: vec![],
+             var_nospace: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+             imports: vec![],
+             requires: vec![],
+             stmts: vec![IrStmt::Expr(IrExpr::Int(42))],
+diff --git a/src/shir_passes/restructure.rs b/src/shir_passes/restructure.rs
+index 6bd04c78..277ca5f6 100644
+--- a/src/shir_passes/restructure.rs
++++ b/src/shir_passes/restructure.rs
+@@ -721,6 +721,7 @@ mod tests {
+             var_lifetimes: vec![],
+             var_nospace: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+         }
+     }
+ 
+diff --git a/src/shir_passes/strip.rs b/src/shir_passes/strip.rs
+index 563eb170..c706339a 100644
+--- a/src/shir_passes/strip.rs
++++ b/src/shir_passes/strip.rs
+@@ -261,7 +261,7 @@ mod tests {
+     fn forinit_lowers_to_while_with_step_and_continue_splice() {
+         let mut prog = IrProgram { imports: vec![], requires: vec![], stmts: vec![],
+             subs: vec![], var_types: vec![], stmt_lines: vec![], var_const: vec![],
+-            var_lengths: vec![], var_lifetimes: vec![], var_bash_env: vec![], var_nospace: vec![],
++            var_lengths: vec![], var_lifetimes: vec![], var_bash_env: vec![], var_int_widths: vec![], var_nospace: vec![],
+             var_storage: vec![] };
+         prog.stmts = vec![IrStmt::ForInit {
+             init: vec![IrStmt::Assign {
+diff --git a/src/shir_passes/transform.rs b/src/shir_passes/transform.rs
+index 30ff91ce..8d5e32ef 100644
+--- a/src/shir_passes/transform.rs
++++ b/src/shir_passes/transform.rs
+@@ -487,6 +487,7 @@ mod tests {
+             var_storage: vec![],
+             var_nospace: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+             imports: vec![],
+             requires: vec![],
+             stmts: vec![],
+@@ -551,6 +552,7 @@ mod tests {
+             var_storage: vec![],
+             var_nospace: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+             imports: vec![],
+             requires: vec![],
+             stmts: vec![IrStmt::Expr(IrExpr::Int(1))],
+diff --git a/src/shir_passes/used_before_decl.rs b/src/shir_passes/used_before_decl.rs
+index fe2f316e..195effe1 100644
+--- a/src/shir_passes/used_before_decl.rs
++++ b/src/shir_passes/used_before_decl.rs
+@@ -1246,6 +1246,7 @@ mod tests {
+             var_nospace: vec![],
+             var_storage: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+             imports: vec![],
+             requires: vec![],
+             stmts: vec![],
+diff --git a/src/transforms/builtin.rs b/src/transforms/builtin.rs
+index 4aaff0a6..d5b3f64a 100644
+--- a/src/transforms/builtin.rs
++++ b/src/transforms/builtin.rs
+@@ -560,6 +560,7 @@ mod tests {
+             var_storage: vec![],
+             var_nospace: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+             imports: vec![],
+             requires: vec![],
+             stmts: vec![IrStmt::Expr(IrExpr::Call {
+@@ -585,6 +586,7 @@ mod tests {
+             var_nospace: vec![],
+             var_storage: vec![],
+             var_bash_env: vec![],
++            var_int_widths: vec![],
+             imports: vec![],
+             requires: vec![],
+             stmts: vec![IrStmt::Expr(IrExpr::Call {
+diff --git a/src/transforms/dead_store_elim.rs b/src/transforms/dead_store_elim.rs
+index 3d92e3ee..133d2892 100644
+--- a/src/transforms/dead_store_elim.rs
++++ b/src/transforms/dead_store_elim.rs
+@@ -179,6 +179,7 @@ pub fn transform(stmts: &mut Vec<IrStmt>) -> bool {
+         var_nospace: vec![],
+         var_storage: vec![],
+         var_bash_env: vec![],
++        var_int_widths: vec![],
+     })
+     .into_iter()
+     .filter(|(_, k)| matches!(k, crate::ir::VarKind::Const))
+diff --git a/tests/c_bigint_gmp.rs b/tests/c_bigint_gmp.rs
+index 33d6bff6..c382ca8d 100644
+--- a/tests/c_bigint_gmp.rs
++++ b/tests/c_bigint_gmp.rs
+@@ -92,6 +92,7 @@ fn prog(stmts: Vec<IrStmt>) -> IrProgram {
+         var_nospace: vec![],
+         var_storage: vec![],
+         var_bash_env: vec![],
++        var_int_widths: vec![],
+     }
+ }
+ 
+diff --git a/tests/c_sorted_join.rs b/tests/c_sorted_join.rs
+index 56d63800..4da3f38f 100644
+--- a/tests/c_sorted_join.rs
++++ b/tests/c_sorted_join.rs
+@@ -73,6 +73,7 @@ fn sorted_bigint_join_exact() {
+         var_nospace: vec![],
+         var_storage: vec![],
+         var_bash_env: vec![],
++        var_int_widths: vec![],
+     };
+     let c = debashl::c_backend::shir_to_c(&prog);
+     assert!(c.contains("_sh_sorted_bigint_join"), "no bigint lowering");
+diff --git a/tests/lint_smoke.rs b/tests/lint_smoke.rs
+index ef98f1e0..8c85dc13 100644
+--- a/tests/lint_smoke.rs
++++ b/tests/lint_smoke.rs
+@@ -12,6 +12,7 @@ fn empty() -> IrProgram {
+         var_nospace: vec![],
+         var_storage: vec![],
+         var_bash_env: vec![],
++        var_int_widths: vec![],
+         imports: vec![],
+         requires: vec![],
+         stmts: vec![],
+diff --git a/tests/use_before_decl_smoke.rs b/tests/use_before_decl_smoke.rs
+index 72a30b98..59e9822b 100644
+--- a/tests/use_before_decl_smoke.rs
++++ b/tests/use_before_decl_smoke.rs
+@@ -14,6 +14,7 @@ fn empty() -> IrProgram {
+         var_nospace: vec![],
+         var_storage: vec![],
+         var_bash_env: vec![],
++        var_int_widths: vec![],
+         imports: vec![],
+         requires: vec![],
+         stmts: vec![],

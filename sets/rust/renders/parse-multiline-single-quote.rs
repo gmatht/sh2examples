@@ -1,8 +1,3 @@
-fn main() -> std::process::ExitCode {
-    print!(r#"
-multi-line
-value
-
-"#);
-    std::process::ExitCode::SUCCESS
+fn main() {
+    print!("\nmulti-line\nvalue\n\n");
 }

@@ -1,236 +1,369 @@
-use std::sync::Mutex;
-use std::cell::Cell;
+use std::sync::atomic::Ordering;
 
-static __SH_OUT: Mutex<Option<Vec<u8>>> = Mutex::new(None);
+static __SH_RC: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
 
-fn __sh_exec_child(mut c: std::process::Command, input: Option<&[u8]>) -> (Vec<u8>, i32) {
-    use std::io::Write;
-    use std::process::Stdio;
-    if __SH_OUT.lock().unwrap().is_some() { c.stdout(Stdio::piped()); } else { let _ = std::io::stdout().flush(); }
-    if input.is_some() { c.stdin(Stdio::piped()); }
-    let Ok(mut ch) = c.spawn() else { return (Vec::new(), 1) };
-    if let (Some(d), Some(mut si)) = (input, ch.stdin.take()) { let _ = si.write_all(d); }
-    ch.wait_with_output().map_or((Vec::new(), 1), |o| (o.stdout, o.status.code().unwrap_or(1)))
+static __SH_OUT: std::sync::Mutex<Option<Vec<u8>>> = std::sync::Mutex::new(None);
+thread_local! { static __SH_OUTFILE_TL: std::cell::RefCell<Option<std::fs::File>> = const { std::cell::RefCell::new(None) }; }
+static __SH_STDIN: std::sync::Mutex<Option<Box<dyn std::io::Read + Send>>> = std::sync::Mutex::new(None);
+static __SH_STDIN_PATH: std::sync::Mutex<Option<std::path::PathBuf>> = std::sync::Mutex::new(None);
+
+static __SH_PIPESTATUS: std::sync::Mutex<Vec<i32>> = std::sync::Mutex::new(Vec::new());
+
+static __SH_RET: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
+
+fn __sh_puts(s: &str) {
+    // constant-echo path for a program that DOES use a redirect/capture
+    // sink: the caller has already joined the words and applied -n/-e,
+    // so this only routes to the active sink before stdout. (A
+    // runtime-free program emits a bare print! instead and never calls
+    // this.)
+    let mut used = false;
+    __SH_OUTFILE_TL.with(|v| { if let Some(f) = v.borrow_mut().as_mut() { let _ = std::io::Write::write_all(f, s.as_bytes()); used = true; } });
+    if used { return; }
+    if let Some(b) = __SH_OUT.lock().unwrap().as_mut() {
+        b.extend_from_slice(s.as_bytes());
+        return;
+    }
+    print!("{}", s);
 }
-fn __sh_capture_rc_argv(argv: &[&str]) -> String {
-    if argv.is_empty() { String::new()} else {
-    let mut c = std::process::Command::new(argv[0]);
-    c.args(&argv[1..]);
-    c.stdout(std::process::Stdio::piped());
-    let (out, _) = __sh_exec_child(c, None);
-    String::from_utf8_lossy(&out).trim_end_matches('\n').to_string() }
-}
+
 fn __sh_spawn(cmd: &str, input: Option<&[u8]>) -> i32 {
+    // a shell-out inside a native stage inherits the stage's stdin
+    // (`echo x | grep -f <(…)` — the grep reads the echo's buffer)
+    let mut input = input.map(|d| d.to_vec());
+    let stdin_path = __SH_STDIN_PATH.lock().unwrap().clone();
+    if input.is_none() && stdin_path.is_none() {
+        if let Some(mut r) = __SH_STDIN.lock().unwrap().take() {
+            let mut d = Vec::new();
+            let _ = std::io::Read::read_to_end(&mut r, &mut d);
+            input = Some(d);
+        }
+    }
+    let want_out = __SH_OUT.lock().unwrap().is_some() || __SH_OUTFILE_TL.with(|v| v.borrow().is_some());
     let mut c = std::process::Command::new("bash");
-    c.args(["-c", cmd]);
-    let (out, rc) = __sh_exec_child(c, input);
-    __sh_sink(&out);
+    c.arg("-c").arg(cmd);
+    if !want_out {
+        // the child inherits fd 1 raw — flush Rust's buffered stdout
+        // first so prints BEFORE the child hit the pipe first
+        let _ = std::io::Write::flush(&mut std::io::stdout());
+    }
+    if want_out { c.stdout(std::process::Stdio::piped()); }
+    if input.is_none() {
+        if let Some(p) = &stdin_path {
+            // the child must see the REAL device fd (`tty < /dev/pts/5`
+            // needs isatty, which a byte pipe lacks)
+            if let Ok(f) = std::fs::File::open(p) {
+                c.stdin(std::process::Stdio::from(f));
+            }
+        }
+    }
+    if input.is_some() { c.stdin(std::process::Stdio::piped()); }
+    let mut ch = match c.spawn() { Ok(x) => x, Err(_) => return 1 };
+    if let Some(data) = input {
+        if let Some(mut si) = ch.stdin.take() { let _ = std::io::Write::write_all(&mut si, &data); }
+    }
+    let mut out = Vec::new();
+    if let Some(mut so) = ch.stdout.take() {
+        let _ = std::io::Read::read_to_end(&mut so, &mut out);
+    }
+    let rc = ch.wait().map(|s| s.code().unwrap_or(1)).unwrap_or(1);
+    if !out.is_empty() {
+        let mut used = false;
+        __SH_OUTFILE_TL.with(|v| { if let Some(f) = v.borrow_mut().as_mut() { let _ = std::io::Write::write_all(f, &out); used = true; } });
+        if !used {
+            if let Some(b) = __SH_OUT.lock().unwrap().as_mut() {
+                b.extend_from_slice(&out);
+            } else {
+                let _ = std::io::Write::write_all(&mut std::io::stdout(), &out);
+            }
+        }
+    }
     rc
 }
-fn __sh_sink(b: &[u8]) {
-    if let Some(o) = __SH_OUT.lock().unwrap().as_mut() { o.extend_from_slice(b); return; }
-    let _ = std::io::Write::write_all(&mut std::io::stdout(), b);
-}
-fn __sh_lines_of(s: &str) -> Vec<String> {
-    if s.is_empty() { return Vec::new(); }
-    let mut v: Vec<String> = s.split('\n').map(str::to_string).collect();
-    if s.ends_with('\n') { v.pop(); }
-    v
-}
-fn __sh_firstn(s: &str, n: i64, from_end: bool) -> String {
-    if n <= 0 { return String::new(); }
-    let ls: Vec<&str> = s.split('\n').collect();
-    if from_end { ls[ls.len().saturating_sub(n as usize)..].join("\n") } else { ls[..(n as usize).min(ls.len())].join("\n") }
+
+type __ShCapState = (Option<Vec<u8>>, Option<Box<dyn std::io::Read + Send>>, Option<std::fs::File>);
+fn __sh_cap_begin() -> __ShCapState {
+    let oldout = __SH_OUTFILE_TL.with(|v| v.borrow_mut().take());
+    let old = __SH_OUT.lock().unwrap().take();
+    *__SH_OUT.lock().unwrap() = Some(Vec::new());
+    let oldin = __SH_STDIN.lock().unwrap().take();
+    (old, oldin, oldout)
 }
 
-fn main() -> std::process::ExitCode {
-    let __SH_RC: Cell<i32> = Cell::new(0);
-    let cut_result: String;
-    let head_result: String;
-    let line_count: String;
-    let tail_result: String;
-    let tr_result: String;
-    let word_count: String;
-    print!("=== Text Processing Commands ===\n");
+fn __sh_cap_end(st: __ShCapState, via_ret: bool) -> String {
+    let (old, oldin, oldout) = st;
+    *__SH_STDIN.lock().unwrap() = oldin;
+    let cap_out = __SH_OUT.lock().unwrap().take().unwrap();
+    *__SH_OUT.lock().unwrap() = old;
+    __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = oldout);
+    let mut s = if !via_ret { String::from_utf8_lossy(&cap_out).to_string() } else {
+        let cap_ret = __SH_RET.lock().unwrap().clone();
+        *__SH_RET.lock().unwrap() = String::new();
+        if cap_out.is_empty() { cap_ret } else { String::from_utf8_lossy(&cap_out).to_string() }
+    };
+    // `$(...)` strips the trailing newlines
+    while s.ends_with('\n') { s.pop(); }
+    s
+}
+
+fn main() {
+    println!("{}", "=== Text Processing Commands ===".to_string());
     let file_content = {
-    let __sh_savedout = __SH_OUT.lock().unwrap().replace(Vec::new());
+    let __cap_state = __sh_cap_begin();
     let mut __sh_pbuf0: Vec<u8> = Vec::new();
-    let _ = __sh_spawn(&format!("{}|{}", "'cat' 'src/main.rs'", "'head' '-5'"),Some(&__sh_pbuf0)); 
-    let __sh_captured = __SH_OUT.lock().unwrap().take().unwrap();
-    *__SH_OUT.lock().unwrap() = __sh_savedout;
-    let mut __sh_str = String::from_utf8_lossy(&__sh_captured).to_string();
-    while __sh_str.ends_with('\n') { __sh_str.pop(); }
-    __sh_str
+    __SH_PIPESTATUS.lock().unwrap().clear();
+    __SH_RC.store(__sh_spawn(&format!("{} | {}", "'cat' 'src/main.rs'".to_string(), "'head' '-5'".to_string()), Some(&__sh_pbuf0)), Ordering::SeqCst);
+    __SH_PIPESTATUS.lock().unwrap().push(__SH_RC.load(Ordering::SeqCst));
+    let __s = __sh_cap_end(__cap_state, false);
+    __s
 };
-    print!("First 5 lines of main.rs:\n");
-    println!("{}", file_content);
-    let grep_result = __sh_capture_rc_argv(&["grep", "-n", "fn", "src/main.rs"]);
-    print!("Lines containing 'fn':\n");
-    println!("{}", grep_result);
+    println!("{}", "First 5 lines of main.rs:".to_string());
+    println!("{}", file_content.clone());
+    let grep_result = { let (__c, __r) = { let __sc = std::process::Command::new("grep").arg("-n").arg("fn").arg("src/main.rs").stdin(std::process::Stdio::inherit()).output(); match __sc { Ok(__sc) => { let mut __ss = String::from_utf8_lossy(&__sc.stdout).to_string(); while __ss.ends_with('\n') { __ss.pop(); } (__ss, __sc.status.code().unwrap_or(1)) }, Err(e) => (String::new(), if e.kind() == std::io::ErrorKind::NotFound { 127 } else { 126 }) } }; __SH_RC.store(__r, Ordering::SeqCst); __c };
+    println!("{}", "Lines containing 'fn':".to_string());
+    println!("{}", grep_result.clone());
     let sed_result = {
-    let __sh_savedout = __SH_OUT.lock().unwrap().replace(Vec::new());
+    let __cap_state = __sh_cap_begin();
     let mut __sh_pbuf1: Vec<u8> = Vec::new();
+    __SH_PIPESTATUS.lock().unwrap().clear();
     {
-    let __sh_savedout = __SH_OUT.lock().unwrap().replace(Vec::new());
-    __sh_sink("Hello World\n".as_bytes());
+    let __sh_oldout2 = __SH_OUTFILE_TL.with(|v| v.borrow_mut().take());
+    let __old = __SH_OUT.lock().unwrap().take();
+    *__SH_OUT.lock().unwrap() = Some(Vec::new());
+    __sh_puts("Hello World\n");
+    __SH_RC.store(0, Ordering::SeqCst);
     __sh_pbuf1 = __SH_OUT.lock().unwrap().take().unwrap();
-    *__SH_OUT.lock().unwrap() = __sh_savedout;
+    *__SH_OUT.lock().unwrap() = __old;
+    __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = __sh_oldout2);
+    __SH_PIPESTATUS.lock().unwrap().push(__SH_RC.load(Ordering::SeqCst));
 }
-    let _ = {let mut c = std::process::Command::new((&["sed", "s/World/Universe/"])[0]);
-    c.args(&(&["sed", "s/World/Universe/"])[1..]);
-    let (out, rc) = __sh_exec_child(c, Some(&__sh_pbuf1));
-    __sh_sink(&out);
-    rc}; 
-    let __sh_captured = __SH_OUT.lock().unwrap().take().unwrap();
-    *__SH_OUT.lock().unwrap() = __sh_savedout;
-    let mut __sh_str = String::from_utf8_lossy(&__sh_captured).to_string();
-    while __sh_str.ends_with('\n') { __sh_str.pop(); }
-    __sh_str
+    __SH_RC.store({ let _ = std::io::Write::flush(&mut std::io::stdout()); match std::process::Command::new("sed").arg("s/World/Universe/").stdin(std::process::Stdio::piped()).stdout(std::process::Stdio::piped()).spawn() {Ok(mut __cc) => { if let Some(mut __ci) = __cc.stdin.take() { let _ = std::io::Write::write_all(&mut __ci, &__sh_pbuf1); } let mut __co: Vec<u8> = Vec::new(); if let Some(mut __cs) = __cc.stdout.take() { let _ = std::io::Read::read_to_end(&mut __cs, &mut __co); } let __cr = __cc.wait().map(|s| s.code().unwrap_or(1)).unwrap_or(1); if !__co.is_empty() { let mut __cu = false; __SH_OUTFILE_TL.with(|v| { if let Some(f) = v.borrow_mut().as_mut() { let _ = std::io::Write::write_all(f, &__co); __cu = true; } }); if !__cu { if let Some(b) = __SH_OUT.lock().unwrap().as_mut() { b.extend_from_slice(&__co); } else { let _ = std::io::Write::write_all(&mut std::io::stdout(), &__co); } } } __cr }, Err(e) => if e.kind() == std::io::ErrorKind::NotFound { 127 } else { 126 } } }, Ordering::SeqCst);
+    __SH_PIPESTATUS.lock().unwrap().push(__SH_RC.load(Ordering::SeqCst));
+    let __s = __sh_cap_end(__cap_state, false);
+    __s
 };
-    println!("Sed result: {}", sed_result);
+    println!("{}", format!("Sed result: {}", sed_result.clone()));
     let awk_result = {
-    let __sh_savedout = __SH_OUT.lock().unwrap().replace(Vec::new());
+    let __cap_state = __sh_cap_begin();
     let mut __sh_pbuf3: Vec<u8> = Vec::new();
+    __SH_PIPESTATUS.lock().unwrap().clear();
     {
-    let __sh_savedout = __SH_OUT.lock().unwrap().replace(Vec::new());
-    __sh_sink("1 2 3 4 5\n".as_bytes());
+    let __sh_oldout4 = __SH_OUTFILE_TL.with(|v| v.borrow_mut().take());
+    let __old = __SH_OUT.lock().unwrap().take();
+    *__SH_OUT.lock().unwrap() = Some(Vec::new());
+    __sh_puts("1 2 3 4 5\n");
+    __SH_RC.store(0, Ordering::SeqCst);
     __sh_pbuf3 = __SH_OUT.lock().unwrap().take().unwrap();
-    *__SH_OUT.lock().unwrap() = __sh_savedout;
+    *__SH_OUT.lock().unwrap() = __old;
+    __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = __sh_oldout4);
+    __SH_PIPESTATUS.lock().unwrap().push(__SH_RC.load(Ordering::SeqCst));
 }
-    let _ = __sh_spawn("'awk' '{print $1 + $2}'",Some(&__sh_pbuf3)); 
-    let __sh_captured = __SH_OUT.lock().unwrap().take().unwrap();
-    *__SH_OUT.lock().unwrap() = __sh_savedout;
-    let mut __sh_str = String::from_utf8_lossy(&__sh_captured).to_string();
-    while __sh_str.ends_with('\n') { __sh_str.pop(); }
-    __sh_str
+    __SH_RC.store({ let _ = std::io::Write::flush(&mut std::io::stdout()); match std::process::Command::new("awk").arg("{print $1 + $2}").stdin(std::process::Stdio::piped()).stdout(std::process::Stdio::piped()).spawn() {Ok(mut __cc) => { if let Some(mut __ci) = __cc.stdin.take() { let _ = std::io::Write::write_all(&mut __ci, &__sh_pbuf3); } let mut __co: Vec<u8> = Vec::new(); if let Some(mut __cs) = __cc.stdout.take() { let _ = std::io::Read::read_to_end(&mut __cs, &mut __co); } let __cr = __cc.wait().map(|s| s.code().unwrap_or(1)).unwrap_or(1); if !__co.is_empty() { let mut __cu = false; __SH_OUTFILE_TL.with(|v| { if let Some(f) = v.borrow_mut().as_mut() { let _ = std::io::Write::write_all(f, &__co); __cu = true; } }); if !__cu { if let Some(b) = __SH_OUT.lock().unwrap().as_mut() { b.extend_from_slice(&__co); } else { let _ = std::io::Write::write_all(&mut std::io::stdout(), &__co); } } } __cr }, Err(e) => if e.kind() == std::io::ErrorKind::NotFound { 127 } else { 126 } } }, Ordering::SeqCst);
+    __SH_PIPESTATUS.lock().unwrap().push(__SH_RC.load(Ordering::SeqCst));
+    let __s = __sh_cap_end(__cap_state, false);
+    __s
 };
-    println!("Awk sum result: {}", awk_result);
-    let sort_result = { let mut __sh_lines: Vec<String> = __sh_lines_of(&("zebra\napple\nbanana".to_string())); __sh_lines.sort();  __sh_lines.join("\n") };
-    print!("Sorted words:\n");
-    println!("{}", sort_result);
-    let uniq_result = { let mut __sh_lines: Vec<String> = __sh_lines_of(&("apple\napple\nbanana\nbanana\ncherry".to_string())); __sh_lines.dedup(); __sh_lines.join("\n") };
-    print!("Unique words:\n");
-    println!("{}", uniq_result);
-    word_count = ("Hello World".to_string().split_whitespace().count() as i64).to_string();
-    line_count = ("line1\nline2\nline3\n".to_string().matches('\n').count() as i64).to_string();
-    println!("Word count: {}", word_count);
-    println!("Line count: {}", line_count);
-    head_result = __sh_firstn(&("1\n2\n3\n4\n5\n6\n7\n8\n9\n10".to_string()), 3, false);
-    println!("First 3 numbers: {}", head_result);
-    tail_result = __sh_firstn(&("1\n2\n3\n4\n5\n6\n7\n8\n9\n10".to_string()), 3, true);
-    println!("Last 3 numbers: {}", tail_result);
-    cut_result = { let __sh_s: String = "apple:banana:cherry".to_string(); let __sh_d: &str = ":"; if !__sh_s.contains(__sh_d) { if false { String::new() } else { __sh_s } } else { __sh_s.split(__sh_d).enumerate() .filter(|(i, _)| [1].contains(i)) .map(|(_, f)| f).collect::<Vec<&str>>().join(":") } };
-    println!("Second field: {}", cut_result);
-    let _ = std::fs::write("temp1.txt", "1\n2\n3\n");
-    let _ = std::fs::write("temp2.txt", "a\nb\nc\n");
-    let paste_result = {
-    let __sh_savedout = __SH_OUT.lock().unwrap().replace(Vec::new());
+    println!("{}", format!("Awk sum result: {}", awk_result.clone()));
+    let sort_result = {
+    let __cap_state = __sh_cap_begin();
     let mut __sh_pbuf5: Vec<u8> = Vec::new();
-    let _ = __sh_spawn(&format!("{}|{}", "'paste' 'temp1.txt' 'temp2.txt'", "'sed' 's/\\t/ /g'"),Some(&__sh_pbuf5)); 
-    let __sh_captured = __SH_OUT.lock().unwrap().take().unwrap();
-    *__SH_OUT.lock().unwrap() = __sh_savedout;
-    let mut __sh_str = String::from_utf8_lossy(&__sh_captured).to_string();
-    while __sh_str.ends_with('\n') { __sh_str.pop(); }
-    __sh_str
-};
-    print!("Pasted columns:\n");
-    println!("{}", paste_result);
+    __SH_PIPESTATUS.lock().unwrap().clear();
     {
-        let mut __sh_status: i32 = 0;
-        let err_text = |__e: &std::io::Error| -> String { match __e.kind() {
-            std::io::ErrorKind::NotFound => "No such file or directory".into(),
-            std::io::ErrorKind::PermissionDenied => "Permission denied".into(),
-            std::io::ErrorKind::AlreadyExists => "File exists".into(),
-            std::io::ErrorKind::IsADirectory => "Is a directory".into(),
-            std::io::ErrorKind::NotADirectory => "Not a directory".into(),
-            _ => __e.to_string() } };
-        for __sh_path in &vec!["temp1.txt".to_string(), "temp2.txt".to_string()] {
-            match std::fs::symlink_metadata(__sh_path) {
-                Ok(__sh_mapped) => {
-            if __sh_mapped.is_dir() {
-                eprintln!("rm: cannot remove '{}': Is a directory", __sh_path);
-                __sh_status = 1;
-                continue;
-            }
-            let __sh_res = std::fs::remove_file(__sh_path);
-                    if let Err(__sh_err) = __sh_res {
-                        if __sh_err.kind() == std::io::ErrorKind::NotFound { /* -f: a missing path is not an error */ } else {
-                            eprintln!("rm: cannot remove '{}': {}", __sh_path, err_text(&__sh_err));
-                            __sh_status = 1;
-                        }
-                    }
-                }
-                Err(__sh_err) => {
-                        if __sh_err.kind() == std::io::ErrorKind::NotFound { /* -f: a missing path is not an error */ } else {
-                            eprintln!("rm: cannot remove '{}': {}", __sh_path, err_text(&__sh_err));
-                            __sh_status = 1;
-                        }
-                }
-            }
-        }
-    }
-    let _ = std::fs::write("file1.txt", "apple\nbanana\ncherry\n");
-    let _ = std::fs::write("file2.txt", "banana\ncherry\ndate\n");
-    let comm_result = __sh_capture_rc_argv(&["comm", "-12", "file1.txt", "file2.txt"]);
-    print!("Common lines:\n");
-    println!("{}", comm_result);
-    let diff_result = __sh_capture_rc_argv(&["diff", "file1.txt", "file2.txt"]);
-    print!("File differences:\n");
-    println!("{}", diff_result);
-    tr_result = "HELLO WORLD".to_string().chars().map(|__sh_ch| match "ABCDEFGHIJKLMNOPQRSTUVWXYZ".chars().position(|__sh_from_ch| __sh_from_ch == __sh_ch) { Some(i) => "abcdefghijklmnopqrstuvwxyz".chars().nth(i.min(25)).unwrap_or(__sh_ch), None => __sh_ch }).collect::<String>();
-    println!("Lowercase: {}", tr_result);
-    let xargs_result = {
-    let __sh_savedout = __SH_OUT.lock().unwrap().replace(Vec::new());
-    let mut __sh_pbuf6: Vec<u8> = Vec::new();
-    {
-    let __sh_savedout = __SH_OUT.lock().unwrap().replace(Vec::new());
-    __sh_sink("1 2 3\n".as_bytes());
-    __sh_pbuf6 = __SH_OUT.lock().unwrap().take().unwrap();
-    *__SH_OUT.lock().unwrap() = __sh_savedout;
+    let __sh_oldout6 = __SH_OUTFILE_TL.with(|v| v.borrow_mut().take());
+    let __old = __SH_OUT.lock().unwrap().take();
+    *__SH_OUT.lock().unwrap() = Some(Vec::new());
+    __sh_puts("zebra\napple\nbanana\n");
+    __SH_RC.store(0, Ordering::SeqCst);
+    __sh_pbuf5 = __SH_OUT.lock().unwrap().take().unwrap();
+    *__SH_OUT.lock().unwrap() = __old;
+    __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = __sh_oldout6);
+    __SH_PIPESTATUS.lock().unwrap().push(__SH_RC.load(Ordering::SeqCst));
 }
-    let _ = __sh_spawn("'xargs' '-n' '1' 'echo' 'Number:'",Some(&__sh_pbuf6)); 
-    let __sh_captured = __SH_OUT.lock().unwrap().take().unwrap();
-    *__SH_OUT.lock().unwrap() = __sh_savedout;
-    let mut __sh_str = String::from_utf8_lossy(&__sh_captured).to_string();
-    while __sh_str.ends_with('\n') { __sh_str.pop(); }
-    __sh_str
+    __SH_RC.store({ let _ = std::io::Write::flush(&mut std::io::stdout()); match std::process::Command::new("sort").stdin(std::process::Stdio::piped()).stdout(std::process::Stdio::piped()).spawn() {Ok(mut __cc) => { if let Some(mut __ci) = __cc.stdin.take() { let _ = std::io::Write::write_all(&mut __ci, &__sh_pbuf5); } let mut __co: Vec<u8> = Vec::new(); if let Some(mut __cs) = __cc.stdout.take() { let _ = std::io::Read::read_to_end(&mut __cs, &mut __co); } let __cr = __cc.wait().map(|s| s.code().unwrap_or(1)).unwrap_or(1); if !__co.is_empty() { let mut __cu = false; __SH_OUTFILE_TL.with(|v| { if let Some(f) = v.borrow_mut().as_mut() { let _ = std::io::Write::write_all(f, &__co); __cu = true; } }); if !__cu { if let Some(b) = __SH_OUT.lock().unwrap().as_mut() { b.extend_from_slice(&__co); } else { let _ = std::io::Write::write_all(&mut std::io::stdout(), &__co); } } } __cr }, Err(e) => if e.kind() == std::io::ErrorKind::NotFound { 127 } else { 126 } } }, Ordering::SeqCst);
+    __SH_PIPESTATUS.lock().unwrap().push(__SH_RC.load(Ordering::SeqCst));
+    let __s = __sh_cap_end(__cap_state, false);
+    __s
 };
-    print!("Xargs result:\n");
-    println!("{}", xargs_result);
+    println!("{}", "Sorted words:".to_string());
+    println!("{}", sort_result.clone());
+    let uniq_result = {
+    let __cap_state = __sh_cap_begin();
+    let mut __sh_pbuf7: Vec<u8> = Vec::new();
+    __SH_PIPESTATUS.lock().unwrap().clear();
     {
-        let mut __sh_status: i32 = 0;
-        let err_text = |__e: &std::io::Error| -> String { match __e.kind() {
-            std::io::ErrorKind::NotFound => "No such file or directory".into(),
-            std::io::ErrorKind::PermissionDenied => "Permission denied".into(),
-            std::io::ErrorKind::AlreadyExists => "File exists".into(),
-            std::io::ErrorKind::IsADirectory => "Is a directory".into(),
-            std::io::ErrorKind::NotADirectory => "Not a directory".into(),
-            _ => __e.to_string() } };
-        for __sh_path in &vec!["file1.txt".to_string(), "file2.txt".to_string()] {
-            match std::fs::symlink_metadata(__sh_path) {
-                Ok(__sh_mapped) => {
-            if __sh_mapped.is_dir() {
-                eprintln!("rm: cannot remove '{}': Is a directory", __sh_path);
-                __sh_status = 1;
-                continue;
-            }
-            let __sh_res = std::fs::remove_file(__sh_path);
-                    if let Err(__sh_err) = __sh_res {
-                        if __sh_err.kind() == std::io::ErrorKind::NotFound { /* -f: a missing path is not an error */ } else {
-                            eprintln!("rm: cannot remove '{}': {}", __sh_path, err_text(&__sh_err));
-                            __sh_status = 1;
-                        }
-                    }
-                }
-                Err(__sh_err) => {
-                        if __sh_err.kind() == std::io::ErrorKind::NotFound { /* -f: a missing path is not an error */ } else {
-                            eprintln!("rm: cannot remove '{}': {}", __sh_path, err_text(&__sh_err));
-                            __sh_status = 1;
-                        }
-                }
-            }
-        }
-        __SH_RC.set(__sh_status);
+    let __sh_oldout8 = __SH_OUTFILE_TL.with(|v| v.borrow_mut().take());
+    let __old = __SH_OUT.lock().unwrap().take();
+    *__SH_OUT.lock().unwrap() = Some(Vec::new());
+    __sh_puts("apple\napple\nbanana\nbanana\ncherry\n");
+    __SH_RC.store(0, Ordering::SeqCst);
+    __sh_pbuf7 = __SH_OUT.lock().unwrap().take().unwrap();
+    *__SH_OUT.lock().unwrap() = __old;
+    __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = __sh_oldout8);
+    __SH_PIPESTATUS.lock().unwrap().push(__SH_RC.load(Ordering::SeqCst));
+}
+    __SH_RC.store({ let _ = std::io::Write::flush(&mut std::io::stdout()); match std::process::Command::new("uniq").stdin(std::process::Stdio::piped()).stdout(std::process::Stdio::piped()).spawn() {Ok(mut __cc) => { if let Some(mut __ci) = __cc.stdin.take() { let _ = std::io::Write::write_all(&mut __ci, &__sh_pbuf7); } let mut __co: Vec<u8> = Vec::new(); if let Some(mut __cs) = __cc.stdout.take() { let _ = std::io::Read::read_to_end(&mut __cs, &mut __co); } let __cr = __cc.wait().map(|s| s.code().unwrap_or(1)).unwrap_or(1); if !__co.is_empty() { let mut __cu = false; __SH_OUTFILE_TL.with(|v| { if let Some(f) = v.borrow_mut().as_mut() { let _ = std::io::Write::write_all(f, &__co); __cu = true; } }); if !__cu { if let Some(b) = __SH_OUT.lock().unwrap().as_mut() { b.extend_from_slice(&__co); } else { let _ = std::io::Write::write_all(&mut std::io::stdout(), &__co); } } } __cr }, Err(e) => if e.kind() == std::io::ErrorKind::NotFound { 127 } else { 126 } } }, Ordering::SeqCst);
+    __SH_PIPESTATUS.lock().unwrap().push(__SH_RC.load(Ordering::SeqCst));
+    let __s = __sh_cap_end(__cap_state, false);
+    __s
+};
+    println!("{}", "Unique words:".to_string());
+    println!("{}", uniq_result.clone());
+    let word_count = {
+    let __cap_state = __sh_cap_begin();
+    let mut __sh_pbuf9: Vec<u8> = Vec::new();
+    __SH_PIPESTATUS.lock().unwrap().clear();
+    {
+    let __sh_oldout10 = __SH_OUTFILE_TL.with(|v| v.borrow_mut().take());
+    let __old = __SH_OUT.lock().unwrap().take();
+    *__SH_OUT.lock().unwrap() = Some(Vec::new());
+    __sh_puts("Hello World\n");
+    __SH_RC.store(0, Ordering::SeqCst);
+    __sh_pbuf9 = __SH_OUT.lock().unwrap().take().unwrap();
+    *__SH_OUT.lock().unwrap() = __old;
+    __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = __sh_oldout10);
+    __SH_PIPESTATUS.lock().unwrap().push(__SH_RC.load(Ordering::SeqCst));
+}
+    __SH_RC.store({ let _ = std::io::Write::flush(&mut std::io::stdout()); match std::process::Command::new("wc").arg("-w").stdin(std::process::Stdio::piped()).stdout(std::process::Stdio::piped()).spawn() {Ok(mut __cc) => { if let Some(mut __ci) = __cc.stdin.take() { let _ = std::io::Write::write_all(&mut __ci, &__sh_pbuf9); } let mut __co: Vec<u8> = Vec::new(); if let Some(mut __cs) = __cc.stdout.take() { let _ = std::io::Read::read_to_end(&mut __cs, &mut __co); } let __cr = __cc.wait().map(|s| s.code().unwrap_or(1)).unwrap_or(1); if !__co.is_empty() { let mut __cu = false; __SH_OUTFILE_TL.with(|v| { if let Some(f) = v.borrow_mut().as_mut() { let _ = std::io::Write::write_all(f, &__co); __cu = true; } }); if !__cu { if let Some(b) = __SH_OUT.lock().unwrap().as_mut() { b.extend_from_slice(&__co); } else { let _ = std::io::Write::write_all(&mut std::io::stdout(), &__co); } } } __cr }, Err(e) => if e.kind() == std::io::ErrorKind::NotFound { 127 } else { 126 } } }, Ordering::SeqCst);
+    __SH_PIPESTATUS.lock().unwrap().push(__SH_RC.load(Ordering::SeqCst));
+    let __s = __sh_cap_end(__cap_state, false);
+    __s
+};
+    let line_count = {
+    let __cap_state = __sh_cap_begin();
+    let mut __sh_pbuf11: Vec<u8> = Vec::new();
+    __SH_PIPESTATUS.lock().unwrap().clear();
+    {
+    let __sh_oldout12 = __SH_OUTFILE_TL.with(|v| v.borrow_mut().take());
+    let __old = __SH_OUT.lock().unwrap().take();
+    *__SH_OUT.lock().unwrap() = Some(Vec::new());
+    __sh_puts("line1\nline2\nline3\n");
+    __SH_RC.store(0, Ordering::SeqCst);
+    __sh_pbuf11 = __SH_OUT.lock().unwrap().take().unwrap();
+    *__SH_OUT.lock().unwrap() = __old;
+    __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = __sh_oldout12);
+    __SH_PIPESTATUS.lock().unwrap().push(__SH_RC.load(Ordering::SeqCst));
+}
+    __SH_RC.store({ let _ = std::io::Write::flush(&mut std::io::stdout()); match std::process::Command::new("wc").arg("-l").stdin(std::process::Stdio::piped()).stdout(std::process::Stdio::piped()).spawn() {Ok(mut __cc) => { if let Some(mut __ci) = __cc.stdin.take() { let _ = std::io::Write::write_all(&mut __ci, &__sh_pbuf11); } let mut __co: Vec<u8> = Vec::new(); if let Some(mut __cs) = __cc.stdout.take() { let _ = std::io::Read::read_to_end(&mut __cs, &mut __co); } let __cr = __cc.wait().map(|s| s.code().unwrap_or(1)).unwrap_or(1); if !__co.is_empty() { let mut __cu = false; __SH_OUTFILE_TL.with(|v| { if let Some(f) = v.borrow_mut().as_mut() { let _ = std::io::Write::write_all(f, &__co); __cu = true; } }); if !__cu { if let Some(b) = __SH_OUT.lock().unwrap().as_mut() { b.extend_from_slice(&__co); } else { let _ = std::io::Write::write_all(&mut std::io::stdout(), &__co); } } } __cr }, Err(e) => if e.kind() == std::io::ErrorKind::NotFound { 127 } else { 126 } } }, Ordering::SeqCst);
+    __SH_PIPESTATUS.lock().unwrap().push(__SH_RC.load(Ordering::SeqCst));
+    let __s = __sh_cap_end(__cap_state, false);
+    __s
+};
+    println!("{}", format!("Word count: {}", word_count.clone()));
+    println!("{}", format!("Line count: {}", line_count.clone()));
+    let head_result = {
+    let __cap_state = __sh_cap_begin();
+    let mut __sh_pbuf13: Vec<u8> = Vec::new();
+    __SH_PIPESTATUS.lock().unwrap().clear();
+    __SH_RC.store(__sh_spawn(&format!("{} | {}", "'seq' '1' '10'".to_string(), "'head' '-3'".to_string()), Some(&__sh_pbuf13)), Ordering::SeqCst);
+    __SH_PIPESTATUS.lock().unwrap().push(__SH_RC.load(Ordering::SeqCst));
+    let __s = __sh_cap_end(__cap_state, false);
+    __s
+};
+    println!("{}", format!("First 3 numbers: {}", head_result.clone()));
+    let tail_result = {
+    let __cap_state = __sh_cap_begin();
+    let mut __sh_pbuf14: Vec<u8> = Vec::new();
+    __SH_PIPESTATUS.lock().unwrap().clear();
+    __SH_RC.store(__sh_spawn(&format!("{} | {}", "'seq' '1' '10'".to_string(), "'tail' '-3'".to_string()), Some(&__sh_pbuf14)), Ordering::SeqCst);
+    __SH_PIPESTATUS.lock().unwrap().push(__SH_RC.load(Ordering::SeqCst));
+    let __s = __sh_cap_end(__cap_state, false);
+    __s
+};
+    println!("{}", format!("Last 3 numbers: {}", tail_result.clone()));
+    let cut_result = {
+    let __cap_state = __sh_cap_begin();
+    let mut __sh_pbuf15: Vec<u8> = Vec::new();
+    __SH_PIPESTATUS.lock().unwrap().clear();
+    {
+    let __sh_oldout16 = __SH_OUTFILE_TL.with(|v| v.borrow_mut().take());
+    let __old = __SH_OUT.lock().unwrap().take();
+    *__SH_OUT.lock().unwrap() = Some(Vec::new());
+    __sh_puts("apple:banana:cherry\n");
+    __SH_RC.store(0, Ordering::SeqCst);
+    __sh_pbuf15 = __SH_OUT.lock().unwrap().take().unwrap();
+    *__SH_OUT.lock().unwrap() = __old;
+    __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = __sh_oldout16);
+    __SH_PIPESTATUS.lock().unwrap().push(__SH_RC.load(Ordering::SeqCst));
+}
+    __SH_RC.store({ let _ = std::io::Write::flush(&mut std::io::stdout()); match std::process::Command::new("cut").arg("-d").arg(":").arg("-f").arg("2").stdin(std::process::Stdio::piped()).stdout(std::process::Stdio::piped()).spawn() {Ok(mut __cc) => { if let Some(mut __ci) = __cc.stdin.take() { let _ = std::io::Write::write_all(&mut __ci, &__sh_pbuf15); } let mut __co: Vec<u8> = Vec::new(); if let Some(mut __cs) = __cc.stdout.take() { let _ = std::io::Read::read_to_end(&mut __cs, &mut __co); } let __cr = __cc.wait().map(|s| s.code().unwrap_or(1)).unwrap_or(1); if !__co.is_empty() { let mut __cu = false; __SH_OUTFILE_TL.with(|v| { if let Some(f) = v.borrow_mut().as_mut() { let _ = std::io::Write::write_all(f, &__co); __cu = true; } }); if !__cu { if let Some(b) = __SH_OUT.lock().unwrap().as_mut() { b.extend_from_slice(&__co); } else { let _ = std::io::Write::write_all(&mut std::io::stdout(), &__co); } } } __cr }, Err(e) => if e.kind() == std::io::ErrorKind::NotFound { 127 } else { 126 } } }, Ordering::SeqCst);
+    __SH_PIPESTATUS.lock().unwrap().push(__SH_RC.load(Ordering::SeqCst));
+    let __s = __sh_cap_end(__cap_state, false);
+    __s
+};
+    println!("{}", format!("Second field: {}", cut_result.clone()));
+    {
+    let _ = std::io::Write::write_all(&mut std::fs::File::create("temp1.txt").unwrap_or_else(|_| std::fs::File::open("/dev/null").unwrap()), "1\n2\n3\n".as_bytes());
     }
-    std::process::ExitCode::from(__SH_RC.get() as u8)
+    {
+    let _ = std::io::Write::write_all(&mut std::fs::File::create("temp2.txt").unwrap_or_else(|_| std::fs::File::open("/dev/null").unwrap()), "a\nb\nc\n".as_bytes());
+    }
+    let paste_result = {
+    let __cap_state = __sh_cap_begin();
+    let mut __sh_pbuf17: Vec<u8> = Vec::new();
+    __SH_PIPESTATUS.lock().unwrap().clear();
+    __SH_RC.store(__sh_spawn(&format!("{} | {}", "'paste' 'temp1.txt' 'temp2.txt'".to_string(), "'sed' 's/\\t/ /g'".to_string()), Some(&__sh_pbuf17)), Ordering::SeqCst);
+    __SH_PIPESTATUS.lock().unwrap().push(__SH_RC.load(Ordering::SeqCst));
+    let __s = __sh_cap_end(__cap_state, false);
+    __s
+};
+    println!("{}", "Pasted columns:".to_string());
+    println!("{}", paste_result.clone());
+    __SH_RC.store({ let _ = std::io::Write::flush(&mut std::io::stdout()); match std::process::Command::new("rm").arg("-f").arg("temp1.txt").arg("temp2.txt").status() { Ok(s) => s.code().unwrap_or(1), Err(e) => if e.kind() == std::io::ErrorKind::NotFound { 127 } else { 126 } } }, Ordering::SeqCst);
+    {
+    let _ = std::io::Write::write_all(&mut std::fs::File::create("file1.txt").unwrap_or_else(|_| std::fs::File::open("/dev/null").unwrap()), "apple\nbanana\ncherry\n".as_bytes());
+    }
+    {
+    let _ = std::io::Write::write_all(&mut std::fs::File::create("file2.txt").unwrap_or_else(|_| std::fs::File::open("/dev/null").unwrap()), "banana\ncherry\ndate\n".as_bytes());
+    }
+    let comm_result = { let (__c, __r) = { let __sc = std::process::Command::new("comm").arg("-12").arg("file1.txt").arg("file2.txt").stdin(std::process::Stdio::inherit()).output(); match __sc { Ok(__sc) => { let mut __ss = String::from_utf8_lossy(&__sc.stdout).to_string(); while __ss.ends_with('\n') { __ss.pop(); } (__ss, __sc.status.code().unwrap_or(1)) }, Err(e) => (String::new(), if e.kind() == std::io::ErrorKind::NotFound { 127 } else { 126 }) } }; __SH_RC.store(__r, Ordering::SeqCst); __c };
+    println!("{}", "Common lines:".to_string());
+    println!("{}", comm_result.clone());
+    let diff_result = { let (__c, __r) = { let __sc = std::process::Command::new("diff").arg("file1.txt").arg("file2.txt").stdin(std::process::Stdio::inherit()).output(); match __sc { Ok(__sc) => { let mut __ss = String::from_utf8_lossy(&__sc.stdout).to_string(); while __ss.ends_with('\n') { __ss.pop(); } (__ss, __sc.status.code().unwrap_or(1)) }, Err(e) => (String::new(), if e.kind() == std::io::ErrorKind::NotFound { 127 } else { 126 }) } }; __SH_RC.store(__r, Ordering::SeqCst); __c };
+    println!("{}", "File differences:".to_string());
+    println!("{}", diff_result.clone());
+    let tr_result = {
+    let __cap_state = __sh_cap_begin();
+    let mut __sh_pbuf18: Vec<u8> = Vec::new();
+    __SH_PIPESTATUS.lock().unwrap().clear();
+    {
+    let __sh_oldout19 = __SH_OUTFILE_TL.with(|v| v.borrow_mut().take());
+    let __old = __SH_OUT.lock().unwrap().take();
+    *__SH_OUT.lock().unwrap() = Some(Vec::new());
+    __sh_puts("HELLO WORLD\n");
+    __SH_RC.store(0, Ordering::SeqCst);
+    __sh_pbuf18 = __SH_OUT.lock().unwrap().take().unwrap();
+    *__SH_OUT.lock().unwrap() = __old;
+    __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = __sh_oldout19);
+    __SH_PIPESTATUS.lock().unwrap().push(__SH_RC.load(Ordering::SeqCst));
+}
+    __SH_RC.store({ let _ = std::io::Write::flush(&mut std::io::stdout()); match std::process::Command::new("tr").arg("A-Z").arg("a-z").stdin(std::process::Stdio::piped()).stdout(std::process::Stdio::piped()).spawn() {Ok(mut __cc) => { if let Some(mut __ci) = __cc.stdin.take() { let _ = std::io::Write::write_all(&mut __ci, &__sh_pbuf18); } let mut __co: Vec<u8> = Vec::new(); if let Some(mut __cs) = __cc.stdout.take() { let _ = std::io::Read::read_to_end(&mut __cs, &mut __co); } let __cr = __cc.wait().map(|s| s.code().unwrap_or(1)).unwrap_or(1); if !__co.is_empty() { let mut __cu = false; __SH_OUTFILE_TL.with(|v| { if let Some(f) = v.borrow_mut().as_mut() { let _ = std::io::Write::write_all(f, &__co); __cu = true; } }); if !__cu { if let Some(b) = __SH_OUT.lock().unwrap().as_mut() { b.extend_from_slice(&__co); } else { let _ = std::io::Write::write_all(&mut std::io::stdout(), &__co); } } } __cr }, Err(e) => if e.kind() == std::io::ErrorKind::NotFound { 127 } else { 126 } } }, Ordering::SeqCst);
+    __SH_PIPESTATUS.lock().unwrap().push(__SH_RC.load(Ordering::SeqCst));
+    let __s = __sh_cap_end(__cap_state, false);
+    __s
+};
+    println!("{}", format!("Lowercase: {}", tr_result.clone()));
+    let xargs_result = {
+    let __cap_state = __sh_cap_begin();
+    let mut __sh_pbuf20: Vec<u8> = Vec::new();
+    __SH_PIPESTATUS.lock().unwrap().clear();
+    {
+    let __sh_oldout21 = __SH_OUTFILE_TL.with(|v| v.borrow_mut().take());
+    let __old = __SH_OUT.lock().unwrap().take();
+    *__SH_OUT.lock().unwrap() = Some(Vec::new());
+    __sh_puts("1 2 3\n");
+    __SH_RC.store(0, Ordering::SeqCst);
+    __sh_pbuf20 = __SH_OUT.lock().unwrap().take().unwrap();
+    *__SH_OUT.lock().unwrap() = __old;
+    __SH_OUTFILE_TL.with(|v| *v.borrow_mut() = __sh_oldout21);
+    __SH_PIPESTATUS.lock().unwrap().push(__SH_RC.load(Ordering::SeqCst));
+}
+    __SH_RC.store({ let _ = std::io::Write::flush(&mut std::io::stdout()); match std::process::Command::new("xargs").arg("-n").arg("1").arg("echo").arg("Number:").stdin(std::process::Stdio::piped()).stdout(std::process::Stdio::piped()).spawn() {Ok(mut __cc) => { if let Some(mut __ci) = __cc.stdin.take() { let _ = std::io::Write::write_all(&mut __ci, &__sh_pbuf20); } let mut __co: Vec<u8> = Vec::new(); if let Some(mut __cs) = __cc.stdout.take() { let _ = std::io::Read::read_to_end(&mut __cs, &mut __co); } let __cr = __cc.wait().map(|s| s.code().unwrap_or(1)).unwrap_or(1); if !__co.is_empty() { let mut __cu = false; __SH_OUTFILE_TL.with(|v| { if let Some(f) = v.borrow_mut().as_mut() { let _ = std::io::Write::write_all(f, &__co); __cu = true; } }); if !__cu { if let Some(b) = __SH_OUT.lock().unwrap().as_mut() { b.extend_from_slice(&__co); } else { let _ = std::io::Write::write_all(&mut std::io::stdout(), &__co); } } } __cr }, Err(e) => if e.kind() == std::io::ErrorKind::NotFound { 127 } else { 126 } } }, Ordering::SeqCst);
+    __SH_PIPESTATUS.lock().unwrap().push(__SH_RC.load(Ordering::SeqCst));
+    let __s = __sh_cap_end(__cap_state, false);
+    __s
+};
+    println!("{}", "Xargs result:".to_string());
+    println!("{}", xargs_result.clone());
+    __SH_RC.store({ let _ = std::io::Write::flush(&mut std::io::stdout()); match std::process::Command::new("rm").arg("-f").arg("file1.txt").arg("file2.txt").status() { Ok(s) => s.code().unwrap_or(1), Err(e) => if e.kind() == std::io::ErrorKind::NotFound { 127 } else { 126 } } }, Ordering::SeqCst);
+    std::process::exit(__SH_RC.load(Ordering::SeqCst));
 }

@@ -11,15 +11,9 @@ function __sh2_setrc
     return $argv[1]
 end
 
-set existing (begin
-readlink -e /usr/bin/vi
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
-set missing (begin
-readlink -m /nonexistent/path
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
-set full (begin
-readlink -f /usr/bin/python3
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+set existing (readlink -e /usr/bin/vi | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+set missing (readlink -m /nonexistent/path | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+set full (readlink -f /usr/bin/python3 | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
 printf '%s\n' "Existing: $existing"
 printf '%s\n' "Missing:  $missing"
 printf '%s\n' "Full:     $full"

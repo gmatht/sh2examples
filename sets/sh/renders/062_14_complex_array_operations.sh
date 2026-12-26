@@ -67,7 +67,7 @@ _arr_slice() {
     printf '\n'
 }
 
-printf '%s\n' 'Testing complex array operations...'
+echo 'Testing complex array operations...'
 array_0=item1; array_1=item2; array_2=item3; array_len=3
 eval "array_${array_len}=\"item4\""; array_len=$((array_len + 1))
 printf '%s\n' "Array: $(_arr_expand array)"

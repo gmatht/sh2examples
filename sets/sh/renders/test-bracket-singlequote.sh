@@ -6,6 +6,5 @@
 # - '(( ))' arithmetic: required for integer comparison in conditions
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
-printf '%s' 'a [Y/n] b
-'
+printf '%s [Y/n] %s\n' a b
 printf '%s\n' "exit: $?"

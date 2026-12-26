@@ -1,17 +1,15 @@
 #!/usr/bin/env perl
 use strict;
 use warnings;
-my $VAR;
-my $VAR2;
-
-$VAR = ("hello" // '');  # line 3
-$ENV{VAR} = ${VAR} if exists $ENV{VAR};
-$VAR2 = ("world" // '');  # line 4
-$ENV{VAR2} = ${VAR2} if exists $ENV{VAR2};
-print("$VAR more $VAR2 text\n");$? = 0 << 8;
-print("VAR=[hello]\n");
-$? = 0 << 8;
-print("VAR2=[world]\n");
-$? = 0 << 8;
-
-exit $? >> 8;
+$ENV{VAR} = "hello";
+$ENV{VAR2} = "world";
+$? = 0;
+{
+        open(my $__sv0, "<&", \*STDIN) or die;
+        my $__hs = "hello more world text\n";
+        open(STDIN, "<", \$__hs) or die;
+    system("cat");
+        open(STDIN, "<&", $__sv0);
+}
+printf("%s=[%s]\n", "VAR", "hello");
+printf("%s=[%s]\n", "VAR2", "world");

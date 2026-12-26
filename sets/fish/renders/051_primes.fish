@@ -18,7 +18,7 @@ end
 set y (math --scale 0 "$y + 2")
 set -a z a b
 set -a z (string sub --start 1 --length 1 -- "$primes")
-printf '%s\n' '=== Prime Number Generator (first 1000 primes) ==='
+echo '=== Prime Number Generator (first 1000 primes) ==='
 function is_prime
     set -l n "$argv[1]"
     if [ "$n" -lt 2 ]
@@ -40,8 +40,8 @@ function is_prime
     end
     return 0
 end
-printf '%s\n' 'Finding first 100 prime numbers...'
-printf '%s\n' 'This may take a while...'
+echo 'Finding first 100 prime numbers...'
+echo 'This may take a while...'
 set primes 2
 set count 1
 set candidate 3
@@ -55,9 +55,9 @@ while [ "$count" -lt 100 ]
     end
     set candidate (math --scale 0 "($candidate + 2)")
 end
-printf '%s\n' ''
-printf '%s\n' 'First 1000 prime numbers found!'
+echo ''
+echo 'First 1000 prime numbers found!'
 printf '%s\n' (string join '' -- "Count: " (count $primes))
 printf '%s\n' (string join '' -- "First 10: " (string join ' ' $primes[1..10]))
 printf '%s\n' (string join '' -- "Last 10: " (string join ' ' $primes[-10..-1]))
-printf '%s\n' 'Prime number generation complete!'
+echo 'Prime number generation complete!'

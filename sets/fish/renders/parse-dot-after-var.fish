@@ -6,9 +6,7 @@
 # - 'math' for arithmetic (no $(( )))
 # - command substitution uses (cmd) not $(cmd)
 #
-set DEST /path/to/file
 if ! command <"/path/to/file"".new" >"/path/to/file"".neww"
-    printf '%s\n' failed
+    echo failed
 end
-printf '%s' 'DEST=[/path/to/file]
-'
+printf '%s=[%s]\\n' DEST /path/to/file

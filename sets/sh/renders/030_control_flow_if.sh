@@ -7,8 +7,8 @@
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
 if [ -f "file.txt" ]; then
-    printf '%s\n' 'File exists'
+    echo 'File exists'
 else
-    printf '%s\n' 'File does not exist'
+    echo 'File does not exist'
 fi
 printf '%s\n' "exit: $?"

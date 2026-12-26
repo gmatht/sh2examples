@@ -8,5 +8,4 @@
 #
 set -e LIST
 set -a LIST item1 item2
-printf '%s' "LIST=["$(test -n "$LIST[1]"; and printf '%s' "$LIST[1]"; or printf '%s' "")"]
-"
+printf '%s=[%s]\\n' LIST (test -n "$LIST[1]"; and printf '%s' "$LIST[1]"; or printf '%s' "")

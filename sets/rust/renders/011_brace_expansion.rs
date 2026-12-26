@@ -1,25 +1,115 @@
-fn __sh_q(s: &str) -> String { format!("'{}'", s.replace('\'', "'\\''")) }
+use std::sync::atomic::Ordering;
 
-fn __sh_exec_child(mut c: std::process::Command) -> i32 {
-    let _ = std::io::Write::flush(&mut std::io::stdout());
-    c.spawn().map_or(1, |mut ch| ch.wait().map_or(1, |s| s.code().unwrap_or(1)))
+static __SH_RC: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
+
+static __SH_OUT: std::sync::Mutex<Option<Vec<u8>>> = std::sync::Mutex::new(None);
+thread_local! { static __SH_OUTFILE_TL: std::cell::RefCell<Option<std::fs::File>> = const { std::cell::RefCell::new(None) }; }
+static __SH_STDIN: std::sync::Mutex<Option<Box<dyn std::io::Read + Send>>> = std::sync::Mutex::new(None);
+static __SH_STDIN_PATH: std::sync::Mutex<Option<std::path::PathBuf>> = std::sync::Mutex::new(None);
+
+fn __sh_q(s: &str) -> String {
+    let mut o = String::with_capacity(s.len() + 8);
+    o.push('\'');
+    for c in s.chars() {
+        if c == '\'' { o.push_str("'\\''"); } else { o.push(c); }
+    }
+    o.push('\'');
+    o
 }
 
-fn __sh_spawn_argv(argv: &[&str]) -> i32 {
-    if argv.is_empty() { return 0; }
-    let mut c = std::process::Command::new(argv[0]);
-    c.args(&argv[1..]);
-    __sh_exec_child(c)
+fn __sh_wq(ws: &[String]) -> String {
+    let mut o = String::new();
+    for (i, w) in ws.iter().enumerate() {
+        if i > 0 { o.push(' '); }
+        o.push_str(&__sh_q(w));
+    }
+    o
+}
+
+fn __sh_cap_bytes(cmd: &str, input: Option<&[u8]>) -> Vec<u8> {
+    let mut c = std::process::Command::new("bash");
+    c.arg("-c").arg(cmd);
+    c.stdout(std::process::Stdio::piped());
+    if input.is_some() { c.stdin(std::process::Stdio::piped()); }
+    let mut ch = match c.spawn() { Ok(x) => x, Err(_) => return Vec::new() };
+    if let Some(data) = input {
+        if let Some(mut si) = ch.stdin.take() { let _ = std::io::Write::write_all(&mut si, data); }
+    }
+    let mut out = Vec::new();
+    if let Some(mut so) = ch.stdout.take() {
+        let _ = std::io::Read::read_to_end(&mut so, &mut out);
+    }
+    let _ = ch.wait();
+    out
+}
+
+fn __sh_spawn(cmd: &str, input: Option<&[u8]>) -> i32 {
+    // a shell-out inside a native stage inherits the stage's stdin
+    // (`echo x | grep -f <(…)` — the grep reads the echo's buffer)
+    let mut input = input.map(|d| d.to_vec());
+    let stdin_path = __SH_STDIN_PATH.lock().unwrap().clone();
+    if input.is_none() && stdin_path.is_none() {
+        if let Some(mut r) = __SH_STDIN.lock().unwrap().take() {
+            let mut d = Vec::new();
+            let _ = std::io::Read::read_to_end(&mut r, &mut d);
+            input = Some(d);
+        }
+    }
+    let want_out = __SH_OUT.lock().unwrap().is_some() || __SH_OUTFILE_TL.with(|v| v.borrow().is_some());
+    let mut c = std::process::Command::new("bash");
+    c.arg("-c").arg(cmd);
+    if !want_out {
+        // the child inherits fd 1 raw — flush Rust's buffered stdout
+        // first so prints BEFORE the child hit the pipe first
+        let _ = std::io::Write::flush(&mut std::io::stdout());
+    }
+    if want_out { c.stdout(std::process::Stdio::piped()); }
+    if input.is_none() {
+        if let Some(p) = &stdin_path {
+            // the child must see the REAL device fd (`tty < /dev/pts/5`
+            // needs isatty, which a byte pipe lacks)
+            if let Ok(f) = std::fs::File::open(p) {
+                c.stdin(std::process::Stdio::from(f));
+            }
+        }
+    }
+    if input.is_some() { c.stdin(std::process::Stdio::piped()); }
+    let mut ch = match c.spawn() { Ok(x) => x, Err(_) => return 1 };
+    if let Some(data) = input {
+        if let Some(mut si) = ch.stdin.take() { let _ = std::io::Write::write_all(&mut si, &data); }
+    }
+    let mut out = Vec::new();
+    if let Some(mut so) = ch.stdout.take() {
+        let _ = std::io::Read::read_to_end(&mut so, &mut out);
+    }
+    let rc = ch.wait().map(|s| s.code().unwrap_or(1)).unwrap_or(1);
+    if !out.is_empty() {
+        let mut used = false;
+        __SH_OUTFILE_TL.with(|v| { if let Some(f) = v.borrow_mut().as_mut() { let _ = std::io::Write::write_all(f, &out); used = true; } });
+        if !used {
+            if let Some(b) = __SH_OUT.lock().unwrap().as_mut() {
+                b.extend_from_slice(&out);
+            } else {
+                let _ = std::io::Write::write_all(&mut std::io::stdout(), &out);
+            }
+        }
+    }
+    rc
+}
+
+fn __sh_run(cmd: &str) -> i32 {
+    __sh_spawn(cmd, None)
 }
 
 fn __sh_glob(pat: &str) -> Vec<String> {
-    fn gm(p: &[u8], t: &[u8]) -> bool { if p.is_empty() { return t.is_empty(); } match p[0] { b'*' => (0..=t.len()).any(|i| gm(&p[1..], &t[i..])), b'?' => !t.is_empty() && gm(&p[1..], &t[1..]), c => !t.is_empty() && t[0] == c && gm(&p[1..], &t[1..]) } }
-    let (d, b) = match pat.rfind('/') { Some(i) => (&pat[..=i], &pat[i + 1..]), None => ("", pat) };
-    let mut h: Vec<String> = std::fs::read_dir(if d.is_empty() { "." } else { d }).map(|r| r.flatten().filter_map(|e| { let n = e.file_name().to_string_lossy().into_owned(); ((!n.starts_with('.') || b.starts_with('.')) && gm(b.as_bytes(), n.as_bytes())).then(|| format!("{}{}", d, n)) }).collect()).unwrap_or_default();
-    if h.is_empty() { return vec![pat.to_string()]; } h.sort(); h.dedup(); h
+    let cmd = format!("printf '%s\\n' {}", pat);
+    let out = __sh_cap_bytes(&cmd, None);
+    let s = String::from_utf8_lossy(&out);
+    let v: Vec<String> = s.lines().map(|x| x.to_string()).collect();
+    if v.is_empty() { vec![pat.to_string()] } else { v }
 }
 
-fn main() -> std::process::ExitCode {
+fn main() {
     print!("== Basic brace expansion ==\n");
     print!("1 2 3 4 5\n");
     print!("a b c\n");
@@ -29,42 +119,8 @@ fn main() -> std::process::ExitCode {
     print!("1 3 5 7 9\n");
     print!("a d g j m p s v y\n");
     print!("== Practical examples ==\n");
-    {
-        let mut __sh_status: i32 = 0;
-        let err_text = |__e: &std::io::Error| -> String { match __e.kind() {
-            std::io::ErrorKind::NotFound => "No such file or directory".into(),
-            std::io::ErrorKind::PermissionDenied => "Permission denied".into(),
-            std::io::ErrorKind::AlreadyExists => "File exists".into(),
-            std::io::ErrorKind::IsADirectory => "Is a directory".into(),
-            std::io::ErrorKind::NotADirectory => "Not a directory".into(),
-            _ => __e.to_string() } };
-        for __sh_path in &vec!["file_001.txt".to_string(), "file_002.txt".to_string(), "file_003.txt".to_string(), "file_004.txt".to_string(), "file_005.txt".to_string()] {
-            match std::fs::OpenOptions::new().create(true).append(true).open(__sh_path) {
-                Ok(__sh_field) => { let _ = __sh_field.set_modified(std::time::SystemTime::now()); }
-                // `touch DIR` is a legal time update: append-open refuses a
-                // directory, so the directory is opened read-only for the same
-                // `set_modified` (bash succeeds here; without this the arm would
-                // print a diagnostic bash never prints).
-                Err(__sh_err) if __sh_err.kind() == std::io::ErrorKind::IsADirectory => {
-                    match std::fs::File::open(__sh_path) {
-                        Ok(__sh_field) => { let _ = __sh_field.set_modified(std::time::SystemTime::now()); }
-                        Err(__sh_err) => {
-                            eprintln!("touch: cannot touch '{}': {}", __sh_path, err_text(&__sh_err));
-                            __sh_status = 1;
-                        }
-                    }
-                }
-                Err(__sh_err) => {
-                    eprintln!("touch: cannot touch '{}': {}", __sh_path, err_text(&__sh_err));
-                    __sh_status = 1;
-                }
-            }
-        }
-    }
-    let _ = __sh_spawn_argv(&[vec!["ls".to_string()], __sh_glob("file_*.txt")].concat().iter().map(String::as_str).collect::<Vec<_>>()); 
-    let _ = {let mut c = std::process::Command::new("bash");
-    c.args(["-c", &((&[vec!["rm".to_string()], __sh_glob("file_*.txt")].concat().iter().map(String::as_str).collect::<Vec<_>>()).iter().map(|w| __sh_q(w)).collect::<Vec<_>>().join(" "))]);
-    __sh_exec_child(c)}; 
-    println!("brace_expand: {}", "1 2 3 4 5");
-    std::process::ExitCode::SUCCESS
+    __SH_RC.store({ let _ = std::io::Write::flush(&mut std::io::stdout()); match std::process::Command::new("touch").arg("file_001.txt").arg("file_002.txt").arg("file_003.txt").arg("file_004.txt").arg("file_005.txt").status() { Ok(s) => s.code().unwrap_or(1), Err(e) => if e.kind() == std::io::ErrorKind::NotFound { 127 } else { 126 } } }, Ordering::SeqCst);
+    __SH_RC.store(__sh_run(&__sh_wq(&[vec!["ls".to_string()], __sh_glob("file_*.txt")].concat())), Ordering::SeqCst);
+    __SH_RC.store(__sh_run(&__sh_wq(&[vec!["rm".to_string()], __sh_glob("file_*.txt")].concat())), Ordering::SeqCst);
+    println!("{}", format!("brace_expand: {}", "1 2 3 4 5".to_string()));
 }

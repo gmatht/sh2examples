@@ -6,13 +6,10 @@
 # - '(( ))' arithmetic: required for integer comparison in conditions
 # - 'grep -P' helper: PCRE not in POSIX, checked at runtime
 #
-a=9
-b=4
-c=$((13))
-printf '%s' "a=[9]
-"
-printf '%s' "b=[4]
-"
-printf '%s' "c=[$c]
-"
-printf '%s\n' $(((13 + c)))
+a=$((9))
+b=$((4))
+c=$(((a + b)))
+printf 'a=[%s]\n' "$a"
+printf 'b=[%s]\n' "$b"
+printf 'c=[%s]\n' "$c"
+echo $((((a + b) + c)))

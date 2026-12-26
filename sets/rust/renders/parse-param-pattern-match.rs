@@ -1,45 +1,144 @@
-fn __sh_match_class_ch(pat: &str, t: &[char]) -> bool {
-    let p: Vec<char> = pat.split('\0').next().unwrap_or(pat).chars().collect();
-    fn one(p: &[char], pi: usize, c: char) -> Option<usize> {
-        match *p.get(pi)? {
-            '*' => None,
-            '?' => Some(pi + 1),
-            '[' => {
-                let mut j = pi + 1;
-                let neg = j < p.len() && (p[j] == '!' || p[j] == '^');
-                j += neg as usize;
-                let (mut hit, mut first) = (false, true);
-                while j < p.len() && (p[j] != ']' || first) {
-                    let step = if j + 2 < p.len() && p[j + 1] == '-' && p[j + 2] != ']' { 3 } else { 1 };
-                    if p[j] <= c && c <= p[j + step - 1] { hit = true; }
-                    first = false; j += step;
-                }
-                if hit != neg { Some(if j < p.len() { j + 1 } else { j }) } else { None }
+fn __sh_fnmatch(pat: &str, s: &str) -> bool {
+    // bash's pattern matcher treats the pattern as a C string — a NUL
+    // truncates it (so `*$'\x00'*` is effectively just `*` and always
+    // matches)
+    let pat = pat.split('\0').next().unwrap_or(pat);
+    let p: Vec<char> = pat.chars().collect();
+    let t: Vec<char> = s.chars().collect();
+    fn m(p: &[char], t: &[char]) -> bool {
+        if p.is_empty() { return t.is_empty(); }
+        match p[0] {
+            '*' => {
+                for i in 0..=t.len() { if m(&p[1..], &t[i..]) { return true; } }
+                false
             }
-            ch => if ch == c { Some(pi + 1) } else { None },
+            '?' => !t.is_empty() && m(&p[1..], &t[1..]),
+            '[' => {
+                if t.is_empty() { return false; }
+                let mut j = 1;
+                let neg = j < p.len() && (p[j] == '!' || p[j] == '^');
+                if neg { j += 1; }
+                let mut matched = false;
+                let mut first = true;
+                while j < p.len() && (p[j] != ']' || first) {
+                    first = false;
+                    if j + 2 < p.len() && p[j + 1] == '-' && p[j + 2] != ']' {
+                        if t[0] >= p[j] && t[0] <= p[j + 2] { matched = true; }
+                        j += 3;
+                    } else {
+                        if t[0] == p[j] { matched = true; }
+                        j += 1;
+                    }
+                }
+                if j < p.len() && p[j] == ']' { j += 1; }
+                if matched != neg { m(&p[j..], &t[1..]) } else { false }
+            }
+            '\\' => p.len() > 1 && !t.is_empty() && t[0] == p[1] && m(&p[2..], &t[1..]),
+            c if (c == '@' || c == '?' || c == '*' || c == '+' || c == '!')
+                && p.len() > 1 && p[1] == '(' => {
+                // extglob: parse the group's alternatives
+                let mut depth = 1;
+                let mut j = 2;
+                let mut alts: Vec<Vec<char>> = Vec::new();
+                let mut cur: Vec<char> = Vec::new();
+                while j < p.len() && depth > 0 {
+                    match p[j] {
+                        '(' => { depth += 1; cur.push(p[j]); }
+                        ')' => {
+                            depth -= 1;
+                            if depth == 0 {
+                                alts.push(cur.clone());
+                            } else { cur.push(p[j]); }
+                        }
+                        '|' if depth == 1 => { alts.push(std::mem::take(&mut cur)); }
+                        ch => cur.push(ch),
+                    }
+                    j += 1;
+                }
+                if depth != 0 { return false; }
+                let rest = &p[j..];
+                match c {
+                    '@' => {
+                        for a in &alts {
+                            let mut joined = a.clone();
+                            joined.extend_from_slice(rest);
+                            if m(&joined, t) { return true; }
+                        }
+                        false
+                    }
+                    '?' => {
+                        if m(rest, t) { return true; }
+                        for a in &alts {
+                            let mut joined = a.clone();
+                            joined.extend_from_slice(rest);
+                            if m(&joined, t) { return true; }
+                        }
+                        false
+                    }
+                    '*' => {
+                        // *(alts)rest  =  rest  |  a ++ *(alts)rest  (some alt a)
+                        if m(rest, t) { return true; }
+                        for a in &alts {
+                            for i in 1..=t.len() {
+                                if m(a, &t[..i]) && m(p, &t[i..]) { return true; }
+                            }
+                        }
+                        false
+                    }
+                    '+' => {
+                        // +(alts)rest  =  a ++ *(alts)rest  (at least one alt a)
+                        for a in &alts {
+                            for i in 1..=t.len() {
+                                if m(a, &t[..i]) && m(p, &t[i..]) { return true; }
+                            }
+                        }
+                        false
+                    }
+                    _ => {
+                        // !(alts)rest: t = t1 ++ t2 with t2 matching rest
+                        // and t1 matching NO alternative
+                        for i in 0..=t.len() {
+                            if m(rest, &t[i..]) {
+                                let mut ok = true;
+                                for a in &alts {
+                                    if m(a, &t[..i]) { ok = false; break; }
+                                }
+                                if ok { return true; }
+                            }
+                        }
+                        false
+                    }
+                }
+            }
+            c => !t.is_empty() && t[0] == c && m(&p[1..], &t[1..]),
         }
     }
-    let (mut pi, mut ti, mut star, mut mark) = (0usize, 0usize, usize::MAX, 0usize);
-    while ti < t.len() {
-        if let Some(next) = one(&p, pi, t[ti]) { pi = next; ti += 1; }
-        else if p.get(pi) == Some(&'*') { star = pi; mark = ti; pi += 1; }
-        else if star != usize::MAX { pi = star + 1; mark += 1; ti = mark; }
-        else { return false; }
-    }
-    while p.get(pi) == Some(&'*') { pi += 1; }
-    pi == p.len()
+    m(&p, &t)
 }
 
-fn __sh_strippre(s: &str, pat: &str, greedy: bool, m: fn(&str, &[char]) -> bool) -> String {
+fn __sh_strippre(s: &str, pat: &str, greedy: bool) -> String {
     let ch: Vec<char> = s.chars().collect();
-    let n = ch.len();
-    let hit = if greedy { (0..=n).rev().find(|&l| m(pat, &ch[..l])) } else { (0..=n).find(|&l| m(pat, &ch[..l])) };
-    match hit { Some(l) => ch[l..].iter().collect(), None => s.to_string() }
+    if greedy {
+        let mut l = ch.len();
+        loop {
+            let pre: String = ch[..l].iter().collect();
+            if __sh_fnmatch(pat, &pre) { return ch[l..].iter().collect(); }
+            if l == 0 { break; }
+            l -= 1;
+        }
+    } else {
+        let mut l = 0;
+        while l <= ch.len() {
+            let pre: String = ch[..l].iter().collect();
+            if __sh_fnmatch(pat, &pre) { return ch[l..].iter().collect(); }
+            l += 1;
+        }
+    }
+    s.to_string()
 }
 
-fn main() -> std::process::ExitCode {
+fn main() {
     let p = "/opt/tool/git-tool";
-    let basename = __sh_strippre(&p, "*[/\\\\]", true, __sh_match_class_ch);
-    println!("{}", { let __sh_str: String = basename.clone().to_string(); if let Some(__sh_res) = __sh_str.strip_prefix("git-") { __sh_res.to_string() } else { __sh_str } });
-    std::process::ExitCode::SUCCESS
+    let basename = __sh_strippre(&p, "*[/\\\\]", true);
+    println!("{}", { let __sp = basename.clone(); __sp.strip_prefix("git-").unwrap_or(&__sp).to_string() });
 }

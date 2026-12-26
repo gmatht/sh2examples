@@ -6,5 +6,5 @@
 # - 'math' for arithmetic (no $(( )))
 # - command substitution uses (cmd) not $(cmd)
 #
-printf '%s\n' 'Testing Perl::Critic integration'
+echo 'Testing Perl::Critic integration'
 printf '%s\n' "exit: $status"

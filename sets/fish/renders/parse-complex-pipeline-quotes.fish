@@ -11,7 +11,5 @@ function __sh2_setrc
     return $argv[1]
 end
 
-set result (begin
-echo data | sed s/foo/bar/g | awk '{print $2}'
-end | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
+set result (echo data | sed s/foo/bar/g | awk '{print $2}' | string collect); set -l __sh2_rc $pipestatus[1]; test $__sh2_rc -eq 0; or __sh2_setrc $__sh2_rc
 printf '%s\n' "$result"

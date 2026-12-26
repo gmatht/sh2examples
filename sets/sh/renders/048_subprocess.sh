@@ -12,5 +12,5 @@
         echo a
     )
 ) &
-printf '%s\n' b
+echo b
 printf '%s\n' "exit: $?"

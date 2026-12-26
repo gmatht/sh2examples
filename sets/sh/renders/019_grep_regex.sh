@@ -13,9 +13,7 @@ printf '%b\n' 'exact whole line\npartial line' | grep -x 'exact whole line'
 printf '%b\n' 'error message\nwarning message\ninfo message' | grep -E 'error|warning'
 {
     __ps_tmp0="$(mktemp)"
-    printf '%s' 'error
-warning
-' > $__ps_tmp0
+    printf '%b\n' 'error\nwarning' >$__ps_tmp0
     printf '%b\n' 'error\nwarning' | grep -f $__ps_tmp0
     rm -f $__ps_tmp0
 }

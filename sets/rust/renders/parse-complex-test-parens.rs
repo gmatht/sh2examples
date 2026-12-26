@@ -1,24 +1,29 @@
-use std::cell::Cell;
+use std::sync::atomic::Ordering;
 
-fn main() -> std::process::ExitCode {
-    let __SH_RC: Cell<i32> = Cell::new(0);
-    if (((!std::fs::symlink_metadata("/path").is_ok_and(|m| m.file_type().is_symlink())) && std::path::Path::new("/path").is_dir()) && std::path::Path::new("/path/file").is_file()) || (std::fs::symlink_metadata("/path").is_ok_and(|m| m.file_type().is_symlink()) && ('b:{let a=["readlink", "/path"];
-        let mut c=std::process::Command::new(a[0]);
-        c.args(&a[1..]);
-        c.stdout(std::process::Stdio::piped());
-        let Ok(mut ch)=c.spawn()else{break 'b String::new()
-        };
-        ch.wait_with_output().map(|o|String::from_utf8_lossy(&o.stdout).trim_end_matches('\n').to_string()).unwrap_or_default()
-        } == "target")) && { let __sh_res = 's:{let a=&["dpkg","--compare-versions","--","1.0","le","2.0"];
-        let mut c=std::process::Command::new(a[0]);
-        c.args(&a[1..]);
-        let Ok(mut ch)=c.spawn()else{break 's 127
-        };
-        ch.wait().map_or(1,|s|s.code().unwrap_or(1))
-        }; __SH_RC.set(__sh_res); __sh_res == 0 } {
-        print!("complex condition met\n");
-    } else {
-        __SH_RC.set(0);
+static __SH_RC: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
+
+fn __sh_capture_rc(cmd: &str) -> (String, i32) {
+    let mut c = std::process::Command::new("bash");
+    c.arg("-c").arg(cmd);
+    c.stdout(std::process::Stdio::piped());
+    c.stdin(std::process::Stdio::inherit());
+    let mut ch = match c.spawn() { Ok(x) => x, Err(_) => return (String::new(), 1) };
+    let mut out = Vec::new();
+    if let Some(mut so) = ch.stdout.take() {
+        let _ = std::io::Read::read_to_end(&mut so, &mut out);
     }
-    std::process::ExitCode::from(__SH_RC.get() as u8)
+    let rc = ch.wait().map(|s| s.code().unwrap_or(1)).unwrap_or(1);
+    let mut s = String::from_utf8_lossy(&out).to_string();
+    while s.ends_with('\n') { s.pop(); }
+    (s, rc)
+}
+
+fn main() {
+    if (((!std::fs::symlink_metadata("/path").map(|m| m.file_type().is_symlink()).unwrap_or(false)) && std::path::Path::new("/path").is_dir()) && std::path::Path::new("/path/file").is_file()) || (std::fs::symlink_metadata("/path").map(|m| m.file_type().is_symlink()).unwrap_or(false) && (__sh_capture_rc(&"readlink \"/path\"").0 == "target".to_string())) && { let __r = { let _ = std::io::Write::flush(&mut std::io::stdout()); match std::process::Command::new("dpkg").arg("--compare-versions").arg("--").arg("1.0").arg("le").arg("2.0").status() { Ok(s) => s.code().unwrap_or(1), Err(e) => if e.kind() == std::io::ErrorKind::NotFound { 127 } else { 126 } } }; __SH_RC.store(__r, Ordering::SeqCst); __r == 0 } {
+        print!("complex condition met\n");
+        __SH_RC.store(0, Ordering::SeqCst);
+    } else {
+        __SH_RC.store(0, Ordering::SeqCst);
+    }
+    std::process::exit(__SH_RC.load(Ordering::SeqCst));
 }

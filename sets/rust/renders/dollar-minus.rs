@@ -1,4 +1,3 @@
-fn main() -> std::process::ExitCode {
-    println!("options: {}", "hB");
-    std::process::ExitCode::SUCCESS
+fn main() {
+    println!("{}", format!("options: {}", "hB".to_string()));
 }

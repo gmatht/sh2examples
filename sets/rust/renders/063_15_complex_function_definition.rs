@@ -1,20 +1,23 @@
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::Ordering;
 
+static __SH_RC: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
 
-static __SH_ARITH_ERR: AtomicBool = AtomicBool::new(false);
+static __SH_ARITH_ERR: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
-fn main() -> std::process::ExitCode {
-    complex_func("3".to_string(), "7".to_string());
-    complex_func("10".to_string(), "20".to_string());
-    std::process::ExitCode::from(0 as u8)
+fn main() {
+    complex_func("3".to_string().to_string(), "7".to_string().to_string());
+    complex_func("10".to_string().to_string(), "20".to_string().to_string());
+    std::process::exit(__SH_RC.load(Ordering::SeqCst));
 }
 
-#[allow(dead_code)]
 fn complex_func(p0: String, p1: String) {
     let x = p0.clone();
     let y = p1.clone();
-    let result = { let __sh_value = ((x.trim().parse::<i64>().unwrap_or(0) + y.trim().parse::<i64>().unwrap_or(0))).to_string(); if __SH_ARITH_ERR.swap(false, Ordering::Relaxed) { String::new() } else { __sh_value } };
-    println!("Sum: {}", result);
-    println!("Args: {} {}", x, y);
-    
+    __SH_RC.store(0, Ordering::SeqCst);
+    let result = { let __v = ((x.clone().trim().parse::<i64>().unwrap_or(0) + y.clone().trim().parse::<i64>().unwrap_or(0))).to_string(); if __SH_ARITH_ERR.swap(false, Ordering::SeqCst) { String::new() } else { __v } };
+    __SH_RC.store(0, Ordering::SeqCst);
+    println!("{}", format!("Sum: {}", result.clone()));
+    __SH_RC.store(0, Ordering::SeqCst);
+    println!("{}", format!("Args: {} {}", x.clone(), y.clone()));
+    __SH_RC.store(0, Ordering::SeqCst);
 }

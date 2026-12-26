@@ -2,13 +2,6 @@
 use strict;
 use warnings;
 use feature 'say';
-
-
-if (length((defined($ENV{MYVAR}) ? "set" : q{})) ne 0) {
-    print "MYVAR is set\n";
-    $? = 0 << 8;
-} else {
-    $? = 0 << 8;
+if (system("test", "-n", (defined($ENV{MYVAR}) ? "set" : ""))) {
+    say join(' ', "MYVAR is set");
 }
-
-exit $? >> 8;
