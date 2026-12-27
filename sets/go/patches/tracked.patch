@@ -1,3 +1,59 @@
+diff --git a/harness/sh2-namespace.mjs b/harness/sh2-namespace.mjs
+index 1ed51e1f..65f155da 100644
+--- a/harness/sh2-namespace.mjs
++++ b/harness/sh2-namespace.mjs
+@@ -4003,6 +4003,51 @@ captureSync(fn) {
+     const t = String(s ?? ''), q = String(p ?? '');
+     return t.endsWith(q) ? t.slice(0, t.length - q.length) : '';
+   },
++  // strSplitOnce(s, sep) — Rust's `str::split_once`.
++  strSplitOnce(s, sep) {
++    const t = String(s ?? ''), q = String(sep ?? '');
++    const idx = t.indexOf(q);
++    if (idx < 0) return '';
++    return [t.slice(0, idx), t.slice(idx + q.length)];
++  },
++  strSplitOnce(s, sep) {
++    const t = String(s ?? ''), q = String(sep ?? '');
++    const idx = t.indexOf(q);
++    if (idx < 0) return '';
++    return [t.slice(0, idx), t.slice(idx + q.length)];
++  },
++  // strParse(s, ty) — Rust's `str::parse::<T>()`: optional leading
++  // + or -, then ASCII digits only (no underscores, spaces, or hex);
++  // overflow-checked per `ty`. Returns the canonical decimal string on
++  // success and "" on failure (None under the store's option model).
++  strParse(s, ty) {
++    const t = String(s ?? '');
++    const type = String(ty ?? 'i64');
++    let sign = '';
++    let body = t;
++    if (body.startsWith('+') || body.startsWith('-')) { sign = body[0]; body = body.slice(1); }
++    if (body === '' || !/^[0-9]+$/.test(body)) return '';
++    const unsigned = type.startsWith('u');
++    if (unsigned && sign === '-') return '';
++    let bi;
++    try { bi = BigInt(sign + body); } catch (e) { return ''; }
++    const ranges = {
++      'i8': [-128n, 127n], 'i16': [-32768n, 32767n],
++      'i32': [-2147483648n, 2147483647n],
++      'i64': [-9223372036854775808n, 9223372036854775807n],
++      'i128': [-(1n<<127n), (1n<<127n)-1n],
++      'isize': [-9223372036854775808n, 9223372036854775807n],
++      'u8': [0n, 255n], 'u16': [0n, 65535n],
++      'u32': [0n, 4294967295n],
++      'u64': [0n, 18446744073709551615n],
++      'u128': [0n, (1n<<128n)-1n],
++      'usize': [0n, 18446744073709551615n],
++    };
++    const r = ranges[type];
++    if (!r) return '';
++    if (bi < r[0] || bi > r[1]) return '';
++    return bi.toString();
++  },
+ 
+   // strIsAsciiAlnum(s) — Rust's `str::is_ascii_alphanumeric`: EVERY
+   // char is in [0-9A-Za-z], vacuously true for the empty string (the
 diff --git a/src/c_backend.rs b/src/c_backend.rs
 index 022bda19..a199373b 100644
 --- a/src/c_backend.rs

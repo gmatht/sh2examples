@@ -9,7 +9,7 @@
   "workspace_base": "",
   "workspace_ahead": "0",
   "workspace_behind": "0",
-  "workspace_dirty": "1",
+  "workspace_dirty": "4",
   "sh2perl_worktree_sha": "3e4c3d0d621aa14ea799ef9fcc12cf1900080325",
   "sh2perl_worktree_branch": "backend/sh",
   "sh2perl_worktree_base": "main",
@@ -19,6 +19,6 @@
   "corpus": {"dir": "/home/john/src/sh2loop/sh2perl/backends/sh/examples", "glob": "*.sh", "sha256": "ffc6c7d3c03612ccdbb2431e81a2d0eb654620587e42cf529f1438b6ea593871", "tree": "d7a74dfb2a7387b4b1eb952642a4331b15627045"},
   "counts": {"rendered": 491, "refused": 0, "error": 64, "oversize": 0},
   "unstable": 0,
-  "created_utc": "2026-12-26T19:30:41Z",
+  "created_utc": "2026-12-27T19:28:14Z",
   "host": "john-aero17xb"
 }
