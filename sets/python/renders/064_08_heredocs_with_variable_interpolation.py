@@ -10,6 +10,14 @@ _sh_os.environ.setdefault("USER", __import__("pwd").getpwuid(_sh_os.getuid()).pw
 _sh_os.environ.setdefault("LOGNAME", _sh_os.environ["USER"])
 __sh_hostname = __import__("socket").gethostname()
 
+def __sh_here(argv, text, __out=None):
+    import subprocess, sys
+    sys.stdout.flush()
+    try:
+        return subprocess.run(argv, input=str(text).encode(), stdout=__out).returncode
+    except OSError:
+        return 127
 
-open("config.txt", "w").write("User: $USER\nHost: ${HOSTNAME:-localhost}\nPath: $PWD\n")
+
+__sh_here(["cat"], "User: $USER\nHost: ${HOSTNAME:-localhost}\nPath: $PWD\n", __out=open("config.txt", "w"))
 print("Config file created")
