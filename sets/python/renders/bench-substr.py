@@ -7,4 +7,6 @@ except Exception:
     pass
 
 
+
+s = "abcdefghi"
 print(f"sub={(str(__sh_jv) if not isinstance(__sh_jv := ("cde"), list) else " ".join(map(str, __sh_jv)))}")

@@ -10,7 +10,7 @@ fn sh2Env(name: []const u8) []const u8 {
 
 pub fn main(init: std.process.Init) !void {
 
-    const hex_val: i64 = 0;
+    var hex_val: i64 = 0;
 
     var stdout_buffer: [4096]u8 = undefined;
     var stdout_file_writer: std.Io.File.Writer = .init(.stdout(), init.io, &stdout_buffer);
@@ -20,9 +20,10 @@ pub fn main(init: std.process.Init) !void {
 
     try stdout.print("{s}\n", .{"0x1234"});
     try stdout.flush(); // line 2
+    hex_val = 255; // line 3
     try stdout.print("{s}{d}\n", .{"hex_val: ", 255});
-    try stdout.flush(); // line 3
-    try stdout.print("{s}{s}\n", .{"done: ", sh2Env("?")});
     try stdout.flush(); // line 4
+    try stdout.print("{s}{s}\n", .{"done: ", sh2Env("?")});
+    try stdout.flush(); // line 5
     _ = &hex_val;
 }

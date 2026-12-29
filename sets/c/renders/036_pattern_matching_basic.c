@@ -1123,6 +1123,7 @@ static char *_sh_stripsuf(_sh_vbuf *d, const char *s, const char *pat, int greed
   return d->p;
 }
 
+const char s[9] = "file.txt";
 
 int main(void) {
     _sh_rc = 0;

@@ -593,52 +593,52 @@ func main() {
     st = 0;
     fmt.Println(fmt.Sprintf("suffix=%v", "one-two"));
     st = 0;
-    fmt.Println(fmt.Sprintf("shortest=%v", pExp("##", "y", "*o"))); // line 40
+    fmt.Println(fmt.Sprintf("shortest=%v", pExp("##", "y", "*o")));
     st = 0;
-    fmt.Println(fmt.Sprintf("greedy=%v", pExp("%%", "y", "-*"))); // line 41
+    fmt.Println(fmt.Sprintf("greedy=%v", pExp("%%", "y", "-*"))); // line 40
     st = 0;
-    z = "0123456789"; vars["z"] = z;
+    z = "0123456789"; vars["z"] = z; // line 41
     st = 0;
     fmt.Println(fmt.Sprintf("mid=%v", s2s("234")));
     st = 0;
-    fmt.Println(fmt.Sprintf("tail=%v", strings.Join(pList("slice", "z", "5", ""), " "))); // line 46
+    fmt.Println(fmt.Sprintf("tail=%v", strings.Join(pList("slice", "z", "5", ""), " ")));
     st = 0;
-    fmt.Println(fmt.Sprintf("neg=%v", strings.Join(pList("slice", "z", " -3", ""), " "))); // line 47
+    fmt.Println(fmt.Sprintf("neg=%v", strings.Join(pList("slice", "z", " -3", ""), " "))); // line 46
     st = 0;
-    fmt.Println(fmt.Sprintf("len=%v", "10"));
+    fmt.Println(fmt.Sprintf("len=%v", "10")); // line 47
     st = 0;
-    arr = []any{"alpha", "beta", "gamma"}; vars["arr"] = arr; // line 52
-    fmt.Println(fmt.Sprintf("idx=%v", pExp("", "arr[1]"))); // line 53
+    arr = []any{"alpha", "beta", "gamma"}; vars["arr"] = arr;
+    fmt.Println(fmt.Sprintf("idx=%v", pExp("", "arr[1]"))); // line 52
     st = 0;
-    fmt.Println(fmt.Sprintf("count=%v", s2s(s2s(arrLen(arr)))));
+    fmt.Println(fmt.Sprintf("count=%v", s2s(s2s(arrLen(arr))))); // line 53
     st = 0;
-    fmt.Println(fmt.Sprintf("all=%v", strings.Join(pList("slice", "arr", "@", ""), " "))); // line 55
+    fmt.Println(fmt.Sprintf("all=%v", strings.Join(pList("slice", "arr", "@", ""), " ")));
     st = 0;
-    t1 := pList("slice", "arr[@]"); // line 56
+    t1 := pList("slice", "arr[@]"); // line 55
     for _, t2 := range t1 {
         el = t2;
         vars["el"] = el;
         fmt.Println(fmt.Sprintf("el=%v", el));
         st = 0;
     }
-    // declare aa // line 60
-    aa_one_ = "1"; vars["aa[one]"] = aa_one_; // line 61
+    // declare aa // line 56
+    aa_one_ = "1"; vars["aa[one]"] = aa_one_; // line 60
     st = 0;
-    aa_two_ = "2"; vars["aa[two]"] = aa_two_; // line 62
+    aa_two_ = "2"; vars["aa[two]"] = aa_two_; // line 61
     st = 0;
-    aa_three_ = "3"; vars["aa[three]"] = aa_three_; // line 63
+    aa_three_ = "3"; vars["aa[three]"] = aa_three_; // line 62
     st = 0;
-    fmt.Println(fmt.Sprintf("aa-one=%v", pExp("", "aa[one]"))); // line 64
+    fmt.Println(fmt.Sprintf("aa-one=%v", pExp("", "aa[one]"))); // line 63
     st = 0;
-    t3 := strings.Fields(capRun("'echo' \"${!aaslice@}\" | 'tr' ' ' '\\n' | 'sort'", []string{"ax=" + s2s(ax), "el=" + s2s(el), "k=" + s2s(k), "ly=" + s2s(ly), "y=" + s2s(y), "z=" + s2s(z)})); // line 65
+    t3 := strings.Fields(capRun("'echo' \"${!aaslice@}\" | 'tr' ' ' '\\n' | 'sort'", []string{"ax=" + s2s(ax), "el=" + s2s(el), "k=" + s2s(k), "ly=" + s2s(ly), "y=" + s2s(y), "z=" + s2s(z)})); // line 64
     for _, t4 := range t3 {
         k = t4;
         vars["k"] = k;
         fmt.Println(fmt.Sprintf("aa[%v]=%v", k, pExp("", "aa[$k]")));
         st = 0;
     }
-    // TODO(unsupported): Redirect // line 68
-    st = redirRun("( 'echo' 'both' ) 2>/tmp/gnu_both.txt", []string{"ax=" + s2s(ax), "el=" + s2s(el), "k=" + s2s(k), "ly=" + s2s(ly), "y=" + s2s(y), "z=" + s2s(z)});
+    // TODO(unsupported): Redirect // line 65
+    st = redirRun("( 'echo' 'both' ) 2>/tmp/gnu_both.txt", []string{"ax=" + s2s(ax), "el=" + s2s(el), "k=" + s2s(k), "ly=" + s2s(ly), "y=" + s2s(y), "z=" + s2s(z)}); // line 68
     _ff0, _err0 := os.Open("/tmp/gnu_both.txt")
     if _err0 != nil { st = 1 } else {
         _sc0 := bufio.NewScanner(_ff0)
@@ -652,22 +652,22 @@ func main() {
     st = redirRun("( 'echo' 'err-to-stderr' ) 1>&2", []string{"__cat_line1=" + s2s(__cat_line1), "ax=" + s2s(ax), "el=" + s2s(el), "k=" + s2s(k), "ly=" + s2s(ly), "y=" + s2s(y), "z=" + s2s(z)});
     ax = 8; vars["ax"] = ax;
     st = 0;
-    fmt.Println(fmt.Sprintf("arith=%v", ax)); // line 79
+    fmt.Println(fmt.Sprintf("arith=%v", ax));
     st = 0;
-    ly = (ax * 2); vars["ly"] = ly;
+    ly = (ax * 2); vars["ly"] = ly; // line 79
     st = 0;
-    fmt.Println(fmt.Sprintf("let=%v", ly)); // line 81
+    fmt.Println(fmt.Sprintf("let=%v", ly));
     st = 0;
-    ax = ax + 1; vars["ax"] = ax;
+    ax = ax + 1; vars["ax"] = ax; // line 81
     st = 0;
-    fmt.Println(fmt.Sprintf("postfix=%v", ax)); // line 83
+    fmt.Println(fmt.Sprintf("postfix=%v", ax));
     st = 0;
-    fmt.Println(fmt.Sprintf("pow=%v", powN(2,10))); // line 84
+    fmt.Println(fmt.Sprintf("pow=%v", powN(2,10))); // line 83
     st = 0;
-    st = runPipe([][]string{[]string{"false"}, []string{"true"}});
-    fmt.Println(fmt.Sprintf("ps=%v,%v", pExp("", "PIPESTATUS[0]"), pExp("", "PIPESTATUS[1]"))); // line 88
+    st = runPipe([][]string{[]string{"false"}, []string{"true"}}); // line 84
+    fmt.Println(fmt.Sprintf("ps=%v,%v", pExp("", "PIPESTATUS[0]"), pExp("", "PIPESTATUS[1]")));
     st = 0;
-    fmt.Print("no-nl");
+    fmt.Print("no-nl"); // line 88
     st = 0;
     fmt.Println(".");
     st = 0;
@@ -675,55 +675,55 @@ func main() {
     st = 0;
     bprintf("-v", "pv", "value-%d", "42");
     st = 0;
-    fmt.Println(fmt.Sprintf("%v", os.Getenv("pv"))); // line 96
+    fmt.Println(fmt.Sprintf("%v", os.Getenv("pv")));
     st = 0;
-    fmt.Println(fmt.Sprintf("seq: %v", capRun("'seq' '1' '3' | 'tr' '\\n' ' '", []string{"__cat_line1=" + s2s(__cat_line1), "ax=" + s2s(ax), "el=" + s2s(el), "k=" + s2s(k), "ly=" + s2s(ly), "y=" + s2s(y), "z=" + s2s(z)}))); // line 99
+    fmt.Println(fmt.Sprintf("seq: %v", capRun("'seq' '1' '3' | 'tr' '\\n' ' '", []string{"__cat_line1=" + s2s(__cat_line1), "ax=" + s2s(ax), "el=" + s2s(el), "k=" + s2s(k), "ly=" + s2s(ly), "y=" + s2s(y), "z=" + s2s(z)}))); // line 96
     st = 0;
-    st = runCmd(exec.Command("ln", "-s", "-f", "/etc/passwd", "/tmp/gnu_link")); // line 100
-    fmt.Println(fmt.Sprintf("readlink-f: %v", capCmd(exec.Command("readlink", "-f", "/tmp/gnu_link")))); // line 101
+    st = runCmd(exec.Command("ln", "-s", "-f", "/etc/passwd", "/tmp/gnu_link")); // line 99
+    fmt.Println(fmt.Sprintf("readlink-f: %v", capCmd(exec.Command("readlink", "-f", "/tmp/gnu_link")))); // line 100
     st = 0;
-    fmt.Println(fmt.Sprintf("readlink-e: %v", capCmd(exec.Command("readlink", "-e", "/tmp/gnu_link")))); // line 102
+    fmt.Println(fmt.Sprintf("readlink-e: %v", capCmd(exec.Command("readlink", "-e", "/tmp/gnu_link")))); // line 101
     st = 0;
-    st = redirRun("( 'readlink' '-m' '/no/such/path' ) 1>/dev/null", []string{"__cat_line1=" + s2s(__cat_line1), "ax=" + s2s(ax), "el=" + s2s(el), "k=" + s2s(k), "ly=" + s2s(ly), "y=" + s2s(y), "z=" + s2s(z)}); // line 103
+    st = redirRun("( 'readlink' '-m' '/no/such/path' ) 1>/dev/null", []string{"__cat_line1=" + s2s(__cat_line1), "ax=" + s2s(ax), "el=" + s2s(el), "k=" + s2s(k), "ly=" + s2s(ly), "y=" + s2s(y), "z=" + s2s(z)}); // line 102
     fmt.Println(fmt.Sprintf("readlink-m rc=%v", st)); // line 103
     st = 0;
-    st = redirRun("( 'printf' 'abc\\n' ) 1>/tmp/gnu_a.txt", []string{"__cat_line1=" + s2s(__cat_line1), "ax=" + s2s(ax), "el=" + s2s(el), "k=" + s2s(k), "ly=" + s2s(ly), "y=" + s2s(y), "z=" + s2s(z)}); // line 105
-    st = redirRun("( 'printf' 'abd\\n' ) 1>/tmp/gnu_b.txt", []string{"__cat_line1=" + s2s(__cat_line1), "ax=" + s2s(ax), "el=" + s2s(el), "k=" + s2s(k), "ly=" + s2s(ly), "y=" + s2s(y), "z=" + s2s(z)}); // line 106
-    st = runCmd(exec.Command("cmp", "-b", "/tmp/gnu_a.txt", "/tmp/gnu_b.txt")); // line 107
+    st = redirRun("( 'printf' 'abc\\n' ) 1>/tmp/gnu_a.txt", []string{"__cat_line1=" + s2s(__cat_line1), "ax=" + s2s(ax), "el=" + s2s(el), "k=" + s2s(k), "ly=" + s2s(ly), "y=" + s2s(y), "z=" + s2s(z)}); // line 103
+    st = redirRun("( 'printf' 'abd\\n' ) 1>/tmp/gnu_b.txt", []string{"__cat_line1=" + s2s(__cat_line1), "ax=" + s2s(ax), "el=" + s2s(el), "k=" + s2s(k), "ly=" + s2s(ly), "y=" + s2s(y), "z=" + s2s(z)}); // line 105
+    st = runCmd(exec.Command("cmp", "-b", "/tmp/gnu_a.txt", "/tmp/gnu_b.txt")); // line 106
     fmt.Println(fmt.Sprintf("cmp-b rc=%v", st)); // line 107
     st = 0;
-    st = runCmd(exec.Command("cmp", "-n", "2", "/tmp/gnu_a.txt", "/tmp/gnu_b.txt")); // line 108
+    st = runCmd(exec.Command("cmp", "-n", "2", "/tmp/gnu_a.txt", "/tmp/gnu_b.txt")); // line 107
     fmt.Println(fmt.Sprintf("cmp-n rc=%v", st)); // line 108
     st = 0;
-    st = runCmd(exec.Command("cmp", "-i", "2", "/tmp/gnu_a.txt", "/tmp/gnu_b.txt")); // line 109
+    st = runCmd(exec.Command("cmp", "-i", "2", "/tmp/gnu_a.txt", "/tmp/gnu_b.txt")); // line 108
     fmt.Println(fmt.Sprintf("cmp-i rc=%v", st)); // line 109
     st = 0;
-    st = redirRun("'printf' 'foo\\nbar123\\n' | ( 'grep' '-E' '[0-9]+' ) >/dev/null", []string{"__cat_line1=" + s2s(__cat_line1), "ax=" + s2s(ax), "el=" + s2s(el), "k=" + s2s(k), "ly=" + s2s(ly), "y=" + s2s(y), "z=" + s2s(z)});
-    fmt.Println(fmt.Sprintf("grep-P rc=%v", st)); // line 111
+    st = redirRun("'printf' 'foo\\nbar123\\n' | ( 'grep' '-E' '[0-9]+' ) >/dev/null", []string{"__cat_line1=" + s2s(__cat_line1), "ax=" + s2s(ax), "el=" + s2s(el), "k=" + s2s(k), "ly=" + s2s(ly), "y=" + s2s(y), "z=" + s2s(z)}); // line 109
+    fmt.Println(fmt.Sprintf("grep-P rc=%v", st));
     st = 0;
-    st = redirRun("'echo' 'a1b2c3' | 'sed' '-r' 's/[0-9]+/N/g'", []string{"__cat_line1=" + s2s(__cat_line1), "ax=" + s2s(ax), "el=" + s2s(el), "k=" + s2s(k), "ly=" + s2s(ly), "y=" + s2s(y), "z=" + s2s(z)});
+    st = redirRun("'echo' 'a1b2c3' | 'sed' '-r' 's/[0-9]+/N/g'", []string{"__cat_line1=" + s2s(__cat_line1), "ax=" + s2s(ax), "el=" + s2s(el), "k=" + s2s(k), "ly=" + s2s(ly), "y=" + s2s(y), "z=" + s2s(z)}); // line 111
     st = redirRun("'echo' 'AbCdEf' | 'tr' '[:lower:]' '[:upper:]'", []string{"__cat_line1=" + s2s(__cat_line1), "ax=" + s2s(ax), "el=" + s2s(el), "k=" + s2s(k), "ly=" + s2s(ly), "y=" + s2s(y), "z=" + s2s(z)});
     st = redirRun("'echo' '  spaced  ' | 'tr' '-s' ' '", []string{"__cat_line1=" + s2s(__cat_line1), "ax=" + s2s(ax), "el=" + s2s(el), "k=" + s2s(k), "ly=" + s2s(ly), "y=" + s2s(y), "z=" + s2s(z)});
-    st = redirRun("'printf' '10K\\n2M\\n500\\n' | 'sort' '-h'", []string{"__cat_line1=" + s2s(__cat_line1), "ax=" + s2s(ax), "el=" + s2s(el), "k=" + s2s(k), "ly=" + s2s(ly), "y=" + s2s(y), "z=" + s2s(z)}); // line 115
-    st = redirRun("'printf' 'short\\nvery-long-line-here\\n' | 'wc' '-L'", []string{"__cat_line1=" + s2s(__cat_line1), "ax=" + s2s(ax), "el=" + s2s(el), "k=" + s2s(k), "ly=" + s2s(ly), "y=" + s2s(y), "z=" + s2s(z)});
-    st = redirRun("'printf' 'abcdef' | 'head' '-c' '3'", []string{"__cat_line1=" + s2s(__cat_line1), "ax=" + s2s(ax), "el=" + s2s(el), "k=" + s2s(k), "ly=" + s2s(ly), "y=" + s2s(y), "z=" + s2s(z)}); // line 117
+    st = redirRun("'printf' '10K\\n2M\\n500\\n' | 'sort' '-h'", []string{"__cat_line1=" + s2s(__cat_line1), "ax=" + s2s(ax), "el=" + s2s(el), "k=" + s2s(k), "ly=" + s2s(ly), "y=" + s2s(y), "z=" + s2s(z)});
+    st = redirRun("'printf' 'short\\nvery-long-line-here\\n' | 'wc' '-L'", []string{"__cat_line1=" + s2s(__cat_line1), "ax=" + s2s(ax), "el=" + s2s(el), "k=" + s2s(k), "ly=" + s2s(ly), "y=" + s2s(y), "z=" + s2s(z)}); // line 115
+    st = redirRun("'printf' 'abcdef' | 'head' '-c' '3'", []string{"__cat_line1=" + s2s(__cat_line1), "ax=" + s2s(ax), "el=" + s2s(el), "k=" + s2s(k), "ly=" + s2s(ly), "y=" + s2s(y), "z=" + s2s(z)});
     fmt.Println(""); // line 117
     st = 0;
-    st = redirRun("'printf' 'abcdef' | 'tail' '-c' '2'", []string{"__cat_line1=" + s2s(__cat_line1), "ax=" + s2s(ax), "el=" + s2s(el), "k=" + s2s(k), "ly=" + s2s(ly), "y=" + s2s(y), "z=" + s2s(z)});
-    fmt.Println(""); // line 118
+    st = redirRun("'printf' 'abcdef' | 'tail' '-c' '2'", []string{"__cat_line1=" + s2s(__cat_line1), "ax=" + s2s(ax), "el=" + s2s(el), "k=" + s2s(k), "ly=" + s2s(ly), "y=" + s2s(y), "z=" + s2s(z)}); // line 117
+    fmt.Println("");
     st = 0;
-    st = b2i(!(strings.EqualFold(s2s("ABC"), s2s("abc"))));
+    st = b2i(!(strings.EqualFold(s2s("ABC"), s2s("abc")))); // line 121
     if st == 0 {
         st = runCmd(exec.Command("echo", "nocase-match"));
     }
-    st = b2i(!(strings.EqualFold(s2s("ABC"), s2s("abc"))));
+    st = b2i(!(strings.EqualFold(s2s("ABC"), s2s("abc")))); // line 123
     if st == 0 {
         st = runCmd(exec.Command("echo", "case-matters"));
     }
     if st != 0 {
         st = runCmd(exec.Command("echo", "case-sensitive"));
     }
-    st = runCmd(exec.Command("rm", "-f", "/tmp/gnu_both.txt", "/tmp/gnu_link", "/tmp/gnu_a.txt", "/tmp/gnu_b.txt")); // line 127
+    st = runCmd(exec.Command("rm", "-f", "/tmp/gnu_both.txt", "/tmp/gnu_link", "/tmp/gnu_a.txt", "/tmp/gnu_b.txt"));
     _ = aa
     _ = aa_one_
     _ = aa_three_

@@ -1081,6 +1081,7 @@ static char *_sh_stripsuf(_sh_vbuf *d, const char *s, const char *pat, int greed
   return d->p;
 }
 
+const char f[5] = "x.py";
 
 static char *_cap_1(void);
 static int _sh_site_0(void);

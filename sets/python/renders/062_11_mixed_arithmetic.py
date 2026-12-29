@@ -9,4 +9,5 @@ except Exception:
 
 
 print("Testing mixed arithmetic...")
+result = 776
 print(f"Mixed base result: {776}")

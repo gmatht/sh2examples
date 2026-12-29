@@ -8,6 +8,8 @@ except Exception:
 import re
 
 
+
+n = 42
 if (bool(re.search("^[0-9]+$", str("42"))) and ((str("debug") == str("test")) or (str("debug") == str("debug")))):
     print("Valid input")
 else:

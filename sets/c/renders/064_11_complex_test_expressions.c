@@ -1,5 +1,6 @@
 #define _GNU_SOURCE
 #include <stdio.h>
+#include <stdint.h>
 #include <regex.h>
 /* [[ s =~ re ]] — POSIX ERE match */
 static int _sh_regex_match(const char *s, const char *re) {
@@ -12,6 +13,7 @@ static int _sh_regex_match(const char *s, const char *re) {
 
 
 char IFS[256] = " \t\n"; /* bash's startup IFS */
+const uint8_t n = 42;
 
 int main(void) {
     if ((_sh_regex_match("42", "^[0-9]+$") && ((("debug\"==\"test") && ("debug\"==\"test")[0]) || (("debug\"==\"debug") && ("debug\"==\"debug")[0])))) {

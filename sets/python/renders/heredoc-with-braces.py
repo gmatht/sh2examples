@@ -79,6 +79,7 @@ def __sh_arith_operand(s):
 
 d = __sh_cap(["mktemp", "-d"])
 __sh_ok(os.chdir, d)
+f = "test.py"
 open("test.py", "w").write("def foo():\n    if True:\n        return {\"key\": \"value\"}\n")
 sys.stdout.write(f"wrote {__sh_atoi((__sh_cap_file(["wc", "-c"], "test.py")).split())} bytes to test.py\n")
 __sh_ok(os.chdir, "/")

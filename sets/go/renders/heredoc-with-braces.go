@@ -167,10 +167,10 @@ func main() {
 
     d = s2s(capCmd(exec.Command("mktemp", "-d"))); // line 3
     _ = os.Chdir(d); // line 4
-    fmt.Print("def foo():\n    if True:\n        return {\"key\": \"value\"}\n"); // line 6
-    bprintf("wrote %d bytes to %s\\n", s2s(strings.Join(strings.Fields(capRun("( 'wc' '-c' ) 0<test.py", []string{"d=" + s2s(d)})), " ")), "test.py");
-    _ = os.Chdir("/"); // line 12
-    st = runCmd(exec.Command("rm", "-r", "-f", d)); // line 13
+    fmt.Print("def foo():\n    if True:\n        return {\"key\": \"value\"}\n"); // line 5
+    bprintf("wrote %d bytes to %s\\n", s2s(strings.Join(strings.Fields(capRun("( 'wc' '-c' ) 0<test.py", []string{"d=" + s2s(d)})), " ")), "test.py"); // line 6
+    _ = os.Chdir("/");
+    st = runCmd(exec.Command("rm", "-r", "-f", d)); // line 12
     _ = st
     return;
 }

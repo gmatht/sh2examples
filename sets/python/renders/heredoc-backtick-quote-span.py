@@ -6,14 +6,6 @@ try:
 except Exception:
     pass
 
-def __sh_here(argv, text, __out=None):
-    import subprocess, sys
-    sys.stdout.flush()
-    try:
-        return subprocess.run(argv, input=str(text).encode(), stdout=__out).returncode
-    except OSError:
-        return 127
-
 def __sh_cap_file(argv, path, __err=None, __err_append=False):
     import subprocess
     argv = [str(_x) for _a in argv for _x in (_a if isinstance(_a, (list, tuple)) else [_a]) if str(_x) != ""]
@@ -50,5 +42,7 @@ def __sh_arith_operand(s):
         raise ValueError("operand expected")
     return __sh_atoi(s)
 
-__sh_here(["cat"], "import re\nfunc_match = re.search(r'`([^`]+)`', line)\nif x == '\\'': pass\n", __out=open("x.py", "w"))
+
+f = "x.py"
+open("x.py", "w").write("import re\nfunc_match = re.search(r'`([^`]+)`', line)\nif x == '\\'': pass\n")
 sys.stdout.write(f"wrote {__sh_atoi((__sh_cap_file(["wc", "-c"], "x.py")).split())} bytes to x.py\n")

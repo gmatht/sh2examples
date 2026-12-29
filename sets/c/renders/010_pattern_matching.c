@@ -1125,6 +1125,7 @@ static char *_sh_stripsuf(_sh_vbuf *d, const char *s, const char *pat, int greed
 
 const char f1[8] = "file.js";
 const char f2[13] = "thing.min.js";
+const char s[9] = "file.txt";
 
 static int _sh_site_0(void);
 static int _sh_site_1(void);

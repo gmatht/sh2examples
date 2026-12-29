@@ -14,8 +14,11 @@ fn sh2Run(argv: []const []const u8) []const u8 {
 pub fn main(init: std.process.Init) !void {
 
     const cmd: []const u8 = "";
+    var p: []const u8 = "";
     sh2_io = init.io;
 
+    p = "/usr/local/bin/example"; // line 5
     _ = sh2Run(&[_][]const u8{"exec", "echo", "example"});
     _ = &cmd;
+    _ = &p;
 }

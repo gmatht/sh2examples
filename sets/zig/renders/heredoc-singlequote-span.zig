@@ -30,16 +30,20 @@ fn sh2Capture() []const u8 {
 
 pub fn main(init: std.process.Init) !void {
 
+    var f: []const u8 = "";
+
     var stdout_buffer: [4096]u8 = undefined;
     var stdout_file_writer: std.Io.File.Writer = .init(.stdout(), init.io, &stdout_buffer);
     const stdout = &stdout_file_writer.interface;
     sh2_io = init.io;
 
+    f = "x.py"; // line 3
     _ = sh2Run(&[_][]const u8{"cat"});
     sh2WriteFile("x.py", "", false);
     // TODO(unsupported): capture → sh2.capture
     // TODO(unsupported): capture → sh2.capture
     try stdout.print("{s}{s}{s}{s}{s}{s}{s}{s}{s}{s}{s}{s}{s}{s}{s}{s}{s}{s}{s}{s}", .{"w", "r", "o", "t", "e", " ", sh2Capture(), " ", "b", "y", "t", "e", "s", " ", "t", "o", " ", "x.py", "\\", "n"});
     try stdout.flush();
+    _ = &f;
 }
 // 2 construct(s) lowered to TODO markers

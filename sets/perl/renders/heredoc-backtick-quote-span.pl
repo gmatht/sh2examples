@@ -1,6 +1,9 @@
 #!/usr/bin/env perl
 use strict;
 use warnings;
+my $f;
+
+$f = "x.py";
 {
         open(my $__sv1, ">&", \*STDOUT) or die;
         open(my $__sv0, "<&", \*STDIN) or die;

@@ -9,5 +9,6 @@ except Exception:
 
 
 print("0x1234")
+hex_val = 255
 print(f"hex_val: {255}")
 print(f"done: {"0"}")

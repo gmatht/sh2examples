@@ -233,7 +233,7 @@ __sh_rc = 0 if (bool(re.search("^hello", str("hello world")))) else 1
 print(f"regex:  {__sh_rc}")
 __sh_rc = 0 if ((not "")) else 1
 print(f"empty:  {__sh_rc}")
-__sh_rc = 0 if (("x")) else 1
+__sh_rc = 0 if ((x)) else 1
 print(f"nonempty: {__sh_rc}")
 __sh_rc = 0 if ((str("a") < str("b"))) else 1
 print(f"lt:     {__sh_rc}")
@@ -241,6 +241,7 @@ __sh_rc = 0 if ((not __sh_str_eq("a", "b"))) else 1
 print(f"ne:    {__sh_rc}")
 __sh_rc = 0 if ((not os.path.exists("/no/such/file"))) else 1
 print(f"notfile: {__sh_rc}")
+x = "HeLLo WoRLD"
 print(f"up=HELLO WORLD")
 print(f"down=hello world")
 print(f"firstup=HeLLo WoRLD")

@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <limits.h>
+#include <stdint.h>
 #include <string.h>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -1109,7 +1110,7 @@ static char *_sh_stripsuf(_sh_vbuf *d, const char *s, const char *pat, int greed
   return d->p;
 }
 
-long long result = 0;
+const uint16_t result = 776;
 
 int main(void) {
     printf("%s\n", (char*)("Testing mixed arithmetic..."));

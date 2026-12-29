@@ -4,9 +4,11 @@ use warnings;
 use feature 'say';
 my $f1;
 my $f2;
+my $s;
 
 # TODO(unsupported): set options
 say join(' ', "== [[ pattern and regex ]]");
+$s = "file.txt";
 ((("file.txt") =~ m{^.*\.txt$}) && ((system("echo", "pattern-match")) == 0));
 ((("file.txt") eq ("~^file\\.[a-z]+\$")) && ((system("echo", "regex-match")) == 0));
 say join(' ', "== extglob ==");

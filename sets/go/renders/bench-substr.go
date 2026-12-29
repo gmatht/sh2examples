@@ -10,6 +10,6 @@ func s2s(x any) string {
 }
 
 func main() {
-    fmt.Println(fmt.Sprintf("sub=%v", s2s("cde")));
+    fmt.Println(fmt.Sprintf("sub=%v", s2s("cde"))); // line 3
     return;
 }

@@ -2,4 +2,7 @@
 use strict;
 use warnings;
 use feature 'say';
+my $s;
+
+$s = "abcdefghi";
 say join(' ', "sub=" . join(' ', "cde"));

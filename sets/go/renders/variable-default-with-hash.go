@@ -5,6 +5,6 @@ import (
 )
 
 func main() {
-    fmt.Println("example");
+    fmt.Println("example"); // line 3
     return;
 }

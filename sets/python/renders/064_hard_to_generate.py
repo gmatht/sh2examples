@@ -276,14 +276,6 @@ def __sh_pipe_in(text, stages, __errs=None, __out=None, __ins=None):
         __out.close()
     return subprocess.CompletedProcess([], __rc, __cap)
 
-def __sh_here(argv, text, __out=None):
-    import subprocess, sys
-    sys.stdout.flush()
-    try:
-        return subprocess.run(argv, input=str(text).encode(), stdout=__out).returncode
-    except OSError:
-        return 127
-
 def __sh_cap_file(argv, path, __err=None, __err_append=False):
     import subprocess
     argv = [str(_x) for _a in argv for _x in (_a if isinstance(_a, (list, tuple)) else [_a]) if str(_x) != ""]
@@ -486,7 +478,7 @@ None
 config["user"] = "admin"
 config["host"] = "localhost"
 config["port"] = "8080"
-__sh_here(["cat"], "User: $USER\nHost: ${HOSTNAME:-localhost}\nPath: $PWD\n", __out=open("config.txt", "w"))
+open("config.txt", "w").write("User: $USER\nHost: ${HOSTNAME:-localhost}\nPath: $PWD\n")
 __ps_tmp4 = __sh_cap(["mktemp"], __sh_env())
 __sh_ps_spawn(__ps_tmp4, "__sh_pr = __sh_pipe_in(None, [[\"cut\", \"-d\", \":\", \"-f\", \"1\", \"/etc/passwd\"], [\"sort\"]])\nsys.stdout.write(__sh_pr.stdout.decode())")
 __ps_tmp5 = __sh_cap(["mktemp"], __sh_env())

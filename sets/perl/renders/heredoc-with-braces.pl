@@ -2,9 +2,11 @@
 use strict;
 use warnings;
 my $d;
+my $f;
 
 $d = qx{'mktemp' '-d'};
 chdir($d) or die "cd: $!\n";
+$f = "test.py";
 {
         open(my $__sv1, ">&", \*STDOUT) or die;
         open(my $__sv0, "<&", \*STDIN) or die;

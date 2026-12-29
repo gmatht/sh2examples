@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <limits.h>
+#include <stdint.h>
 #include <string.h>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -1109,7 +1110,7 @@ static char *_sh_stripsuf(_sh_vbuf *d, const char *s, const char *pat, int greed
   return d->p;
 }
 
-long long hex_val = 0;
+const uint8_t hex_val = 255;
 
 int main(void) {
     printf("%s\n", (char*)("0x1234"));

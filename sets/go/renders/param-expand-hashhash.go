@@ -19,7 +19,7 @@ func runCmd(c *exec.Cmd) int64 {
 func main() {
     var st int64
 
-    st = runCmd(exec.Command("exec", "echo", "example")); os.Exit(int(st));
+    st = runCmd(exec.Command("exec", "echo", "example")); os.Exit(int(st)); // line 5
     _ = st
     return;
 }

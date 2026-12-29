@@ -136,8 +136,10 @@ def sh2_shopt(name, on_off):
         __sh_shopt_state[name] = bool(on_off)
     return True
 
+
 # TODO(unsupported): shopt → sh2.shopt
 sh2_shopt("extglob", True)
+x = "foo"
 if (__sh_glob_match("foo", "@(foo|bar)")):
     print("matched")
 else:

@@ -97,6 +97,7 @@ pub fn main(init: std.process.Init) !void {
     var el: []const u8 = "";
     var k: []const u8 = "";
     var ly: i64 = 0;
+    var x: []const u8 = "";
     var y: []const u8 = "";
     var z: []const u8 = "";
 
@@ -122,7 +123,7 @@ pub fn main(init: std.process.Init) !void {
     _ = sh2B2S(("" .len == 0)); // line 21
     try stdout.print("{s}{s}\n", .{"empty:  ", sh2Env("?")});
     try stdout.flush(); // line 21
-    _ = sh2B2S(("x" .len != 0)); // line 22
+    _ = sh2B2S((x .len != 0)); // line 22
     try stdout.print("{s}{s}\n", .{"nonempty: ", sh2Env("?")});
     try stdout.flush(); // line 22
     _ = sh2B2S(("a\"<\"b" .len != 0)); // line 23
@@ -134,6 +135,7 @@ pub fn main(init: std.process.Init) !void {
     _ = sh2B2S(sh2Test()); // line 25
     try stdout.print("{s}{s}\n", .{"notfile: ", sh2Env("?")});
     try stdout.flush(); // line 25
+    x = "HeLLo WoRLD";
     try stdout.print("{s}{s}\n", .{"up=", "HELLO WORLD"});
     try stdout.flush();
     try stdout.print("{s}{s}\n", .{"down=", "hello world"});

@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <limits.h>
+#include <stdint.h>
 #include <string.h>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -1085,6 +1086,7 @@ static long long a[4] = {0};
 static size_t a_len;
 static unsigned char _sh_pres_a[4] = {0};
 
+const uint8_t n = 1;
 
 int main(void) {
     size_t _ai0 = 0;

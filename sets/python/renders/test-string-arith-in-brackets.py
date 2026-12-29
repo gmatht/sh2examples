@@ -35,6 +35,7 @@ def __sh_arith_operand(s):
 a = ""
 
 a = ["10", "20", "30", "40"]
+n = 1
 if (1 < (__sh_atoi(__sh_elem(a, 1)) + __sh_atoi(__sh_elem(a, 2)))):
     print("arith-test-ok")
 else:

@@ -145,7 +145,7 @@ func bEsc(f string) string {
     return out.String()
 }
 func main() {
-    fmt.Print("x = re.search(r'`([^`]+)`', line)\nif x == '\\'': pass\n");
+    fmt.Print("x = re.search(r'`([^`]+)`', line)\nif x == '\\'': pass\n"); // line 3
     bprintf("wrote %d bytes to %s\\n", s2s(strings.Join(strings.Fields(capRun("( 'wc' '-c' ) 0<x.py", []string{})), " ")), "x.py");
     return;
 }

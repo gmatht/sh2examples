@@ -56,7 +56,7 @@ func main() {
     }
     fmt.Println("== extglob ==");
     st = 0;
-    f1 = "file.js";
+    f1 = "file.js"; // line 14
     st = 0;
     f2 = "thing.min.js";
     st = 0;
@@ -70,7 +70,7 @@ func main() {
     }
     fmt.Println("== nocasematch ==");
     st = 0;
-    st = b2i(!(strings.EqualFold(s2s("Foo"), s2s("foo"))));
+    st = b2i(!(strings.EqualFold(s2s("Foo"), s2s("foo")))); // line 20
     if st == 0 {
         st = runCmd(exec.Command("echo", "ci-match"));
     }

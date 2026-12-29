@@ -7,14 +7,6 @@ try:
 except Exception:
     pass
 
-def __sh_here(argv, text, __out=None):
-    import subprocess, sys
-    sys.stdout.flush()
-    try:
-        return subprocess.run(argv, input=str(text).encode(), stdout=__out).returncode
-    except OSError:
-        return 127
-
 
 def __sh_cap(argv, env=None, __in=None, __err=None):
     import subprocess
@@ -44,6 +36,6 @@ def __sh_rm(paths, recursive, force):
 
 
 tmpf = __sh_cap(["mktemp", "/tmp/heredoc_with_redirect_same_line.XXXXXX"])
-__sh_here(["cat"], "hello world\n", __out=open(tmpf, "w"))
+open(tmpf, "w").write("hello world\n")
 print(f"heredoc+same-line-redirect content=[{__sh_cap(["cat", tmpf])}]\n", end="")
 sys.exit(__sh_rm([tmpf], False, True))

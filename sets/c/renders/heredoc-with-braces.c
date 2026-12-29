@@ -1204,6 +1204,7 @@ static char *_sh_stripsuf(_sh_vbuf *d, const char *s, const char *pat, int greed
 }
 
 char* d = NULL;
+const char f[8] = "test.py";
 
 static char *_cap_0(void);
 static char *_cap_2(void);

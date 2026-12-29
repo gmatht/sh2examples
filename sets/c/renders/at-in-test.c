@@ -1082,6 +1082,7 @@ static char *_sh_stripsuf(_sh_vbuf *d, const char *s, const char *pat, int greed
   return d->p;
 }
 
+const char x[4] = "foo";
 
 static int _sh_site_0(void);
 

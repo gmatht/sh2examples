@@ -40,6 +40,7 @@ pub fn main(init: std.process.Init) !void {
 
     var f1: []const u8 = "";
     var f2: []const u8 = "";
+    var s: []const u8 = "";
 
     var stdout_buffer: [4096]u8 = undefined;
     var stdout_file_writer: std.Io.File.Writer = .init(.stdout(), init.io, &stdout_buffer);
@@ -49,6 +50,7 @@ pub fn main(init: std.process.Init) !void {
     _ = sh2Run(&[_][]const u8{"set", "-e", "-u", "-o", "pipefail"}); // line 6
     try stdout.print("{s}\n", .{"== [[ pattern and regex ]]"});
     try stdout.flush();
+    s = "file.txt";
     // TODO(unsupported): exec → sh2.exec
     // TODO(unsupported): exec → sh2.exec
     _ = (std.mem.eql(u8, "file.txt", "=*.txt") and sh2Truthy(sh2Exec()));
@@ -78,5 +80,6 @@ pub fn main(init: std.process.Init) !void {
     _ = (std.mem.eql(u8, "Foo", "=foo") and sh2Truthy(sh2Exec()));
     _ = &f1;
     _ = &f2;
+    _ = &s;
 }
 // 14 construct(s) lowered to TODO markers

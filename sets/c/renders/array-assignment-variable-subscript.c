@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <limits.h>
+#include <stdint.h>
 #include <string.h>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -1192,6 +1193,7 @@ static char *_sh_stripsuf(_sh_vbuf *d, const char *s, const char *pat, int greed
 static char *FilesystemOptions[3] = {0};
 static size_t FilesystemOptions_len;
 
+const uint8_t i = 1;
 
 int main(void) {
     size_t _ai0 = 0;

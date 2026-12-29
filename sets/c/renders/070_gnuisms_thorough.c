@@ -1308,6 +1308,7 @@ char* el = NULL;
 char* k = NULL;
 uint8_t ly = 0;
 char* pv = NULL;
+char x[12] = "";
 const char y[12] = "one-two-one";
 char z[11] = "";
 
@@ -1591,6 +1592,7 @@ _sh_addraw(" ; __shps_raw=(${PIPESTATUS[@]}) ; __shps_rc=$? ; __shps_j=\"$(IFS=,
 int main(void) {
   freopen("/dev/null", "w", stderr);
   setvbuf(stdout, 0, _IONBF, 0);
+    assert(strlen(x) <= 11);
     assert(strlen(z) <= 10);
 
     ({ int _r = chdir("/tmp"); _sh_rc = (_r == 0 ? 0 : 1); if (_r == 0) setenv("PWD", getcwd(0, 0), 1); _r == 0; });
@@ -1612,6 +1614,7 @@ int main(void) {
     printf("ne:    %d\n", _sh_rc), _sh_rc = 0;
     (!_sh_is_e("/no/such/file"));
     printf("notfile: %d\n", _sh_rc), _sh_rc = 0;
+    strncpy(x, (char*)("HeLLo WoRLD"), 12);
     static _sh_vbuf _v0 = {0, 0};
     { const char *_a1_0 = ("HELLO WORLD"); size_t _l1_0 = strlen(_a1_0); _sh_vgrow(&_v0, 3 + _l1_0 + 1); char *_w1 = _v0.p; memcpy(_w1, "up=", 3); _w1 += 3; memcpy(_w1, _a1_0, _l1_0); _w1 += _l1_0; _w1[0] = 0; }
     printf("%s\n", (char*)(_v0.p));

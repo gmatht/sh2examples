@@ -38,6 +38,8 @@ fn sh2StrHasSuffix() []const u8 {
 
 pub fn main(init: std.process.Init) !void {
 
+    var s: []const u8 = "";
+
     var stdout_buffer: [4096]u8 = undefined;
     var stdout_file_writer: std.Io.File.Writer = .init(.stdout(), init.io, &stdout_buffer);
     const stdout = &stdout_file_writer.interface;
@@ -46,6 +48,7 @@ pub fn main(init: std.process.Init) !void {
     _ = sh2Run(&[_][]const u8{"set", "-e", "-u", "-o", "pipefail"}); // line 4
     try stdout.print("{s}\n", .{"== [[ pattern and regex ]]"});
     try stdout.flush();
+    s = "file.txt";
     // TODO(unsupported): strHasSuffix → sh2.strHasSuffix
     // TODO(unsupported): strHasSuffix → sh2.strHasSuffix
     // TODO(unsupported): exec → sh2.exec
@@ -54,5 +57,6 @@ pub fn main(init: std.process.Init) !void {
     // TODO(unsupported): exec → sh2.exec
     // TODO(unsupported): exec → sh2.exec
     _ = (std.mem.eql(u8, "file.txt", sh2GetVar()) and sh2Truthy(sh2Exec()));
+    _ = &s;
 }
 // 6 construct(s) lowered to TODO markers

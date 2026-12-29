@@ -149,6 +149,7 @@ def sh2_shopt(name, on_off):
 
 None
 print("== [[ pattern and regex ]]")
+s = "file.txt"
 ((__sh_glob_match("file.txt", "*.txt")) and (print("pattern-match") or 1))
 (bool(re.search("^file\\.[a-z]+$", str("file.txt"))) and (print("regex-match") or 1))
 print("== extglob ==")

@@ -18,6 +18,6 @@ func main() {
     var FilesystemOptions []any
 
     FilesystemOptions = []any{"a", "b", "c"}; // line 2
-    fmt.Println(fmt.Sprintf("%v", s2s(arrIdx(FilesystemOptions, ((2 * 1) - 1)))));
+    fmt.Println(fmt.Sprintf("%v", s2s(arrIdx(FilesystemOptions, ((2 * 1) - 1))))); // line 3
     return;
 }

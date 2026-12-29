@@ -10,4 +10,5 @@ except Exception:
 FilesystemOptions = ""
 
 FilesystemOptions = ["a", "b", "c"]
+i = 1
 print((FilesystemOptions[((2 * 1) - 1)] if len(FilesystemOptions) > ((2 * 1) - 1) else ''))

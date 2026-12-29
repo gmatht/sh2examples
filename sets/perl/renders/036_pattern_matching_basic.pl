@@ -2,8 +2,11 @@
 use strict;
 use warnings;
 use feature 'say';
+my $s;
+
 # TODO(unsupported): set options
 say join(' ', "== [[ pattern and regex ]]");
+$s = "file.txt";
 # TODO(unsupported): call strHasSuffix
 # TODO(unsupported): call strHasSuffix
 (0 && ((system("echo", "pattern-match")) == 0));

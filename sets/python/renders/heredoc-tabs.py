@@ -6,38 +6,17 @@ try:
 except Exception:
     pass
 
+__sh_bg = []
+def __sh_bg_flush():
+    if __sh_bg:
+        sys.stdout.write("".join(__sh_bg))
+        sys.stdout.flush()
+        del __sh_bg[:]
+import atexit as _bg_atexit
+_bg_atexit.register(__sh_bg_flush)
 
-__sh_names = {}
-def __sh_env():
-    import os
-    e = dict(os.environ)
-    for _k, _v in list(globals().items()):
-        if _k != 'PIPESTATUS' and (_k.startswith("___") or _k.startswith("__ps_tmp") or not _k.startswith("__")) and isinstance(_v, (str, int, float)):
-            e[_k] = str(_v)
-    for _k, _v in list(globals().items()):
-        if not _k.startswith("_") and _k != 'PIPESTATUS' and isinstance(_v, list):
-            e["__SH_ARR_" + _k] = "\x1f".join(str(x) for x in _v)
-    for _s, _p in __sh_names.items():
-        if _p in globals():
-            e[_s] = str(globals()[_p])
-    e.setdefault("__SH2_PID", str(os.getpid()))
-    return e
-def __sh_bash(text, pos=(), env=None):
-    import subprocess, shlex, sys, os
-    sys.stdout.flush()
-    e = dict(env or {})
-    e.setdefault("__SH2_PID", str(os.getpid()))
-    pre = ""
-    for _k in list(e.keys()):
-        if _k.startswith("__SH_ARR_"):
-            _n = _k[9:]
-            pre += 'IFS=' + '$' + "'" + '\\' + 'x1f' + "'" + ' read -ra ' + _n + ' <<< ' + '"' + '$' + _k + '"' + '; unset ' + _k + '; '
-    e = {k: v for k, v in e.items() if not k.startswith("__SH_ARR_")}
-    full = text if not pos else "set -- " + " ".join(shlex.quote(str(a)) for a in pos) + "; " + text
-    full = pre + full
-    return subprocess.run(["bash", "-c", full], env=e, stdout=subprocess.PIPE)
 
 __sh_rc = 0
 
-sys.stdout.write(__sh_bash("'cat' <<__HEREDOC__\nhello world\n__HEREDOC__", (), __sh_env()).stdout.decode())
+sys.stdout.write("hello world\n")
 print(f"exit: {__sh_rc}")

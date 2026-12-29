@@ -133,7 +133,7 @@ func bEsc(f string) string {
     return out.String()
 }
 func main() {
-    if (s2s("foo") == s2s("@(foo|bar)")) {
+    if (s2s("foo") == s2s("@(foo|bar)")) { // line 4
         fmt.Println("matched");
     }
     bprintf("parsed OK\\n");
