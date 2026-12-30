@@ -6,44 +6,13 @@ try:
 except Exception:
     pass
 
-def __sh_pipe_in(text, stages):
-    import subprocess, threading
-    def __feed(__p, __data):
-        try:
-            __p.stdin.write(__data.encode()); __p.stdin.close()
-        except (BrokenPipeError, OSError):
-            pass
-    __procs = []
-    __prev = None
-    __feeder = None
-    __rc = 0
-    for __i, __argv in enumerate(stages):
-        __argv = [str(_x) for _a in __argv for _x in (_a if isinstance(_a, (list, tuple)) else [_a]) if str(_x) != ""]
-        try:
-            if __i == 0 and text is not None:
-                __p = subprocess.Popen(__argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE)
-                __feeder = threading.Thread(target=__feed, args=(__p, str(text)), daemon=True)
-                __feeder.start()
-            else:
-                __p = subprocess.Popen(__argv, stdin=__prev, stdout=subprocess.PIPE)
-        except OSError:
-            if __prev is not None:
-                __prev.close()
-            for __q in __procs:
-                __q.wait()
-            return subprocess.CompletedProcess([], 127, b"")
-        if __prev is not None:
-            __prev.close()
-        __procs.append(__p)
-        __prev = __p.stdout
-    __cap = __prev.read() if __prev is not None else b""
-    if __prev is not None:
-        __prev.close()
-    if __feeder is not None:
-        __feeder.join()
-    for __q in __procs:
-        __rc = __q.wait()
-    return subprocess.CompletedProcess([], __rc, __cap)
+def __sh_pipe1(argv, text):
+    import subprocess
+    argv = [str(_x) for _a in argv for _x in (_a if isinstance(_a, (list, tuple)) else [_a]) if str(_x) != ""]
+    try:
+        return subprocess.run(argv, input=str(text).encode(), stdout=subprocess.PIPE)
+    except OSError:
+        return subprocess.CompletedProcess(argv, 127, b"")
 
 
 def __sh_cap(argv, env=None, __in=None, __err=None):
@@ -111,19 +80,19 @@ def __sh_echo_e(s, __nl=True):
 
 
 __sh_rc = 0 if ((__sh_run_status(["grep", "pattern", "/dev/null"]) or (print("No matches found") or 1))) else 1
-__sh_pr = __sh_pipe_in((str("HELLO world") + chr(10)), [["grep", "-i", "hello"]])
+__sh_pr = __sh_pipe1(["grep", "-i", "hello"], (str("HELLO world") + chr(10)))
 sys.stdout.write(__sh_pr.stdout.decode())
 __sh_rc = __sh_pr.returncode
-__sh_pr = __sh_pipe_in(__sh_echo_e(str("line1\\nline2\\nline3"), True), [["grep", "-v", "line2"]])
+__sh_pr = __sh_pipe1(["grep", "-v", "line2"], __sh_echo_e(str("line1\\nline2\\nline3"), True))
 sys.stdout.write(__sh_pr.stdout.decode())
 __sh_rc = __sh_pr.returncode
-__sh_pr = __sh_pipe_in(__sh_echo_e(str("first\\nsecond\\nthird"), True), [["grep", "-n", "second"]])
+__sh_pr = __sh_pipe1(["grep", "-n", "second"], __sh_echo_e(str("first\\nsecond\\nthird"), True))
 sys.stdout.write(__sh_pr.stdout.decode())
 __sh_rc = __sh_pr.returncode
-__sh_pr = __sh_pipe_in(__sh_echo_e(str("match\\nno match\\nmatch again"), True), [["grep", "-c", "match"]])
+__sh_pr = __sh_pipe1(["grep", "-c", "match"], __sh_echo_e(str("match\\nno match\\nmatch again"), True))
 sys.stdout.write(__sh_pr.stdout.decode())
 __sh_rc = __sh_pr.returncode
-__sh_pr = __sh_pipe_in((str("text with pattern123 in it") + chr(10)), [["grep", "-o", "pattern[0-9]\\+"]])
+__sh_pr = __sh_pipe1(["grep", "-o", "pattern[0-9]\\+"], (str("text with pattern123 in it") + chr(10)))
 sys.stdout.write(__sh_pr.stdout.decode())
 __sh_rc = __sh_pr.returncode
 matched = __sh_cap(["grep", "-c", ".*"], __in=f"test" + chr(10))

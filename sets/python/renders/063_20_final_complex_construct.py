@@ -62,6 +62,14 @@ def __sh_pipe_in(text, stages, __errs=None, __out=None, __ins=None):
         __out.close()
     return subprocess.CompletedProcess([], __rc, __cap)
 
+def __sh_pipe1(argv, text):
+    import subprocess
+    argv = [str(_x) for _a in argv for _x in (_a if isinstance(_a, (list, tuple)) else [_a]) if str(_x) != ""]
+    try:
+        return subprocess.run(argv, input=str(text).encode(), stdout=subprocess.PIPE)
+    except OSError:
+        return subprocess.CompletedProcess(argv, 127, b"")
+
 def __sh_cap_file(argv, path, __err=None, __err_append=False):
     import subprocess
     argv = [str(_x) for _a in argv for _x in (_a if isinstance(_a, (list, tuple)) else [_a]) if str(_x) != ""]
@@ -112,7 +120,7 @@ __sh_rc = 0
 import io as _io, contextlib as _ctl
 __sh_cb0 = _io.StringIO()
 with _ctl.redirect_stdout(__sh_cb0):
-    __sh2_tc0 = ((__sh_pipe_in((str(os.environ.get("var", "")) + chr(10)), [["tr", "[:upper:]", "[:lower:]"]]).stdout.decode().rstrip("\n"))).rstrip("\n")
+    __sh2_tc0 = ((__sh_pipe1(["tr", "[:upper:]", "[:lower:]"], (str(os.environ.get("var", "")) + chr(10))).stdout.decode().rstrip("\n"))).rstrip("\n")
     __sh_rc = 0
     if bool(re.search("^[a-z]+$", str("__sh2_tc0"))):
         i = 0

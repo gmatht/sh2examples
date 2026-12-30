@@ -52,6 +52,14 @@ def __sh_pipe_in(text, stages, __errs=None, __out=None, __ins=None):
         __f.close()
     return subprocess.CompletedProcess([], __rc, __cap)
 
+def __sh_pipe1(argv, text):
+    import subprocess
+    argv = [str(_x) for _a in argv for _x in (_a if isinstance(_a, (list, tuple)) else [_a]) if str(_x) != ""]
+    try:
+        return subprocess.run(argv, input=str(text).encode(), stdout=subprocess.PIPE)
+    except OSError:
+        return subprocess.CompletedProcess(argv, 127, b"")
+
 
 def __sh_cap(argv, env=None, __in=None, __err=None):
     import subprocess
@@ -89,7 +97,7 @@ def __sh_ok(fn, *a):
 d = __sh_cap(["mktemp", "-d"])
 files = ((__sh_pipe_in(None, [["ls", d], ["wc", "-l"]], __errs=[open("/dev/null", "w"), None]).stdout.decode().rstrip("\n"))).rstrip("\n")
 print(f"Files: {files}")
-count = ((__sh_pipe_in((str("a b c") + chr(10)), [["wc", "-w"]]).stdout.decode().rstrip("\n"))).rstrip("\n")
+count = ((__sh_pipe1(["wc", "-w"], (str("a b c") + chr(10))).stdout.decode().rstrip("\n"))).rstrip("\n")
 print(f"Words: {count}")
 __sh_ok(os.chdir, "/")
 __sh_rm([d], True, True)

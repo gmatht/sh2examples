@@ -181,6 +181,14 @@ def __sh_pipe_in(text, stages):
         __rc = __q.wait()
     return subprocess.CompletedProcess([], __rc, __cap)
 
+def __sh_pipe1(argv, text):
+    import subprocess
+    argv = [str(_x) for _a in argv for _x in (_a if isinstance(_a, (list, tuple)) else [_a]) if str(_x) != ""]
+    try:
+        return subprocess.run(argv, input=str(text).encode(), stdout=subprocess.PIPE)
+    except OSError:
+        return subprocess.CompletedProcess(argv, 127, b"")
+
 
 __sh_names = {}
 def __sh_exec(argv, __out=None, __err=None):
@@ -293,7 +301,7 @@ def try_(*_sh_args):
     if (stdout != ""):
         if (__sh_glob_match(stdout, "*$'\\x00'*")):
             print("  stdout (NUL‑terminated): ", end="")
-            __sh_pr = __sh_pipe_in((stdout), [["od", "-A", "n", "-t", "x1z"]])
+            __sh_pr = __sh_pipe1(["od", "-A", "n", "-t", "x1z"], (stdout))
             sys.stdout.write(__sh_pr.stdout.decode())
             print("\n", end="")
         else:

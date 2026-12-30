@@ -35,9 +35,9 @@ pub fn main(init: std.process.Init) !void {
     try stdout.print("{s}{s}\n", .{"Extension: ", extension});
     try stdout.flush();
     try stdout.print("{s}{s}\n", .{"Uppercase: ", "MY_FILE.TXT"});
-    try stdout.flush(); // line 10
+    try stdout.flush();
     try stdout.print("{s}{s}\n", .{"Lowercase: ", "my_file.txt"});
-    try stdout.flush(); // line 11
+    try stdout.flush();
     _ = &filename;
     _ = &lowercase;
     _ = &uppercase;

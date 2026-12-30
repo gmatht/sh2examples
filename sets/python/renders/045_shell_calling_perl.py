@@ -7,44 +7,13 @@ try:
 except Exception:
     pass
 
-def __sh_pipe_in(text, stages):
-    import subprocess, threading
-    def __feed(__p, __data):
-        try:
-            __p.stdin.write(__data.encode()); __p.stdin.close()
-        except (BrokenPipeError, OSError):
-            pass
-    __procs = []
-    __prev = None
-    __feeder = None
-    __rc = 0
-    for __i, __argv in enumerate(stages):
-        __argv = [str(_x) for _a in __argv for _x in (_a if isinstance(_a, (list, tuple)) else [_a]) if str(_x) != ""]
-        try:
-            if __i == 0 and text is not None:
-                __p = subprocess.Popen(__argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE)
-                __feeder = threading.Thread(target=__feed, args=(__p, str(text)), daemon=True)
-                __feeder.start()
-            else:
-                __p = subprocess.Popen(__argv, stdin=__prev, stdout=subprocess.PIPE)
-        except OSError:
-            if __prev is not None:
-                __prev.close()
-            for __q in __procs:
-                __q.wait()
-            return subprocess.CompletedProcess([], 127, b"")
-        if __prev is not None:
-            __prev.close()
-        __procs.append(__p)
-        __prev = __p.stdout
-    __cap = __prev.read() if __prev is not None else b""
-    if __prev is not None:
-        __prev.close()
-    if __feeder is not None:
-        __feeder.join()
-    for __q in __procs:
-        __rc = __q.wait()
-    return subprocess.CompletedProcess([], __rc, __cap)
+def __sh_pipe1(argv, text):
+    import subprocess
+    argv = [str(_x) for _a in argv for _x in (_a if isinstance(_a, (list, tuple)) else [_a]) if str(_x) != ""]
+    try:
+        return subprocess.run(argv, input=str(text).encode(), stdout=subprocess.PIPE)
+    except OSError:
+        return subprocess.CompletedProcess(argv, 127, b"")
 
 def __sh_here(argv, text, __out=None):
     import subprocess, sys
@@ -115,7 +84,7 @@ __sh_rc = 0
 
 
 print("Warmup 1")
-__sh_pr = __sh_pipe_in((str("apple") + chr(10)), [["perl", "-ne", "print \"Fruit: $_\\n\""]])
+__sh_pr = __sh_pipe1(["perl", "-ne", "print \"Fruit: $_\\n\""], (str("apple") + chr(10)))
 sys.stdout.write(__sh_pr.stdout.decode())
 print("=== Example 1: Simple Perl one-liner ===")
 __sh_exec(["perl", "-e", "print \"Hello from Perl!\\n\""])
@@ -128,7 +97,7 @@ os.environ["SHELL_VAR"] = str(SHELL_VAR)
 None
 __sh_exec(["perl", "-e", "print \"Shell variable: $ENV{SHELL_VAR}\\n\""])
 print("\n=== Example 4: Perl reading from pipeline ===")
-__sh_pr = __sh_pipe_in(__sh_echo_e(str("apple\\nbanana\\ncherry"), True), [["perl", "-ne", "chomp; print \"Fruit: $_\\n\""]])
+__sh_pr = __sh_pipe1(["perl", "-ne", "chomp; print \"Fruit: $_\\n\""], __sh_echo_e(str("apple\\nbanana\\ncherry"), True))
 sys.stdout.write(__sh_pr.stdout.decode())
 print("\n=== Example 5: Perl script with here document ===")
 __sh_rc = __sh_here(["perl"], "use strict;\nuse warnings;\n\nmy @numbers = (1, 2, 3, 4, 5);\nmy $sum = 0;\n\nforeach my $num (@numbers) {\n    $sum += $num;\n    print \"Added $num, sum is now $sum\\n\";\n}\n\nprint \"Final sum: $sum\\n\";\n")

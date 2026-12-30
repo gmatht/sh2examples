@@ -7,6 +7,14 @@ try:
 except Exception:
     pass
 
+def __sh_pipe1(argv, text):
+    import subprocess
+    argv = [str(_x) for _a in argv for _x in (_a if isinstance(_a, (list, tuple)) else [_a]) if str(_x) != ""]
+    try:
+        return subprocess.run(argv, input=str(text).encode(), stdout=subprocess.PIPE)
+    except OSError:
+        return subprocess.CompletedProcess(argv, 127, b"")
+
 
 __sh_names = {}
 def __sh_env():
@@ -23,20 +31,6 @@ def __sh_env():
             e[_s] = str(globals()[_p])
     e.setdefault("__SH2_PID", str(os.getpid()))
     return e
-def __sh_bash(text, pos=(), env=None):
-    import subprocess, shlex, sys, os
-    sys.stdout.flush()
-    e = dict(env or {})
-    e.setdefault("__SH2_PID", str(os.getpid()))
-    pre = ""
-    for _k in list(e.keys()):
-        if _k.startswith("__SH_ARR_"):
-            _n = _k[9:]
-            pre += 'IFS=' + '$' + "'" + '\\' + 'x1f' + "'" + ' read -ra ' + _n + ' <<< ' + '"' + '$' + _k + '"' + '; unset ' + _k + '; '
-    e = {k: v for k, v in e.items() if not k.startswith("__SH_ARR_")}
-    full = text if not pos else "set -- " + " ".join(shlex.quote(str(a)) for a in pos) + "; " + text
-    full = pre + full
-    return subprocess.run(["bash", "-c", full], env=e, stdout=subprocess.PIPE)
 def __sh_declare_parse(text):
     out = []
     for line in text.split(chr(10)):
@@ -62,6 +56,6 @@ def __sh_eval(text, pos=(), env=None):
 
 __sh_rc = __sh_eval("\n    doselect() {\n        select select_result; do\n            case $select_result in\n                \"\") echo >&2 \"Please enter a number.\" ;;\n                ?*) break ;;\n            esac\n        done\n    }\n", (), __sh_env())
 None
-__sh_pr = __sh_bash("'echo' 'doselect is a function' 2>'/dev/null' | 'head' '-1'", (), __sh_env())
+__sh_pr = __sh_pipe1(["head", "-1"], (str("doselect is a function") + chr(10)))
 sys.stdout.write(__sh_pr.stdout.decode())
 print("doselect definition parsed OK\n", end="")

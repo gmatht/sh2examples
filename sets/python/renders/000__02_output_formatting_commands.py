@@ -50,6 +50,14 @@ def __sh_pipe_in(text, stages):
         __rc = __q.wait()
     return subprocess.CompletedProcess([], __rc, __cap)
 
+def __sh_pipe1(argv, text):
+    import subprocess
+    argv = [str(_x) for _a in argv for _x in (_a if isinstance(_a, (list, tuple)) else [_a]) if str(_x) != ""]
+    try:
+        return subprocess.run(argv, input=str(text).encode(), stdout=subprocess.PIPE)
+    except OSError:
+        return subprocess.CompletedProcess(argv, 127, b"")
+
 
 def __sh_cap(argv, env=None, __in=None, __err=None):
     import subprocess
@@ -112,7 +120,7 @@ strings_result = ((__sh_pipe_in(None, [["strings", "test_binary.txt"], ["head", 
 print("Strings result:")
 print(strings_result)
 print("=== I/O Redirection Commands ===")
-tee_result = ((__sh_pipe_in((str("test output") + chr(10)), [["tee", "test_tee.txt"]]).stdout.decode().rstrip("\n"))).rstrip("\n")
+tee_result = ((__sh_pipe1(["tee", "test_tee.txt"], (str("test output") + chr(10))).stdout.decode().rstrip("\n"))).rstrip("\n")
 print(f"Tee result: {tee_result}")
 print("=== Perl Command ===")
 perl_result = __sh_cap(["perl", "-e", "print \"Hello from Perl\\n\""])

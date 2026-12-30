@@ -4128,7 +4128,7 @@ index 120ca3be..e8c416d4 100644
 +exec pin_ne_prefix_dollar_refused (pin_ne_prefix_dollar_refused): PASS
  exec pin_unknown_escape_is_refused (pin_unknown_escape_is_refused): PASS
 diff --git a/proofs/verus/shir_native_pipelines_sync.txt b/proofs/verus/shir_native_pipelines_sync.txt
-index 607550c6..9ade83af 100644
+index 607550c6..77d36e0c 100644
 --- a/proofs/verus/shir_native_pipelines_sync.txt
 +++ b/proofs/verus/shir_native_pipelines_sync.txt
 @@ -1,60 +1,60 @@
@@ -4181,8 +4181,8 @@ index 607550c6..9ade83af 100644
 +pin pin_file_sort_gate_needs_exactly_one_operand -> test pin_file_sort_gate_needs_exactly_one_operand: MAPPED
 +pin pin_file_sort_gate_refuses_what_the_pipeline_accepts -> test pin_file_sort_gate_refuses_what_the_pipeline_accepts: MAPPED
 +pin pin_file_sort_gate_takes_flags_around_the_operand -> test pin_file_sort_gate_takes_flags_around_the_operand: MAPPED
-+pin pin_file_sort_needs_one_operand -> test pin_file_sort_needs_one_operand: MAPPED
-+pin pin_file_sort_nr_is_n_then_r -> test pin_file_sort_nr_is_n_then_r: MAPPED
++pin pin_file_sort_needs_one_operand -> UNMIRRORED (by design — see the proof-campaign plan §(b).4)
++pin pin_file_sort_nr_is_n_then_r -> UNMIRRORED (by design — see the proof-campaign plan §(b).4)
  pin pin_file_sort_orders_like_the_shell -> UNMIRRORED (by design — see the proof-campaign plan §(b).4)
  pin pin_file_sort_reads_the_leading_number -> UNMIRRORED (by design — see the proof-campaign plan §(b).4)
 -pin pin_file_sort_refuses_human -> test pin_file_sort_gate_refuses_what_the_pipeline_accepts: MAPPED
@@ -4213,7 +4213,7 @@ index 607550c6..9ade83af 100644
 -pin pin_sort_sorted_permutation -> test pin_sort_sorted_permutation: MAPPED (generated suite native_pin_tests)
 -pin pin_unknown_flag_is_refused -> test pin_unknown_flag_is_refused: MAPPED (generated suite native_pin_tests)
 -pin pin_xargs_appends_one_word -> test pin_xargs_appends_one_word: MAPPED (generated suite native_pin_tests)
-+pin pin_file_sort_refuses_human -> test pin_file_sort_refuses_human: MAPPED
++pin pin_file_sort_refuses_human -> UNMIRRORED (by design — see the proof-campaign plan §(b).4)
 +pin pin_flag_spelling_nr_matches_n_then_r -> test pin_flag_spelling_nr_matches_n_then_r: MAPPED
 +pin pin_float_spelling_is_outside_the_numeric_key -> test pin_float_spelling_is_outside_the_numeric_key: MAPPED
 +pin pin_human_key_disagrees_with_the_shell_on_mixed_units -> test pin_human_key_disagrees_with_the_shell_on_mixed_units: MAPPED
@@ -4250,12 +4250,12 @@ index 607550c6..9ade83af 100644
  exec pin_file_sort_gate_takes_flags_around_the_operand (pin_file_sort_gate_takes_flags_around_the_operand): PASS
 -exec pin_file_sort_needs_one_operand (pin_file_sort_gate_needs_exactly_one_operand): PASS
 -exec pin_file_sort_nr_is_n_then_r (pin_file_sort_gate_takes_flags_around_the_operand): PASS
-+exec pin_file_sort_needs_one_operand (pin_file_sort_needs_one_operand): PASS
-+exec pin_file_sort_nr_is_n_then_r (pin_file_sort_nr_is_n_then_r): PASS
++exec pin_file_sort_needs_one_operand: UNMIRRORED (not executed)
++exec pin_file_sort_nr_is_n_then_r: UNMIRRORED (not executed)
  exec pin_file_sort_orders_like_the_shell: UNMIRRORED (not executed)
  exec pin_file_sort_reads_the_leading_number: UNMIRRORED (not executed)
 -exec pin_file_sort_refuses_human (pin_file_sort_gate_refuses_what_the_pipeline_accepts): PASS
-+exec pin_file_sort_refuses_human (pin_file_sort_refuses_human): PASS
++exec pin_file_sort_refuses_human: UNMIRRORED (not executed)
  exec pin_flag_spelling_nr_matches_n_then_r (pin_flag_spelling_nr_matches_n_then_r): PASS
  exec pin_float_spelling_is_outside_the_numeric_key (pin_float_spelling_is_outside_the_numeric_key): PASS
  exec pin_human_key_disagrees_with_the_shell_on_mixed_units (pin_human_key_disagrees_with_the_shell_on_mixed_units): PASS

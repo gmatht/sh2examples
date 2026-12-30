@@ -64,6 +64,14 @@ def __sh_pipe_in(text, stages):
         __rc = __q.wait()
     return subprocess.CompletedProcess([], __rc, __cap)
 
+def __sh_pipe1(argv, text):
+    import subprocess
+    argv = [str(_x) for _a in argv for _x in (_a if isinstance(_a, (list, tuple)) else [_a]) if str(_x) != ""]
+    try:
+        return subprocess.run(argv, input=str(text).encode(), stdout=subprocess.PIPE)
+    except OSError:
+        return subprocess.CompletedProcess(argv, 127, b"")
+
 
 __sh_names = {}
 def __sh_env():
@@ -80,20 +88,6 @@ def __sh_env():
             e[_s] = str(globals()[_p])
     e.setdefault("__SH2_PID", str(os.getpid()))
     return e
-def __sh_bash(text, pos=(), env=None):
-    import subprocess, shlex, sys, os
-    sys.stdout.flush()
-    e = dict(env or {})
-    e.setdefault("__SH2_PID", str(os.getpid()))
-    pre = ""
-    for _k in list(e.keys()):
-        if _k.startswith("__SH_ARR_"):
-            _n = _k[9:]
-            pre += 'IFS=' + '$' + "'" + '\\' + 'x1f' + "'" + ' read -ra ' + _n + ' <<< ' + '"' + '$' + _k + '"' + '; unset ' + _k + '; '
-    e = {k: v for k, v in e.items() if not k.startswith("__SH_ARR_")}
-    full = text if not pos else "set -- " + " ".join(shlex.quote(str(a)) for a in pos) + "; " + text
-    full = pre + full
-    return subprocess.run(["bash", "-c", full], env=e, stdout=subprocess.PIPE)
 def __sh_cap(argv, env=None, __in=None, __err=None):
     import subprocess
     argv = [str(_x) for _a in argv for _x in (_a if isinstance(_a, (list, tuple)) else [_a]) if str(_x) != ""]
@@ -143,7 +137,7 @@ def complex_function(*_sh_args):
     print(f"Param1: {param1}")
     print(f"Param2: {param2}")
     print(f"Param3: {param3}")
-    result = (__sh_pipe_in((str(param1) + chr(10)), [["sed", "s/old/new/g"]]).stdout.decode().rstrip("\n"))
+    result = (__sh_pipe1(["sed", "s/old/new/g"], (str(param1) + chr(10))).stdout.decode().rstrip("\n"))
     None
     print(f"Result: {result}")
 print("Testing simple pipeline...")
@@ -153,7 +147,7 @@ print("Testing mixed arithmetic...")
 result = 776
 print(f"Mixed base result: {result}")
 print("Testing complex string interpolation...")
-message = f"Hello, {__sh_param_or(os.environ.get("USER", ""), __sh_cap(["whoami"], __sh_env()))}! Your home is {__sh_param_or(os.environ.get("HOME", ""), __sh_bash("echo $(echo ~)", (), __sh_env()).stdout.decode().rstrip("\n"))}"
+message = f"Hello, {__sh_param_or(os.environ.get("USER", ""), __sh_cap(["whoami"], __sh_env()))}! Your home is {__sh_param_or(os.environ.get("HOME", ""), os.environ.get("HOME", os.path.expanduser("~")))}"
 print(message)
 print("Testing simple test expressions...")
 if os.path.isfile("file.txt"):
@@ -172,7 +166,7 @@ def test_locals(*_sh_args):
     None
     var2 = __sh_param_or((str(_sh_args[1]) if len(_sh_args) > 1 else ""), "default_value")
     None
-    var3 = ((__sh_pipe_in((str(var1) + chr(10)), [["tr", "[:lower:]", "[:upper:]"]]).stdout.decode().rstrip("\n"))).rstrip("\n")
+    var3 = ((__sh_pipe1(["tr", "[:lower:]", "[:upper:]"], (str(var1) + chr(10))).stdout.decode().rstrip("\n"))).rstrip("\n")
     None
     print(f"Var1: {var1}")
     print(f"Var2: {var2}")

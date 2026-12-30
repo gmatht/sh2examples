@@ -55,6 +55,14 @@ def __sh_pipe_in(text, stages):
         __rc = __q.wait()
     return subprocess.CompletedProcess([], __rc, __cap)
 
+def __sh_pipe1(argv, text):
+    import subprocess
+    argv = [str(_x) for _a in argv for _x in (_a if isinstance(_a, (list, tuple)) else [_a]) if str(_x) != ""]
+    try:
+        return subprocess.run(argv, input=str(text).encode(), stdout=subprocess.PIPE)
+    except OSError:
+        return subprocess.CompletedProcess(argv, 127, b"")
+
 
 def __sh_exec(argv, __out=None, __err=None):
     import subprocess, sys
@@ -148,11 +156,11 @@ def __sh_echo_e(s, __nl=True):
     return ''.join(out) + (chr(10) if __nl else '')
 
 
-__sh_pr = __sh_pipe_in(__sh_echo_e(str("line1\\nline2\\nTARGET\\nline4\\nline5"), True), [["grep", "-A", "2", "TARGET"]])
+__sh_pr = __sh_pipe1(["grep", "-A", "2", "TARGET"], __sh_echo_e(str("line1\\nline2\\nTARGET\\nline4\\nline5"), True))
 sys.stdout.write(__sh_pr.stdout.decode())
-__sh_pr = __sh_pipe_in(__sh_echo_e(str("line1\\nline2\\nTARGET\\nline4\\nline5"), True), [["grep", "-B", "2", "TARGET"]])
+__sh_pr = __sh_pipe1(["grep", "-B", "2", "TARGET"], __sh_echo_e(str("line1\\nline2\\nTARGET\\nline4\\nline5"), True))
 sys.stdout.write(__sh_pr.stdout.decode())
-__sh_pr = __sh_pipe_in(__sh_echo_e(str("line1\\nline2\\nTARGET\\nline4\\nline5"), True), [["grep", "-C", "1", "TARGET"]])
+__sh_pr = __sh_pipe1(["grep", "-C", "1", "TARGET"], __sh_echo_e(str("line1\\nline2\\nTARGET\\nline4\\nline5"), True))
 sys.stdout.write(__sh_pr.stdout.decode())
 d = __sh_cap(["mktemp", "-d"])
 def __sh_exit(v):

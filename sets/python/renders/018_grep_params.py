@@ -92,6 +92,14 @@ def __sh_pipe_in(text, stages, __errs=None, __out=None, __ins=None):
         __out.close()
     return subprocess.CompletedProcess([], __rc, __cap)
 
+def __sh_pipe1(argv, text):
+    import subprocess
+    argv = [str(_x) for _a in argv for _x in (_a if isinstance(_a, (list, tuple)) else [_a]) if str(_x) != ""]
+    try:
+        return subprocess.run(argv, input=str(text).encode(), stdout=subprocess.PIPE)
+    except OSError:
+        return subprocess.CompletedProcess(argv, 127, b"")
+
 def __sh_cap_file(argv, path, __err=None, __err_append=False):
     import subprocess
     argv = [str(_x) for _a in argv for _x in (_a if isinstance(_a, (list, tuple)) else [_a]) if str(_x) != ""]
@@ -246,7 +254,7 @@ print("== Basic grep parameters ==")
 ((__sh_pipe_status("'echo' 'text with pattern' | 'grep' '-i' 'PATTERN'", (), __sh_env()) and (print("  -i match: OK") or 1)) or (print("  -i match: FAIL") or 1))
 count = ((__sh_pipe_in(__sh_echo_e(str("line1\\nline2\\nline3"), True), [["grep", "-v", "line2"], ["wc", "-l"]]).stdout.decode().rstrip("\n"))).rstrip("\n")
 print(f"  -v count: {count} (expected 2)")
-matched = ((__sh_pipe_in(__sh_echo_e(str("match\\nno match\\nmatch again"), True), [["grep", "-c", "match"]]).stdout.decode().rstrip("\n"))).rstrip("\n")
+matched = ((__sh_pipe1(["grep", "-c", "match"], __sh_echo_e(str("match\\nno match\\nmatch again"), True)).stdout.decode().rstrip("\n"))).rstrip("\n")
 print(f"  -c count: {matched} (expected 2)")
 print("== Context parameters ==")
 __sh_pr = __sh_pipe_in(__sh_echo_e(str("line1\\nline2\\nTARGET\\nline4\\nline5"), True), [["grep", "-A", "2", "TARGET"]], __out=open("/tmp/grep_out.txt", "w"))

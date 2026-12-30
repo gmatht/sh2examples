@@ -18,22 +18,14 @@ def __sh_ok_status(v):
         return True
 
 def __sh_aslice(v, off, ln):
-    items = list(v) if isinstance(v, (list, tuple)) else [str(v)]
-    try:
-        o = int(str(off).strip() or 0)
-    except (TypeError, ValueError):
-        o = 0
-    if o < 0:
-        o = max(0, len(items) + o)
-    if str(ln).strip() == "":
-        sel = items[o:]
-    else:
-        try:
-            n = int(str(ln).strip())
-        except (TypeError, ValueError):
-            n = 0
-        sel = items[o:o + n] if n >= 0 else items[o:n]
-    return " ".join(str(_x) for _x in sel)
+    it = list(v) if isinstance(v, (list, tuple)) else [str(v)]
+    o = int(str(off).strip()) if str(off).strip().lstrip("-+").isdigit() else 0
+    o = max(0, len(it) + o) if o < 0 else o
+    ln = str(ln).strip()
+    if not ln:
+        return " ".join(str(_x) for _x in it[o:])
+    n = int(ln) if ln.lstrip("-+").isdigit() else 0
+    return " ".join(str(_x) for _x in (it[o:o + n] if n >= 0 else it[o:n]))
 
 def __sh_arr_add(cur, items):
     base = cur if isinstance(cur, list) else ([] if cur == "" or cur is None else [cur])
@@ -70,44 +62,13 @@ def __sh_incdec(name, delta, post):
     globals()[name] = cur + delta
     return cur if post else cur + delta
 
-def __sh_pipe_in(text, stages):
-    import subprocess, threading
-    def __feed(__p, __data):
-        try:
-            __p.stdin.write(__data.encode()); __p.stdin.close()
-        except (BrokenPipeError, OSError):
-            pass
-    __procs = []
-    __prev = None
-    __feeder = None
-    __rc = 0
-    for __i, __argv in enumerate(stages):
-        __argv = [str(_x) for _a in __argv for _x in (_a if isinstance(_a, (list, tuple)) else [_a]) if str(_x) != ""]
-        try:
-            if __i == 0 and text is not None:
-                __p = subprocess.Popen(__argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE)
-                __feeder = threading.Thread(target=__feed, args=(__p, str(text)), daemon=True)
-                __feeder.start()
-            else:
-                __p = subprocess.Popen(__argv, stdin=__prev, stdout=subprocess.PIPE)
-        except OSError:
-            if __prev is not None:
-                __prev.close()
-            for __q in __procs:
-                __q.wait()
-            return subprocess.CompletedProcess([], 127, b"")
-        if __prev is not None:
-            __prev.close()
-        __procs.append(__p)
-        __prev = __p.stdout
-    __cap = __prev.read() if __prev is not None else b""
-    if __prev is not None:
-        __prev.close()
-    if __feeder is not None:
-        __feeder.join()
-    for __q in __procs:
-        __rc = __q.wait()
-    return subprocess.CompletedProcess([], __rc, __cap)
+def __sh_pipe1(argv, text):
+    import subprocess
+    argv = [str(_x) for _a in argv for _x in (_a if isinstance(_a, (list, tuple)) else [_a]) if str(_x) != ""]
+    try:
+        return subprocess.run(argv, input=str(text).encode(), stdout=subprocess.PIPE)
+    except OSError:
+        return subprocess.CompletedProcess(argv, 127, b"")
 
 
 def __sh_atoi(s):
@@ -149,7 +110,7 @@ def is_prime(*_sh_args):
         return "1"
     else:
         pass
-    sqrt_n = (__sh_pipe_in((str(f"sqrt({n})") + chr(10)), [["bc"]]).stdout.decode().rstrip("\n"))
+    sqrt_n = (__sh_pipe1(["bc"], (str(f"sqrt({n})") + chr(10))).stdout.decode().rstrip("\n"))
     None
     i = 3
     while (int(i) <= __sh_atoi(sqrt_n)):

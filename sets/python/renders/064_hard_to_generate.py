@@ -340,20 +340,6 @@ def __sh_env():
             e[_s] = str(globals()[_p])
     e.setdefault("__SH2_PID", str(os.getpid()))
     return e
-def __sh_bash(text, pos=(), env=None):
-    import subprocess, shlex, sys, os
-    sys.stdout.flush()
-    e = dict(env or {})
-    e.setdefault("__SH2_PID", str(os.getpid()))
-    pre = ""
-    for _k in list(e.keys()):
-        if _k.startswith("__SH_ARR_"):
-            _n = _k[9:]
-            pre += 'IFS=' + '$' + "'" + '\\' + 'x1f' + "'" + ' read -ra ' + _n + ' <<< ' + '"' + '$' + _k + '"' + '; unset ' + _k + '; '
-    e = {k: v for k, v in e.items() if not k.startswith("__SH_ARR_")}
-    full = text if not pos else "set -- " + " ".join(shlex.quote(str(a)) for a in pos) + "; " + text
-    full = pre + full
-    return subprocess.run(["bash", "-c", full], env=e, stdout=subprocess.PIPE)
 def __sh_cap(argv, env=None, __in=None, __err=None):
     import subprocess
     argv = [str(_x) for _a in argv for _x in (_a if isinstance(_a, (list, tuple)) else [_a]) if str(_x) != ""]
@@ -389,6 +375,20 @@ def sh2_shopt(name, on_off):
     if name in __sh_shopt_state:
         __sh_shopt_state[name] = bool(on_off)
     return True
+
+def __sh_rm(paths, recursive, force):
+    import shutil
+    rc = 0
+    for p in paths:
+        try:
+            if recursive and os.path.isdir(p) and not os.path.islink(p):
+                shutil.rmtree(p)
+            else:
+                os.remove(p)
+        except OSError:
+            if not force:
+                rc = 1
+    return rc
 
 def __sh_mkdir(paths, parents):
     rc = 0
@@ -558,10 +558,8 @@ DEBUG = __sh_sub_save0["DEBUG"]
 LOG_LEVEL = __sh_sub_save0["LOG_LEVEL"]
 message = f"Hello {__sh_param_or(os.environ.get("USER", ""), "guest")} from {__sh_param_or(__sh_hostname, "localhost")}"
 print(message)
-None
 import atexit
-atexit.register(lambda: sys.stdout.write(__sh_bash("echo \"Cleaning up...\"; rm -f /tmp/064_hard_temp_*", (), __sh_env()).stdout.decode()))
-None
+atexit.register(lambda: (print("Cleaning up..."), __sh_rm([*__sh_glob("/tmp/064_hard_temp_*")], False, True)))
 input_ = __sh_param_or((sys.argv[1] if len(sys.argv) > 1 else ""), "default_value")
 sanitized = re.sub("[^a-zA-Z0-9]", "_", str(input_), count=0)
 uppercase = sanitized.upper()

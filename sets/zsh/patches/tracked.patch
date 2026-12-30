@@ -1,10 +1,10 @@
 diff --git a/.js-backends-hash b/.js-backends-hash
-index 266d3f54..71e36b7c 100644
+index 266d3f54..98756206 100644
 --- a/.js-backends-hash
 +++ b/.js-backends-hash
 @@ -1 +1 @@
 -b1100c420bd475f9f34082a76e9b9757d5ac7dde6e72cc843f0f348779530bbd
-+9f29599d837fbd3e791f6f39587a2fe5673bebe1e26c3a5a8700e0a082391b35
++a8cffce2c355b769b3d120c73ec364cba0a449652ae4c20c6be6e198015ac5ec
 diff --git a/src/c_backend.rs b/src/c_backend.rs
 index 7fd169b9..323031e2 100644
 --- a/src/c_backend.rs

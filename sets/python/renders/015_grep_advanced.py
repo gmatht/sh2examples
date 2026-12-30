@@ -46,6 +46,14 @@ def __sh_pipe_in(text, stages):
         __rc = __q.wait()
     return subprocess.CompletedProcess([], __rc, __cap)
 
+def __sh_pipe1(argv, text):
+    import subprocess
+    argv = [str(_x) for _a in argv for _x in (_a if isinstance(_a, (list, tuple)) else [_a]) if str(_x) != ""]
+    try:
+        return subprocess.run(argv, input=str(text).encode(), stdout=subprocess.PIPE)
+    except OSError:
+        return subprocess.CompletedProcess(argv, 127, b"")
+
 
 __sh_names = {}
 def __sh_exec(argv, __out=None, __err=None):
@@ -179,9 +187,9 @@ def __sh_echo_e(s, __nl=True):
     return ''.join(out) + (chr(10) if __nl else '')
 
 
-__sh_pr = __sh_pipe_in(__sh_echo_e(str("match1\\nmatch2\\nmatch3\\nmatch4"), True), [["grep", "-m", "2", "match"]])
+__sh_pr = __sh_pipe1(["grep", "-m", "2", "match"], __sh_echo_e(str("match1\\nmatch2\\nmatch3\\nmatch4"), True))
 sys.stdout.write(__sh_pr.stdout.decode())
-__sh_pr = __sh_pipe_in((str("text with pattern in it") + chr(10)), [["grep", "-b", "pattern"]])
+__sh_pr = __sh_pipe1(["grep", "-b", "pattern"], (str("text with pattern in it") + chr(10)))
 sys.stdout.write(__sh_pr.stdout.decode())
 with open("temp_file.txt", "w") as _f:
     _f.write(str("content\n"))

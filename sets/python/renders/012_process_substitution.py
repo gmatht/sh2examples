@@ -8,6 +8,14 @@ except Exception:
     pass
 import re
 
+def __sh_pipe1(argv, text):
+    import subprocess
+    argv = [str(_x) for _a in argv for _x in (_a if isinstance(_a, (list, tuple)) else [_a]) if str(_x) != ""]
+    try:
+        return subprocess.run(argv, input=str(text).encode(), stdout=subprocess.PIPE)
+    except OSError:
+        return subprocess.CompletedProcess(argv, 127, b"")
+
 def __sh_read_lines(p):
     try:
         return open(p, errors="surrogateescape").read().splitlines()
@@ -65,74 +73,40 @@ def __sh_cap(argv, env=None, __in=None, __err=None):
         __sh_rc = 127
         return ""
 
-# sh2.* runtime — subset of harness/sh2-namespace.mjs
-
-def sh2_redirect(cap, redirects):
-    global __sh_rc
-    data = ""
-    _has_fd1 = False
-    # fd-0 heredoc/herestring: the body IS the command's stdin.
-    # Without this the redirect was dropped and the child read the
-    # script's own stdin (a subshell heredoc printed nothing —
-    # subshell-heredoc-close). chr() keeps the emitted source free
-    # of backslash escapes.
-    _stdin = None
-    for _r in (redirects or []):
-        if _r.get('fd') == 0 and _r.get('mode') in ('heredoc', 'heredoc-tabs', 'herestring'):
-            _t = _r.get('target', '')
-            if isinstance(_t, str):
-                _stdin = _t
-                if _r.get('mode') == 'heredoc-tabs':
-                    _stdin = chr(10).join(_l.lstrip(chr(9)) for _l in _t.split(chr(10)))
-                elif _r.get('mode') == 'herestring':
-                    _stdin = _t + chr(10)
-    _infile = None
-    for _r in (redirects or []):
-        if _r.get('fd') == 0 and _r.get('mode') == 'r':
-            try:
-                _infile = open(_r.get('target', ''), 'rb')
-            except OSError:
-                __sh_rc = 1
-                return False
-    if isinstance(cap, str):
-        data = cap
-    else:
-        cmd = getattr(cap, '_sh_cmd', None) if cap is not None else None
-        if cmd is None and isinstance(cap, (list, tuple)):
-            # a captured argv (`__sh_cap(["bash", "-c", …])`)
-            # is already runnable: without this the redirect ran
-            # NOTHING and returned early, so a heredoc body never
-            # reached the child (subshell-heredoc-close).
-            cmd = [str(_a) for _a in cap]
-        if cmd is None:
-            return __sh_rc == 0
-        import subprocess as _sp
-        try:
-            if _infile is not None:
-                p = _sp.run(cmd, env=__sh_env(), stdin=_infile, stdout=_sp.PIPE, stderr=_sp.PIPE)
-            else:
-                p = _sp.run(cmd, env=__sh_env(), input=(None if _stdin is None else _stdin.encode()), stdout=_sp.PIPE, stderr=_sp.PIPE)
-        except OSError:
-            __sh_rc = 127; return False
-        __sh_rc = p.returncode
-        data = p.stdout.decode(errors="replace")
-    for _r in (redirects or []):
-        _fd = _r.get('fd', 1)
-        _mode = _r.get('mode', 'w')
-        _tgt = _r.get('target', '')
-        if _fd == 1 and isinstance(_tgt, str) and _tgt and not _tgt.startswith('&'):
-            _has_fd1 = True
-            try:
-                with open(_tgt, 'ab' if _mode == 'a' else 'wb') as _f:
-                    _f.write(data.encode())
-            except OSError:
-                pass
-    # no fd-1 redirect into a file: the command's stdout passes
-    # through (bash semantics; the captured value is consumed as
-    # the bool only)
-    if not _has_fd1 and data:
-        sys.stdout.write(data if data.endswith('\n') else data + '\n')
-    return __sh_rc == 0
+def __sh_echo_e(s, __nl=True):
+    s = str(s)
+    out = []
+    i = 0
+    esc = {'n': chr(10), 't': chr(9), 'r': chr(13), 'a': chr(7), 'b': chr(8), 'f': chr(12), 'v': chr(11), 'e': chr(27)}
+    while i < len(s):
+        c = s[i]
+        if c != '\\' or i + 1 >= len(s):
+            out.append(c); i += 1; continue
+        n = s[i + 1]
+        if n in esc:
+            out.append(esc[n]); i += 2
+        elif n == '\\':
+            out.append('\\'); i += 2
+        elif n == 'x':
+            j = i + 2
+            while j < len(s) and j < i + 4 and s[j] in '0123456789abcdefABCDEF': j += 1
+            if j > i + 2: out.append(chr(int(s[i+2:j], 16))); i = j
+            else: out.append(c); i += 1
+        elif n in 'uU':
+            w = 4 if n == 'u' else 8; h = s[i+2:i+2+w]
+            if len(h) == w and all(ch in '0123456789abcdefABCDEF' for ch in h): out.append(chr(int(h, 16))); i += 2 + w
+            else: out.append(c); i += 1
+        elif n == '0':
+            j = i + 1
+            while j < len(s) and s[j] in '01234567' and j < i + 4: j += 1
+            try: out.append(chr(int(s[i+1:j] or '0', 8))); i = j
+            except ValueError: out.append(c); i += 1
+        elif n == 'c':
+            __nl = False
+            break
+        else:
+            out.append(c); i += 1
+    return ''.join(out) + (chr(10) if __nl else '')
 
 __sh_rc = 0
 
@@ -162,8 +136,27 @@ subprocess.run(["rm", "-f", __ps_tmp2])
 sys.stdout.write(''.join((str(__sh_e) + " " + '') for __sh_e in lines))
 print("")
 print("== More process substitution examples ==")
-# TODO(unsupported): redirect → sh2.redirect
-(sh2_redirect(__sh_cap(["bash", "-c", "__ps_tmp3=$('mktemp'); 'echo' '-e' 'a\\nc\\nb' | 'sort' 1>\"$__ps_tmp3\"; __ps_tmp4=$('mktemp'); 'echo' '-e' 'a\\nb\\nd' | 'sort' 1>\"$__ps_tmp4\"; 'diff' \"$__ps_tmp3\" \"$__ps_tmp4\""], __sh_env()), []) or (print("Files differ") or 1))
+__ps_tmp3 = __sh_cap(["mktemp"], __sh_env())
+_f = open(__ps_tmp3, 'w')
+sys.stdout, _f_old = _f, sys.stdout
+__sh_pr = __sh_pipe1(["sort"], __sh_echo_e(str(f"a\\nc\\nb"), True))
+sys.stdout.write(__sh_pr.stdout.decode())
+__sh_rc = __sh_pr.returncode
+sys.stdout = _f_old
+_f.close()
+__ps_tmp4 = __sh_cap(["mktemp"], __sh_env())
+_f = open(__ps_tmp4, 'w')
+sys.stdout, _f_old = _f, sys.stdout
+__sh_pr = __sh_pipe1(["sort"], __sh_echo_e(str(f"a\\nb\\nd"), True))
+sys.stdout.write(__sh_pr.stdout.decode())
+__sh_rc = __sh_pr.returncode
+sys.stdout = _f_old
+_f.close()
+__sh_rc = __sh_exec(["diff", __ps_tmp3, __ps_tmp4])
+if __sh_rc == 0:
+    subprocess.run(["rm", "-f", __ps_tmp3, __ps_tmp4])
+if not ((__sh_rc == 0)):
+    print("Files differ")
 __ps_tmp5 = __sh_cap(["mktemp"], __sh_env())
 with open(__ps_tmp5, "w") as _f:
     _f.write(str("name1\nname2\n"))
@@ -172,5 +165,4 @@ with open(__ps_tmp6, "w") as _f:
     _f.write(str("value1\nvalue2\n"))
 __sh_rc = __sh_exec(["paste", __ps_tmp5, __ps_tmp6])
 subprocess.run(["rm", "-f", __ps_tmp5, __ps_tmp6])
-# 1 construct(s) lowered to TODO markers
 sys.exit(__sh_rc)

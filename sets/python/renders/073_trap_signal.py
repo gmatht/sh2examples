@@ -7,6 +7,5 @@ except Exception:
     pass
 
 
-None
 print("Trap set")
 print(f"exit: {"0"}")

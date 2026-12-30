@@ -36,20 +36,6 @@ def __sh_env():
             e[_s] = str(globals()[_p])
     e.setdefault("__SH2_PID", str(os.getpid()))
     return e
-def __sh_bash(text, pos=(), env=None):
-    import subprocess, shlex, sys, os
-    sys.stdout.flush()
-    e = dict(env or {})
-    e.setdefault("__SH2_PID", str(os.getpid()))
-    pre = ""
-    for _k in list(e.keys()):
-        if _k.startswith("__SH_ARR_"):
-            _n = _k[9:]
-            pre += 'IFS=' + '$' + "'" + '\\' + 'x1f' + "'" + ' read -ra ' + _n + ' <<< ' + '"' + '$' + _k + '"' + '; unset ' + _k + '; '
-    e = {k: v for k, v in e.items() if not k.startswith("__SH_ARR_")}
-    full = text if not pos else "set -- " + " ".join(shlex.quote(str(a)) for a in pos) + "; " + text
-    full = pre + full
-    return subprocess.run(["bash", "-c", full], env=e, stdout=subprocess.PIPE)
 def __sh_cap(argv, env=None, __in=None, __err=None):
     import subprocess
     global __sh_rc
@@ -83,6 +69,6 @@ __sh_rc = 0
 
 
 tmpf = __sh_cap(["mktemp", "/tmp/parse_heredoc_redirect_chain.XXXXXX"])
-open(tmpf, "w").write(__sh_bash("'cat' <<__HEREDOC__\nhello\n__HEREDOC__", (), __sh_env()).stdout.decode())
+open(tmpf, "w").write("hello\n")
 print(f"heredoc+redirect-chain output=[{(__sh_cap(["echo", "(empty)"]) if (__sh_or0 := __sh_cap_fd(["cat", tmpf], __sh_env(), "/dev/null"), __sh_rc)[1] else __sh_or0)}]\n", end="")
 sys.exit(__sh_rm([tmpf], False, True))

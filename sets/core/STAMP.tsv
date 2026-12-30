@@ -1,10 +1,10 @@
-set_id	20261229T191404Z-ae3ac6a-core
+set_id	20261230T191404Z-ae3ac6a-core
 backend	core
 sh2perl_sha	ae3ac6a6eb1b8fe61f529b1e27563497567cccd8
 sh2perl_base_sha	ae3ac6a6eb1b8fe61f529b1e27563497567cccd8
 commits	0
 renderer_kind	cli
-renderer_sha256	de39bbc67b87b829226e51ed20b137783e4dffddbc84db95cf0be60764cd75a0
+renderer_sha256	5118fdc7cb81aa200c262d86e8f0c0baebe5dd363fb06b1070a0ea4ad4546607
 corpus_sha256	f4b52bf4d385513f1e801cf9048638d94208b40841acd440ea2a39609d81e9db
 rendered	0
 refused	551
@@ -12,4 +12,4 @@ error	0
 oversize	0
 unstable	0
 render_fingerprint	1a3d2be1e6221da2357ac4b5b28ddd821af31e5abdf3339be79cb5269725d3be
-created_utc	2026-12-29T19:16:00Z
+created_utc	2026-12-30T19:15:10Z

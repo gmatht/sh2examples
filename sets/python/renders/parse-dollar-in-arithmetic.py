@@ -8,43 +8,29 @@ except Exception:
     pass
 
 
-def __sh_bash(text, pos=(), env=None):
-    import subprocess, shlex, sys, os
-    sys.stdout.flush()
-    e = dict(env or {})
-    e.setdefault("__SH2_PID", str(os.getpid()))
-    pre = ""
-    for _k in list(e.keys()):
-        if _k.startswith("__SH_ARR_"):
-            _n = _k[9:]
-            pre += 'IFS=' + '$' + "'" + '\\' + 'x1f' + "'" + ' read -ra ' + _n + ' <<< ' + '"' + '$' + _k + '"' + '; unset ' + _k + '; '
-    e = {k: v for k, v in e.items() if not k.startswith("__SH_ARR_")}
-    full = text if not pos else "set -- " + " ".join(shlex.quote(str(a)) for a in pos) + "; " + text
-    full = pre + full
-    return subprocess.run(["bash", "-c", full], env=e, stdout=subprocess.PIPE)
 def __sh_arith_dollar(text, argv=()):
-    try:
-        _r = __sh_bash('printf %s ' + '"' + '$(( ' + text + ' ))' + '"' + ' 2>/dev/null', tuple(argv))
-    except OSError:
-        return ""
-    if _r.returncode != 0:
-        raise __ShExpandError()
-    return _r.stdout.decode()
-
-def __sh_num(s):
-    t = str(s).strip()
-    if t == "":
-        raise ValueError("empty arith operand")
-    try:
-        return int(t, 10)
-    except ValueError:
-        pass
-    try:
-        if t[:2].lower() == "0x":
-            return int(t, 16)
-        return float(t)
-    except ValueError:
-        return 0
+    import os, re
+    def __ev(t, depth=0):
+        if depth > 20:
+            raise __ShExpandError()
+        def __sub(m):
+            n = int(m.group(1) or m.group(2))
+            return str(argv[n - 1]) if len(argv) >= n else ""
+        t = re.sub(r"\$\{(\d+)\}|\$(\d)", __sub, t)
+        t = t.replace("&&", " and ").replace("||", " or ")
+        t = re.sub(r"!(?!=)", " not ", t)
+        if not t.strip():
+            return 0
+        class __ns(dict):
+            def __missing__(self, k):
+                v = globals().get(k, os.environ.get(k, ""))
+                return __ev(str(v), depth + 1) if str(v).strip() else 0
+        try:
+            r = eval(t, __ns(__builtins__={}))
+        except Exception:
+            raise __ShExpandError()
+        return int(r) if isinstance(r, (bool, float)) else r
+    return str(__ev(text))
 
 class __ShExpandError(Exception):
     pass

@@ -7,30 +7,20 @@ try:
 except Exception:
     pass
 
+def __sh_aslice(v, off, ln):
+    it = list(v) if isinstance(v, (list, tuple)) else [str(v)]
+    o = int(str(off).strip()) if str(off).strip().lstrip("-+").isdigit() else 0
+    o = max(0, len(it) + o) if o < 0 else o
+    ln = str(ln).strip()
+    if not ln:
+        return " ".join(str(_x) for _x in it[o:])
+    n = int(ln) if ln.lstrip("-+").isdigit() else 0
+    return " ".join(str(_x) for _x in (it[o:o + n] if n >= 0 else it[o:n]))
+
 def __sh_param_or(v, d):
     v = (v[0] if v else "") if isinstance(v, (list, tuple)) else v
     return v if v != "" else d
 
-def __sh_expand(text, env):
-    import subprocess
-    return subprocess.run(["bash", "-c", "printf %s " + text], env=env, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL).stdout.decode(errors='replace')
-
-
-__sh_names = {}
-def __sh_env():
-    import os
-    e = dict(os.environ)
-    for _k, _v in list(globals().items()):
-        if _k != 'PIPESTATUS' and (_k.startswith("___") or _k.startswith("__ps_tmp") or not _k.startswith("__")) and isinstance(_v, (str, int, float)):
-            e[_k] = str(_v)
-    for _k, _v in list(globals().items()):
-        if not _k.startswith("_") and _k != 'PIPESTATUS' and isinstance(_v, list):
-            e["__SH_ARR_" + _k] = "\x1f".join(str(x) for x in _v)
-    for _s, _p in __sh_names.items():
-        if _p in globals():
-            e[_s] = str(globals()[_p])
-    e.setdefault("__SH2_PID", str(os.getpid()))
-    return e
 
 __sh_rc = 0
 
@@ -38,6 +28,6 @@ array = ""
 var = ""
 
 print(__sh_param_or(os.environ.get("var", ""), __sh_param_or(os.environ.get("default", ""), __sh_param_or(os.environ.get("fallback", ""), "computed"))))
-print(__sh_param_or("", __sh_expand("${default[@]:0:2}", __sh_env())))
+print(__sh_param_or("", __sh_aslice(os.environ.get("default", ""), "0", "2")))
 __sh_rc = 1
 sys.exit(__sh_rc)

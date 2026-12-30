@@ -50,6 +50,14 @@ def __sh_pipe_in(text, stages):
         __rc = __q.wait()
     return subprocess.CompletedProcess([], __rc, __cap)
 
+def __sh_pipe1(argv, text):
+    import subprocess
+    argv = [str(_x) for _a in argv for _x in (_a if isinstance(_a, (list, tuple)) else [_a]) if str(_x) != ""]
+    try:
+        return subprocess.run(argv, input=str(text).encode(), stdout=subprocess.PIPE)
+    except OSError:
+        return subprocess.CompletedProcess(argv, 127, b"")
+
 
 def __sh_cap(argv, env=None, __in=None, __err=None):
     import subprocess
@@ -126,25 +134,25 @@ print(file_content)
 grep_result = __sh_cap(["grep", "-n", "echo", "000__04c_text_processing_commands.sh"])
 print("Lines containing 'echo':")
 print(grep_result)
-sed_result = ((__sh_pipe_in((str("Hello World") + chr(10)), [["sed", "s/World/Universe/"]]).stdout.decode().rstrip("\n"))).rstrip("\n")
+sed_result = ((__sh_pipe1(["sed", "s/World/Universe/"], (str("Hello World") + chr(10))).stdout.decode().rstrip("\n"))).rstrip("\n")
 print(f"Sed result: {sed_result}")
-awk_result = ((__sh_pipe_in((str("1 2 3 4 5") + chr(10)), [["awk", "{print $1 + $2}"]]).stdout.decode().rstrip("\n"))).rstrip("\n")
+awk_result = ((__sh_pipe1(["awk", "{print $1 + $2}"], (str("1 2 3 4 5") + chr(10))).stdout.decode().rstrip("\n"))).rstrip("\n")
 print(f"Awk sum result: {awk_result}")
-sort_result = ((__sh_pipe_in(__sh_echo_e(str("zebra\\napple\\nbanana"), True), [["sort"]]).stdout.decode().rstrip("\n"))).rstrip("\n")
+sort_result = ((__sh_pipe1(["sort"], __sh_echo_e(str("zebra\\napple\\nbanana"), True)).stdout.decode().rstrip("\n"))).rstrip("\n")
 print("Sorted words:")
 print(sort_result)
-uniq_result = ((__sh_pipe_in(__sh_echo_e(str("apple\\napple\\nbanana\\nbanana\\ncherry"), True), [["uniq"]]).stdout.decode().rstrip("\n"))).rstrip("\n")
+uniq_result = ((__sh_pipe1(["uniq"], __sh_echo_e(str("apple\\napple\\nbanana\\nbanana\\ncherry"), True)).stdout.decode().rstrip("\n"))).rstrip("\n")
 print("Unique words:")
 print(uniq_result)
-word_count = ((__sh_pipe_in((str("Hello World") + chr(10)), [["wc", "-w"]]).stdout.decode().rstrip("\n"))).rstrip("\n")
-line_count = ((__sh_pipe_in(__sh_echo_e(str("line1\\nline2\\nline3"), True), [["wc", "-l"]]).stdout.decode().rstrip("\n"))).rstrip("\n")
+word_count = ((__sh_pipe1(["wc", "-w"], (str("Hello World") + chr(10))).stdout.decode().rstrip("\n"))).rstrip("\n")
+line_count = ((__sh_pipe1(["wc", "-l"], __sh_echo_e(str("line1\\nline2\\nline3"), True)).stdout.decode().rstrip("\n"))).rstrip("\n")
 print(f"Word count: {word_count}")
 print(f"Line count: {line_count}")
 head_result = ((__sh_pipe_in(None, [["seq", "1", "10"], ["head", "-3"]]).stdout.decode().rstrip("\n"))).rstrip("\n")
 print(f"First 3 numbers: {head_result}")
 tail_result = ((__sh_pipe_in(None, [["seq", "1", "10"], ["tail", "-3"]]).stdout.decode().rstrip("\n"))).rstrip("\n")
 print(f"Last 3 numbers: {tail_result}")
-cut_result = ((__sh_pipe_in((str("apple:banana:cherry") + chr(10)), [["cut", "-d", ":", "-f", "2"]]).stdout.decode().rstrip("\n"))).rstrip("\n")
+cut_result = ((__sh_pipe1(["cut", "-d", ":", "-f", "2"], (str("apple:banana:cherry") + chr(10))).stdout.decode().rstrip("\n"))).rstrip("\n")
 print(f"Second field: {cut_result}")
 with open("temp1.txt", "w") as _f:
     _f.write(str("1\n2\n3\n"))
@@ -174,9 +182,9 @@ def __sh_exit(v):
         raise __ShSubExit(__c)
     sys.exit(__c)
 (__sh_ok(os.chdir, d) or (__sh_exit("1") or 1))
-tr_result = ((__sh_pipe_in((str("HELLO WORLD") + chr(10)), [["tr", "A-Z", "a-z"]]).stdout.decode().rstrip("\n"))).rstrip("\n")
+tr_result = ((__sh_pipe1(["tr", "A-Z", "a-z"], (str("HELLO WORLD") + chr(10))).stdout.decode().rstrip("\n"))).rstrip("\n")
 print(f"Lowercase: {tr_result}")
-xargs_result = ((__sh_pipe_in((str("1 2 3") + chr(10)), [["xargs", "-n", "1", "echo", "Number:"]]).stdout.decode().rstrip("\n"))).rstrip("\n")
+xargs_result = ((__sh_pipe1(["xargs", "-n", "1", "echo", "Number:"], (str("1 2 3") + chr(10))).stdout.decode().rstrip("\n"))).rstrip("\n")
 print("Xargs result:")
 print(xargs_result)
 __sh_rm(["file1.txt", "file2.txt"], False, True)

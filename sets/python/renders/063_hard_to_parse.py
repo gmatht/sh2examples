@@ -27,6 +27,16 @@ def __sh_substr(s, off, ln):
         n = 0
     return s[o:o + n]
 
+def __sh_aslice(v, off, ln):
+    it = list(v) if isinstance(v, (list, tuple)) else [str(v)]
+    o = int(str(off).strip()) if str(off).strip().lstrip("-+").isdigit() else 0
+    o = max(0, len(it) + o) if o < 0 else o
+    ln = str(ln).strip()
+    if not ln:
+        return " ".join(str(_x) for _x in it[o:])
+    n = int(ln) if ln.lstrip("-+").isdigit() else 0
+    return " ".join(str(_x) for _x in (it[o:o + n] if n >= 0 else it[o:n]))
+
 __sh_ps_children = []
 def __sh_ps_spawn(path, src):
     try:
@@ -219,10 +229,6 @@ class __ShSubExit(Exception):
     def __init__(self, code):
         self.code = code
 
-def __sh_expand(text, env):
-    import subprocess
-    return subprocess.run(["bash", "-c", "printf %s " + text], env=env, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL).stdout.decode(errors='replace')
-
 def __sh_pipe_in(text, stages, __errs=None, __out=None, __ins=None):
     import subprocess, threading
     def __feed(__p, __data):
@@ -264,6 +270,14 @@ def __sh_pipe_in(text, stages, __errs=None, __out=None, __ins=None):
     if __out is not None:
         __out.close()
     return subprocess.CompletedProcess([], __rc, __cap)
+
+def __sh_pipe1(argv, text):
+    import subprocess
+    argv = [str(_x) for _a in argv for _x in (_a if isinstance(_a, (list, tuple)) else [_a]) if str(_x) != ""]
+    try:
+        return subprocess.run(argv, input=str(text).encode(), stdout=subprocess.PIPE)
+    except OSError:
+        return subprocess.CompletedProcess(argv, 127, b"")
 
 def __sh_here(argv, text, __out=None):
     import subprocess, sys
@@ -475,7 +489,7 @@ matrix["2,2"] = sh2_arrayItems("prefix")
 matrix["3,3"] = str(len(globals().get("array", [])))
 output = __sh_cap(["echo", f"Result: {__sh_cap(["echo", f"Nested: {__sh_cap(["echo", f"Deep: {__sh_cap(["echo", "Level 4"], __sh_env())}"], __sh_env())}"], __sh_env())}"], __sh_env())
 print(__sh_param_or(os.environ.get("var", ""), __sh_param_or(os.environ.get("default", ""), __sh_param_or(os.environ.get("fallback", ""), "computed"))))
-print(__sh_param_or("", __sh_expand("${default[@]:0:2}", __sh_env())))
+print(__sh_param_or("", __sh_aslice(os.environ.get("default", ""), "0", "2")))
 __sh_rc = 1
 __sh_pr = __sh_pipe_in("# This is a comment\n$(echo \"Command substitution\")\n${var:-default}\n$(( 1 + 2 * 3 ))\n", [["grep", "-v", "^#"], ["sed", "s/^/  /"]])
 sys.stdout.write(__sh_pr.stdout.decode())
@@ -531,7 +545,7 @@ if ((bool(re.search("^[0-9]+$", str(os.environ.get("var", "")))) and ((__sh_atoi
 else:
     pass
 __sh_rc = 0
-if fnmatch.fnmatchcase(((__sh_pipe_in((str(os.environ.get("var", "")) + chr(10)), [["tr", "[:upper:]", "[:lower:]"]]).stdout.decode().rstrip("\n"))).rstrip("\n"), "*[0-9]*"):
+if fnmatch.fnmatchcase(((__sh_pipe1(["tr", "[:upper:]", "[:lower:]"], (str(os.environ.get("var", "")) + chr(10))).stdout.decode().rstrip("\n"))).rstrip("\n"), "*[0-9]*"):
     __sh_rc = 0
     if fnmatch.fnmatchcase(os.environ.get("var", "").lower(), "*pattern*"):
         print(f"Double nested pattern")
@@ -685,7 +699,7 @@ print(complex_function("--long-option=value with spaces", "--array-option", "ite
 __sh_rc = 0
 __sh_cb6 = _io.StringIO()
 with _ctl.redirect_stdout(__sh_cb6):
-    __sh2_tc0 = ((__sh_pipe_in((str(os.environ.get("var", "")) + chr(10)), [["tr", "[:upper:]", "[:lower:]"]]).stdout.decode().rstrip("\n"))).rstrip("\n")
+    __sh2_tc0 = ((__sh_pipe1(["tr", "[:upper:]", "[:lower:]"], (str(os.environ.get("var", "")) + chr(10))).stdout.decode().rstrip("\n"))).rstrip("\n")
     __sh_rc = 0
     if bool(re.search("^[a-z]+$", str("__sh2_tc0"))):
         i = 0

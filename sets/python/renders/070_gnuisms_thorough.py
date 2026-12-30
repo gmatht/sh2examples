@@ -37,6 +37,7 @@ def __sh_elem(a, k):
         return ""
 
 def __sh_pipe_in(text, stages, __errs=None, __out=None, __ins=None):
+    global PIPESTATUS
     import subprocess, threading
     def __feed(__p, __data):
         try:
@@ -72,11 +73,23 @@ def __sh_pipe_in(text, stages, __errs=None, __out=None, __ins=None):
         __prev.close()
     if __feeder is not None:
         __feeder.join()
+    __sts = []
     for __q in __procs:
-        __rc = __q.wait()
+        __sts.append(__q.wait())
+    if __sts:
+        __rc = __sts[-1]
+    PIPESTATUS = __sts
     if __out is not None:
         __out.close()
     return subprocess.CompletedProcess([], __rc, __cap)
+
+def __sh_pipe1(argv, text):
+    import subprocess
+    argv = [str(_x) for _a in argv for _x in (_a if isinstance(_a, (list, tuple)) else [_a]) if str(_x) != ""]
+    try:
+        return subprocess.run(argv, input=str(text).encode(), stdout=subprocess.PIPE)
+    except OSError:
+        return subprocess.CompletedProcess(argv, 127, b"")
 
 def __sh_here(argv, text, __out=None):
     import subprocess, sys
@@ -128,38 +141,6 @@ def __sh_env():
             e[_s] = str(globals()[_p])
     e.setdefault("__SH2_PID", str(os.getpid()))
     return e
-def __sh_bash(text, pos=(), env=None):
-    import subprocess, shlex, sys, os
-    sys.stdout.flush()
-    e = dict(env or {})
-    e.setdefault("__SH2_PID", str(os.getpid()))
-    pre = ""
-    for _k in list(e.keys()):
-        if _k.startswith("__SH_ARR_"):
-            _n = _k[9:]
-            pre += 'IFS=' + '$' + "'" + '\\' + 'x1f' + "'" + ' read -ra ' + _n + ' <<< ' + '"' + '$' + _k + '"' + '; unset ' + _k + '; '
-    e = {k: v for k, v in e.items() if not k.startswith("__SH_ARR_")}
-    full = text if not pos else "set -- " + " ".join(shlex.quote(str(a)) for a in pos) + "; " + text
-    full = pre + full
-    return subprocess.run(["bash", "-c", full], env=e, stdout=subprocess.PIPE)
-def __sh_ps_run(text, pos=(), env=None):
-    import os, tempfile
-    global PIPESTATUS
-    _fd, _p = tempfile.mkstemp()
-    os.close(_fd)
-    try:
-        _r = __sh_bash(text + ';' + ' printf ' + "'" + '%s' + '\\' + 'n' + "'" + ' ' + '"' + '${PIPESTATUS[@]}' + '"' + ' > ' + "'" + _p + "'", pos, env)
-        try:
-            with open(_p) as _f:
-                PIPESTATUS = [int(_x) for _x in _f.read().split()]
-        except (OSError, ValueError):
-            PIPESTATUS = []
-    finally:
-        try:
-            os.unlink(_p)
-        except OSError:
-            pass
-    return _r
 def __sh_cap(argv, env=None, __in=None, __err=None):
     import subprocess
     global __sh_rc
@@ -287,7 +268,7 @@ __sh_old = ax
 ax += 1
 print(f"postfix={ax}")
 print(f"pow={pow(2,10)}")
-__sh_pr = __sh_ps_run("'false' | 'true'", (), __sh_env())
+__sh_pr = __sh_pipe_in(None, [["false"], ["true"]])
 sys.stdout.write(__sh_pr.stdout.decode())
 print(f"ps={__sh_elem(globals().get("PIPESTATUS", []), 0)},{__sh_elem(globals().get("PIPESTATUS", []), 1)}")
 print("no-nl", end="")
@@ -318,20 +299,20 @@ __sh_pr = __sh_pipe_in(("foo\nbar123\n"), [["grep", "-E", "[0-9]+"]], __out=open
 sys.stdout.write(__sh_pr.stdout.decode())
 __sh_rc = __sh_pr.returncode
 print(f"grep-P rc={__sh_rc}")
-__sh_pr = __sh_pipe_in((str("a1b2c3") + chr(10)), [["sed", "-r", "s/[0-9]+/N/g"]])
+__sh_pr = __sh_pipe1(["sed", "-r", "s/[0-9]+/N/g"], (str("a1b2c3") + chr(10)))
 sys.stdout.write(__sh_pr.stdout.decode())
-__sh_pr = __sh_pipe_in((str("AbCdEf") + chr(10)), [["tr", "[:lower:]", "[:upper:]"]])
+__sh_pr = __sh_pipe1(["tr", "[:lower:]", "[:upper:]"], (str("AbCdEf") + chr(10)))
 sys.stdout.write(__sh_pr.stdout.decode())
-__sh_pr = __sh_pipe_in((str("  spaced  ") + chr(10)), [["tr", "-s", " "]])
+__sh_pr = __sh_pipe1(["tr", "-s", " "], (str("  spaced  ") + chr(10)))
 sys.stdout.write(__sh_pr.stdout.decode())
-__sh_pr = __sh_pipe_in(("10K\n2M\n500\n"), [["sort", "-h"]])
+__sh_pr = __sh_pipe1(["sort", "-h"], ("10K\n2M\n500\n"))
 sys.stdout.write(__sh_pr.stdout.decode())
-__sh_pr = __sh_pipe_in(("short\nvery-long-line-here\n"), [["wc", "-L"]])
+__sh_pr = __sh_pipe1(["wc", "-L"], ("short\nvery-long-line-here\n"))
 sys.stdout.write(__sh_pr.stdout.decode())
-__sh_pr = __sh_pipe_in(("abcdef"), [["head", "-c", "3"]])
+__sh_pr = __sh_pipe1(["head", "-c", "3"], ("abcdef"))
 sys.stdout.write(__sh_pr.stdout.decode())
 print("")
-__sh_pr = __sh_pipe_in(("abcdef"), [["tail", "-c", "2"]])
+__sh_pr = __sh_pipe1(["tail", "-c", "2"], ("abcdef"))
 sys.stdout.write(__sh_pr.stdout.decode())
 print("")
 # TODO(unsupported): shopt → sh2.shopt

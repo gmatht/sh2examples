@@ -10,44 +10,13 @@ def __sh_param_or(v, d):
     v = (v[0] if v else "") if isinstance(v, (list, tuple)) else v
     return v if v != "" else d
 
-def __sh_pipe_in(text, stages):
-    import subprocess, threading
-    def __feed(__p, __data):
-        try:
-            __p.stdin.write(__data.encode()); __p.stdin.close()
-        except (BrokenPipeError, OSError):
-            pass
-    __procs = []
-    __prev = None
-    __feeder = None
-    __rc = 0
-    for __i, __argv in enumerate(stages):
-        __argv = [str(_x) for _a in __argv for _x in (_a if isinstance(_a, (list, tuple)) else [_a]) if str(_x) != ""]
-        try:
-            if __i == 0 and text is not None:
-                __p = subprocess.Popen(__argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE)
-                __feeder = threading.Thread(target=__feed, args=(__p, str(text)), daemon=True)
-                __feeder.start()
-            else:
-                __p = subprocess.Popen(__argv, stdin=__prev, stdout=subprocess.PIPE)
-        except OSError:
-            if __prev is not None:
-                __prev.close()
-            for __q in __procs:
-                __q.wait()
-            return subprocess.CompletedProcess([], 127, b"")
-        if __prev is not None:
-            __prev.close()
-        __procs.append(__p)
-        __prev = __p.stdout
-    __cap = __prev.read() if __prev is not None else b""
-    if __prev is not None:
-        __prev.close()
-    if __feeder is not None:
-        __feeder.join()
-    for __q in __procs:
-        __rc = __q.wait()
-    return subprocess.CompletedProcess([], __rc, __cap)
+def __sh_pipe1(argv, text):
+    import subprocess
+    argv = [str(_x) for _a in argv for _x in (_a if isinstance(_a, (list, tuple)) else [_a]) if str(_x) != ""]
+    try:
+        return subprocess.run(argv, input=str(text).encode(), stdout=subprocess.PIPE)
+    except OSError:
+        return subprocess.CompletedProcess(argv, 127, b"")
 
 
 def test_locals(*_sh_args):
@@ -55,7 +24,7 @@ def test_locals(*_sh_args):
     None
     var2 = __sh_param_or((str(_sh_args[1]) if len(_sh_args) > 1 else ""), "default_value")
     None
-    var3 = ((__sh_pipe_in((str(var1) + chr(10)), [["tr", "[:lower:]", "[:upper:]"]]).stdout.decode().rstrip("\n"))).rstrip("\n")
+    var3 = ((__sh_pipe1(["tr", "[:lower:]", "[:upper:]"], (str(var1) + chr(10))).stdout.decode().rstrip("\n"))).rstrip("\n")
     None
     print(f"Var1: {var1}")
     print(f"Var2: {var2}")

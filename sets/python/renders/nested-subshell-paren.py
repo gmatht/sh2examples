@@ -18,16 +18,24 @@ def __sh_pipe_in(text, stages, __errs=None, __out=None, __ins=None):
     __prev = None
     __feeder = None
     __rc = 0
+    __files = []
     for __i, __argv in enumerate(stages):
         __argv = [str(_x) for _a in __argv for _x in (_a if isinstance(_a, (list, tuple)) else [_a]) if str(_x) != ""]
         __o = __out if __i == len(stages) - 1 and __out is not None else subprocess.PIPE
+        __e = __errs[__i] if __errs else None
+        if __e is not None:
+            __files.append(__e)
+        __si = None
+        if __ins and __ins[__i] is not None:
+            __si = open(__ins[__i], "rb")
+            __files.append(__si)
         try:
             if __i == 0 and text is not None:
-                __p = subprocess.Popen(__argv, stdin=subprocess.PIPE, stdout=__o)
+                __p = subprocess.Popen(__argv, stdin=__si if __si is not None else subprocess.PIPE, stdout=__o, stderr=__e)
                 __feeder = threading.Thread(target=__feed, args=(__p, str(text)), daemon=True)
                 __feeder.start()
             else:
-                __p = subprocess.Popen(__argv, stdin=__prev, stdout=__o)
+                __p = subprocess.Popen(__argv, stdin=__si if __si is not None else __prev, stdout=__o, stderr=__e)
         except OSError:
             if __prev is not None:
                 __prev.close()
@@ -45,40 +53,13 @@ def __sh_pipe_in(text, stages, __errs=None, __out=None, __ins=None):
         __feeder.join()
     for __q in __procs:
         __rc = __q.wait()
+    for __f in __files:
+        __f.close()
     if __out is not None:
         __out.close()
     return subprocess.CompletedProcess([], __rc, __cap)
 
 
-__sh_names = {}
-def __sh_env():
-    import os
-    e = dict(os.environ)
-    for _k, _v in list(globals().items()):
-        if _k != 'PIPESTATUS' and (_k.startswith("___") or _k.startswith("__ps_tmp") or not _k.startswith("__")) and isinstance(_v, (str, int, float)):
-            e[_k] = str(_v)
-    for _k, _v in list(globals().items()):
-        if not _k.startswith("_") and _k != 'PIPESTATUS' and isinstance(_v, list):
-            e["__SH_ARR_" + _k] = "\x1f".join(str(x) for x in _v)
-    for _s, _p in __sh_names.items():
-        if _p in globals():
-            e[_s] = str(globals()[_p])
-    e.setdefault("__SH2_PID", str(os.getpid()))
-    return e
-def __sh_bash(text, pos=(), env=None):
-    import subprocess, shlex, sys, os
-    sys.stdout.flush()
-    e = dict(env or {})
-    e.setdefault("__SH2_PID", str(os.getpid()))
-    pre = ""
-    for _k in list(e.keys()):
-        if _k.startswith("__SH_ARR_"):
-            _n = _k[9:]
-            pre += 'IFS=' + '$' + "'" + '\\' + 'x1f' + "'" + ' read -ra ' + _n + ' <<< ' + '"' + '$' + _k + '"' + '; unset ' + _k + '; '
-    e = {k: v for k, v in e.items() if not k.startswith("__SH_ARR_")}
-    full = text if not pos else "set -- " + " ".join(shlex.quote(str(a)) for a in pos) + "; " + text
-    full = pre + full
-    return subprocess.run(["bash", "-c", full], env=e, stdout=subprocess.PIPE)
 def __sh_cap(argv, env=None, __in=None, __err=None):
     import subprocess
     argv = [str(_x) for _a in argv for _x in (_a if isinstance(_a, (list, tuple)) else [_a]) if str(_x) != ""]
@@ -113,6 +94,6 @@ __sh_pr = __sh_pipe_in(("there"), [["gzip"]], __out=open(f"{d}/f2", "w"))
 sys.stdout.write(__sh_pr.stdout.decode())
 file1 = f"{d}/f1"
 file2 = f"{d}/f2"
-result = __sh_bash("( ( 'gzip' '-cdfq' '--' \"${file1}\" 2>'/dev/null'; 'gzip' '-cdfq' '--' \"${file2}\" 2>'/dev/null' ) ) 3>&- 5<&- <'/dev/null'", (), __sh_env()).stdout.decode().rstrip("\n")
+result = (__sh_pipe_in(None, [["gzip", "-cdfq", "--", file1]], __errs=[open("/dev/null", "w")], __ins=["/dev/null"]).stdout.decode() + __sh_pipe_in(None, [["gzip", "-cdfq", "--", file2]], __errs=[open("/dev/null", "w")], __ins=["/dev/null"]).stdout.decode()).rstrip("\n")
 print(result)
 sys.exit(__sh_rm([d], True, True))

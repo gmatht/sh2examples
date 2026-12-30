@@ -7,44 +7,13 @@ try:
 except Exception:
     pass
 
-def __sh_pipe_in(text, stages):
-    import subprocess, threading
-    def __feed(__p, __data):
-        try:
-            __p.stdin.write(__data.encode()); __p.stdin.close()
-        except (BrokenPipeError, OSError):
-            pass
-    __procs = []
-    __prev = None
-    __feeder = None
-    __rc = 0
-    for __i, __argv in enumerate(stages):
-        __argv = [str(_x) for _a in __argv for _x in (_a if isinstance(_a, (list, tuple)) else [_a]) if str(_x) != ""]
-        try:
-            if __i == 0 and text is not None:
-                __p = subprocess.Popen(__argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE)
-                __feeder = threading.Thread(target=__feed, args=(__p, str(text)), daemon=True)
-                __feeder.start()
-            else:
-                __p = subprocess.Popen(__argv, stdin=__prev, stdout=subprocess.PIPE)
-        except OSError:
-            if __prev is not None:
-                __prev.close()
-            for __q in __procs:
-                __q.wait()
-            return subprocess.CompletedProcess([], 127, b"")
-        if __prev is not None:
-            __prev.close()
-        __procs.append(__p)
-        __prev = __p.stdout
-    __cap = __prev.read() if __prev is not None else b""
-    if __prev is not None:
-        __prev.close()
-    if __feeder is not None:
-        __feeder.join()
-    for __q in __procs:
-        __rc = __q.wait()
-    return subprocess.CompletedProcess([], __rc, __cap)
+def __sh_pipe1(argv, text):
+    import subprocess
+    argv = [str(_x) for _a in argv for _x in (_a if isinstance(_a, (list, tuple)) else [_a]) if str(_x) != ""]
+    try:
+        return subprocess.run(argv, input=str(text).encode(), stdout=subprocess.PIPE)
+    except OSError:
+        return subprocess.CompletedProcess(argv, 127, b"")
 
 
 __sh_names = {}
@@ -116,29 +85,29 @@ __sh_rc = 0
 
 __ps_tmp0 = ""
 
-__sh_pr = __sh_pipe_in((str("foo123 bar456") + chr(10)), [["grep", "-E", "(foo|bar)[0-9]+"]])
+__sh_pr = __sh_pipe1(["grep", "-E", "(foo|bar)[0-9]+"], (str("foo123 bar456") + chr(10)))
 sys.stdout.write(__sh_pr.stdout.decode())
 __sh_rc = __sh_pr.returncode
-__sh_pr = __sh_pipe_in((str("a+b*c?") + chr(10)), [["grep", "-F", "a+b*c?"]])
+__sh_pr = __sh_pipe1(["grep", "-F", "a+b*c?"], (str("a+b*c?") + chr(10)))
 sys.stdout.write(__sh_pr.stdout.decode())
 __sh_rc = __sh_pr.returncode
-__sh_pr = __sh_pipe_in((str("word wordly subword") + chr(10)), [["grep", "-w", "word"]])
+__sh_pr = __sh_pipe1(["grep", "-w", "word"], (str("word wordly subword") + chr(10)))
 sys.stdout.write(__sh_pr.stdout.decode())
 __sh_rc = __sh_pr.returncode
-__sh_pr = __sh_pipe_in(__sh_echo_e(str("exact whole line\\npartial line"), True), [["grep", "-x", "exact whole line"]])
+__sh_pr = __sh_pipe1(["grep", "-x", "exact whole line"], __sh_echo_e(str("exact whole line\\npartial line"), True))
 sys.stdout.write(__sh_pr.stdout.decode())
 __sh_rc = __sh_pr.returncode
-__sh_pr = __sh_pipe_in(__sh_echo_e(str("error message\\nwarning message\\ninfo message"), True), [["grep", "-E", "error|warning"]])
+__sh_pr = __sh_pipe1(["grep", "-E", "error|warning"], __sh_echo_e(str("error message\\nwarning message\\ninfo message"), True))
 sys.stdout.write(__sh_pr.stdout.decode())
 __sh_rc = __sh_pr.returncode
 __ps_tmp0 = __sh_cap(["mktemp"], __sh_env())
 with open(__ps_tmp0, "w") as _f:
     _f.write(str("error\nwarning\n"))
-__sh_pr = __sh_pipe_in(__sh_echo_e(str("error\\nwarning"), True), [["grep", "-f", __ps_tmp0]])
+__sh_pr = __sh_pipe1(["grep", "-f", __ps_tmp0], __sh_echo_e(str("error\\nwarning"), True))
 sys.stdout.write(__sh_pr.stdout.decode())
 __sh_rc = __sh_pr.returncode
 subprocess.run(["rm", "-f", __ps_tmp0])
-__sh_pr = __sh_pipe_in((str("file123.txt backup456.bak") + chr(10)), [["grep", "-E", "([a-z]+)([0-9]+)\\.([a-z]+)"]])
+__sh_pr = __sh_pipe1(["grep", "-E", "([a-z]+)([0-9]+)\\.([a-z]+)"], (str("file123.txt backup456.bak") + chr(10)))
 sys.stdout.write(__sh_pr.stdout.decode())
 __sh_rc = __sh_pr.returncode
 matched = __sh_cap(["grep", "-c", ".*"], __sh_env(), f"test" + chr(10))

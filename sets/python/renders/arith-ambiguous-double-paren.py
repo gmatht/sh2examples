@@ -45,7 +45,7 @@ __sh_rc = 0
 
 __sh_sub_depth = globals().get("__sh_sub_depth", 0) + 1
 try:
-    __sh_pr = __sh_bash("( 'gzip' '-cdfq' '--' \"${file}\" ; 'echo' \"${?}\" >&4 )  | 'cat'", (), __sh_env())
+    __sh_pr = __sh_bash("( 'gzip' '-cdfq' '--' \"${file}\" ; 'echo' \"${?}\" >&4 ) | 'cat'", (), __sh_env())
     sys.stdout.write(__sh_pr.stdout.decode())
     __sh_rc = __sh_pr.returncode
 except __ShSubExit as __sh_se:
