@@ -1,8 +1,8 @@
-set_id	20261230T191404Z-3e4c3d0-sh
+set_id	20261231T191405Z-6ef7e30-sh
 backend	sh
-sh2perl_sha	3e4c3d0d621aa14ea799ef9fcc12cf1900080325
+sh2perl_sha	6ef7e30a5d9cfe3a95a89bfae9cbbff235234439
 sh2perl_base_sha	3e4c3d0d621aa14ea799ef9fcc12cf1900080325
-commits	0
+commits	2
 renderer_kind	shir_render
 renderer_sha256	33e8b1127ad2a486e371800bae4b41d452865fede2f2f58183b267cdd12d8a73
 corpus_sha256	ffc6c7d3c03612ccdbb2431e81a2d0eb654620587e42cf529f1438b6ea593871
@@ -12,4 +12,4 @@ error	64
 oversize	0
 unstable	0
 render_fingerprint	3fbeea63316aa1c63c657bfd0d382796e6b93111512135da5601a9170049f4e8
-created_utc	2026-12-30T19:18:32Z
+created_utc	2026-12-31T19:32:16Z

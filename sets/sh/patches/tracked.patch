@@ -474,10 +474,10 @@ index f654abf1..8267a52b 100644
 +    pub(crate) mod word_count;
  
 diff --git a/src/rust_backend.rs b/src/rust_backend.rs
-index d66333c2..a25f4460 100644
+index f170100b..dbc415fd 100644
 --- a/src/rust_backend.rs
 +++ b/src/rust_backend.rs
-@@ -28315,6 +28315,7 @@ mod tests {
+@@ -28348,6 +28348,7 @@ mod tests {
              var_nospace: vec![],
              var_storage: vec![],
              var_bash_env: vec![],
@@ -485,7 +485,7 @@ index d66333c2..a25f4460 100644
              stmt_line_seq: vec![],
          };
          let out = shir_to_rust(&prog);
-@@ -28517,6 +28518,7 @@ mod tests {
+@@ -28550,6 +28551,7 @@ mod tests {
              var_nospace: vec![],
              var_storage: vec![],
              var_bash_env: vec![],
@@ -493,7 +493,7 @@ index d66333c2..a25f4460 100644
              stmt_line_seq: vec![],
          };
          let out = shir_to_rust(&prog);
-@@ -28586,6 +28588,7 @@ mod tests {
+@@ -28619,6 +28621,7 @@ mod tests {
              var_nospace: vec![],
              var_storage: vec![],
              var_bash_env: vec![],
@@ -501,7 +501,7 @@ index d66333c2..a25f4460 100644
              stmt_line_seq: vec![],
          };
          let out = shir_to_rust(&prog);
-@@ -28717,6 +28720,7 @@ mod tests {
+@@ -28750,6 +28753,7 @@ mod tests {
              var_nospace: vec![],
              var_storage: vec![],
              var_bash_env: vec![],

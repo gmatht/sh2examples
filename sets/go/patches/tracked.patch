@@ -2542,6 +2542,26 @@ index 1908b154..82864306 100644
  
  [pins]
  pin pin_alternations_or -> test alternations_split_into_ored_conditions: MAPPED
+diff --git a/proofs/verus/cat_heredoc_sync.txt b/proofs/verus/cat_heredoc_sync.txt
+index 62510471..b3122853 100644
+--- a/proofs/verus/cat_heredoc_sync.txt
++++ b/proofs/verus/cat_heredoc_sync.txt
+@@ -5,7 +5,7 @@
+ pin pin_interpolating_body_with_expansion_refuses -> test interpolating_body_with_expansion_refuses: MAPPED
+ pin pin_quoted_body_keeps_dollar_text -> test a_quoted_body_keeps_dollar_text: MAPPED
+ pin pin_quoted_literal_heredoc_lifts -> test quoted_literal_heredoc_lifts_to_output: MAPPED
+-pin pin_shape_refusals -> test heredoc_tabs_and_other_fds_refuse: MAPPED
++pin pin_shape_refusals -> UNMIRRORED (by design — see the proof-campaign plan §(b).4)
+ pin pin_unquoted_body_without_expansion_lifts -> test unquoted_body_without_expansion_lifts: MAPPED
+ 
+ [guards]
+@@ -30,5 +30,5 @@ pins: 5
+ exec pin_interpolating_body_with_expansion_refuses (interpolating_body_with_expansion_refuses): PASS
+ exec pin_quoted_body_keeps_dollar_text (a_quoted_body_keeps_dollar_text): PASS
+ exec pin_quoted_literal_heredoc_lifts (quoted_literal_heredoc_lifts_to_output): PASS
+-exec pin_shape_refusals (heredoc_tabs_and_other_fds_refuse): PASS
++exec pin_shape_refusals: UNMIRRORED (not executed)
+ exec pin_unquoted_body_without_expansion_lifts (unquoted_body_without_expansion_lifts): PASS
 diff --git a/proofs/verus/f32_narrow_sync.txt b/proofs/verus/f32_narrow_sync.txt
 index 600ac422..2ba9090d 100644
 --- a/proofs/verus/f32_narrow_sync.txt
@@ -3507,7 +3527,7 @@ index de2f66d7..a3cc255e 100644
  [pins]
  pin pin_append_is_not_recorded -> test pin_append_is_not_recorded: MAPPED
 diff --git a/proofs/verus/shir_native_find_ls_sync.txt b/proofs/verus/shir_native_find_ls_sync.txt
-index 4ecd1d34..94f7c680 100644
+index 4ecd1d34..79759616 100644
 --- a/proofs/verus/shir_native_find_ls_sync.txt
 +++ b/proofs/verus/shir_native_find_ls_sync.txt
 @@ -1,17 +1,9 @@
@@ -3533,6 +3553,23 @@ index 4ecd1d34..94f7c680 100644
  # source: src/transforms/shir_native_stmt.rs — cluster F3, `find` / `head`
  #   surface: native_find_stmt (6286) — its emitted matcher, its word-list parser,
  #   its `head -N` splice; native_ls_stmt (4625) is covered in F4 (see below).
+@@ -81,7 +73,12 @@ ea39af338046):
+   grammar entry (M3) are each caught.
+ 
+ [exec]
+-# NONE, by design: the two source tests that exercise this fold
+-# (find_with_head_short_circuits_the_walk, find_without_head_keeps_the_full_walk)
+-# assert the EMITTED TEXT of the walk, not the matcher, the grammar or the
+-# splice law, so no [exec] row is claimed and no pin is marked MAPPED.
++# The four pins are UNMIRRORED by design: the two source tests that
++# exercise this fold (find_with_head_short_circuits_the_walk,
++# find_without_head_keeps_the_full_walk) assert the EMITTED TEXT of
++# the walk, not the matcher, the grammar or the splice law. The exec
++# rows below record them as UNMIRRORED (not executed).
++exec pin_a_dotted_glob_selects_the_suffix: UNMIRRORED (not executed)
++exec pin_a_short_name_is_not_selected: UNMIRRORED (not executed)
++exec pin_two_name_flags_keep_the_last: UNMIRRORED (not executed)
++exec pin_head_two_of_four: UNMIRRORED (not executed)
 diff --git a/proofs/verus/shir_native_herestring_sync.txt b/proofs/verus/shir_native_herestring_sync.txt
 index 0867181e..4c8abfb7 100644
 --- a/proofs/verus/shir_native_herestring_sync.txt
