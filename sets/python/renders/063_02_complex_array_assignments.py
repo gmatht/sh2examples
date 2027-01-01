@@ -7,15 +7,18 @@ try:
 except Exception:
     pass
 
+def __sh_names_matching(prefix):
+    import os
+    keys = set()
+    _unset = globals().get("__sh_unset_names", ())
+    _store = globals().get("__sh_store", {})
+    for _s, _p in [("matrix", "matrix")]:
+        if _s in _store or _p in globals() or _s in globals():
+            if _s not in _unset or _s in _store or globals().get(_p, "") != "":
+                keys.add(_s)
+    keys.update(os.environ.keys())
+    return " ".join(sorted(_k for _k in keys if _k.startswith(prefix)))
 
-# sh2.* runtime — subset of harness/sh2-namespace.mjs
-__sh_arrays = {}
-
-def sh2_arrayItems(name):
-    # `${name[*]}` in OUTPUT position: bash joins the words
-    # with IFS (a space) and an unset array is EMPTY —
-    # returning a list printed `[]` (brace-expansion-fail).
-    return " ".join(str(_e) for _e in __sh_arrays.get(str(name), []))
 
 def __sh_atoi(s):
     if isinstance(s, (list, tuple)):
@@ -38,8 +41,6 @@ matrix = {}
 None
 matrix["0,0"] = ((__sh_atoi(os.environ.get("x", "")) + __sh_atoi(os.environ.get("y", ""))) * __sh_atoi(os.environ.get("z", "")))
 matrix["1,1"] = (globals().get("array", [])[__sh_atoi(os.environ.get("index", ""))] if len(globals().get("array", [])) > __sh_atoi(os.environ.get("index", "")) else '')
-# TODO(unsupported): arrayItems → sh2.arrayItems
-matrix["2,2"] = sh2_arrayItems("prefix")
+matrix["2,2"] = __sh_names_matching("prefix")
 matrix["3,3"] = str(len(globals().get("array", [])))
 print("Matrix assignments completed")
-# 1 construct(s) lowered to TODO markers

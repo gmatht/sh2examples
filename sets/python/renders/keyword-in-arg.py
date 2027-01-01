@@ -114,8 +114,6 @@ __sh_rc = 0
 
 
 tmpf = __sh_cap(["mktemp", "/tmp/dd_test.XXXXXX"])
-_sh_r0 = open("/dev/null", 'w')
-__sh_rc = __sh_exec(["dd", "if=/dev/zero", f"of={tmpf}", "bs=1k", "count=1"], None, _sh_r0)
-_sh_r0.close()
+__sh_rc = __sh_exec(["dd", "if=/dev/zero", f"of={tmpf}", "bs=1k", "count=1"], __err=open("/dev/null", 'w'))
 print(f"dd output file size={(__sh_cap_file(["wc", "-c"], tmpf) if (__sh_or0 := __sh_cap_fd(["stat", "-c%s", tmpf], __sh_env(), "/dev/null"), __sh_rc)[1] else __sh_or0)}\n", end="")
 sys.exit(__sh_rm([tmpf], False, True))

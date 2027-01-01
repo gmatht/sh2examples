@@ -12,6 +12,7 @@ def __sh_unset(shell_name, py_name):
     __sh_store.pop(shell_name, None)
     globals()[py_name] = ""
     os.environ.pop(shell_name, None)
+    globals().setdefault("__sh_unset_names", set()).add(shell_name)
 
 def __sh_elem(a, k):
     if isinstance(a, dict):
@@ -109,14 +110,8 @@ def sh2_int(v):
     except Exception:
         return 0
 
-def sh2_lc(v):
-    return str(v or "").lower()
-
 def sh2_setVar(name, value):
     __sh_store[name] = "" if value is None else str(value)
-
-def sh2_uc(v):
-    return str(v or "").upper()
 
 def __sh_atoi(s):
     if isinstance(s, (list, tuple)):
@@ -262,9 +257,8 @@ __sh_unset("comb", "comb")
 comb = "42"
 None
 print(f"After 'typeset -il comb=42': comb='{comb}' (integer + lowercase)")
-# TODO(unsupported): lc → sh2.lc
 try:
-    comb = sh2_lc(sh2_int(__sh_strict(lambda: (__sh_atoi(comb) + 1))))
+    comb = str((sh2_int(__sh_strict(lambda: (__sh_atoi(comb) + 1)))) or "").lower()
 except __ShExpandError:
     pass
 print(f"After 'comb=comb+1':    comb='{comb}' (integer arithmetic active)")
@@ -274,9 +268,8 @@ __sh_unset("comb2", "comb2")
 comb2 = "99"
 None
 print(f"After 'typeset -iu comb2=99': comb2='{comb2}' (integer + uppercase)")
-# TODO(unsupported): uc → sh2.uc
 try:
-    comb2 = sh2_uc(sh2_int(__sh_strict(lambda: (__sh_atoi(comb2) + 1))))
+    comb2 = str((sh2_int(__sh_strict(lambda: (__sh_atoi(comb2) + 1)))) or "").upper()
 except __ShExpandError:
     pass
 print(f"After 'comb2=comb2+1': comb2='{comb2}' (integer arithmetic active)")
@@ -298,4 +291,3 @@ None
 print(f"After 'typeset plain=\"just a string\"': plain='{plain}'")
 print("")
 print("=== Demonstration complete. ===")
-# 2 construct(s) lowered to TODO markers

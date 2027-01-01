@@ -12,13 +12,6 @@ def __sh_param_or(v, d):
     return v if v != "" else d
 
 
-# sh2.* runtime — subset of harness/sh2-namespace.mjs
-
-def sh2_split(v):
-    return v
-
 MOUNTPOINT = ""
 
-# TODO(unsupported): split → sh2.split
-print(sh2_split(__sh_param_or(os.environ.get("MOUNTPOINT", ""), os.environ.get("NAME", ""))))
-# 1 construct(s) lowered to TODO markers
+print(__sh_param_or(os.environ.get("MOUNTPOINT", ""), os.environ.get("NAME", "")))

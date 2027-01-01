@@ -54,8 +54,6 @@ def __sh_touch(paths):
     return rc
 
 __sh_rc = __sh_touch(["src.txt", "dest.txt"])
-_sh_r0 = open("/dev/null", 'w')
-__sh_rc = __sh_exec(["mv", "-Z", "src.txt", "dest.txt"], None, _sh_r0)
-_sh_r0.close()
+__sh_rc = __sh_exec(["mv", "-Z", "src.txt", "dest.txt"], __err=open("/dev/null", 'w'))
 print(f"mv rc: {__sh_rc}")
 sys.exit(__sh_rm(["src.txt", "dest.txt"], False, True))

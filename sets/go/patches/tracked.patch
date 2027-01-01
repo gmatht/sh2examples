@@ -2542,26 +2542,6 @@ index 1908b154..82864306 100644
  
  [pins]
  pin pin_alternations_or -> test alternations_split_into_ored_conditions: MAPPED
-diff --git a/proofs/verus/cat_heredoc_sync.txt b/proofs/verus/cat_heredoc_sync.txt
-index 62510471..b3122853 100644
---- a/proofs/verus/cat_heredoc_sync.txt
-+++ b/proofs/verus/cat_heredoc_sync.txt
-@@ -5,7 +5,7 @@
- pin pin_interpolating_body_with_expansion_refuses -> test interpolating_body_with_expansion_refuses: MAPPED
- pin pin_quoted_body_keeps_dollar_text -> test a_quoted_body_keeps_dollar_text: MAPPED
- pin pin_quoted_literal_heredoc_lifts -> test quoted_literal_heredoc_lifts_to_output: MAPPED
--pin pin_shape_refusals -> test heredoc_tabs_and_other_fds_refuse: MAPPED
-+pin pin_shape_refusals -> UNMIRRORED (by design — see the proof-campaign plan §(b).4)
- pin pin_unquoted_body_without_expansion_lifts -> test unquoted_body_without_expansion_lifts: MAPPED
- 
- [guards]
-@@ -30,5 +30,5 @@ pins: 5
- exec pin_interpolating_body_with_expansion_refuses (interpolating_body_with_expansion_refuses): PASS
- exec pin_quoted_body_keeps_dollar_text (a_quoted_body_keeps_dollar_text): PASS
- exec pin_quoted_literal_heredoc_lifts (quoted_literal_heredoc_lifts_to_output): PASS
--exec pin_shape_refusals (heredoc_tabs_and_other_fds_refuse): PASS
-+exec pin_shape_refusals: UNMIRRORED (not executed)
- exec pin_unquoted_body_without_expansion_lifts (unquoted_body_without_expansion_lifts): PASS
 diff --git a/proofs/verus/f32_narrow_sync.txt b/proofs/verus/f32_narrow_sync.txt
 index 600ac422..2ba9090d 100644
 --- a/proofs/verus/f32_narrow_sync.txt

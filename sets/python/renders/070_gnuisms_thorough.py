@@ -8,6 +8,7 @@ except Exception:
     pass
 import re
 
+__sh_shopt_state = {'extglob': False, 'nocasematch': False}
 def __sh_keys(v):
     if isinstance(v, dict):
         return [str(k) for k in v.keys()]
@@ -156,14 +157,6 @@ def __sh_cap(argv, env=None, __in=None, __err=None):
         __sh_rc = 127
         return ""
 
-# sh2.* runtime — subset of harness/sh2-namespace.mjs
-
-__sh_shopt_state = {'extglob': False, 'nocasematch': False}
-def sh2_shopt(name, on_off):
-    if name in __sh_shopt_state:
-        __sh_shopt_state[name] = bool(on_off)
-    return True
-
 def __sh_rm(paths, recursive, force):
     import shutil
     rc = 0
@@ -214,7 +207,7 @@ __sh_rc = 0 if (bool(re.search("^hello", str("hello world")))) else 1
 print(f"regex:  {__sh_rc}")
 __sh_rc = 0 if ((not "")) else 1
 print(f"empty:  {__sh_rc}")
-__sh_rc = 0 if ((x)) else 1
+__sh_rc = 0 if (("x")) else 1
 print(f"nonempty: {__sh_rc}")
 __sh_rc = 0 if ((str("a") < str("b"))) else 1
 print(f"lt:     {__sh_rc}")
@@ -281,9 +274,7 @@ print(f"seq: {((__sh_pipe_in(None, [["seq", "1", "3"], ["tr", "\\n", " "]]).stdo
 __sh_exec(["ln", "-s", "-f", "/etc/passwd", "/tmp/gnu_link"])
 print(f"readlink-f: {__sh_cap(["readlink", "-f", "/tmp/gnu_link"], __sh_env())}")
 print(f"readlink-e: {__sh_cap(["readlink", "-e", "/tmp/gnu_link"], __sh_env())}")
-_sh_r0 = open("/dev/null", 'w')
-__sh_rc = __sh_exec(["readlink", "-m", "/no/such/path"], _sh_r0, None)
-_sh_r0.close()
+__sh_rc = __sh_exec(["readlink", "-m", "/no/such/path"], __out=open("/dev/null", 'w'))
 print(f"readlink-m rc={__sh_rc}")
 with open("/tmp/gnu_a.txt", "w") as _f:
     _f.write(str("abc\n"))
@@ -315,11 +306,8 @@ print("")
 __sh_pr = __sh_pipe1(["tail", "-c", "2"], ("abcdef"))
 sys.stdout.write(__sh_pr.stdout.decode())
 print("")
-# TODO(unsupported): shopt → sh2.shopt
-sh2_shopt("nocasematch", True)
+(__sh_shopt_state.__setitem__("nocasematch", True) or True)
 ((__sh_str_eq("ABC", "abc")) and (print("nocase-match") or 1))
-# TODO(unsupported): shopt → sh2.shopt
-sh2_shopt("nocasematch", False)
+(__sh_shopt_state.__setitem__("nocasematch", False) or True)
 (((__sh_str_eq("ABC", "abc")) and (print("case-matters") or 1)) or (print("case-sensitive") or 1))
-# 2 construct(s) lowered to TODO markers
 sys.exit(__sh_rm(["/tmp/gnu_both.txt", "/tmp/gnu_link", "/tmp/gnu_a.txt", "/tmp/gnu_b.txt"], False, True))

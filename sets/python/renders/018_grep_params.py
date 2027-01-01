@@ -158,11 +158,13 @@ def __sh_pipe_status(text, pos=(), env=None):
     if out: sys.stdout.write(out)
     return r.returncode == 0
 
-def __sh_run_status(argv):
+def __sh_run_status(argv, __out=None, __err=None):
     import subprocess, sys
     sys.stdout.flush()
     try:
-        r = subprocess.run(argv, stdout=subprocess.PIPE)
+        if __out is not None:
+            return subprocess.run(argv, stdout=__out, stderr=__err).returncode == 0
+        r = subprocess.run(argv, stdout=subprocess.PIPE, stderr=__err)
         out = r.stdout.decode(errors='replace')
         if out:
             sys.stdout.write(out)

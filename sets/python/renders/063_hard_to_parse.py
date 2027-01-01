@@ -79,6 +79,18 @@ def __sh_ps_finish():
 import atexit as _ps_atexit
 _ps_atexit.register(__sh_ps_finish)
 
+def __sh_names_matching(prefix):
+    import os
+    keys = set()
+    _unset = globals().get("__sh_unset_names", ())
+    _store = globals().get("__sh_store", {})
+    for _s, _p in [("__ps_tmp0", "__ps_tmp0"), ("__ps_tmp1", "__ps_tmp1"), ("__ps_tmp2", "__ps_tmp2"), ("__sh_acap0", "__sh_acap0_"), ("args", "args"), ("counter", "counter"), ("flags", "flags"), ("i", "i"), ("j", "j"), ("key", "key"), ("line", "line"), ("matrix", "matrix"), ("options", "options"), ("output", "output"), ("result", "result"), ("value", "value")]:
+        if _s in _store or _p in globals() or _s in globals():
+            if _s not in _unset or _s in _store or globals().get(_p, "") != "":
+                keys.add(_s)
+    keys.update(os.environ.keys())
+    return " ".join(sorted(_k for _k in keys if _k.startswith(prefix)))
+
 def __sh_param_or(v, d):
     v = (v[0] if v else "") if isinstance(v, (list, tuple)) else v
     return v if v != "" else d
@@ -204,14 +216,44 @@ def __sh_glob_match(text, pat):
     import fnmatch
     return bool(fnmatch.fnmatchcase(s, p))
 
-__sh_bg = []
-def __sh_bg_flush():
-    if __sh_bg:
-        sys.stdout.write("".join(__sh_bg))
-        sys.stdout.flush()
-        del __sh_bg[:]
-import atexit as _bg_atexit
-_bg_atexit.register(__sh_bg_flush)
+__sh_last_bg = ""
+__sh_bg_pids = {}
+def __sh_wait_bg(pids=None):
+    import os
+    if pids is None:
+        for p in list(__sh_bg_pids):
+            try:
+                os.waitpid(p, 0)
+            except (ChildProcessError, OSError):
+                pass
+            __sh_bg_pids.pop(p, None)
+        return 0
+    if not isinstance(pids, (list, tuple)):
+        pids = [pids]
+    code = 0
+    for pid in pids:
+        try:
+            p = int(str(pid).strip())
+        except (TypeError, ValueError):
+            code = 1
+            continue
+        if p not in __sh_bg_pids:
+            code = 127
+            continue
+        try:
+            _, st = os.waitpid(p, 0)
+        except (ChildProcessError, OSError):
+            __sh_bg_pids.pop(p, None)
+            code = 127
+            continue
+        __sh_bg_pids.pop(p, None)
+        if os.WIFEXITED(st):
+            code = os.WEXITSTATUS(st)
+        elif os.WIFSIGNALED(st):
+            code = 128 + os.WTERMSIG(st)
+        else:
+            code = 1
+    return code
 
 def __sh_elem(a, k):
     if isinstance(a, dict):
@@ -393,7 +435,6 @@ def __sh_eval(text, pos=(), env=None):
 
 # sh2.* runtime — subset of harness/sh2-namespace.mjs
 __sh_store = {}
-__sh_arrays = {}
 
 def sh2_arith(s=None):
     global __sh_rc
@@ -413,12 +454,6 @@ def sh2_arith(s=None):
     except Exception:
         __sh_rc = 1
         return ""
-
-def sh2_arrayItems(name):
-    # `${name[*]}` in OUTPUT position: bash joins the words
-    # with IFS (a space) and an unset array is EMPTY —
-    # returning a list printed `[]` (brace-expansion-fail).
-    return " ".join(str(_e) for _e in __sh_arrays.get(str(name), []))
 
 def __sh_atoi(s):
     if isinstance(s, (list, tuple)):
@@ -484,8 +519,7 @@ matrix = {}
 None
 matrix["0,0"] = ((__sh_atoi(os.environ.get("x", "")) + __sh_atoi(os.environ.get("y", ""))) * __sh_atoi(os.environ.get("z", "")))
 matrix["1,1"] = (globals().get("array", [])[__sh_atoi(os.environ.get("index", ""))] if len(globals().get("array", [])) > __sh_atoi(os.environ.get("index", "")) else '')
-# TODO(unsupported): arrayItems → sh2.arrayItems
-matrix["2,2"] = sh2_arrayItems("prefix")
+matrix["2,2"] = __sh_names_matching("prefix")
 matrix["3,3"] = str(len(globals().get("array", [])))
 output = __sh_cap(["echo", f"Result: {__sh_cap(["echo", f"Nested: {__sh_cap(["echo", f"Deep: {__sh_cap(["echo", "Level 4"], __sh_env())}"], __sh_env())}"], __sh_env())}"], __sh_env())
 print(__sh_param_or(os.environ.get("var", ""), __sh_param_or(os.environ.get("default", ""), __sh_param_or(os.environ.get("fallback", ""), "computed"))))
@@ -493,45 +527,61 @@ print(__sh_param_or("", __sh_aslice(os.environ.get("default", ""), "0", "2")))
 __sh_rc = 1
 __sh_pr = __sh_pipe_in("# This is a comment\n$(echo \"Command substitution\")\n${var:-default}\n$(( 1 + 2 * 3 ))\n", [["grep", "-v", "^#"], ["sed", "s/^/  /"]])
 sys.stdout.write(__sh_pr.stdout.decode())
-__sh_bg_buf = __import__("io").StringIO()
-__sh_bg_old, sys.stdout = sys.stdout, __sh_bg_buf
-__sh_sub_depth = globals().get("__sh_sub_depth", 0) + 1
-try:
-    __sh_sub_depth = globals().get("__sh_sub_depth", 0) + 1
+sys.stdout.flush()
+_sh_bg_pid = os.fork()
+if _sh_bg_pid == 0:
     try:
-        (time.sleep(float(1)) or 0)
-        print(f"Starting")
-    except __ShSubExit as __sh_se:
-        __sh_rc = __sh_se.code
-    finally:
-        __sh_sub_depth -= 1
-except __ShSubExit as __sh_se:
-    __sh_rc = __sh_se.code
-finally:
-    __sh_sub_depth -= 1
-sys.stdout = __sh_bg_old
-__sh_bg.append(__sh_bg_buf.getvalue())
-__sh_bg_buf = __import__("io").StringIO()
-__sh_bg_old, sys.stdout = sys.stdout, __sh_bg_buf
-__sh_sub_depth = globals().get("__sh_sub_depth", 0) + 1
-try:
-    __sh_sub_depth = globals().get("__sh_sub_depth", 0) + 1
+        __sh_sub_depth = globals().get("__sh_sub_depth", 0) + 1
+        try:
+            __sh_rc = (time.sleep(float(1)) or 0)
+            print(f"Starting")
+            __sh_rc = 0
+        except __ShSubExit as __sh_se:
+            __sh_rc = __sh_se.code
+        finally:
+            __sh_sub_depth -= 1
+    except SystemExit as _sh_bg_e:
+        _sh_bg_code = _sh_bg_e.code if isinstance(_sh_bg_e.code, int) else (1 if _sh_bg_e.code else 0)
+    except BaseException:
+        _sh_bg_code = 1
+    else:
+        _sh_bg_code = int(globals().get("__sh_rc", 0) or 0)
     try:
-        (time.sleep(float(2)) or 0)
-        print(f"Processing")
-    except __ShSubExit as __sh_se:
-        __sh_rc = __sh_se.code
-    finally:
-        __sh_sub_depth -= 1
-except __ShSubExit as __sh_se:
-    __sh_rc = __sh_se.code
-finally:
-    __sh_sub_depth -= 1
-sys.stdout = __sh_bg_old
-__sh_bg.append(__sh_bg_buf.getvalue())
-sys.stdout.write("".join(__sh_bg))
-__sh_bg = []
-0
+        sys.stdout.flush()
+        sys.stderr.flush()
+    except BaseException:
+        pass
+    os._exit(_sh_bg_code)
+__sh_last_bg = str(_sh_bg_pid)
+__sh_bg_pids[_sh_bg_pid] = True
+sys.stdout.flush()
+_sh_bg_pid = os.fork()
+if _sh_bg_pid == 0:
+    try:
+        __sh_sub_depth = globals().get("__sh_sub_depth", 0) + 1
+        try:
+            __sh_rc = (time.sleep(float(2)) or 0)
+            print(f"Processing")
+            __sh_rc = 0
+        except __ShSubExit as __sh_se:
+            __sh_rc = __sh_se.code
+        finally:
+            __sh_sub_depth -= 1
+    except SystemExit as _sh_bg_e:
+        _sh_bg_code = _sh_bg_e.code if isinstance(_sh_bg_e.code, int) else (1 if _sh_bg_e.code else 0)
+    except BaseException:
+        _sh_bg_code = 1
+    else:
+        _sh_bg_code = int(globals().get("__sh_rc", 0) or 0)
+    try:
+        sys.stdout.flush()
+        sys.stderr.flush()
+    except BaseException:
+        pass
+    os._exit(_sh_bg_code)
+__sh_last_bg = str(_sh_bg_pid)
+__sh_bg_pids[_sh_bg_pid] = True
+__sh_wait_bg(None)
 print("All done")
 if ((bool(re.search("^[0-9]+$", str(os.environ.get("var", "")))) and ((__sh_atoi(os.environ.get("var", "")) > 0) or 1)) and os.path.isfile(os.environ.get("file", ""))):
     __sh_rc = 0 if ((1 if len(globals().get("array", [])) > 5 else 0)) else 1
@@ -726,5 +776,4 @@ with _ctl.redirect_stdout(__sh_cb6):
 __sh_pv6 = __sh_pipe_in(__sh_cb6.getvalue(), [["sort", "-n"], ["tail", "-n", "5"]], __out=open("final_result.txt", "w"))
 sys.stdout.write(__sh_pv6.stdout.decode())
 __sh_rc = __sh_pv6.returncode
-# 1 construct(s) lowered to TODO markers
 sys.exit(__sh_rc)

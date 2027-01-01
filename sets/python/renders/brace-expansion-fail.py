@@ -6,17 +6,18 @@ try:
 except Exception:
     pass
 
+def __sh_names_matching(prefix):
+    import os
+    keys = set()
+    _unset = globals().get("__sh_unset_names", ())
+    _store = globals().get("__sh_store", {})
+    for _s, _p in []:
+        if _s in _store or _p in globals() or _s in globals():
+            if _s not in _unset or _s in _store or globals().get(_p, "") != "":
+                keys.add(_s)
+    keys.update(os.environ.keys())
+    return " ".join(sorted(_k for _k in keys if _k.startswith(prefix)))
 
-# sh2.* runtime — subset of harness/sh2-namespace.mjs
-__sh_arrays = {}
-
-def sh2_arrayItems(name):
-    # `${name[*]}` in OUTPUT position: bash joins the words
-    # with IFS (a space) and an unset array is EMPTY —
-    # returning a list printed `[]` (brace-expansion-fail).
-    return " ".join(str(_e) for _e in __sh_arrays.get(str(name), []))
 
 print("1 2 3 4 5")
-# TODO(unsupported): arrayItems → sh2.arrayItems
-print(sh2_arrayItems("var"))
-# 1 construct(s) lowered to TODO markers
+print(__sh_names_matching("var"))

@@ -6,6 +6,7 @@ try:
 except Exception:
     pass
 
+__sh_shopt_state = {'extglob': False, 'nocasematch': False}
 def __sh_glob_alts(body):
     alts, cur, depth = [], "", 0
     for ch in body:
@@ -128,21 +129,11 @@ def __sh_glob_match(text, pat):
     return bool(fnmatch.fnmatchcase(s, p))
 
 
-# sh2.* runtime — subset of harness/sh2-namespace.mjs
 
-__sh_shopt_state = {'extglob': False, 'nocasematch': False}
-def sh2_shopt(name, on_off):
-    if name in __sh_shopt_state:
-        __sh_shopt_state[name] = bool(on_off)
-    return True
-
-
-# TODO(unsupported): shopt → sh2.shopt
-sh2_shopt("extglob", True)
+(__sh_shopt_state.__setitem__("extglob", True) or True)
 x = "foo"
 if (__sh_glob_match("foo", "@(foo|bar)")):
     print("matched")
 else:
     pass
 print("parsed OK\n", end="")
-# 1 construct(s) lowered to TODO markers

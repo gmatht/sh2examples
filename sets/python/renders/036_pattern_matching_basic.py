@@ -8,17 +8,10 @@ except Exception:
 import re
 
 
-# sh2.* runtime — subset of harness/sh2-namespace.mjs
-
-def sh2_strHasSuffix(s, suf):
-    return str(s).endswith(str(suf))
-
 
 
 None
 print("== [[ pattern and regex ]]")
 s = "file.txt"
-# TODO(unsupported): strHasSuffix → sh2.strHasSuffix
-(sh2_strHasSuffix("file.txt", ".txt") and (print("pattern-match") or 1))
-# 1 construct(s) lowered to TODO markers
+(str("file.txt").endswith(str(".txt")) and (print("pattern-match") or 1))
 sys.exit(0 if ((bool(re.search("^file\\.[a-z]+$", str("file.txt"))) and (print("regex-match") or 1))) else 1)

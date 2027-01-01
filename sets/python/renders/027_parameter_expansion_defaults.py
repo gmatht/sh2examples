@@ -12,6 +12,7 @@ def __sh_unset(shell_name, py_name):
     __sh_store.pop(shell_name, None)
     globals()[py_name] = ""
     os.environ.pop(shell_name, None)
+    globals().setdefault("__sh_unset_names", set()).add(shell_name)
 
 def __sh_param_or(v, d):
     v = (v[0] if v else "") if isinstance(v, (list, tuple)) else v

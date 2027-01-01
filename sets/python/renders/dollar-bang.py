@@ -6,13 +6,6 @@ try:
 except Exception:
     pass
 
+__sh_last_bg = ""
 
-# sh2.* runtime — subset of harness/sh2-namespace.mjs
-__sh_store = {}
-
-def sh2_getVar(name):
-    return __sh_store.get(name, "")
-
-# TODO(unsupported): getVar → sh2.getVar
-print(f"background: {sh2_getVar("!")}")
-# 1 construct(s) lowered to TODO markers
+print(f"background: {__sh_last_bg}")

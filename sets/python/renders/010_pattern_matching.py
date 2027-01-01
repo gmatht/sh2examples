@@ -7,6 +7,7 @@ except Exception:
     pass
 import re
 
+__sh_shopt_state = {'extglob': False, 'nocasematch': False}
 def __sh_str_eq(a, b):
     st = globals().get("__sh_shopt_state") or {}
     a = str(a)
@@ -137,14 +138,6 @@ def __sh_glob_match(text, pat):
     return bool(fnmatch.fnmatchcase(s, p))
 
 
-# sh2.* runtime — subset of harness/sh2-namespace.mjs
-
-__sh_shopt_state = {'extglob': False, 'nocasematch': False}
-def sh2_shopt(name, on_off):
-    if name in __sh_shopt_state:
-        __sh_shopt_state[name] = bool(on_off)
-    return True
-
 
 
 None
@@ -153,14 +146,11 @@ s = "file.txt"
 ((__sh_glob_match("file.txt", "*.txt")) and (print("pattern-match") or 1))
 (bool(re.search("^file\\.[a-z]+$", str("file.txt"))) and (print("regex-match") or 1))
 print("== extglob ==")
-# TODO(unsupported): shopt → sh2.shopt
-sh2_shopt("extglob", True)
+(__sh_shopt_state.__setitem__("extglob", True) or True)
 f1 = "file.js"
 f2 = "thing.min.js"
 ((__sh_glob_match("file.js", "!(*.min).js")) and (print("f1-ok") or 1))
 ((__sh_glob_match("thing.min.js", "!(*.min).js")) or (print("f2-filtered") or 1))
 print("== nocasematch ==")
-# TODO(unsupported): shopt → sh2.shopt
-sh2_shopt("nocasematch", True)
-# 2 construct(s) lowered to TODO markers
+(__sh_shopt_state.__setitem__("nocasematch", True) or True)
 sys.exit(0 if (((__sh_str_eq("Foo", "foo")) and (print("ci-match") or 1))) else 1)

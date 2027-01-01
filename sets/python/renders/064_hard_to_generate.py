@@ -13,6 +13,7 @@ _sh_os.environ.setdefault("USER", __import__("pwd").getpwuid(_sh_os.getuid()).pw
 _sh_os.environ.setdefault("LOGNAME", _sh_os.environ["USER"])
 __sh_hostname = __import__("socket").gethostname()
 
+__sh_shopt_state = {'extglob': False, 'nocasematch': False}
 __sh_ps_children = []
 def __sh_ps_spawn(path, src):
     try:
@@ -60,6 +61,7 @@ def __sh_unset(shell_name, py_name):
     __sh_store.pop(shell_name, None)
     globals()[py_name] = ""
     os.environ.pop(shell_name, None)
+    globals().setdefault("__sh_unset_names", set()).add(shell_name)
 
 def __sh_param_or(v, d):
     v = (v[0] if v else "") if isinstance(v, (list, tuple)) else v
@@ -351,11 +353,13 @@ def __sh_cap(argv, env=None, __in=None, __err=None):
     except OSError:
         return ""
 
-def __sh_run_status(argv):
+def __sh_run_status(argv, __out=None, __err=None):
     import subprocess, sys
     sys.stdout.flush()
     try:
-        r = subprocess.run(argv, stdout=subprocess.PIPE)
+        if __out is not None:
+            return subprocess.run(argv, stdout=__out, stderr=__err).returncode == 0
+        r = subprocess.run(argv, stdout=subprocess.PIPE, stderr=__err)
         out = r.stdout.decode(errors='replace')
         if out:
             sys.stdout.write(out)
@@ -369,12 +373,6 @@ __sh_store = {}
 
 def sh2_setVar(name, value):
     __sh_store[name] = "" if value is None else str(value)
-
-__sh_shopt_state = {'extglob': False, 'nocasematch': False}
-def sh2_shopt(name, on_off):
-    if name in __sh_shopt_state:
-        __sh_shopt_state[name] = bool(on_off)
-    return True
 
 def __sh_rm(paths, recursive, force):
     import shutil
@@ -453,10 +451,8 @@ print(f"Hello John_Doe")
 print(f"Length: 8")
 print(f"First: {(str(__sh_jv) if not isinstance(__sh_jv := ("John"), list) else " ".join(map(str, __sh_jv)))}")
 print(f"Last: {(str(__sh_jv) if not isinstance(__sh_jv := (name[-3:]), list) else " ".join(map(str, __sh_jv)))}")
-# TODO(unsupported): shopt → sh2.shopt
-sh2_shopt("extglob", True)
-# TODO(unsupported): shopt → sh2.shopt
-sh2_shopt("nocasematch", True)
+(__sh_shopt_state.__setitem__("extglob", True) or True)
+(__sh_shopt_state.__setitem__("nocasematch", True) or True)
 if __sh_glob_match((sys.argv[1] if len(sys.argv) > 1 else ""), "[a-z]*"):
     print(f"Lowercase start")
 elif __sh_glob_match((sys.argv[1] if len(sys.argv) > 1 else ""), "[A-Z]*"):
@@ -567,4 +563,3 @@ print(f"Input: '{input_}' -> Sanitized: '{sanitized}' -> Uppercase: '{uppercase}
 ((os.path.isfile("1") and (print("File exists") or 1)) or (print("File not found") or 1))
 (((os.path.isdir("2") and __sh_ok(os.chdir, (sys.argv[2] if len(sys.argv) > 2 else ""))) and __sh_run_status(["pwd"])) or (print("Directory not accessible") or 1))
 print("Script completed successfully!")
-# 2 construct(s) lowered to TODO markers

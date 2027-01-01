@@ -18,14 +18,7 @@ def __sh_cap(argv, env=None, __in=None, __err=None):
     except OSError:
         return ""
 
-# sh2.* runtime — subset of harness/sh2-namespace.mjs
-
-def sh2_split(v):
-    return v
-
 
 p = "/home/user/script"
-# TODO(unsupported): split → sh2.split
-result = __sh_cap(["echo", sh2_split(str(p).removeprefix(str("/")))])
+result = __sh_cap(["echo", str(p).removeprefix(str("/"))])
 print(result)
-# 1 construct(s) lowered to TODO markers
